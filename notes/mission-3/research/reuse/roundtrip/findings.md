@@ -50,6 +50,8 @@ Each finding names what differs and the smallest change proposed; none edits a c
 
 **Smallest change proposed.** None to the design: the node meets the clause, and `spec/`'s departure is already on WP32's list of what `spec/` does not implement.
 
+**Since U7.** Entry now checks intake's form alone, as C-B5.29 says: a request for a case not held passes `CheckTx` and is refused at its index, which it keeps, as `spec/` resolves it (C-B5.7; WP35-M3's G-R1; `tests/test_app.py`).
+
 ## F-5. P-4: readings held apart reach a declared fusion through the node; `spec/` has no form to declare one (C-P1.9, C-B5.34)
 
 **What was tested.** `tests/test_gaps.py` (P-4), through the node: two sensors' readings of one variable each enter as their own transaction, take their own sequence index and are held apart under the variable and the sensor; a later reading replaces its own sensor's only; a fact is written only by the fusion the world model declares (the stock, as the mean of the sonar's and the trawl's readings), and two readings of a variable with no declared fusion (a depth) write none. It passes: the engine carries each reading with its source, order and index, and the combining is the application's, as C-P1.9 asks. The world model is test-only (`app/readings.py`), beside the fishery, because the fishery declares no fusion.

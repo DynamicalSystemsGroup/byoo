@@ -3,8 +3,9 @@
 It runs the fishery's rules by importing ``spec/`` and ``tests/contract_examples/fishery.py``
 unchanged, and keeps the game's state, with the emulated world, in memory for one run:
 
-- ``CheckTx`` is entry: a request ``spec/``'s intake refuses is refused with the kind in its log and
-  code, and it takes no index (C-B5.29); a transaction of no known form is refused with code 1;
+- ``CheckTx`` is entry: a request ``spec/``'s intake refuses by its form is refused with the kind in its
+  log and code, and it takes no index (C-B5.29); a request for a case not held passes, to be refused at
+  its index, which it keeps (C-B5.7); a transaction of no known form is refused with code 1;
 - ``PrepareProposal`` closes the batch under the null: transactions in the mempool's order, up to and
   including the first request, so each block carries one request (C-P4.10's order, none reordered);
   with ``close_at``, a count rule (C-P4.8), it closes at that many items instead, as a test setting;
@@ -36,8 +37,10 @@ from tendermint.abci import types_pb2 as abci
 SAYS = {"done": ("done", None), "mismatch": ("mismatch", None)}
 SAYS |= {s: ("declined", s) for s in ("deferred", "compensated")}
 """What each receipt a transaction names says, as a ``spec/`` receipt's kind and declared status."""
-ENTRY = {"malformed draft": 2, "undeclared action": 3, "case not held": 4}
-"""CheckTx's code for each kind ``spec/``'s intake refuses; 1 is a transaction of no known form."""
+ENTRY = {"malformed draft": 2, "undeclared action": 3}
+"""CheckTx's code for each kind ``spec/``'s intake refuses by form; 1 is a transaction of no known form."""
+AT_INDEX = "case not held"
+"""The kind ``spec/``'s intake gives that entry leaves to the resolution at the index (C-B5.7, C-B5.29)."""
 
 
 def decode(tx):
@@ -103,9 +106,9 @@ class FisheryApp(server.Application):
             return abci.ResponseCheckTx(code=1, log=str(err))
         if kind == "request":
             verdict = self.intake({"held": self.run.x["held"], "draft": draft(value)})["verdict"]
-            if verdict.status == "refused":
-                log = ", ".join(verdict.kinds)
-                return abci.ResponseCheckTx(code=ENTRY.get(verdict.kinds[0], 1), log=log)
+            kinds = [k for k in verdict.kinds if k != AT_INDEX]
+            if verdict.status == "refused" and kinds:
+                return abci.ResponseCheckTx(code=ENTRY.get(kinds[0], 1), log=", ".join(kinds))
         return abci.ResponseCheckTx(code=0)
 
     def prepare_proposal(self, request):
