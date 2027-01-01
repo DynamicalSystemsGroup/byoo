@@ -70,7 +70,7 @@ All paths are under `notes/mission-3/response-paths/` *(default 1)* unless named
 | A2 | path A's alternatives and trade (D-2) | about 300 |
 | B1 | path B's prior art (D-1) | about 300 |
 | B2 | path B's alternatives and trade (D-2) | about 300 |
-| S | the synthesis and its proposed text (D-3) | about 250 |
+| S | the synthesis and its proposed text (D-3) | about 350 (amendment 1) |
 | F1 | path B's pick through the node (D-4) | about 300 |
 | F2 | path A's pick through the node (D-4) | about 300 |
 
@@ -90,3 +90,11 @@ Documents first. A1 and B1 may start on approval, side by side: they touch no no
 ## Open decisions
 
 None at the problem level: the 08:56 row settles the problem. The Agent's defaults list goes to the ACE as one item at the gate.
+
+## Amendments
+
+1. **The picks framed as slots** (the ACE, on his direction; `WP37-decisions.md`, Fri 01 Jan 2027, 09:02). The response operators, internal (path B) and external (path A), are slots: new ones, or extensions of existing ones.
+   - **D-2:** for each operator the alternatives are (i) the existing slots unchanged, (ii) an extension of a named existing slot (couplings, playbooks, rules or roles), and (iii) a new slot. All three are scored.
+   - **D-3:** the synthesis proposes the picked slot in drop-in form: the functional slot and its place in the game profile (must, should or may); the logical contract clauses by number, with test forms; and the physical build an F run fills. The slot, game-profile and clause text are for him.
+   - **D-4:** the F runs fill that slot through the node.
+   - **Size:** S may grow to about 350 lines. Nothing else changes.
