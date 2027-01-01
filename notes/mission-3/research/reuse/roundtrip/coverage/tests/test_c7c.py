@@ -1,6 +1,7 @@
 """C7c's checks: M3's record on the carrier path (C-B3.8, C-B5.29), the contract base's exact tagging
 rule (F-4), a resent tag refused (C-B5.2), and a keyless restart in a new process."""
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -162,3 +163,16 @@ def test_one_nonce_twice_in_a_block_is_rejected_and_proposed_once():
     assert status == abci.ResponseProcessProposal.REJECT
     ask = abci.RequestPrepareProposal(txs=[good, good], max_tx_bytes=1 << 20)
     assert list(app.tagged_only(ask).txs) == [good]
+
+
+def test_a_block_of_a_malformed_item_is_rejected_and_a_record_keeps_a_source_instant_as_sent():
+    game, steps = drive.load("gating.index")
+    app, no = carrier.Carrier(game), abci.ResponseProcessProposal.REJECT
+    bad = json.dumps({"request": {"action": "x", "nonce": [1], "tag": "t", "until": 0}}).encode()
+    for txs in ([bad], [b"junk"]):  # another proposer's block (the review of WP35-C7e)
+        assert app.process_proposal(abci.RequestProcessProposal(txs=txs)).status == no
+    call = json.loads(c6.named(game, steps)[0][1][-1])["request"] | {"credential": "tok-none"}
+    tx = carrier.Entry(game).enter(json.dumps({"request": call | {"time": "2027"}}).encode())
+    with configure.node_home(compare.BINARY) as home, compare.started(app, home):
+        got = compare.rpc(home.rpc, f"broadcast_tx_commit?tx=0x{tx.hex()}")
+    assert (got["check_tx"]["code"], got["tx_result"]["code"]) == (0, 0)

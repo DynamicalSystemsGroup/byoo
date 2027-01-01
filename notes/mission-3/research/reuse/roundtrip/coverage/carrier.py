@@ -62,6 +62,7 @@ where the slot keeps no refusal."""
 ITEMS, SIGNALS = ("refusal", "wake"), ("grow", "receipt", "wait")
 RECORD = {"r": int, "check": str, "kinds": list, "names": list, "case": type(None), "arrived": int}
 RECORD |= {"source": int, "nonce": str, "until": int, "tag": str}  # exact fields, types (WP35-C7e)
+RECORDS = [RECORD | {"source": t} for t in (int, float, str)]  # the source instant as sent
 FILES = Path(tempfile.mkdtemp(prefix="byoo-refusals-"))
 """The rig's files for the run, one for each entry and each application."""
 
@@ -77,7 +78,7 @@ def attested(key, kind, request):
     if (
         key is None
         or "credential" in request
-        or (kind == "refusal" and {k: type(v) for k, v in request.items()} != RECORD)
+        or (kind == "refusal" and {k: type(v) for k, v in request.items()} not in RECORDS)
         or not all(isinstance(request.get(k), str) for k in ("tag", "nonce"))
         or not isinstance(request.get("until"), int)
     ):
@@ -410,11 +411,11 @@ class Carrier(GameApp):
         """The transactions after the leading items, or None where an item is out of place."""
         kinds = [item(t)[0] for t in txs]
         k = next((j for j, kind in enumerate(kinds) if kind not in ITEMS), len(kinds))
-        ok = kinds[:k] == sorted(kinds[:k]) and not set(ITEMS) & set(kinds[k:])
-        nonces = [n for n in map(self._nonce, txs) if n]
-        ok = ok and len(nonces) == len(set(nonces))  # no nonce twice in a block
+        ok = kinds[:k] == sorted(kinds[:k]) and not {*ITEMS, None} & set(kinds[k:])  # junk too
         bad = any(self._forged_tx(t) or self._past(t, now) for t in txs)  # or past (WP35-C7f)
-        return txs[k:] if ok and not bad else None
+        nonces = [n for n in map(self._nonce, txs) if n]  # strings, where nothing is forged
+        ok = ok and not bad and len(nonces) == len(set(nonces))  # no nonce twice in a block
+        return txs[k:] if ok else None
 
     def process_proposal(self, request):
         if (rest := self.peeled(list(request.txs), request.time.ToNanoseconds())) is None:
