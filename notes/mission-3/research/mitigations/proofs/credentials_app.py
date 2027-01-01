@@ -39,8 +39,9 @@ UNTAGGED = 5
 """CheckTx's code for a request intake did not tag (WP33's codes are 1 to 4)."""
 
 
-def _canonical(request):
-    return json.dumps({k: v for k, v in request.items() if k != "tag"}, sort_keys=True).encode()
+def _canonical(request):  # its kind, 0x00, the rest: the carrier's form (WP35-C7e)
+    rest = json.dumps({k: v for k, v in request.items() if k != "tag"}, sort_keys=True)
+    return b"request\x00" + rest.encode()
 
 
 def attested(key, request):

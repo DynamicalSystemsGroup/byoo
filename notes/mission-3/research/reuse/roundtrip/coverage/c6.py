@@ -27,6 +27,7 @@ import json
 import secrets
 import sys
 import threading
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -205,7 +206,8 @@ class GameWorkerApp(worker_app.WorkerApp, Carried):
 
 def entered(gate, tx):
     """M7a's entry of a request, a fresh nonce tagged with the rest (WP35-C7c)."""
-    return gate.enter(json.loads(tx)["request"] | {"nonce": secrets.token_hex(8)})
+    until = time.time_ns() + carrier.WINDOW  # the custodian's window (WP35-C7d)
+    return gate.enter(json.loads(tx)["request"] | {"nonce": secrets.token_hex(8), "until": until})
 
 
 def on_node(port, plan, gate=None):
