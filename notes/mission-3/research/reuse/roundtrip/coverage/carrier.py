@@ -319,6 +319,7 @@ class Carrier(GameApp):
             return fresh
 
         super().__init__(dataclasses.replace(game, run=run), close_at)
+        self.game = game  # a copy from the caller's game wraps afresh, never re-pointing this app
 
     def _identify(self, i):
         """Identification at the index, from the block: the carried actor and roles, or refusal."""
