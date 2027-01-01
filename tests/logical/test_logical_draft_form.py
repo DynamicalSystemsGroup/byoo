@@ -98,3 +98,8 @@ def test_a_candidate_of_the_wrong_form_is_a_malformed_draft_as_at_intake(field):
     candidate = Act(**{"action": "take", "case": "c1", **field})
     name = "candidate" if "identity" in field else "take"  # as for a case that is not text
     assert oracles._unfit(lg.work_queue(), {"c1": None}, candidate) == ("malformed draft", name)
+
+
+def test_a_candidate_log_cannot_hash_in_a_game_that_logs_its_moves_is_a_malformed_draft():
+    candidate = Act("record", "c1", {"evidence": float("nan")})
+    assert oracles._unfit(lx.trace(), {"c1": None}, candidate) == ("malformed draft", "record")

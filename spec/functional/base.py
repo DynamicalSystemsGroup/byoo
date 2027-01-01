@@ -765,7 +765,7 @@ def keyed(p: object) -> bool:
 
 def loggable(v: object) -> bool:
     """Whether Log can hash ``v``: nested at most 64 deep, a fixed bound and never the interpreter's recursion limit,
-    with a canonical form and every number in it finite. A value whose walk raises cannot be hashed."""
+    with a canonical form and every number in it finite. A value whose walk raises anything cannot be hashed."""
 
     def within(v: object, n: int) -> bool:
         if is_dataclass(v) and not isinstance(v, type):
@@ -778,7 +778,7 @@ def loggable(v: object) -> bool:
 
     try:  # Log's own serialisation, so the two cannot drift
         return within(v, 64) and bool(_dump(canonical(v)))
-    except (TypeError, ValueError, RecursionError):
+    except Exception:  # noqa: BLE001  a value's own mapping or fields may raise anything
         return False
 
 
