@@ -91,14 +91,20 @@ def test_the_known_gap_sets_exit_0_for_exactly_its_lines():
     lines, status = carrier.report([label for label, _ in plan], base, rows)
     assert status == 1 and lines[-1] == "13 calls, 7 differ (6 the known spec/ gap, F-4)"
     assert carrier.KNOWN not in lines[11]
-    game, steps, credential = actors.load("dock_gate.calls")  # F1: the base reads the badges there
+
+
+def test_an_entry_refusal_is_known_with_a_state_reading_and_not_with_a_ledger_entry():
+    game, steps, credential = actors.load("dock_gate.calls")  # the base reads the badges: a state
     plan, base = actors.calls(game, steps, credential), actors.on_base(game, steps, credential)
     rows = carrier.in_process(carrier.Carrier(game), [t for _, t in plan])
     assert (
-        base[0][4] == "-/-"
-        and rows[0][0][4] is None
-        and carrier.known(base, rows) == {*range(1, 10)}
+        base[0][4] == "-/-" and rows[0][0][4] is None and carrier.known(base, rows) == {*range(10)}
     )
+    game, steps = drive.load("tender.bids")  # the base records a refusal entry: F-6, the node's
+    plan, base = drive_entry.calls(game, steps), drive_entry.on_base(game, steps)
+    rows = carrier.in_process(carrier.Carrier(game), [t for _, t in plan])
+    assert base[5][4] == "refusal e05cc3<3cf808" and carrier.recorded(base[5][4])
+    assert 5 not in carrier.known(base, rows) and not carrier.recorded("revision")
 
 
 @pytest.mark.parametrize("name", ["tender.bids", "route_choice_entry.refused"])

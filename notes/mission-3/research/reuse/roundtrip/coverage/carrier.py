@@ -25,6 +25,7 @@ import dataclasses
 import hashlib
 import hmac
 import json
+import re
 import secrets
 
 import compare
@@ -143,12 +144,18 @@ def known(base, rows):
     for k, (b, (o, at, *_)) in enumerate(zip(base, rows, strict=True)):
         if at == ENTRY:
             same = b[0] == "refused" and [x for x, _ in b[1]] == [x for x, _ in o[1]]
-            if same and b[4] == o[4]:  # a refusal entry the base records is the node's gap (F-6)
+            if same and (b[4] == o[4] or not recorded(b[4])):  # a base record: F-6, the node's
                 out.add(k)
             shift += 1
         elif o and o != b and isinstance(o[3], int) and o[:3] + o[4:] == b[:3] + b[4:]:
             out |= {k} if b[3] - o[3] == shift else set()
     return out
+
+
+def recorded(reading):
+    """Whether a base reading is a ledger entry, ``<kind> <hash><<hash>``, not a state reading (the
+    PM's default; C7c judges the node's reading against its own record instead)."""
+    return bool(re.search(r"[0-9a-f]{6}<(?:[0-9a-f]{6}|-)(?:;|$)", str(reading or "")))
 
 
 def tagged(lines, base, rows, status):
