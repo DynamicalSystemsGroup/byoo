@@ -35,3 +35,33 @@ Run after `git add`, Fri Jan  1 17:32:38 EST 2027:
 ## Fix round (after the fresh review)
 
 Started Fri Jan  1 17:45:45 EST 2027. F1 to F9 applied as PM15 sent them: lazy consensus at Apache (F1); the 90-day stale label and later auto-close (F2); identity merging cited to S05, the GitHub plugin page, in three places (F3); H1's reading no longer claims linked issues in the payload (F4); SourceCred's "no commit on `main`" with the last push explained (F5); speeds and irreversibility marked as the designer's estimates (F6); this trace's sizing sentence (F7); S14 cited for no claim (F8); open question 8, host actuation after admission (F9). The optional S31 link was taken: the requirements page was read today and says what the row uses.
+
+## S1b: Rennie's and Zargham's network, followed outward
+
+Started after the fix round's commit `4e5203ed1`, on PM15's brief for S1b (the ACE's request that R-3 rest on Rennie texts read in full). Written Fri Jan  1 17:51:15 EST 2027.
+
+### Read
+
+Twelve sources added as S34 to S45, each in the spike's section 1 with its link and the date read, and S12 widened to its sections 6.6 and 7.4. Read in full: Rennie 2022, "Machine politics" (S34); Rennie and Potts's 2024 WoW24 draft "Contribution Systems" (S35, the Digital Library of the Commons' open copy, downloaded and read as text); Nabben 2023 (S37). Read as pages or in part: S38, S39, S40 (abstract and sections 1–2), S41, S43 (sections 1–3.2), S45 (abstract, the section on deliberation and the conclusion). Abstract only: S36 (the Springer chapter, through IDEAS), S42, S44. PDFs were fetched with plain requests to public addresses and read as extracted text in the session's scratch folder; none is committed.
+
+Sought and not read: S08's full text (HAL showed a bot check, not attempted); the 2025 OSF preprint on governance surfaces (OSF served only its script shell); SSRN 4754267, 5355271 and 4570035 (SSRN refuses; 5355271 could not be identified); a SAGE article "Value through contribution systems" (not found by two searches).
+
+### Calls, each with its reason
+
+1. **Where the additions go.** Into the existing sections, not a new one, as the brief asks: eight model bullets (contribution systems; the CredSperiment as Rennie and Potts read it; CredRank; governing a detector; the governance surface; a governance layer over a platform; self-governance and its study; accountability and evidence), four measures, one roles bullet, seven failure modes, five action-situation rows widened, H2 and H6 widened, one optional hookup (H7), one metric and one optional review step in the sketch, and two open questions (9, 10).
+2. **S35 over the unreachable SSRN papers.** S35 is Rennie and Potts's own open draft and the only one of their contribution-systems texts read in full; S36 is cited for its abstract alone. The spike notes that S35 shares its title with SSRN 4754267 and does not assume they are the same.
+3. **H7 marked the designer's.** No source proposes a tagging bot as a game's sensor; S08 and S38 describe it as a research tool. It is offered, optional, for the non-code work H2 cannot see (open question 4).
+4. **Titles shortened again.** S37's and S40's titles hold the check's listed word; both are shortened and marked.
+5. **Vocabulary by hand.** S43's "platform operators" is written "those who run the platform" (section 8's *operator*); "system" stays only in the domain's *contribution system*, the VSM's numbered systems, *system of record* and the hookups table's header.
+6. **Size.** The spike grew from 189 to 227 lines (47 added, 9 changed), inside the brief's 60 to 150.
+
+### Checks (S1b)
+
+Run after `git add`, Fri Jan  1 17:51:36 EST 2027:
+
+- `uv run --frozen ruff format --check` on both files: `2 files already formatted`.
+- `uv run --frozen ruff check --no-force-exclude notes/mission-3/games/guild/`: `All checks passed!`.
+- `uv run --frozen pytest -q tests/scripts/test_no_local_paths.py`: `2 passed`.
+- `uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt`: exit 0, `(13 terms, 43 allowed hits)`.
+- By hand, `grep -i -w` for every word of `scripts/vocabulary-prose-terms.txt` over the spike and this trace: no hit.
+- `git diff --cached --exit-code` over `spec`, `tests`, `MISSION-3.md`, `pyproject.toml`, `uv.lock` and the contracts: no change.
