@@ -211,7 +211,7 @@ EPS = (0.0, 0.5)
 RULES = {"record": "inform only", "attest": "inform only"}
 """rule (C-K4): both estimates are shown, and neither gates."""
 THREE = ("elementwise", "directional", "inform only")
-"""The rule forms built: three of C-P3.5's four, which C-K4.3 allows; the fourth is not built."""
+"""The rule forms built: three of the four forms C-P3.5 names and C-K4.3 allows; the fourth is not built."""
 FORMS = ("elementwise", "inform only")
 """The rule forms this game supports."""
 LOG = {"attested": "attestations", "refusal": "case log", "changed outside": "rerun records"}

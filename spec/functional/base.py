@@ -1152,11 +1152,8 @@ class CodeFailure:
 
 import http.client  # noqa: F401  its import loads the name resolver, whose error is read by its name below
 
-CANNOT_SAY = (
-    TimeoutError,
-    ConnectionError,
-    *(c for c in OSError.__subclasses__() if c.__name__ == "gaierror"),
-)
+(_UNRESOLVED,) = (c for c in OSError.__subclasses__() if c.__name__ == "gaierror")
+CANNOT_SAY = (TimeoutError, ConnectionError, _UNRESOLVED)
 """What a measure or what answers raises where it times out or cannot be reached, a name that will not resolve
 among them: it cannot say (C-B2.5, C-B2.6, C-K7.5)."""
 

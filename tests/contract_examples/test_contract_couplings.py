@@ -321,10 +321,10 @@ UNRESOLVED = next(c for c in OSError.__subclasses__() if c.__name__ == "gaierror
 
 
 @pytest.mark.parametrize(
-    "cause", [TimeoutError("late"), ConnectionError("gone"), UNRESOLVED(8, "no name")]
+    "failure", [TimeoutError("late"), ConnectionError("gone"), UNRESOLVED(8, "no name")]
 )
-def test_what_answers_and_times_out_or_cannot_be_reached_gives_cannot_be_determined(cause):
-    stub = Stub(cause)
+def test_what_answers_and_times_out_or_cannot_be_reached_gives_cannot_be_determined(failure):
+    stub = Stub(failure)
     v = check(game(coupling(stub)), "open")
     assert (len(stub.calls), v.kinds, v.names) == (1, (CANNOT,), ("cleared",))
 

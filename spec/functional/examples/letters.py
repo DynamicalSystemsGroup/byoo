@@ -182,7 +182,7 @@ estimate is only shown."""
 NU = (1.0, 1.0)
 """The directional rule's weights ν, by default."""
 FORMS = ("elementwise", "directional", "inform only")
-"""The rule forms built: three of C-P3.5's four, which C-K4.3 allows; the fourth is not built."""
+"""The rule forms built: three of the four forms C-P3.5 names and C-K4.3 allows; the fourth is not built."""
 LOG = {"decision": "justifications", "stage entered": "case log", "draft written": "case log"}
 """The named kinds, N_B, N_P and N_D, each with its store."""
 
