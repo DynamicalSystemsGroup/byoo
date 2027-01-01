@@ -147,7 +147,7 @@ SEQUENCES = {
         ask("cy", "call"),
         bid("ana", 5, identity="b1"),
         bid("ana", 5, identity="b1"),  # a repeat: the first move's state
-        bid("ana", 5, "ana2", identity="b1"),  # another issuer: a new move, on its merits
+        bid("ana", 5, "ana2", identity="b1"),  # another issuer: refused (6.3)
         bid("bo", 1, "ana"),
         ask("zed", "close"),
         ask("none", "close"),
