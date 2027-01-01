@@ -1099,3 +1099,13 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 
 - PM14 rotated out at phase 3's close, after WP30, WP31 and WP32 were accepted. Its handover is at the top of `work-packages/board.md`. Nothing in flight; no unit, gate or ci branch left; the main checkout only.
 - PM15 is proposed to the chief engineer as a session card. Its brief: the local-paths records unit (WP31 O-5) first, then the packet for his review of the whole design and WP28's closing. Re-entry: read this log, the board's handover, and the three packages' reviews.
+
+### Step-back, Fri 01 Jan 2027, 01:13 (ACE)
+
+- **Last two hours:** 17 merge commits on dev's first-parent line, through gates pm15-1 and pm15-2: WP31-U6k, WP31's acceptance review, WP31-O5 (local paths out of the records, with a check), WP28-U17 and U17b (the packet), WP28's acceptance review, WP28-U18a to U18c (the studies re-read, S7 re-cut to C-K7), and WP33-U1 and U2. **WP31 accepted.** CI green on dev.
+- **In flight:** WP33-U3 (the bindings, 790 hand lines, reviewed in two halves) in gate pm15-3; U4 to U6 to follow. WP28 waits only on his review of the packet (G-3, G-5).
+- **Remaining:** up, then down. Scope was added by his allowance of the round trip (WP33, six units), and three of them are done or in the gate. WP28's own work is done but for his review.
+- **Strategy:** holds. R-18: WP33 is a proof, not base code; no contract, `spec/`, lock or `check.sh` change. The lean stack holds: the bindings' dependency runs with `uv run --with`. Two findings for his packet: recent CometBFT releases ship no binaries; the support and cryptography posture is pin and keep an exit.
+- **Load:** 55 at the time of the check, mostly from processes outside byoo (another project's test runs and system indexing), not mine; a warning only.
+- **Clean-up:** no processes of mine; no merged local branches; live worktrees gate-pm15-3 and WP33-U3. PM13 still reports live work and was left for him to archive.
+- **PM:** PM15 stays; started at 23:4x, no rotation point yet.
