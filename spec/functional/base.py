@@ -1150,8 +1150,20 @@ class CodeFailure:
     raised: BaseException | None = field(default=None, compare=False, repr=False)
 
 
-CANNOT_SAY = (TimeoutError, ConnectionError)
-"""What a measure or what answers raises where it times out or cannot be reached: it cannot say (C-B2.5, C-B2.6)."""
+import http.client  # noqa: F401  its import loads the name resolver, whose error is read by its name below
+
+(_UNRESOLVED,) = (c for c in OSError.__subclasses__() if c.__name__ == "gaierror")
+CANNOT_SAY = (TimeoutError, ConnectionError, _UNRESOLVED)
+"""What a measure or what answers raises where it times out or cannot be reached, a name that will not resolve
+among them: it cannot say (C-B2.5, C-B2.6, C-K7.5)."""
+
+
+@dataclass(frozen=True)
+class Malformed:
+    """What a measure gives where its output is a number that is not finite or is negative: its metric is a
+    malformed measure output, with this reason, on every call (C-B2.4, C-P3.3)."""
+
+    reason: str
 
 
 def _named(x: BaseException) -> str:
@@ -1163,10 +1175,14 @@ def _named(x: BaseException) -> str:
 
 def measured(f: Callable[[Mapping], object], inputs: Mapping) -> object:
     """A measure's output on a metric's input values: the unknown mark among them, without calling it (C-P2.6), the
-    mark where it times out or cannot be reached (C-B2.5, C-B2.6), or a :class:`CodeFailure` where it raises (C-B5.10)."""
+    mark where it times out or cannot be reached (C-B2.5, C-B2.6), a :class:`CodeFailure` where it raises (C-B5.10),
+    or :class:`Malformed` where it gives a number that is not finite or is negative (C-B2.4)."""
     if (mark := unknown_input(inputs)) is not None:
         return mark
-    return supplied(f, inputs, what="the measure")
+    out = supplied(f, inputs, what="the measure")
+    if isinstance(out, int | float) and not isinstance(out, bool) and not 0 <= out < float("inf"):
+        return Malformed("the measure gave a number that is not finite or is negative")
+    return out
 
 
 def supplied(f: Callable[..., object], *args: object, what: str = "the game's code") -> object:
@@ -1182,9 +1198,12 @@ def supplied(f: Callable[..., object], *args: object, what: str = "the game's co
 
 
 def unmeasured(output: object) -> str | None:
-    """The kind of a metric whose measure gave nothing to read: cannot be determined, code failure, or none."""
+    """The kind of a metric whose measure gave nothing to read: cannot be determined, code failure, malformed measure
+    output, or none."""
     if isinstance(output, UnknownFact):
         return "cannot be determined"
+    if isinstance(output, Malformed):
+        return "malformed measure output"
     return "code failure" if isinstance(output, CodeFailure) else None
 
 

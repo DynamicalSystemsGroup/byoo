@@ -21,7 +21,7 @@ A_Y = "a_y"
 Key = tuple[str, str]
 """A record's key: the case and the variable."""
 FORMS = ("elementwise", "directional", "inform only")
-"""The rule's three forms (spec 2.3)."""
+"""The rule forms built (spec 2.3): three of C-P3.5's four, which C-K4.3 allows; the fourth is not built."""
 KINDS = ("write", "read", "execute")
 """The three kinds of action (FA-1 item 2)."""
 LATENCIES = ("immediate", "later")
@@ -136,7 +136,7 @@ class Rule:
 
     def __post_init__(self) -> None:
         if self.form not in FORMS:
-            raise ValueError(f"C-K4.3: the rule form {self.form!r} is outside the three: {FORMS}")
+            raise ValueError(f"C-K4.3: the rule form {self.form!r} is not built, only {FORMS}")
 
 
 @dataclass(frozen=True)

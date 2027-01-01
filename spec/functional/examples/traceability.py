@@ -211,7 +211,7 @@ EPS = (0.0, 0.5)
 RULES = {"record": "inform only", "attest": "inform only"}
 """rule (C-K4): both estimates are shown, and neither gates."""
 THREE = ("elementwise", "directional", "inform only")
-"""The three rule forms (C-K4.3); there is no fourth."""
+"""The rule forms built: three of the four forms C-P3.5 names and C-K4.3 allows; the fourth is not built."""
 FORMS = ("elementwise", "inform only")
 """The rule forms this game supports."""
 LOG = {"attested": "attestations", "refusal": "case log", "changed outside": "rerun records"}
@@ -254,7 +254,7 @@ class Trace:
     def __post_init__(self) -> None:
         for form in self.rules.values():
             if form not in THREE:
-                raise ValueError(f"C-K4.3: the rule form {form!r} is outside the three: {THREE}")
+                raise ValueError(f"C-K4.3: the rule form {form!r} is not built, only {THREE}")
             if form not in FORMS:
                 raise ValueError(f"the rule form {form!r} is not supported; only {FORMS}")
 

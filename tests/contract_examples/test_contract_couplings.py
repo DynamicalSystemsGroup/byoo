@@ -11,6 +11,7 @@ of its answer; a stub stands for what answers. Every expected result comes from 
 
 from __future__ import annotations
 
+import http.client  # noqa: F401  its import loads the name resolver, whose error is read by its name below
 from collections.abc import Mapping
 from dataclasses import replace
 
@@ -315,9 +316,15 @@ def test_a_failure_refuses_a_must_and_warns_a_should_with_its_type_naming_the_co
     assert (should.status, should.warnings) == ("allowed", ((kind, NAME),))
 
 
-@pytest.mark.parametrize("cause", [TimeoutError("late"), ConnectionError("gone")])
-def test_what_answers_and_times_out_or_cannot_be_reached_gives_cannot_be_determined(cause):
-    stub = Stub(cause)
+# The resolver's error, for a name that will not resolve.
+UNRESOLVED = next(c for c in OSError.__subclasses__() if c.__name__ == "gaierror")
+
+
+@pytest.mark.parametrize(
+    "failure", [TimeoutError("late"), ConnectionError("gone"), UNRESOLVED(8, "no name")]
+)
+def test_what_answers_and_times_out_or_cannot_be_reached_gives_cannot_be_determined(failure):
+    stub = Stub(failure)
     v = check(game(coupling(stub)), "open")
     assert (len(stub.calls), v.kinds, v.names) == (1, (CANNOT,), ("cleared",))
 

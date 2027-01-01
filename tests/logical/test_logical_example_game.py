@@ -200,6 +200,17 @@ def test_a_measure_that_raises_on_a_written_value_is_a_code_failure_in_the_funct
     assert v["metric evaluation.estimate"].reasons == {"defects": "the measure raised TypeError"}
 
 
+@pytest.mark.parametrize("defects", [float("nan"), float("inf"), -5])
+def test_a_measure_output_not_finite_or_negative_is_malformed_in_both_layers(defects):
+    old, new = make()
+    x = drive(old, new, [("ana", "take", "c1")])
+    for floor, base in ((old, BASE_OLD), (new, BASE)):
+        move = ask("ana", "fix", "c1", {"defects": defects})
+        _, v = Evaluator(floor.binding(), **base).resolve(x, move)
+        malformed = (("rule check", ("malformed measure output",), ("defects",)),)
+        assert v["decide.decision"].refusals == malformed
+
+
 @pytest.mark.parametrize("move", [("ana", "take", "c1"), ("cy", "a_y")])
 def test_an_outside_change_between_the_checks_and_actuation_makes_the_move_stale_on_both(move):
     old, new = make()

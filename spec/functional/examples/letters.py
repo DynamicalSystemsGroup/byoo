@@ -182,7 +182,7 @@ estimate is only shown."""
 NU = (1.0, 1.0)
 """The directional rule's weights ν, by default."""
 FORMS = ("elementwise", "directional", "inform only")
-"""The three rule forms (C-K4.3); there is no fourth."""
+"""The rule forms built: three of the four forms C-P3.5 names and C-K4.3 allows; the fourth is not built."""
 LOG = {"decision": "justifications", "stage entered": "case log", "draft written": "case log"}
 """The named kinds, N_B, N_P and N_D, each with its store."""
 
@@ -226,7 +226,7 @@ class Letters:
     def __post_init__(self) -> None:
         for form in self.rules.values():
             if form not in FORMS:
-                raise ValueError(f"C-K4.3: the rule form {form!r} is outside the three: {FORMS}")
+                raise ValueError(f"C-K4.3: the rule form {form!r} is not built, only {FORMS}")
 
     def reads(self, u: ex.Act, cases: Mapping) -> list[tuple[str, str]]:
         """The variables observation reads for a move: those K_φ, β_i and Log name."""
