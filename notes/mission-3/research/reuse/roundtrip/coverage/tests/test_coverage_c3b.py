@@ -79,9 +79,11 @@ def test_a_request_refused_at_entry_is_a_line_with_no_index_and_the_credential_i
     monkeypatch,
 ):
     log = json.dumps({"check": "intake", "kinds": ["malformed draft"], "names": []})
-    refused = {"check_tx": {"code": 2, "log": log}}
-    monkeypatch.setattr(compare, "rpc", lambda port, path: refused)
-    row = (["refused", [[["malformed draft"], []]], None, "-", None], "-", "-")
+    said = {"broadcast": {"check_tx": {"code": 2, "log": log}, "height": "1"}}
+    said["block_results"] = {"txs_results": []}  # the wake's block: no record to read
+    rpc = lambda port, path: said["block_results" if "block_results" in path else "broadcast"]
+    monkeypatch.setattr(compare, "rpc", rpc)
+    row = (["refused", [[["malformed draft"], []]], None, "-", None], carrier.CHECKED, "-")
     assert drive_entry.on_node(0, [[json.dumps({"request": {"action": "x"}}).encode()]]) == [row]
     base = [["refused", [[["malformed draft"], ["bid ana"]]], None, 3, None]]
     lines, status = drive.report(["bid ana 0"], base, [row])  # prints, where None would raise

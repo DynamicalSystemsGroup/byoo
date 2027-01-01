@@ -4,7 +4,6 @@ at entry with no index, its lines tagged as F-4's known spec/ gap (C-B5.29)."""
 import json
 import secrets
 
-import actors
 import c5
 import c6
 import carrier
@@ -75,42 +74,32 @@ def test_c_b5_29_a_failed_identification_is_refused_at_entry_and_takes_no_index(
     ]
     rows = carrier.in_process(carrier.Carrier(game), [t for _, t in plan])
     assert [r[1] for r in rows][6:8] == ["entry"] * 2 and rows[8][2] == 6  # no index taken
-    base = c6.on_base(game, steps)
-    assert carrier.known(base, rows) == {6, 7, 8, 9, 10, 11, 12}  # the refusals, then n alone
+    base, again = c6.on_base(game, steps), carrier.without(lambda s: c6.on_base(game, s), steps)
+    assert carrier.known(base, rows, again) == {6, 7, 8, 9, 10, 11, 12}  # the contract base's
 
 
 def test_the_known_gap_sets_exit_0_for_exactly_its_lines():
     game, steps = drive.load("gating.index")
     plan, base = c6.calls(game, steps), c6.on_base(game, steps)
     rows = carrier.in_process(carrier.Carrier(game), [t for _, t in plan])
-    lines, status = carrier.report([label for label, _ in plan], base, rows)
+    again = carrier.without(lambda s: c6.on_base(game, s), steps)
+    lines, status = carrier.report([label for label, _ in plan], base, rows, again)
     assert status == 0 and lines[-1] == "13 calls, 7 differ (7 the known spec/ gap, F-4)"
     assert all(carrier.KNOWN in line for line in lines[8:15])
     o, h, s = rows[9]
     rows[9] = (["refused", [], None, o[3], None], h, s)  # one altered line: it alone counts (R-1)
-    lines, status = carrier.report([label for label, _ in plan], base, rows)
+    lines, status = carrier.report([label for label, _ in plan], base, rows, again)
     assert status == 1 and lines[-1] == "13 calls, 7 differ (6 the known spec/ gap, F-4)"
     assert carrier.KNOWN not in lines[11]
 
 
-def test_an_entry_refusal_is_known_with_a_state_reading_and_not_with_a_ledger_entry():
-    game, steps, credential = actors.load("dock_gate.calls")  # the base reads the badges: a state
-    plan, base = actors.calls(game, steps, credential), actors.on_base(game, steps, credential)
-    rows = carrier.in_process(carrier.Carrier(game), [t for _, t in plan])
-    assert (
-        base[0][4] == "-/-" and rows[0][0][4] is None and carrier.known(base, rows) == {*range(10)}
-    )
-    game, steps = drive.load("tender.bids")  # the base records a refusal entry: F-6, the node's
-    plan, base = drive_entry.calls(game, steps), drive_entry.on_base(game, steps)
-    rows = carrier.in_process(carrier.Carrier(game), [t for _, t in plan])
-    assert base[5][4] == "refusal e05cc3<3cf808" and carrier.recorded(base[5][4])
-    assert 5 not in carrier.known(base, rows) and not carrier.recorded("revision")
-
-
 @pytest.mark.parametrize("name", ["tender.bids", "route_choice_entry.refused"])
-def test_a_line_checktx_refused_is_no_known_line_and_the_report_counts_it(name):
-    game, steps = drive.load(name)
+def test_a_line_checktx_refused_is_known_by_its_record_and_without_one_counts(name):
+    game, steps = drive.load(name)  # C7c: CheckTx's lines are entry's, judged as entry's
     plan, base = drive_entry.calls(game, steps), drive_entry.on_base(game, steps)
     rows = carrier.in_process(carrier.Carrier(game), [t for _, t in plan])
-    lines, status = carrier.report([label for label, _ in plan], base, rows)
-    assert status == 1 and not any(carrier.KNOWN in line for line in lines[-4:-2])  # CheckTx's
+    again = carrier.without(lambda s: drive_entry.on_base(game, s), steps)
+    checked = [k for k, r in enumerate(rows) if r[1] == carrier.CHECKED]
+    assert checked and set(checked) <= carrier.known(base, rows, again)
+    rows = [(r[0][:4] + [None], *r[1:]) if r[1] == carrier.CHECKED else r for r in rows]
+    assert carrier.report([label for label, _ in plan], base, rows, again)[1] == 1  # no record

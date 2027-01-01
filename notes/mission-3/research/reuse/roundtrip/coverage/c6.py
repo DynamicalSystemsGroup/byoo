@@ -24,6 +24,7 @@ import contextlib
 import dataclasses
 import importlib
 import json
+import secrets
 import sys
 import threading
 from pathlib import Path
@@ -99,6 +100,8 @@ class Carried(Carrier):
 
 
 EntryApp = Carrier
+WAL = carrier.FILES / "m7a-entry.jsonl"
+"""The rig's file of M7a's entry, for its records (WP35-C7c)."""
 """The game behind M7a's entry, folded into the carrier (WP35-C7b): it takes only requests entry
 tagged under the run's key, and resolves each as the actor and claims it carries."""
 
@@ -200,6 +203,11 @@ class GameWorkerApp(worker_app.WorkerApp, Carried):
         return events
 
 
+def entered(gate, tx):
+    """M7a's entry of a request, a fresh nonce tagged with the rest (WP35-C7c)."""
+    return gate.enter(json.loads(tx)["request"] | {"nonce": secrets.token_hex(8)})
+
+
 def on_node(port, plan, gate=None):
     """Each call's outcome through the node and where it ended: its block and index, or entry."""
     rows = []
@@ -207,27 +215,29 @@ def on_node(port, plan, gate=None):
         for tx in txs[:-1]:
             compare.rpc(port, f"broadcast_tx_commit?tx=0x{tx.hex()}")
         if (refused := carrier.refusal(txs[-1])) is not None:  # the carrier's entry (C-B5.29)
-            rows.append((carrier.at_entry(refused), f"at entry: {'/'.join(refused[0])}"))
+            reading = carrier.linked(port, txs[-1])  # its record, in the chain of no case (C7c)
+            rows.append((carrier.at_entry(refused, reading), f"at entry: {'/'.join(refused[0])}"))
             continue
-        tx, refusal = (
-            (txs[-1], None) if gate is None else gate.enter(json.loads(txs[-1])["request"])
-        )
-        where = "entry"
+        tx, refusal = (txs[-1], None) if gate is None else entered(gate, txs[-1])
         if refusal is None:
             r = compare.rpc(port, f"broadcast_tx_commit?tx=0x{tx.hex()}")
-            code, refusal, where = r["check_tx"]["code"], r["check_tx"]["log"], "CheckTx"
+            code, refusal = r["check_tx"]["code"], r["check_tx"]["log"]
             if not code:
                 data = json.loads(base64.b64decode(r["tx_result"]["data"]))
                 rows.append((data["outcome"], f"block {r['height']} seq {data['seq']}"))
                 continue
-            where = f"CheckTx code {code}"
-        kinds = [[[refusal], []]] if where == "entry" else []  # M7a's entry names the kind alone
-        rows.append((["refused", kinds, None, "-", None], f"at {where}: {refusal}"))
+            row = carrier.checked(refusal, carrier.woken(port))  # its record, by the wake
+            rows.append((row, f"at CheckTx code {code}: {refusal}"))
+            continue
+        record = carrier.recorded(carrier.KEY, WAL, "identify", [refusal], [])  # M7a names the kind
+        reading = carrier.linked(port, carrier.carried(record))
+        rows.append((["refused", [[[refusal], []]], None, "-", reading], f"at entry: {refusal}"))
     return rows
 
 
-def report(labels, base, node):
-    """``drive.report``'s lines, with where each call ended on the node; the exit status."""
+def report(labels, base, node, again=None):
+    """``drive.report``'s lines, with where each call ended on the node; the exit status. Known lines
+    are judged against the contract base ``again`` (``carrier.known``)."""
     head = f"{'decision':<9} {'refused by':<12} {'move':<8} {'n':>2} {'gauges':>6}"
     lines = [f"{'call':<36}| base (spec/){' ' * 29}| node (CometBFT {fetch.PIN['tag']})"]
     lines.append(f"{'':<36}| {head} | {head} |")
@@ -237,8 +247,9 @@ def report(labels, base, node):
         kinds = f" [base: {kinds}]" if kinds else ""
         lines.append(f"{label:<36}| {drive.cells(b)} | {drive.cells(o)} | {mark:<7} {at}{kinds}")
     lines = [*lines, "", f"{len(base)} calls, {len(where)} differ"]
-    ended = [(o, carrier.ENTRY if at.startswith("at entry") else at) for o, at in node]
-    return carrier.tagged(lines, base, ended, 1 if where else 0)
+    ends = {"at entry": carrier.ENTRY, "at CheckTx": carrier.CHECKED}
+    ended = [(o, next((e for a, e in ends.items() if at.startswith(a)), at)) for o, at in node]
+    return carrier.tagged(lines, base, ended, 1 if where else 0, again)
 
 
 @contextlib.contextmanager
@@ -301,6 +312,7 @@ def main(argv):
     path, name = argv
     game, steps = drive.load(name)
     plan, base = (calls if path != "entry" else named)(game, steps), on_base(game, steps)
+    again = carrier.without(lambda s: on_base(game, s), steps)  # the contract base (WP35-C7c)
     labels, txs = [label for label, _ in plan], [t for _, t in plan]
     print(f"sequence {name}, game {game.name}, path {path}")
     if path == "worker":
@@ -311,7 +323,7 @@ def main(argv):
         return 1 if where or not same else 0
     if path == "replay":
         node, more, same = replayed(lambda: Carried(game), lambda app, home: on_node(home.rpc, txs))
-        lines, status = report(labels, base, node)
+        lines, status = report(labels, base, node, again)
         print("\n".join(lines + more))
         return status or (0 if same else 1)
     app, gate = (
@@ -322,7 +334,7 @@ def main(argv):
     with compare.serving(app) as home:
         node = on_node(home.rpc, txs, gate)
         kept = {c: ca.holding(home.path, c) for c in dict.fromkeys(credentials(steps)) if c}
-    lines, status = report(labels, base, node)
+    lines, status = report(labels, base, node, again)
     print("\n".join(lines))
     for c, files in kept.items():
         print(f"{c} in the node's files: {', '.join(files) or 'none'}")

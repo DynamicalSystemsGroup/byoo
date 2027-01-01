@@ -56,8 +56,9 @@ def test_on_wp33s_path_each_request_carries_its_actor_and_the_node_gives_the_bas
     assert plan[1][0] == "ana: bid ana 5 b1" and plan[3][0].startswith("ana2: ")
     app, txs = c6.Carried(game), [t for _, t in plan]
     rows = carrier.in_process(app, txs)  # 7 and 8 refused at entry: F-4's known lines after them
-    assert set(compare.differs(base, [o for o, *_ in rows])) == carrier.known(base, rows)
-    assert len(app.log) == 11
+    again = carrier.without(lambda s: c6.on_base(game, s), drive.load("gating.index")[1])
+    assert set(compare.differs(base, [o for o, *_ in rows])) == carrier.known(base, rows, again)
+    assert len(app.log) == 13  # 11 requests and 2 records (WP35-C7c)
     again = c6.Carried(game)  # the same blocks to a fresh application: the same log and hash
     carrier.in_process(again, txs)
     assert (again.log, again.run.ledger, again.app_hash()) == (
@@ -77,7 +78,7 @@ def test_entry_refuses_identification_before_the_node_and_the_node_refuses_the_f
     game, steps = drive.load("gating.entry")
     plan = c6.named(game, steps)
     gate, app = c6.entry_gate("gating"), c6.EntryApp(game)
-    entered = [gate.enter(json.loads(t[-1])["request"]) for _, t in plan]
+    entered = [c6.entered(gate, t[-1]) for _, t in plan]
     assert [r for _, r in entered][1:3] == ["credential not verified", "authority unreachable"]
     checks = [app.check_tx(abci.RequestCheckTx(tx=t)) for t, r in entered if r is None]
     assert [(c.code, json.loads(c.log)["kinds"]) for c in checks[1:3]] == [
@@ -93,7 +94,7 @@ def test_entry_refuses_identification_before_the_node_and_the_node_refuses_the_f
 def test_the_entry_application_resolves_as_the_actor_its_request_carries():
     game, steps, _, base = loaded("gating.index")
     plan, gate, app = c6.named(game, steps), c6.entry_gate("gating"), c6.EntryApp(game)
-    tagged = [(label, [gate.enter(json.loads(t[-1])["request"])[0]]) for label, t in plan[:6]]
+    tagged = [(label, [c6.entered(gate, t[-1])[0]]) for label, t in plan[:6]]
     assert finalized(app, tagged) == base[:6]
 
 

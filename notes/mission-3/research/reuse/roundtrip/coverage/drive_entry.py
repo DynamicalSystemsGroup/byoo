@@ -8,8 +8,9 @@
   ``CheckTx`` refuses. Here such a request is a line: refused, with the kinds and names from
   ``CheckTx``'s log, no move, n "-" and no block, where ``spec/`` resolves it at an index (F-4). After
   each, the base's n runs one ahead of the node's, so a later line differs in n alone. A failed
-  identification is such a line too, made at entry; it and the lines after it are tagged as F-4's
-  known gap (``carrier.report``).
+  identification is such a line too, made at entry. Each such line shows its record's entry in the
+  chain of no case, and it and the lines after it are judged against the contract base, ``spec/``
+  with those calls left out (``carrier.known``; WP35-C7c).
 
 Run as ``drive.py`` is: ``python drive_entry.py <game>.<sequence>``.
 """
@@ -23,7 +24,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent)]
 
 import compare  # WP33's node, RPC and harness
 import drive
-from carrier import Carrier, Entry, on_node, report
+from carrier import Carrier, Entry, on_node, report, without
 from functional import base as ex
 from game_app import inputs, outcome
 
@@ -70,7 +71,8 @@ def main(argv):
     plan, base = calls(game, steps), on_base(game, steps)
     with compare.serving(Carrier(game)) as home:
         node = on_node(home.rpc, [txs for _, txs in plan])
-    lines, status = report([label for label, _ in plan], base, node)
+    again = without(lambda s: on_base(game, s), steps)  # the contract base (WP35-C7c)
+    lines, status = report([label for label, _ in plan], base, node, again)
     print(f"sequence {argv[0]}, game {game.name}")
     print("\n".join(lines))
     return status

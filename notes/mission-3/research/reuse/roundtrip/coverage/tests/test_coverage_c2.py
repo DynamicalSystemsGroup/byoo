@@ -26,8 +26,9 @@ def test_calls_are_wp33s_transactions_and_the_application_gives_the_base_column(
         request = json.loads(txs[-1])["request"]
         assert request["case"] == args.get("case", game.case) and "credential" not in request
     labels, base = [label for label, _ in plan], actors.on_base(game, steps, credential)
-    lines, _ = carrier.report(labels, base, on_app(game, plan))
-    assert untagged(lines) == []  # dock_gate.calls 0: a state reading, so known (the PM's default)
+    again = carrier.without(lambda s: actors.on_base(game, s, credential), steps)
+    lines, _ = carrier.report(labels, base, on_app(game, plan), again)
+    assert untagged(lines) == []  # dock_gate.calls 0: its record in the chain of no case (C7c)
 
 
 def untagged(lines):
@@ -37,17 +38,19 @@ def untagged(lines):
     ]
 
 
-def test_r1_the_desks_credential_reaches_identification_on_the_node_and_alters_that_line_alone():
+def test_r1_the_desks_credential_reaches_identification_on_the_node_and_counts_from_that_line():
     game, steps, credential = actors.load("review_desk.desk")
     plan, base = actors.calls(game, steps, credential), actors.on_base(game, steps, credential)
-    assert carrier.report([label for label, _ in plan], base, on_app(game, plan))[1] == 0
+    again = carrier.without(lambda s: actors.on_base(game, s, credential), steps)
+    assert carrier.report([label for label, _ in plan], base, on_app(game, plan), again)[1] == 0
     label, txs = plan[5]  # the editor's decide on m1, refused as cannot be determined
     request = json.loads(txs[-1])
     request["request"]["credential"] = "tok-nobody"  # through entry again, as another caller
     plan[5] = (label, [*txs[:-1], carrier.Entry(game).enter(json.dumps(request).encode())])
     node = on_app(game, plan)  # refused at entry now: the lines after it differ in n alone
-    lines, status = carrier.report([label for label, _ in plan], base, node)
-    assert untagged(lines) == [5] and status == 1
+    lines, status = carrier.report([label for label, _ in plan], base, node, again)
+    # another kind stays in the contract base, so n counts (C7c, F1); 20 is known by its record
+    assert untagged(lines) == list(range(5, 20)) and status == 1
     assert node[5][0][1] == [[["credential not verified"], ["x"]]]
 
 
