@@ -20,9 +20,9 @@ This explains how the parts relate; it is not a requirement.
 
 ## 2. Intent: the engine is a slot
 
-**Proposed, added** after "The base supplies the machinery that resolves moves": "What orders moves is a slot. The base alone is the default. A game that declares sequencing rules takes an adopted engine, used for ordering events among permissioned players, with no payments and no gas. The custodian runs it, pinned; it is not a dependency of the core."
+**Proposed, added** after "The base supplies the machinery that resolves moves": "What orders moves is a slot, defined by what any engine in it must do: put moves in one agreed order, settle each write in its call or by a later receipt, and give the same order and results on every replay. Anything that does so can fill it, from a simple append-only store to a chain. The base alone is the default; the engine adopted and tested for games that declare sequencing rules orders events among permissioned players, with no payments and no gas. The custodian runs it, pinned; it is not a dependency of the core."
 
-**Source:** 12:13 (the engine is a slot, his ruling); Thu 31 Dec, 19:33 (adopt rather than invent); `WP28-decisions.md`, 00:16 (no payments, gas kept out of the way); `WP33-decisions.md`, 00:41 (used for its event management, not its cryptography).
+**Source:** 12:13 (the engine is a slot, his ruling); 16:07 (the slot defined by what a filling must do, his words); Thu 31 Dec, 19:33 (adopt rather than invent); `WP28-decisions.md`, 00:16 (no payments, gas kept out of the way); `WP33-decisions.md`, 00:41 (used for its event management, not its cryptography).
 
 ## 3. Phase 3: the closure
 
