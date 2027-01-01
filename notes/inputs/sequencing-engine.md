@@ -43,3 +43,4 @@ At about 08:32, shown the ten changes made under the mandate, on item 2 (three g
 - **Fri 01 Jan 2027, 01:54, on the KOI vetting:** "the sensors in koi may have write powers which would also make them actuaors according to our model".
 - **Fri 01 Jan 2027, 01:56, on the KOI vetting:** "basically koi is a cadidate technology for hookups."
 - **Fri 01 Jan 2027, 02:08, before the night:** "i need to go to bed so i will pre approve you start to researchand design mitigations for the named gaps."
+- **Fri 01 Jan 2027, 02:09, on the round trip's tests:** "you can rerun tests such as the fisheries test at will and extent to exercise the full capabilities".
