@@ -1,0 +1,233 @@
+"""Every example game, swept: a draft that holds a value no draft should is refused or resolved, never raised.
+
+The games are read from the declarations, so a new one is swept too: every function of ``logical.examples`` that
+gives a game with no argument, bound to the emulated world, and every functional example's rig beside the board of
+its reduced declarations. Each game's base draft is its first write action, at a case held at a stage it is afforded
+at, with a value for each parameter. Each value of :data:`POISONS` goes into each field of that draft: the action,
+the case, the identity, the parameters whole, one more parameter key, each parameter's value (also under an action
+the game does not declare, so that the order of intake's checks shows), and inside that value. Each draft is sent by
+an actor the game verifies and by one it does not, so one move can be admitted and one is refused after intake.
+Where the declarations give a metric, each draft is also the candidate of the expected-metric execute, added to the
+game.
+
+The sweep asserts only the contract's promise. Nothing raises out of resolve. A field of the draft's form, and a value
+Log cannot hash in a game that logs its moves, is a malformed draft (C-B5.6, C-B5.29, C-B3.4); every refusal is of a
+kind the contracts name. The two layers agree on every port where both exist.
+"""
+
+from __future__ import annotations
+
+import importlib
+import inspect
+import pkgutil
+from collections.abc import Mapping
+from dataclasses import replace
+
+import functional.examples as fexamples
+import logical.examples as lexamples
+import pytest
+from functional import base as ex
+from functional.base import BASE as BASE_OLD
+from functional.base import Act, HeldState, Permissible, Pos, Refusal, Shock, Who
+from functional.evaluate import Evaluator
+from logical import components, oracles
+from logical.components import BASE
+from logical.declarations import GameDeclaration
+from support.harness import emulated_bind
+from support.world import Actuator, EmulatedWorld, Sensor
+
+
+class Keys(Mapping):
+    """Parameters with one more key, of any type."""
+
+    def __init__(self, params: Mapping, key: object) -> None:
+        self.params, self.key = params, key
+
+    def __getitem__(self, k: object) -> object:
+        return self.params.get(k, 1) if isinstance(k, str) else 1
+
+    def __iter__(self):
+        return iter([*self.params, self.key])
+
+    def __len__(self) -> int:
+        return len(self.params) + 1
+
+
+def nested(n: int) -> list:
+    """A value nested ``n`` deep."""
+    v: list | int = 0
+    for _ in range(n):
+        v = [v]
+    return v
+
+
+CYCLE: list = []
+CYCLE.append(CYCLE)
+POISONS = {
+    "no canonical form": object(),
+    "a list key": Keys({}, ["k"]),
+    "nan": float("nan"),
+    "inf": float("inf"),
+    "-inf": float("-inf"),
+    "65 deep": nested(65),
+    "3000 deep": nested(3000),
+    "cyclic": CYCLE,
+}
+FORM = ("action", "case", "identity", "params", "key")
+"""The fields of the draft's form; a value or a value inside one is of its content."""
+FORM_PORTS = {"measure inputs.questions"}
+"""The port whose form differs between the layers: the base's measure inputs, against a functional example's own."""
+
+
+def declarations():
+    """Every game a function of ``logical.examples`` gives with no argument, by module and function."""
+    for m in pkgutil.iter_modules(lexamples.__path__):
+        mod = importlib.import_module(f"logical.examples.{m.name}")
+        for name, f in inspect.getmembers(mod, inspect.isfunction):
+            sig = inspect.signature(f)
+            gives = sig.return_annotation in ("GameDeclaration", GameDeclaration)
+            bare = all(p.default is not p.empty for p in sig.parameters.values())
+            if f.__module__ == mod.__name__ and gives and bare:
+                yield f"{m.name}.{name}", f
+
+
+GAMES = dict(declarations())
+
+
+def rigs():
+    """Each functional example's rig, with the module of its reduced declarations, by module name."""
+    for m in pkgutil.iter_modules(fexamples.__path__):
+        mod = importlib.import_module(f"functional.examples.{m.name}")
+        found = [c for _, c in inspect.getmembers(mod, inspect.isclass) if hasattr(c, "identify")]
+        if found and hasattr(
+            reduced := importlib.import_module(f"logical.examples.{m.name}"), "board"
+        ):
+            yield m.name, (mod, found[0], reduced)
+
+
+RIGS = dict(rigs())
+
+
+def first_move(d: GameDeclaration) -> tuple[Act, Pos | None]:
+    """The first write action with a value for each parameter, and where case c1 is for it (none: no case yet).
+
+    A key of Aff_P is a stage or a stage and its status."""
+    a = next(a for a in d.actions if a.kind == "write")
+    key = None if None in a.at else min(a.at, key=str)
+    stage, status = key if isinstance(key, tuple) else (key, "open")
+    at = stage and Pos(stage, status=status)
+    return Act(a.name, "c1", dict.fromkeys(sorted(a.params), 1)), at
+
+
+def drafts(base: Act):
+    """``(field, draft)``: each field of ``base`` holding each poison."""
+    for v in POISONS.values():
+        yield from [("action", replace(base, action=v)), ("case", replace(base, case=v))]
+        yield from [("identity", replace(base, identity=v)), ("params", replace(base, params=v))]
+        yield "key", replace(base, params=Keys(base.params, v))
+        for k in base.params or ("extra",):
+            yield "value", replace(base, params={**base.params, k: v})
+            yield "value", replace(base, action="undeclared", params={**base.params, k: v})
+            yield "nested", replace(base, params={**base.params, k: {"inside": [v]}})
+
+
+def ask(credential: str, draft: Act) -> dict:
+    return {
+        "request": {"credential": credential, "draft": draft},
+        "disturbance input": {"disturbance": Shock()},
+        "receipt input": {"receipts": ()},
+    }
+
+
+def check(d: GameDeclaration, field: str, move: Act, v: Mapping, candidate: bool) -> None:
+    """The contract's promise for one resolution that did not raise."""
+    decision = v["decide.decision"]
+    assert all(set(kinds) <= ex.KINDS for _, kinds, _ in getattr(decision, "refusals", ()))
+    if (d.ledger is not None and not ex.loggable(move.params)) or (field in FORM and not candidate):
+        assert isinstance(decision, Refusal), (field, move)
+        assert decision.refusals[0][:2] == ("intake", ("malformed draft",)), (field, move)
+    elif candidate and field in FORM and isinstance(decision, Permissible):
+        (answer,) = v["metric evaluation.processed"].answers
+        assert getattr(answer.ruling, "kinds", None) == ("malformed draft",), (field, move)
+
+
+def allowed(d: GameDeclaration, who: Who, action: str, at: Pos | None) -> bool:
+    """Whether the roles the actor's claims give (the one role none under an empty roles slot) are granted it there."""
+    if d.roles is None:
+        return True
+    mu = d.roles.mu
+    roles = {"none"} if mu is None else {r for c in who.claims for r in mu.get(c, ())}
+    return d.roles.allows(roles, action, at and at.stage)
+
+
+def with_consider(d: GameDeclaration) -> GameDeclaration:
+    """The game with the expected-metric execute, afforded everywhere and granted to every role, if it has a metric."""
+    if d.metric is None:
+        return d
+    at = {s for a in d.actions for s in a.at} | {None}
+    roles = d.roles and replace(d.roles, grants=d.roles.grants | {("*", "consider", "*")})
+    return replace(d, actions=(*d.actions, oracles.consider(at=at)), roles=roles)
+
+
+def emulated(d: GameDeclaration) -> tuple[Evaluator, dict]:
+    """The game on the emulated world, with one verified actor holding every claim and a pipeline if it logs."""
+    world, claims = EmulatedWorld({}), tuple((d.roles and d.roles.mu) or ())
+
+    def identify(i: Mapping) -> dict:
+        if stop := ex.ended(i["after"]):
+            return {"actor": None, "verdict": stop}
+        if i["credential"] == "tok-all":
+            return {"actor": Who("all", claims), "verdict": ex.ALLOWED}
+        return {"actor": None, "verdict": ex.refused([("credential not verified", "credential")])}
+
+    def pipeline(i: Mapping) -> dict:
+        return {"entries": tuple(ex.entry(e, payload) for e, payload, _ in i["payloads"])}
+
+    def supply(w, case, action, params):
+        return dict.fromkeys(d.action(action).wr or (), ex.instant(1))
+
+    custodian = components.Custodian(identify, pipeline if d.ledger is not None else None)
+    measures = tuple(lambda cases: 0.0 for _ in d.metric.metrics) if d.metric else ()
+    calls = components.oracle_calls(measures) if d.metric else None
+    sensors = [Sensor("world", world, procedure="emulated read")]
+    bound = emulated_bind(
+        d, sensors, Actuator(d, world, supply=supply), custodian, oracle_calls=calls
+    )
+    return Evaluator(bound, **BASE), world.snapshot()
+
+
+@pytest.mark.parametrize("game", GAMES)
+def test_every_field_of_a_draft_is_refused_or_resolved_never_raised_in_every_game(game):
+    d = with_consider(GAMES[game]())
+    base, at = first_move(GAMES[game]())
+    ev, world = emulated(d)
+    x0 = {"world": world, "held": HeldState({"c1": at})}
+    for field, draft in drafts(base):
+        moves = [(draft, False)] + (
+            [(Act("consider", None, {"candidates": draft}), True)] * bool(d.metric)
+        )
+        for move, candidate in moves:
+            for credential in ("tok-all", "tok-stranger"):
+                _, v = ev.resolve(x0, ask(credential, move))
+                check(d, field, move, v, candidate)
+
+
+@pytest.mark.parametrize("example", RIGS)
+def test_every_field_of_a_draft_gives_the_same_value_on_every_port_of_both_layers(example):
+    mod, rig, reduced = RIGS[example]
+    make = next(f for name, f in GAMES.items() if name.split(".")[0] == example)
+    d, one = make(), len(inspect.signature(reduced.board).parameters) == 1  # its rig holds the game
+    old, new = rig(), rig(d) if one else rig()
+    board = reduced.board(new) if one else reduced.board(new, d)
+    a, b = Evaluator(old.binding(), **BASE_OLD), Evaluator(board, **BASE)
+    base, at = first_move(d)
+    granted = [t for t, who in mod.TOKENS.items() if allowed(d, who, base.action, at)]
+    x0 = {"world": {}, "held": HeldState({"c1": at})}
+    for field, draft in drafts(base):
+        for credential in (granted[0], "tok-stranger"):
+            x, vx = a.resolve(x0, ask(credential, draft))
+            y, vy = b.resolve(x0, ask(credential, draft))
+            assert x == y and set(vx) <= set(vy), (field, draft)
+            assert all(vy[k] == vx[k] for k in set(vx) - FORM_PORTS), (field, draft)
+            assert getattr(new, "stores", None) == getattr(old, "stores", None)
+            check(d, field, draft, vx, False)
