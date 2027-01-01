@@ -52,3 +52,4 @@ Run Fri 01 Jan 2027, 06:03, in the worktree:
 5. F-13's matrix row leads with its closure on the default (g) by M7f, awaiting C8's rerun; still counted as differs.
 
 Checks, 06:08: the R-3 script (reading rows up to R-2 now the totals lead), `rows 90 {'passes': 60, 'cannot run': 15, 'differs': 11, 'stand-in': 4} clause ids 77, found 77, missing []`; `ruff format --check` on both folders and this trace, 74 files already formatted; the vocabulary check, no listed word in either folder (0 allowed hits) and over the default tree with the allow file (43 allowed hits); section 8 by eye; `test_no_local_paths`, `test_research_record`, `test_record_pointers`: 206 passed.
+- Fri 01 Jan 2027 06:09: the delta review's two wording fixes applied by the PM: F-1's cost reads as falling behind the patches, ten now; F-13's pointer reads "text only if he prefers (e)".
