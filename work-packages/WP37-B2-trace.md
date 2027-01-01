@@ -14,9 +14,9 @@ No web source opened; B1's and T2's sources are cited through their pages (defau
 2. **N1 and N4 are not traded.** N1 is met as built (C-P3.3, Q4's seam, the recorded assessments read out by continuous analysis). N4 is met by T2's merged picks; with no new evidence it is not reopened (02:22 (2)).
 3. **N10's split.** This page keeps a hookup or the ledger down as play sees it, and reduced service (through N5); it names what goes to A2: settling a receipt that never came, the record's integrity for a third party, the custodian's own outage and status, keeping the record after a wind-down.
 4. **Criteria.** Change to byoo 0.35 (base changes only; rungs 0 and 1 full marks), the bare game unchanged 0.20, fidelity to L2's practice 0.25, visibility 0.10, and what is built and kept 0.10, which carries amendment 5's size and reuse of a rung-1 component with the custodian's L1 burden.
-5. **The ladder decides between rungs 0 and 1, not the margin.** They differ only on fidelity and build, so every trade is close between them; the coverage pass finds rung 0 meets each traded need only in part, so each stops at rung 1. Said plainly on the page.
+5. **The ladder decides between rungs 0 and 1, not the margin.** They differ only on fidelity and build, so every trade is close between them; the coverage pass finds rung 0 meets each traded need only in part, so each climbs to rung 1. N10's rung 1 also scores 3 on criterion 3, meeting in part, so after the fresh review N10 climbs to rung 2 (the PM's call, option (a)). Said plainly on the page.
 6. **Sanctions against one player** (B1's finding 2) are met at rung 0 outside the game: the organisation's authority withdraws the claim (C-B4.5, C-B5.2), with the breach adjudicated in a case. B-i stays a rung-2 loser under his ruling of 30 Dec 2026, 13:10 (1.4).
-7. **No proposed text.** Every pick is rung 0 or 1, so no clause, slot, term or `spec/` symbol changes; losing options name the clauses they would touch.
+7. **One proposed text.** Every pick but N10's is rung 0 or 1, with no base change. N10's rung 2 adds a binding option to C-B5.18, written as proposed text for him, not adopted; losing options name the clauses they would touch.
 8. **Scenarios are named, not written**, one per need, on the extended fishery, each naming the component it exercises and the stress-review scenario it draws on.
 9. **A first draft** scored the amendment-4 form (as built, widened, new slot) before amendment 5 arrived; it was rewritten on the ladder before any commit, and its numbers are not kept.
 
@@ -70,3 +70,7 @@ N10 totals: R0 4.05, R1 4.10, R2 3.65, R3 2.95
 ## Checks
 
 Run at Fri 01 Jan 2027, 09:48 and after, in the worktree; output in the report.
+
+## Fix round (fresh review, PM15)
+
+Five fixes as PM15 listed them: N10 climbs to rung 2 with C-B5.18's proposed text; the agent fills no slot and C-P6.8 holds (C-P6.3, C-P6.7); N3's held move under the handler; the anchor is the custodian's, another holder A2's; the register sensor is a hookup through C-B1's interface, not a game slot. Totals and sweeps unchanged.
