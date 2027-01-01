@@ -1194,3 +1194,19 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Against MISSION-3.md:** design before code (R-18) holds; every pick is proposed text, and the base defects are phase 4 inputs. The stack stays lean: no new dependency, and the broker is read, not run. The spine (C8, the coverage gate, the fishery, the runs, WP28) is unchanged.
 - **Clean-up:** no processes of mine. The uv and pytest processes running now belong to other sessions in glassbox; I leave them. Merged worktrees are gone; gate pm15-20's branch was removed by the PM.
 - **Rotation:** not now. PM15 is mid-gate and holds the WP38 context. A quiet point comes after the WP38 gate; a rotation needs his click.
+
+### Step-back, Fri 01 Jan 2027, 15:13 (ACE)
+
+- **Measure, last two hours:**
+  - Merges into dev: gates pm15-21, 22 and 23, WP38's review, and the design candidate.
+  - Accepted: WP38, the identity study, at 14:23.
+  - In flight: WP35's C8i and C8j. Ready for the coverage gate: C8c to C8h and S2. The PM is drafting the contract-text package's scope.
+  - CI: no failures in the last fifteen runs.
+- **His read:** he is reading the design candidate. At 15:10 he said its engine questions were in the weeds and that I was asking him to relitigate decisions he'd said he shouldn't make. He was right. I decided every low-level item as a default (15:12), re-cut the candidate into a plain list for his sight, and kept only the mission amendment's text as his. Lesson saved: low-level contract text is mine as a default, not a ruling for him, despite R-15's wording.
+- **Is remaining work going down?** Yes: 20 units at 14:16, about 18 now. WP38 closed; C8g and C8h came from findings. The contract-text package will add a few units before WP28's acceptance.
+- **Against MISSION-3.md:** design before code holds. Base defects and the step-bound meter are phase 4 inputs; harness fixes stay in harness code. The stack stays lean: no dependency added, and the sandbox meter's binary would be his. The spine: coverage gate, then WP36, WP37 and WP28, with the text package before acceptance.
+- **Slips this stretch:**
+  - I sent an O-21 call in the same step as its record, and the index check failed first. The fix: never send in parallel with recording.
+  - The PM pushed a brief holding a generic temporary path, with no personal detail, fixed within a minute.
+- **Clean-up:** no processes of mine. The running uv and python processes are WP35-C8d's writer's. Merged worktrees and branches are gone.
+- **Rotation:** not now. His read is in progress, and PM15 holds the WP35 context. The next quiet point is after the coverage gate; a rotation needs his click.
