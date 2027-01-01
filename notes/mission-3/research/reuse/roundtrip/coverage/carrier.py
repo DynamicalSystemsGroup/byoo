@@ -384,9 +384,8 @@ class Carrier(GameApp):
         out, now = abci.RequestPrepareProposal(), now or request.time.ToNanoseconds()
         out.CopyFrom(request)
         del out.txs[:]
-        out.txs.extend(
-            self._once(t for t in request.txs if not (item(t)[0] in ITEMS or self._past(t, now)))
-        )
+        kept = (t for t in request.txs if item(t)[0] not in ITEMS and not self._forged_tx(t))
+        out.txs.extend(self._once(t for t in kept if not self._past(t, now)))  # tag first (C8c)
         return out
 
     def carrying(self, txs, now):
@@ -425,6 +424,8 @@ class Carrier(GameApp):
     def finalize_block(self, request):
         now = request.time.ToNanoseconds()  # the header's instant, ns (WP35-C7d)
         expired = abci.ExecTxResult(code=UNTAGGED, log=EXPIRED)  # passed over (WP35-C7f)
+        # `_past` is safe here: a committed block passed ProcessProposal's `peeled`, which rejects a
+        # forged item (an `until` not an int) before `_past` (WP35-C8c); a replay re-runs those blocks
         results = [expired if self._past(t, now) else self._finalize(*item(t)) for t in request.txs]
         return self.pruned(now, results)
 
