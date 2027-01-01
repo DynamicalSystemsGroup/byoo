@@ -31,6 +31,7 @@ The unit writes D-2, `notes/mission-3/research/hookup-layer/layers.md` (G2, G4; 
 | GitHub API releases for activepieces, python-slack-sdk, google-api-python-client, PyGithub, github-mcp-server | maturity | per quarter as section 1 gives |
 | https://camel.apache.org/components/next/slack-component.html, `google-drive-component.html`, https://camel.apache.org/releases/, https://camel.apache.org/community/user-stories/ | D | section 1, D |
 | https://www.activepieces.com/docs/build-pieces/piece-reference/triggers/polling-trigger; `/building-pieces/piece-definition`; a web search on its pieces framework | D | five-minute polls with dedupe; `npm run cli pieces create` |
+| https://nifi.apache.org/components/ for `ConsumeSlack`, `PublishSlack` (read twice, for its properties), `ListGoogleDrive`, `PutGoogleDrive` | the fix round: NiFi read as D's third framework (`WP34-decisions.md`, 02:34) | section 1, D; NiFi above Camel on criteria 3 and 4; no settable rate on `PublishSlack`, so criterion 2 stays 3 |
 | GitHub API for apache/nifi (bundles, Drive processors, Slack bundle tree, tags), https://nifi.apache.org/download/; StackStorm/st2, StackStorm-Exchange's Slack and GitHub packs; kestra-io/kestra and plugin-googleworkspace | R-4, beyond D-1's list | section 6 |
 
 ## Calls made, with their reasons
@@ -42,7 +43,8 @@ The unit writes D-2, `notes/mission-3/research/hookup-layer/layers.md` (G2, G4; 
 5. **NiFi** passes D-1's framework rule and is missing from D-1's list. It is not scored here (that would change D-1's candidate set without a recorded decision, R-2); `layers.md` gives the margin D would need, and it is reported to the PM.
 6. **The gap at C-B1.2** (Slack and Drive REST writes have no precondition) is named with three alternatives in `layers.md` section 7 and reported to the PM for D-3, D-4 and his review, as the standing rule of 02:22 asks; it bears on a contract's meaning, so it is his.
 7. **Past trades.** No evidence here bears on the thirteen studies or WP32's engine enough to reopen one; the actuator entry of `hookups.md` already takes the conditional write from RFC 9110 and Kubernetes, and the platform limits found here belong to the gap above.
-8. **Words.** "Rules" for KOI-net's node rules, "MCP" for the other; file paths that hold a section 8 word are names, not prose; "score" only for the trade's numbers.
+8. **The fix round (02:36).** NiFi joins D's set by the recorded call of 02:34; D takes the best framework's cell, cell by cell, and the trade is shown at both sets (D 3.00, then 3.32; C first at both). The first reading gave NiFi 4 on criterion 2 for a rate bound; its property list shows no settable rate, so it stays 3. The lean of criteria 3, 5 and 6 toward C and E is stated with its sensitivity, not corrected. Camel's 2026 core releases counted again: 25.
+9. **Words.** "Rules" for KOI-net's node rules, "MCP" for the other; file paths that hold a section 8 word are names, not prose; "score" only for the trade's numbers.
 
 ## Checks
 
@@ -52,5 +54,5 @@ $ uv run --frozen ruff format --check notes/mission-3/research/hookup-layer
 $ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/research/hookup-layer
 vocabulary: no listed word in notes/mission-3/research/hookup-layer (13 terms, 0 allowed hits)
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
-2 passed in 0.36s
+2 passed in 0.39s
 ```
