@@ -95,7 +95,7 @@ def rig():
             "receipt input": {"receipts": ()},
         }
         state, seen = resolve(state, {"request": request, **nothing_else})
-        d, at = seen["decide.decision"], state["held"].sigma.get(item)
+        d, at = seen["decide.decision"], state["held"].sigma.get(str(item))
         found = d.refusals[0] if isinstance(d, Refusal) else None
         said = f"refused ({found[1][0]}: {', '.join(found[2])})" if found else "admitted"
         return f"{said}; {item} is {at.stage if at else 'unassigned'}"

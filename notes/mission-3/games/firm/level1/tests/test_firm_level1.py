@@ -54,6 +54,7 @@ def test_at_level_1_anyone_may_assign_partners_only_is_level_2s(play):
         ("tok-ann", "assign", "w1", {"assignee": "ben", "rate": 200}, "malformed draft"),
         ("tok-ann", "bill", "w1", {}, "undeclared action"),
         ("tok-ann", "assign", "w9", {"assignee": "ben"}, "case not held"),
+        ("tok-ann", "assign", ["w1"], {"assignee": "ben"}, "malformed draft"),  # a case, not a name
         ("tok-ann", "complete", "w1", {}, "not afforded"),  # never assigned
         ("tok-zed", "assign", "w1", {"assignee": "ben"}, "card not known"),
     ],
