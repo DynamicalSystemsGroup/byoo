@@ -53,3 +53,7 @@ vocabulary: no listed word in notes/mission-3/research/hookup-layer (13 terms, 0
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 2 passed in 0.38s
 ```
+
+## Fix round (02:51, after the fresh review relayed by PM15)
+
+Four fixes, no cell changed, so no robustness rerun: section 5 quotes C-B1.2's last sentence and says byoo's key and Drive's pre-generated ID are identities, and that under (i) the refusal is byoo's search except Drive's 409; PC reports the unrounded means (c 4.00, b 3.70, d 3.625, a 3.50; margin 0.30) and names the rounding's lean and (d)'s weaker-of-the-two step as a judgement; GD-1 (a) W2 stays 4 against GH-2 (a)'s 5, with the reason (GitHub's commit carries byoo's key, Drive's revision names only the signed-in user); SL-2 at R1's weight 0 ties (a), (b) and (d). Checks rerun: `3 files already formatted`; `vocabulary: no listed word in notes/mission-3/research/hookup-layer (13 terms, 0 allowed hits)`; `2 passed in 0.39s`.

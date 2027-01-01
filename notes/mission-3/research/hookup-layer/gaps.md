@@ -70,7 +70,7 @@ Robustness: (a) leads in every sweep (at W5's weight 1.0 it ties (c) and (d)). W
 | | a | b | c | d |
 |---|---|---|---|---|
 | W1 | 5: FAILED_PRECONDITION if the file changed since the `etag` [D-MU] | 3: a window | 4: add-only, as SL-1 (a) | 4: add-only |
-| W2 | 4: no key, idempotent hint false, but a resend after success carries a stale `etag` and fails, so it acts once | 3: no key; sent once | 4: a key search before a resend; a window, and `incompleteSearch` on a large corpus [D-SF] | 5: a retry after success returns 409 and makes no duplicate [D-UP] |
+| W2 | 4: no key, idempotent hint false, but a resend after success carries a stale `etag` and fails, so it acts once; not 5 as GH-2 (a), because nothing byoo writes tells its own earlier write from another's after the refusal (the revision names the signed-in user, who may be a person), where GitHub's commit message carries byoo's key | 3: no key; sent once | 4: a key search before a resend; a window, and `incompleteSearch` on a large corpus [D-SF] | 5: a retry after success returns 409 and makes no duplicate [D-UP] |
 | W3 | 5: the File with its new `etag`, or the Revision's `fileEtag`; FAILED_PRECONDITION apart | 3: the File with `version`; a mismatch only from byoo's check | 4: the File; the key readable in the changes feed | 4: the File; a 409 on resend read as an earlier done, confirmed by `files.get` |
 | W4 | 2: hosted by Google, acting as the signed-in user, bounded by Google's and the administrator's settings (`platforms.md`, D-B1) | 4: the custodian's OAuth client, `drive.file` | 4: as (b) | 4: as (b) |
 | W5 | 3: a tool reference, no release stage or date on the server's page | 5: documented | 4: documented, results may be incomplete | 4: documented, but not for most Google Workspace types |
@@ -89,6 +89,8 @@ Robustness: (d) leads by 0.20 over (c). Sweeps: (a) leads with W1 above 0.42308 
 | W5 | 5: (5, 5) | 4: (5, 3) | 4: (4, 4) | 4: (4, 3) |
 | **Total** | **3.50** | **3.80** | **4.20** | **3.80** |
 
+Unrounded, the means give c 4.00, b 3.70, d 3.625, a 3.50: the leader is the same and the margin 0.30, not 0.40. Half-up rounding favours the higher of two platforms, and (d)'s weaker-of-the-two step for Drive is a judgement, not a mean.
+
 Robustness: (c) leads by 0.40; only W5 above 0.5 moves it, to (a); at weight 1.0 of W1 or W3, (b), (c) and (d) tie, and of W4, (a) and (c). Weights (1,636; 0; 18,364; 0): a 8.2%, c 91.8%. Shifts (696; 3,743; 11,697 1/6; 3,863 5/6): a 3.5%, b 18.7%, c 58.5%, d 19.3%. **Default**: (c), with (d)'s Drive updates where a game must update an existing file. D-2 named no default (what C-B1.2 means is his); the trade's leader is stated, not decided. Read and not weighed: refusing every write where the platform has no precondition, which meets C-B1.2 by giving up Slack's actuation (section 5, option iii).
 
 **The add-only cells, moved.** The add-only options' W1 (SL-1 a, GD-1 c and d) rests on section 5's question, so they were rerun at 3 and at 5. At 3: SL-1 (c) 3.80 leads (a) 3.55; GD-1 (d) 3.95, (a) 3.90; PC (c) 3.95, (b) 3.80. At 5: SL-1 (a) 4.05; GD-1 (d) 4.45; PC (c) 4.45. Only SL-1's leader changes.
@@ -105,7 +107,7 @@ Robustness: (c) leads by 0.40; only W5 above 0.5 moves it, to (a); at weight 1.0
 | R4 | 5: documented | 5: a documented option | 3: an unlisted app gets 1 request a minute [S-CH] | 5 |
 | **Total** | **4.45** | **4.80** | **3.15** | **4.10** |
 
-Robustness: (b) leads in every sweep (at R1's weight 0 it ties (a)). Weights (0; 20,000; 0; 0): b 100.0%. Shifts (5,743 1/3; 12,889 1/3; 0; 1,367 1/3): a 28.7%, b 64.4%, c 0.0%, d 6.8%. **Default confirmed**: D-3's (a) with (b) on, which is (b) here.
+Robustness: (b) leads in every sweep (at R1's weight 0 it ties (a) and (d)). Weights (0; 20,000; 0; 0): b 100.0%. Shifts (5,743 1/3; 12,889 1/3; 0; 1,367 1/3): a 28.7%, b 64.4%, c 0.0%, d 6.8%. **Default confirmed**: D-3's (a) with (b) on, which is (b) here.
 
 **GH-1, GitHub.** (a) *Webhooks, reconciled by ETag reads*: each reading keyed by `X-GitHub-Delivery`, a conditional `GET` finding what a lost delivery missed, a gap it cannot close read as cannot be determined. (b) *Webhooks, failed deliveries listed and redelivered* [G-FD, G-RD]. (c) *Polling with ETags* only. (d) *Webhooks, with the events API as catch-up*.
 
@@ -135,9 +137,11 @@ Robustness: (a) leads in every sweep (at R1's weight 0 all three tie). Weights (
 
 C-B1.2 says a write "carries the tokens its check read" and is refused on a mismatch of any; C-B1's Interface says the write carries "the token the check read for every record in the write's scope". A post to a channel, or a new file, creates a record: there is nothing to overwrite, and the outside value always remains, as C-B1.2's test asks. But if the check read other records (the thread's last message, a folder's contents), the platform will not refuse the post when one of them has moved. The options:
 
-- **(i) Yes.** A new record's scope is the record alone, its token read as absent; a write is refused if byoo's key is already there. Add-only writes meet C-B1.2, with a window only for byoo's own resend (SL-1 a, GD-1 c), or none (GD-1 d).
+- **(i) Yes.** A new record's scope is the record alone, its token read as absent; a write is refused if byoo's key is already there. Add-only writes meet C-B1.2, with a window only for byoo's own resend (SL-1 a, GD-1 c), or none (GD-1 d). That refusal is byoo's own search for SL-1 (a) and GD-1 (c); only Drive's 409 on a pre-generated ID is the platform's.
 - **(ii) No.** The tokens are every record the check read. An add-only write on Slack or Drive then has C or E's window like any other, recorded as the platform's limit (D-1's anchor 3).
 - **(iii) Only where a platform refuses.** A hookup affords only the writes its platform refuses on a token, so Slack gets no actuator and Drive writes only through its MCP server or by pre-generated ID.
+
+C-B1.2's last sentence bears on all three: "An identity passed with a write adds no way round a token." byoo's key in Slack's metadata and Drive's pre-generated ID are identities, so under (i) they may stand as the new record's token only if an absent record's token is a token at all; under (ii) and (iii) they settle a repeat and never a stale check.
 
 Effect, not a choice: SL-1's leader is (c) under (ii) and (a) under (i) (section 3); GD-1's and PC's leaders hold under all three; S9's recommendation holds under all three (section 6). Not decided here.
 
