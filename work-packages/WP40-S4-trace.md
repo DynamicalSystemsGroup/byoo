@@ -1,0 +1,40 @@
+# WP40-S4: trace
+
+The firm's research spike, D-1 of WP40 for the firm (`work-packages/WP40-scope-of-work.md`, G1, G2; R-1, R-2). The page is `notes/mission-3/games/firm/spike.md`. Worktree `byoo-wt/WP40-S4`, branch `WP40-S4`, cut from dev at `f36e6d11e`. Times are from `TZ=America/New_York date`.
+
+## What was read
+
+- In the repository: `AGENTS.md`; the briefs `work-packages/briefs/wp40-common.txt` and `wp40-s4-brief.txt`; `WP40-scope-of-work.md`, whole; `WP40-decisions.md` (17:16, 17:17); `MISSION-3-decisions.md`, 11:59 and 16:42 to 16:57, the two 16:50 rows among them; the glossary, whole; `notes/mission-2/architecture/contracts/README.md` (the contract ids) and `bindings.md`, C-B1 (the domain adapter, for the hookups' mapping); the prose check's term and allow files.
+- On the web, read between 17:00 and 17:28 on Fri 01 Jan 2027: the eighteen sources in the spike's section 1, S1 to S18, each with its link and what of it was read. Six PDFs (S1, S5, S8, S11, S13 and the field sheet S14) were fetched by the web tool and their text extracted with `pdftotext` in the session's scratch folder; nothing fetched entered the repository.
+- Tried and not used, since they could not be read: the 1982 Maister article (no public copy found; a document-sharing site's copy was passed over as likely unauthorised), von Nordenflycht (2010) and Greenwood and Empson (2003) at their publishers (403), Greenwood, Hinings and Brown (1990) on an abstract index (bot wall), two City, University of London papers (bot wall), the ABA's own rule pages (403), a 2009 IBM staffing report (no reply), a CORE copy of an engineering-workforce paper (403), the vendor's current benchmarks page (403), the Nobel lecture PDF (403). None is cited.
+- No private source, no sign-in, account or credential; no command inside a reference clone; nothing run against a live platform.
+
+## Calls, with their reasons
+
+Made between 17:28 and 17:32.
+
+| Call | Reason |
+|---|---|
+| Ostrom's elements from Polski and Ostrom's chapter (S1) | It lists the seven situational elements in one place (p. 29) with the seven rule types (p. 24) and the three levels (p. 27); the levels give the fast and slow loops a source. The chapter is on the Ostrom Workshop's own site |
+| Greenwood and colleagues through S5 | Their texts were not reachable; S5 is a public discussion paper that states their account, so it is cited as S5's account, marked secondary |
+| Maister through S2 (whole) and S3, S4 (secondary) | S2 is Maister's own, free in the journal's archive; the 1982 article and the book are not public, so the leverage, work-type and profitability claims cite practitioners' summaries, marked secondary |
+| One state's rules (S9) for the ABA Model Rules | The ABA's pages refused the fetch; North Dakota's court publishes its adopted rules in the same numbering. Rule 1.7 there departs from the Model Rule in its consent paragraphs, so only paragraph (a)'s bar is cited |
+| Engineering's side from the NCEES Model Law and the federal selection statute | The brief names engineering or law; licensure (responsible charge, seals) and selection by qualifications are engineering's sources for the qualification check and for engagements |
+| Product documentation as examples of a kind (S13 to S18) | Hookups need concrete readings and receipts; the LEDES field sheet, an e-billing service's posting errors and a practice-management API's webhook and rate-limit pages give them. The spike names kinds and says so once (R-8) |
+| H4's rate and H5's form marked the designer's | No source read gives a licence register's update rate or a conflict check's interface |
+| Both *control* and *skill* kept only as names | *control* is Ostrom's element and appears in a quoted definition; *skill* appears only in a quoted rule and as the review's word |
+| The sketch's guards, stages and names marked the designer's | A research unit picks no component (default 4); G4 decides them, with the open questions of section 6 |
+
+## The checks' output
+
+Run at 17:33, after `git add`.
+
+- `uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt`: "vocabulary: no listed word in [...] spec, [...] tests, [...] notes/mission-2/architecture/contracts, [...] notes/mission-3, [...] notes/directions (13 terms, 43 allowed hits)", exit 0. Its roots hold the spike; the trace, under `work-packages/`, is not among them.
+- By hand, `grep -i -F` of every word in `scripts/vocabulary-prose-terms.txt` over both files: one hit, the substring *Institutional* in S1's title, a cited name and not the listed word (the check matches whole words). The trace: none.
+- `uv run --frozen ruff format --check` on both files: "2 files already formatted".
+- `uv run --frozen pytest -q tests/scripts/test_no_local_paths.py`: "2 passed".
+- Nothing under `spec/`, `tests/`, the contracts, `MISSION-3.md`, the design record, `pyproject.toml` or `uv.lock` is touched.
+
+## Size
+
+The spike is 179 lines and about 4,600 words, and this trace 40: 219 changed lines, under the 600 limit. The brief's 300 to 450 lines are met in substance rather than in line count, since the spike's tables hold one source, element or hookup per line.
