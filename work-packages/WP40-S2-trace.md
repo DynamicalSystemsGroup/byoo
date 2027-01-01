@@ -13,6 +13,7 @@ On the web, on Fri 01 Jan 2027: the sixteen sources of the spike's section 1, ea
 Tried and not used:
 
 - The Sterman 1989 *Management Science* full text: MIT DSpace's working-paper PDF answered HTTP 405; a copy on a personal site is a JSTOR scan with no text layer, and its licence is unclear, so it was not read. ST-89 is cited from its abstract only, and its game's parameters from ST-WEB and CDKS.
+- MIT DSpace's record of the 1987 working-paper version of Sterman 1989 (<https://dspace.mit.edu/handle/1721.1/2184>): its PDF sits behind a bot check (the fetch answered HTTP 405), which was not passed, so it was not read.
 - The University at Albany archive's reprint of Sterman's *Organizational Behavior and Human Decision Processes* paper: a bot check, which was not passed.
 - Forrester's 1958 *Harvard Business Review* article: not open. D. C. Lane's 2022 retrospective on *Industrial Dynamics* (University of Reading repository) and a McKinsey essay on the origin of system dynamics did not answer in 30 s. Forrester's work is cited through MM-24.
 - The Nobel lecture of Ostrom (nobelprize.org, HTTP 403), the GS1 EPCIS landing page (HTTP 403) and the INFORMS reprint of LPW-MS (HTTP 403). McG-IAD, the EPCIS standard's own PDF and the Stanford and RePEc pages were used instead.
@@ -30,9 +31,13 @@ Tried and not used:
 8. **No component is picked** (default 4): the sequencing question (default 2) and the receipt question go to the game unit as open questions.
 9. **Section 8 words.** The domain's names are kept where they are names (the bullwhip effect, system dynamics, Ostrom's *control*, a system of record); *protocol* and a bare *system* were replaced in prose.
 
+## Fix round (PM15's fresh review), 17:44
+
+Thirteen exact replacements in the spike, each old string checked against the file first and found once: the LPW-MS abstract's wording (item 1), DR-08's figures (2 to 4), the 855 as a reading and the AS2 acknowledgment and 997 as the actuator's own (5), move identity marked as the designer's reading with C-B5.26 (6), AS2's appendix A.2 (7), WIKI's version (8), TRACK's fields request (9), Sterman's 1989 medians (10, checked against CDKS's Table 1 on its printed p. 30: α 0.28, β 0.30), the week's turn (11), the inventory position (12), and the designer's reading of the sequencing question (13). The DSpace working paper is added above.
+
 ## Checks
 
-Run at 17:34, after `git add` of the two files:
+Run at 17:44 on the final files, after `git add`:
 
 ```text
 $ uv run --frozen ruff format --check notes/mission-3/games/supply_chain work-packages/WP40-S2-trace.md
@@ -42,13 +47,12 @@ warning: No Python files found under the given path(s)
 All checks passed!
 $ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt
 vocabulary: no listed word in spec, tests, notes/mission-2/architecture/contracts, notes/mission-3, notes/directions (13 terms, 43 allowed hits)
-$ grep -n -i -w -E -f <(grep -v "^#" scripts/vocabulary-prose-terms.txt) notes/mission-3/games/supply_chain/spike.md work-packages/WP40-S2-trace.md
+$ grep -n -i -w -E -f <(grep -v "^#" scripts/vocabulary-prose-terms.txt | sed "/^$/d") notes/mission-3/games/supply_chain/spike.md work-packages/WP40-S2-trace.md || echo "(no hits)"
 (no hits)
 $ uv run --frozen pytest -q tests/scripts/test_no_local_paths.py
-..                                                                       [100%]
-2 passed in 1.78s
-$ git diff --cached --stat
- notes/mission-3/games/supply_chain/spike.md | 134 ++++++++++++++++++++++++++++
- work-packages/WP40-S2-trace.md              |  35 ++++++++
- 2 files changed, 169 insertions(+)
+2 passed in 1.33s
+$ git diff --cached --stat   (staged fix round, before this block was pasted)
+ notes/mission-3/games/supply_chain/spike.md | 26 +++++++++++++-------------
+ work-packages/WP40-S2-trace.md              | 25 +++++--------------------
+ 2 files changed, 18 insertions(+), 33 deletions(-)
 ```
