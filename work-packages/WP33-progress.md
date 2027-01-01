@@ -6,3 +6,6 @@ The PM's running record of the round trip's units (append-only). The board holds
 |---|---|
 | Fri 01 Jan 2027, 00:28 | Scope approved by the ACE under the chief engineer's mandate, with its eleven defaults as one item (WP33-decisions, 00:28). |
 | Fri 01 Jan 2027, 00:30 | U1 (the prior-art read) and U2 (the pinned fetch and the node's profile configuration) started in parallel, each in its own worktree (WP33-decisions, 00:29; briefs `wp33-common.txt`, `wp33-u1-brief.txt`, `wp33-u2-brief.txt`). WP33's row added to `INDEX.md`. |
+| Fri 01 Jan 2027, 00:35 | U2 stopped at the tag: no stable release after 3 Feb 2025 publishes binaries; returned to the ACE (WP33-decisions, 00:35). |
+| Fri 01 Jan 2027, 00:36 | The ACE ruled v0.38.17; U2 resumed (WP33-decisions, 00:36). |
+| Fri 01 Jan 2027, 00:49 | U1 (`roundtrip/prior-art.md`, 132 lines; fix round `4b7e01d8e`) and U2 (`roundtrip/node/`, `tests/`, `run.sh`, `README.md`, `findings.md` with F-1; v0.38.17 fetched once, 12 tests pass against the real node) merged at `6a33e72ae` with WP28-U18 through gate pm15-2 (`check.sh --full` 4254 passed; CI green). Traces `WP33-U1-trace.md`, `WP33-U2-trace.md`. U3 may start. |
