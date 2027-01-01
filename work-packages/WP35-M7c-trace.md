@@ -44,3 +44,7 @@ Each node: the cached CometBFT v0.38.17, 127.0.0.1, one validator, started and s
 - `uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/research/mitigations`: no listed word (13 terms, 0 allowed hits). With `--allow scripts/vocabulary-prose-allow.txt` over the default tree: no listed word (13 terms, 43 allowed hits). Section 8 read by eye: one "score" reworded.
 - `uv run --frozen pytest tests/scripts/test_no_local_paths.py tests/scripts/test_research_record.py -q`: 201 passed.
 - `git diff --exit-code 9db033395 -- notes/mission-2 spec tests scripts docs/vocabulary pyproject.toml uv.lock`: empty (R-8).
+
+## Review fixes (PM15's fresh review, Fri 01 Jan 2027, 04:49)
+
+(1) G-E1 (i) marked a possible change of C-B5.2's meaning, with one proposed sentence for his review (R-15); section 6 reads "except as section 7 asks". (2) Section 3: settled entries carry the last resolution's $n$, F-4's renumbering again, pointing to `refusals.md` section 8. (3) `refusals.md` section 8, Proposition 3: "no move update reads the index" narrows the claim (C-P1.9 permits such updates), so it is his; the renumbering comparison narrows nothing. Checks rerun: ruff format (24 files already formatted), vocabulary with `--base` and with `--allow` (no listed word), `test_research_record` and `test_no_local_paths` (201 passed).
