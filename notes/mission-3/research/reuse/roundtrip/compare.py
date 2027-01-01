@@ -136,9 +136,9 @@ def started(app, home, ready=None):
 
 
 @contextlib.contextmanager
-def serving(app):
+def serving(app, timeout_commit=None):
     """A node in a fresh home with ``app`` at its ``proxy_app``, running; yield the home."""
-    with configure.node_home(BINARY) as home, started(app, home):
+    with configure.node_home(BINARY, timeout_commit) as home, started(app, home):
         yield home
 
 
