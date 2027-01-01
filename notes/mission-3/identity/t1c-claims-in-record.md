@@ -11,8 +11,8 @@
 What does the record keep of a verified identity's claims once the mapping has turned them into roles?
 
 - **What the contract says.** C-B3's bundle field *actor* is "the verified identity (issuer and subject) and the roles bound for the call"; C-B4.3 makes the actor the issuer and subject together; item (b) of C-B3 covers the actor and the roles bound, and names no claims. The claims are in C-B4's reply ("issuer and subject together, with claims or groups") because the mapping reads them (C-B4.5, C-B4.7; C-P5's mapping); the bundle records the roles they gave. C-B4.4 is not broken by the ledger as such: an entry handed to the pipeline is not kept by the base (C-B3.17).
-- **What `spec/` does.** `spec/functional/base.py::Who` holds the subject (`<iss>#<sub>`, PD-7 in `spec/physical/trace.py`) and the claims. Identify's actor is that value, `spec/logical/components.py::raise_events` puts it on every event, and `spec/functional/base.py::entry` writes it as the envelope's actor, which the hash covers (`COVERED`, version 1). Checked for this page, three more places carry it: an admitted decision holds the actor in `Permissible.actor`, and `canonical` serialises every field, so the decision in the payload carries the claims as well; `HeldState.spent` keeps that decision while its identity is held (C-B5.36), so the claims sit in working state between calls; and a refusal's event carries every claim, unmapped ones included, though the refusal names none (C-B4.6). The field is `repr=False`, so a check by `repr` does not see it.
-- **The reading.** Today's `spec/` departs from C-B3's actor: the contract allows issuer, subject and roles, and `spec/` adds the claims inside the actor field. The fix is a base defect for phase 4, not a contract change. One phrase is open: C-B4 and C-B3 both say *the verified identity*, once with claims and once without, and C-B3.1's test does not look for claims; text closing it is proposed under Recommendation, with no change of meaning.
+- **What `spec/` does.** `spec/functional/base.py::Who` holds the subject (`<iss>#<sub>`, PD-7 in `spec/physical/trace.py`) and the claims. Identify's actor is that value, `spec/logical/components.py::raise_events` puts it on every event, and `spec/functional/base.py::entry` writes it as the envelope's actor, which the hash covers (`COVERED`, version 1). Checked for this page, three more places carry it: an admitted decision holds the actor in `Permissible.actor`, and `canonical` serialises every field, so the decision in the payload carries the claims as well; `HeldState.spent` keeps that decision while its identity is held, so the claims sit in working state between calls, where C-B5.36 keeps the actor only as a key, never a credential, a role or a session; and a refusal's event carries every claim, unmapped ones included, though the refusal names none (C-B4.6). The field is `repr=False`, so a check by `repr` does not see it.
+- **The reading.** Today's `spec/` departs from C-B3's actor: the contract allows issuer, subject and roles, and `spec/` adds the claims inside the actor field. It departs from C-B5.36 too, whose test allows actors only as keys: the claims are held in `spent` as a value. The fix is a base defect for phase 4, not a contract change. One phrase is open: C-B4 and C-B3 both say *the verified identity*, once with claims and once without; a sentence closing it is proposed under Recommendation with no change of meaning, and a wider one to C-B4.4, a change of meaning, for the payload, line and working state.
 - **Elsewhere.** The engine's identification at entry already submits the actor and roles and no claims (`notes/mission-3/research/mitigations/credentials.md`, section 4), and its replay reads the carried roles. H16 asks whether a queued move keeps its actor and roles until its receipt (`notes/mission-3/design/whole-design-review.md`); it is his, and not decided here.
 
 ## Sources
@@ -60,44 +60,54 @@ Scale 1 (poor) to 5 (good). Totals are weighted means (maximum 5).
 | K1 | 5: exactly C-B3's actor | 3: a declared extension, text for his sight | 1: claims inside the actor, covered by the hash | 3: a new field, text for his sight | 5: as A |
 | K2 | 5: the subject alone | 4: none by default; a declared claim may be personal | 1: every claim, in every entry and in working state | 4: no value; a keyed digest needs its key kept | 5: none in the base; the authority's log is the custodian's |
 | K3 | 5: roles, action and stage suffice (C-P5.4); the engine replays from carried roles | 5: as A | 4: as A, but one player reads as several actor values when claims change | 5: as A | 5: as A |
-| K4 | 2: roles and the mapping's version only | 3: for the declared claims | 5: roles recomputable from the entry | 4: matched against a claim set shown from elsewhere | 3: where the authority logs, by a join |
+| K4 | 3: the custodian may keep the authority's log under A as under L | 3: for the declared claims | 5: roles recomputable from the entry | 4: matched against a claim set shown from elsewhere | 3: where the authority logs, by a join |
 | K5 | 5: actor and roles, M7c's sentence as proposed | 4: the declared claims also | 2: every claim kept, today in the spent identities | 4: the digest also | 5: as A |
 | K6 | 4: nothing to declare; a claim on record only as a move's value | 5: the binding declares | 3: every rig records every claim | 4: the custodian's key | 4: the custodian's choice |
 | K7 | 5: the engine's design; a small `spec/` fix | 3: a declaration, an assembly check, a list revised on a swap | 5: nothing to build | 2: a canonical form and a key, own code | 4: adopted where the authority logs |
+| **Total** | **4.60** | **3.80** | **2.75** | **3.75** | **4.50** |
+
+### Before the review (at `c998b4b9b`), kept: the rows that differ; every other row is as above
+
+| | A | K | T | D | L |
+|---|---|---|---|---|---|
+| K4 | 2: roles and the mapping's version only | 3 | 5 | 4 | 3 |
 | **Total** | **4.45** | **3.80** | **2.75** | **3.75** | **4.50** |
+
+The review found A's K4 and L's scored unalike: L was credited with a log that A does not preclude. With A's K4 at 3, the lead flips from L (4.50, over A's 4.45) to A.
 
 ## Robustness
 
 Method as in T1 (`t1-authorities.md`, Robustness), computed with `tests/scripts/trade_study_checks.py` (`breakpoints`, `draws`) and checked with its `number_problems` and `form_problems`. Seed 4, `random.Random(4)` fresh for each draw set; single-weight sweeps across 0 to 100 with the others scaled in proportion; random weights and cell shifts, 20,000 draws each, a tie sharing the draw.
 
-L leads at 4.50, then A 4.45, K 3.80, D 3.75 and T 2.75.
+A leads at 4.60, then L 4.50, K 3.80, D 3.75 and T 2.75.
 
-| Criterion (base) | Flip point of the leader (L) |
+| Criterion (base) | Flip point of the leader (A) |
 |---|---|
 | K1 (20) | none |
 | K2 (20) | none |
 | K3 (15) | none |
-| K4 (15) | below 10.53, A leads; above 51.43, D leads; above 57.50, T leads |
+| K4 (15) | above 54.05, D leads; above 57.50, T leads |
 | K5 (10) | none |
-| K6 (10) | above 47.06, K leads |
-| K7 (10) | above 14.29, A leads |
+| K6 (10) | above 50.00, K leads |
+| K7 (10) | none; at 0, A and L tie |
 
-- **Random weights** (20,000 draws, seed 4): A 48.5%, K 3.3%, T 2.6%, D 1.6%, L 44.0%.
-- **Cell shifts** (20,000 draws, seed 4): A 37.3%, K 2.7%, T 0.0%, D 2.7%, L 57.2%.
-- **What the lead rests on.** L and A are one design in the base and differ only in the custodian's log: L gains on K4 and gives up K7. L leads A by 0.05, and A takes the lead where K7 is weighted above 14.29 or K4 below 10.53; A leads more of the random weight draws (48.5% to 44.0%), L more of the cell shifts. Between the two the pick is the custodian's and the base is the same. K, D and T lead only at three to five times their base weights (K4, K6), and together in under 8% of either draw set.
+- **Random weights** (20,000 draws, seed 4): A 94.6%, K 2.5%, T 1.7%, D 1.3%, L 0.0%.
+- **Cell shifts** (20,000 draws, seed 4): A 56.1%, K 1.6%, T 0.0%, D 1.5%, L 40.8%.
+- **What the lead rests on.** A and L are one design in the base and differ only in K7, where L's log costs the custodian upkeep; A leads L on K7 alone, and no single weight puts L ahead. K, D and T lead only at three to five times their base weights (K4, K6), and together in under 6% of either draw set.
 
 ## Recommendation
 
-**L: the record carries the actor (issuer and subject) and the roles bound, and the claims are dropped once mapped; where the mapping must be audited, the custodian keeps the claims in the authority's own log.** In the base, L is A: nothing of the claims is written, kept or logged. The authority's log is a line in the custodian's guide, which S gathers.
+**A: the record carries the actor (issuer and subject) and the roles bound, and the claims are dropped once mapped, at entry, with the credential.** Nothing of the claims is written, kept or logged by the base. Where the mapping must be audited, the custodian may keep the claims in the authority's own log: a line in the custodian's guide, which S gathers.
 
 - **Declared.** The authority binding declares the subject (T1's Q3); the game declares the mapping (C-P5); the custodian chooses whether the authority logs. No identity model is imposed (WP38 R-3): a game that wants a claim on record takes it as a move's value, and a game of indistinguishable players has nothing to drop.
 - **T1 and case 4.2.** With this fix, T1's M3 and case 4.2's reading hold as written: an opaque subject keeps a personal address out of events and blocks. Today's `spec/` does not meet them, and Q3's ranking is unchanged, since every subject carried the same claims.
-- **Phase 4 inputs (a `spec/` departure).** `spec/functional/base.py`: `Who` feeds the envelope's actor in `entry`, `Permissible.actor` carries the claims into the decision's payload and into `HeldState.spent`; `spec/logical/components.py`: `raise_events` passes identify's actor to every event, the refusal's included. The record's actor becomes the issuer and subject, with PD-7's open item (`d8-issuer-in-who`, `spec/physical/trace.py`: the issuer a field of its own); the claims stay on identify's output to `role_assignment`. A test by serialisation, not `repr`, shows it.
-- **Proposed text, for his sight (no change of meaning).** C-B3's bundle row *actor* reads today: "The verified identity (issuer and subject) and the roles bound for the call; for the base's own events, the base; where no identity was verified, that it was not. Never the credential." Proposed: add after the last sentence "Never the claims or groups: they are dropped once mapped to roles (C-B4.5), and appear in no event, payload, line or working state." Test form, added to C-B3.1's: a stub authority returns a verified identity with a planted address among its claims, mapped and unmapped, for an admitted move, a refused one and a repeat of a spent identity; no serialised event or payload, line or held state of the run contains the address, and each event's actor is the issuer and subject, its roles the mapped roles.
+- **Phase 4 inputs (a `spec/` departure).** `spec/functional/base.py`: `Who` feeds the envelope's actor in `entry`, `Permissible.actor` carries the claims into the decision's payload and into `HeldState.spent`, and `spec/functional/base.py::repeat_events` puts identify's actor on a repeat's decision event; `spec/logical/components.py`: `raise_events` passes identify's actor to every event, the refusal's included. The record's actor becomes the issuer and subject, with PD-7's open item (`d8-issuer-in-who`, `spec/physical/trace.py`: the issuer a field of its own); the claims stay on identify's output to `role_assignment`. A test by serialisation, not `repr`, shows it.
+- **Proposed text to C-B3's actor, for his sight (no change of meaning).** The row reads today, less its trailing trace: "The verified identity (issuer and subject) and the roles bound for the call; for the base's own events, the base; where no identity was verified, that it was not. Never the credential." Proposed: add "Never the claims or groups: they are dropped once mapped to roles (C-B4.5, C-B5.29)."
+- **Proposed text to C-B4.4, for his sight (a change of meaning).** Add: "The claims or groups are held only while the call's roles are mapped, and appear in no event, payload, line or working state." Test form, added to C-B4.4's: a stub authority returns a verified identity with a planted address among its claims, mapped and unmapped, for an admitted move, a refused one and a repeat of a spent identity; no serialised event or payload, line or held state of the run contains the address, and each event's actor is the issuer and subject, its roles the mapped roles.
 
 ## Losing options and what would reopen them
 
-- **A (actor and roles, no log).** The same design in the base; second by 0.05. It is the pick wherever the authority keeps no log or the custodian wants none, and it leads where K7 is weighted above 14.29 or K4 below 10.53.
+- **L (the authority's log).** The same design in the base; second by 0.10, led before the review. Reopen where a game requires the mapping audited from the record's side, so that the log is part of the design rather than the custodian's choice.
 - **K (declared claims kept).** Reopen if a game must show a claim on record that no move can carry, such as a clearance its regulator wants beside each move; then a declared extension (item (b)) would be proposed for his sight. It leads where K6 is weighted above 47.06.
 - **D (a digest).** Reopen where the claims are kept elsewhere and an entry must be matched to them without a join by time; it adds a key to hold. It leads where K4 is weighted above 51.43.
 - **T (as today).** Reopen only if every claim is to be on record, which C-B3's actor would then need to say; it leads only where K4 is weighted above 57.50.

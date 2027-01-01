@@ -27,3 +27,14 @@ Computed with `breakpoints` and `draws` from `tests/scripts/trade_study_checks.p
 ## Size
 
 The page 103 lines and this trace under 35: under the brief's 180 and the stop at 600.
+
+## The review's fix round (PM15's fixes 1 to 4)
+
+| Fix | What changed |
+|---|---|
+| 1, the pick | A's K4 rescored from 2 to 3: the custodian may keep the authority's log under A as under L, so the two are scored alike. A 4.60, L 4.50; flips K4 above 54.05 (D) and 57.50 (T), K6 above 50.00 (K), K7 none (at 0, A and L tie); draws recomputed at seed 4 with `breakpoints` and `draws`. The old rows are kept as the reading before the review at `c998b4b9b`, with the flip from L to A. The pick is A, the log a line in the custodian's guide; L is a losing option |
+| 2, the proposed text | C-B3's actor row takes only the sentence on claims, no change of meaning, quoted less its trailing trace; the ban on claims in a payload, line or working state is proposed to C-B4.4 as a change of meaning, with the serialisation test on C-B4.4's test |
+| 3, C-B5.36 | The claims held in `spent` as a value depart from C-B5.36 (the actor only as a key) as well as C-B4.4 |
+| 4, `repeat_events` | Added to the phase 4 inputs: a repeat's decision event takes identify's actor directly |
+
+The identity folder's README lists the page. `number_problems` and `form_problems` clean.
