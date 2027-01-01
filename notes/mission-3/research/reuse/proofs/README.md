@@ -2,7 +2,7 @@
 
 WP32's unit U7 (`work-packages/WP32-scope-of-work.md`, R-4 and default 3), as `recommendation.md` section 3 sets it: the fishery (`tests/contract_examples/fishery.py`) is driven through each of the top two, TLA+ with TLC and Hypothesis's stateful testing, on one fixed sequence of calls, and each compares its outcomes with the base's, as `spec/` states them. It shows what each can check of the engine byoo builds and adopts nothing. Neither proof is part of `scripts/check.sh`; neither touches `spec/` or `tests/`; `uv.lock` and `pyproject.toml` are unchanged. The trace is `work-packages/WP32-U7-trace.md`.
 
-**Status.** The Hypothesis proof ran on Thu 31 Dec 2026 at 19:24 (section 2; `TZ=America/New_York date`). The TLA+ proof ran at 19:26, once the chief engineer allowed the download (`WP32-decisions.md`, 19:25), with `tla2tools.jar` kept outside the repository (section 3). Section 4's finding was then fixed in `spec/` by WP31-U6f (`work-packages/WP31-U6f-trace.md`), and the Hypothesis proof reran at 19:56 against the fix; the TLA+ proof was not rerun.
+**Status.** The Hypothesis proof ran on Thu 31 Dec 2026 at 19:24 (section 2; `TZ=America/New_York date`). The TLA+ proof ran at 19:26, once the chief engineer allowed the download (`WP32-decisions.md`, 19:25), with `tla2tools.jar` kept outside the repository (section 3). Section 4's finding was then fixed in `spec/` by WP31-U6f (`work-packages/WP31-U6f-trace.md`), and the Hypothesis proof reran at 19:56 against the fix; the TLA+ proof reran at 20:02, from the same jar under the chief engineer's allowance (section 3).
 
 ## 1. The fixed sequence
 
@@ -110,13 +110,20 @@ The depth of the complete state graph search is 23.
 TLC exit status: the specification 0, the trace 11
 ```
 
-After the fix the base replies stale there, so line 23 of `tla/FisheryTrace.tla` now reads `TClose("applied", "admitted", "stale", 9, 10)`, the line the Hypothesis script writes from the base (its run of 19:56 found the file's 23 lines the same). The specification replies stale at that step, so the trace is expected to match all 23 lines; TLC has not been rerun on it, since running it again is held for the chief engineer's approval.
+After the fix the base replies stale there, so line 23 of `tla/FisheryTrace.tla` now reads `TClose("applied", "admitted", "stale", 9, 10)`, the line the Hypothesis script writes from the base (its run of 19:56 found the file's 23 lines the same). TLC reran on Thu 31 Dec 2026 at 20:02, from the same jar under the chief engineer's allowance (`WP32-decisions.md`, 19:25), with OpenJDK 21.0.12.1. The specification again found no error, with the counts of 19:26 (528786 states generated, 137457 distinct, depth 14, in 11 seconds). The trace check matched all 23 lines with no deadlock: its 24 distinct states are `matched` 0 to 23, the last stuttering at the trace's end:
+
+```text
+Model checking completed. No error has been found.
+25 states generated, 24 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 24.
+TLC exit status: the specification 0, the trace 0
+```
 
 **What it could not check, and why.** One case and one actor, so no order across cases or actors; no count or source-time criterion, late items, per-actor order, identity span, batch's state, *settle first* or *judge in order* (C-P4.8 to C-P4.13, C-B5.35); no restart; not that the order reads no payload, which needs two copies run side by side. An admitted write is fixed as applied, queued or stale in its own step (stale through queued, as `spec/`'s `settled` does), so *stale only from queued* is checked for later steps only. Overcatch through a queued harvest later settled done: the emulated world writes no catch for it, and the specification follows it, so the quota holds on that path by construction. The trace is written as TLA+ lines, not JSON, so that the check needs no module beyond the standard ones.
 
 ## 4. What the proofs found
 
-**A repeat after its first move had settled replied with the state kept at spending.** `spec/` kept each spent identity with its first move's decision and the state that move had when the identity was spent (`HeldState.spent` in `spec/functional/base.py`). A receipt that later settled the move changed the queue and not that record, so a repeat of a move queued and then settled replied queued. C-B5.26 says a repeat returns the first move's state, and C-B5.25 says that state is by then applied or stale. The Hypothesis proof showed it at the fixed sequence's last call and in 43 of the generated runs' repeats; the TLA+ trace check stopped at the same line. No other outcome differed. This unit changed nothing under `spec/` (R-4) and left the difference to the ACE. **Fixed** by WP31-U6f: `settle` now updates the state `spent` holds for a move as a receipt settles it, so a repeat replies with the first move's state now; the Hypothesis script no longer allows the difference, and its run of 19:56 agreed on every call (section 2).
+**A repeat after its first move had settled replied with the state kept at spending.** `spec/` kept each spent identity with its first move's decision and the state that move had when the identity was spent (`HeldState.spent` in `spec/functional/base.py`). A receipt that later settled the move changed the queue and not that record, so a repeat of a move queued and then settled replied queued. C-B5.26 says a repeat returns the first move's state, and C-B5.25 says that state is by then applied or stale. The Hypothesis proof showed it at the fixed sequence's last call and in 43 of the generated runs' repeats; the TLA+ trace check stopped at the same line. No other outcome differed. This unit changed nothing under `spec/` (R-4) and left the difference to the ACE. **Fixed** by WP31-U6f: `settle` now updates the state `spent` holds for a move as a receipt settles it, so a repeat replies with the first move's state now; the Hypothesis script no longer allows the difference, its run of 19:56 agreed on every call (section 2), and TLC's trace check of 20:02 matched all 23 lines (section 3).
 
 ## 5. Words
 

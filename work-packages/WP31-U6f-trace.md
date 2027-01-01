@@ -21,6 +21,8 @@ Green here: 1015 passed, 14 xfailed. The targeted tests were `tests/contract_exa
 
 The Hypothesis proof, rerun at 19:56 with `uv run --with hypothesis==6.179.0 python notes/mission-3/research/reuse/proofs/hypothesis/fishery_machine.py`: exit 0; the fixed sequence agrees on all 10 calls; its 23 trace lines are `FisheryTrace.tla`'s; every invariant held over 300 generated sequences. TLA+ was neither downloaded nor run: that is held for the chief engineer's approval, and the README says the trace is expected to match all 23 lines but has not been rerun.
 
+The reviewer reran TLC at 20:02, from the cached jar under the chief engineer's allowance (`WP32-decisions.md`, 19:25): the specification found no error with the counts of 19:26, and the trace check matched all 23 lines with no deadlock (TLC exit status: the specification 0, the trace 0); the proofs README, section 3, records it.
+
 ## The contract judgement
 
 The glossary's *move* says a repeat is the first move, and its *actuation* says a receipt that comes later settles its move. The first move's state is therefore the node its move machine is in now, not the one it had when its identity was spent. C-B5.26's own test form gives queued under either reading, which is why no test caught it. The decision a repeat returns is unchanged: only the move's state moves.
