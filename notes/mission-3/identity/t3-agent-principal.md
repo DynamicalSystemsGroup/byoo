@@ -127,7 +127,7 @@ A leads C by 0.05 at the base weights (4.10 against 4.05); E is third at 3.75, D
 
 **B stays possible, as built, and is named as the principal's risk.** A principal who gives an agent its own credential answers for every move, and the record names no agent (I1); a custodian may refuse to bind it, by giving agents identities of their own, but the base cannot tell.
 
-**Cases left open.** Whom an agent served, under A and C, reaches the record only as a role bound or in the custodian's records, not as an identity: E's reopen condition. A delegated token revoked before its expiry (T2). An agent's moves under C, actuated: the actuation carries the actor, the principal, and T4 decides whose identity acts. A chain of agents (nested `act`): prior actors are informational only (A-1 4.1), so a binding returns at most the current actor as a claim.
+**Cases left open.** Under A, whom the agent served, and under C, which agent acted, reach the record only as a role bound or in the custodian's records, not as an identity: E's reopen condition. A delegated token revoked before its expiry (T2). An agent's moves under C, actuated: the actuation carries the actor, the principal, and T4 decides whose identity acts. A chain of agents (nested `act`): prior actors are informational only (A-1 4.1), so a binding returns at most the current actor as a claim.
 
 **Proposed text:** none. No pick changes a contract's meaning. One reading for S, not a change: C-B4.7's "nothing is inferred: no ... delegation" holds under C because the delegation is made by the authority and reaches the base as claims by name; the base infers nothing.
 
