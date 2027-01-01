@@ -458,7 +458,7 @@ di:identifier a skos:Concept ; skos:inScheme di:scheme ; skos:prefLabel "identif
     dct:source "ISO/IEC 24760-1:2025, A framework for identity management, Part 1: Core concepts and terminology, 3rd ed. ISO/IEC JTC 1/SC 27. https://www.iso.org/standard/87485.html" ;
     skos:relatedMatch byoo:identity , byoo:permissionless .
 di:level-of-assurance a skos:Concept ; skos:inScheme di:scheme ; skos:prefLabel "level of assurance"@en ;
-    skos:scopeNote "How much confidence an authentication gives: four levels in ISO/IEC 29115; three, or none where no personal information is needed, in NIST SP 800-63-4. A scale on which the identity a byoo game holds can sit anywhere."@en ;
+    skos:scopeNote "How much confidence an authentication gives: four levels in ISO/IEC 29115; three, or none where no personal information is needed, in NIST SP 800-63-4. byoo keeps no identity: the assurance is the identity authority's, about what it vouches for."@en ;
     dct:source "ISO/IEC 29115:2013, Entity authentication assurance framework; NIST SP 800-63-4 (2025), Digital Identity Guidelines" ;
     skos:relatedMatch byoo:identity .
 di:toip-identity a skos:Concept ; skos:inScheme di:scheme ; skos:prefLabel "identity (Trust over IP)"@en ;

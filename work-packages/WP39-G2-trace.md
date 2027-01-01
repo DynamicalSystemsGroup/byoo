@@ -17,6 +17,7 @@ Source: `work-packages/MISSION-3-decisions.md`, row of Fri 01 Jan 2027, 18:14 (o
 |---|---|
 | `docs/vocabulary/crosswalk/crosswalk.ttl`, `byoo:identity` | Its definition opened "What a game holds of who a player is"; now opens with the new *identity* sentence, and keeps the ontology clause |
 | `docs/vocabulary/crosswalk/crosswalk.ttl`, `byoo:integration` | "where the roles slot leaves it empty, identity" becomes "the identity authority participants already trust" |
+| `docs/vocabulary/crosswalk/crosswalk.ttl`, *level of assurance* note (and the generated `crosswalk.md`) | "A scale on which the identity a byoo game holds can sit anywhere." becomes "byoo keeps no identity: the assurance is the identity authority's, about what it vouches for." (PM15's fix, Fri 01 Jan 2027, 18:20 EST) |
 
 Left as they are, as records of their time: `notes/mission-3/research/slots.md:81` (describes the glossary and R-10 as they stood; research is untouched under R-7), `notes/mission-3/design/mission-amendment.md:41` (quotes R-10's old text as "Today"), `notes/mission-2/game-variants.md:13` (Mission 2 record). `notes/mission-3/documentation-scope.md` names a planned how-to "How to add roles and players' identity" (lines 75, 168, 233, 240); it is a page title, not a quote of the four entries, so it is left for the ACE. No test quoted the old wording.
 
