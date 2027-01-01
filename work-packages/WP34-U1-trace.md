@@ -2,7 +2,7 @@
 
 The unit writes D-1, `notes/mission-3/research/hookup-layer/README.md` (G1; R-1 to R-3, R-8, R-11), under `work-packages/briefs/wp34-common.txt` and `work-packages/briefs/wp34-u1-brief.txt`. Worked in the worktree `WP34-U1`, on branch `WP34-U1` from dev at `748353224`, on Fri 01 Jan 2027 from 02:03 to 02:10 (`TZ=America/New_York date`).
 
-**No private or confidential source was opened, and nothing was run.** The confidential KOI-net specification and the private repository that holds it were not opened; the koi-net README's pointer to a specification was not followed, and the organisation's `koi` collection repository was not opened. No private DSG repository was read. No code from a candidate or a clone was run, no reference clone was read or entered, no live workspace was touched, and no credential or token was used: GitHub metadata came from the unauthenticated public API, package figures from PyPI's public JSON.
+**No private or confidential source was opened, and nothing was run.** The confidential KOI-net specification and the private repository that holds it were not opened; the koi-net README's pointer to a specification was not followed, and no DSG repository beyond the public ones listed below was opened. No private DSG repository was read. No code from a candidate or a clone was run, no reference clone was read or entered, no live workspace was touched, and no credential or token was used: GitHub metadata came from the unauthenticated public API, package figures from PyPI's public JSON.
 
 ## What was read in the repository
 
