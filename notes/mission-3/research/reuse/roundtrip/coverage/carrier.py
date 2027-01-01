@@ -393,7 +393,7 @@ class Carrier(GameApp):
         now = request.time.ToNanoseconds()  # the header's instant (WP35-C7d)
         return abci.ResponsePrepareProposal(txs=[*self.carrying(request.txs, now), *proposed])
 
-    def peeled(self, txs, now=0):
+    def peeled(self, txs, now):
         """The transactions after the leading items, or None where an item is out of place."""
         kinds = [item(t)[0] for t in txs]
         k = next((j for j, kind in enumerate(kinds) if kind not in ITEMS), len(kinds))
@@ -412,6 +412,10 @@ class Carrier(GameApp):
         now = request.time.ToNanoseconds()  # the header's instant, ns (WP35-C7d)
         expired = abci.ExecTxResult(code=UNTAGGED, log=EXPIRED)  # passed over (WP35-C7f)
         results = [expired if self._past(t, now) else self._finalize(*item(t)) for t in request.txs]
+        return self.pruned(now, results)
+
+    def pruned(self, now, results):
+        """The block's response, the nonces past ``now``, ns, pruned first (WP35-C7g; C5App's too)."""
         self.seen = {n: until for n, until in self.seen.items() if until >= now}  # pruned
         self.record(results)
         return abci.ResponseFinalizeBlock(tx_results=results, app_hash=self.app_hash())

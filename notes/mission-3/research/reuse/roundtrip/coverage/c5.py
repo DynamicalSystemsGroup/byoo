@@ -133,12 +133,13 @@ class C5App(Carrier):
         return abci.ResponsePrepareProposal(txs=[item, *first, *txs])
 
     def process_proposal(self, request):
-        txs, answers, ok = list(request.txs), {}, True
+        txs, answers, ok, now = list(request.txs), {}, True, request.time.ToNanoseconds()
         if self.clock and txs:
             kind, value = self._decode(txs.pop(0))
             ok = kind == "clock" and value["at"] > self.last
             answers = value.get("answers", {}) if ok else {}
-        if (txs := self.peeled(txs)) is None:  # items first and every one tagged (WP35-C7c)
+            now = round(value["at"] * 1e9) if ok else now  # the clock item's instant, s to ns
+        if (txs := self.peeled(txs, now)) is None:  # items first and every one tagged (WP35-C7c)
             return abci.ResponseProcessProposal(status=abci.ResponseProcessProposal.REJECT)
         asked = [digest(t) in answers for t in txs if self._execute(fa.decode(t)[1])]
         ok = ok and (all(asked) or not self.clock)
@@ -156,12 +157,12 @@ class C5App(Carrier):
         return carrier.item(tx)
 
     def finalize_block(self, request):
-        results = []
+        results, header = [], request.time.ToNanoseconds()  # judged by the clock item (WP35-C7g)
         for tx in request.txs:
-            self.current = digest(tx)
-            results.append(self._finalize(*self._decode(tx)))
-        self.record(results)
-        return abci.ResponseFinalizeBlock(tx_results=results, app_hash=self.app_hash())
+            self.current, now = digest(tx), round(self.last * 1e9) or header  # s to ns
+            past = abci.ExecTxResult(code=carrier.UNTAGGED, log=carrier.EXPIRED)  # passed over
+            results.append(past if self._past(tx, now) else self._finalize(*self._decode(tx)))
+        return self.pruned(round(self.last * 1e9) or header, results)  # and the set pruned
 
     def _finalize(self, kind, value):
         if kind == "clock":
