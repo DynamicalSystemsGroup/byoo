@@ -30,3 +30,8 @@ Every total, margin and share in section 1 is copied from its page and checked a
 ## Size
 
 The page and the README line are about 170 lines, and this trace about 40: under the brief's 350 and the stop at 600. Section 4 adds perhaps 30 when I5 merges.
+
+## Rounds after the first commit
+
+- **The review's fixes 1 to 9** (`6f95c6703`, 46 changed lines): PM15's text applied exactly to section 3.3's today's text and test form, the packet's M1 quote and reach, the H2 sentence, the T3 and Q3 rows of the R-3 table, the guide's broker line, section 3.4's named texts and a "Why it leads" column in table 1.2; the stale lines of `t2-evidence.md` (D and the C-B5.21 sentence both for his sight) and `t3-agent-principal.md` (under A whom the agent served, under C which agent acted) fixed on this branch.
+- **Section 4 and T1c** (13:43): section 4 filled from the stubs' README at `96f25b7a6` (`WP38-I5b`), with the four base departures marked phase 4 base defects; T1c read at `7cf73d54d` (`WP38-I5c`): its pick A and flip from L in tables 1.2 and 1.3, its two texts as section 3.5, a guide line, an R-3 row and the C-B4.4 ask in the packet. Both pages are under delta review; their numbers are copied, not recomputed. T1c's losing options give K6's flip as 47.06 and D's at K4 as 51.43 where its robustness table gives 50.00 and 54.05, a mismatch left to T1c's writer.
