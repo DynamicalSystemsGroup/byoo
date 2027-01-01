@@ -41,3 +41,12 @@ def test_a_block_finalize_raised_on_is_rejected_first(crash):
         app.finalize_block(at("FinalizeBlock", txs, 1))  # as the node would: C8c raised here
     assert status == P.REJECT
     assert crash != "O-20" or app.check_tx(abci.RequestCheckTx(tx=OUTSIDE)).code  # refused too
+
+
+def test_write_values_that_overflow_are_carried_as_none():  # C8e: OverflowError in `_valued`
+    app = c8.Worked(game := c8.actors.load("stock_gauging.readings")[0], game.run().world)
+    asked = {"action": "harvest", "case": "bay", "params": {"haul": 5}}
+    (event := abci.Event(type="actuation")).attributes.add(key="asked", value=json.dumps(asked))
+    state = {("bay", k): (x, "t") for k, x in (("level", 10**400), ("variance", 1.0), ("stamp", 0))}
+    app._valued(result := abci.ExecTxResult(events=[event]), state, 3)  # a gauge no float holds
+    assert result.events[0].attributes[-1].value == "null"

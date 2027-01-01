@@ -169,7 +169,7 @@ class Worked(rg.Proposed):
             facts = {k: v for (c, k), (v, _) in state.items() if c == asked["case"]}
             try:
                 values = self.run.decl.writes(asked["action"], asked["params"], facts, n)
-            except (KeyError, TypeError):  # a fact it reads has no record: cannot be determined
+            except Exception:  # noqa: BLE001  no record, or a code failure as `ex.supplied` has it
                 values = None
             e.attributes.append(abci.EventAttribute(key="values", value=json.dumps(values)))
 

@@ -2,7 +2,7 @@
 
 - **Unit:** C8d: four crashes S2's fresh review reproduced, fixed under the ACE's call of 09:55 (a crash where a rejection belongs is fixed, whoever can reach it). Each block FinalizeBlock raised on is now rejected at ProcessProposal, and the two a client can send are refused at CheckTx too. The test is `tests/test_c8d.py`, one case per crash; no sequence is run, since none sends such a block.
 - **O-18 to O-20 have no rows in `WP35-findings.md` on this branch** (S2's writer adds them); they are recorded here alone.
-- **Not done here:** the brief's optional widening of C8b's `_valued`, whose except misses OverflowError (a gauge of `10**400` in an attachment, which only a second validator could send); it did not fit the unit's cap and goes to a new unit.
+- **Not done here:** the brief's optional widening of C8b's `_valued`, whose except missed OverflowError (a gauge of `10**400`); it did not fit the unit's cap and is fixed in C8e (`matrix-c8e.md`).
 
 | Clause | What the calls show | Reached by | Status |
 |---|---|---|---|
