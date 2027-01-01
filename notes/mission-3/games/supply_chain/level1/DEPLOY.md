@@ -1,6 +1,6 @@
 # The crate relay at level 1: the deploy record
 
-WP40-G2.1's deploy record (D-2, R-11; the scope's default 17): the game taken from an empty folder outside the repository to its first answered move, on the standard rig path that `docs/guides/simple-game.md` teaches. Run on Fri 01 Jan 2027 at 18:37 (`TZ=America/New_York date`). `<scratch>` is the session's scratch folder and `<byoo>` the byoo checkout, installed as its README says; both stand in for local paths.
+WP40-G2.1's deploy record (D-2, R-11; the scope's default 17): the game taken from an empty folder outside the repository to its first answered move, on the standard rig path that `docs/guides/simple-game.md` teaches. Run on Fri 01 Jan 2027 at 18:50 (`TZ=America/New_York date`). `<scratch>` is the session's scratch folder and `<byoo>` the byoo checkout, installed as its README says; both stand in for local paths.
 
 ## Commands typed, in order
 
@@ -27,15 +27,15 @@ The first answered move is the first line: the chain opened, admitted by the bas
 
 | File | Lines | How |
 |---|---|---|
-| `crate_relay.py` | 200 | copied whole; its `rig()` binds the game as the guide's does: `bind(game(), [], Actuator(game(), world), Custodian(identify))` over a stand-in world that holds the chain's facts |
+| `crate_relay.py` | 209 | copied whole; its `rig()` binds the game as the guide's does: `bind(game(), sensors, Actuator(game(), world), Custodian(identify))`, over a stand-in world that holds the chain's facts, with one kit sensor reading them back |
 
 ## Totals, from an empty folder to a running game
 
 | Files | Lines | Commands |
 |---|---|---|
-| 1 | 200 | 4 (the `ls` only checks the folder is empty, so it is not counted) |
+| 1 | 209 | 4 (the `ls` only checks the folder is empty, so it is not counted) |
 
-Nothing in byoo was changed. Its `spec` and `tests` folders are put on the path, as the guide's command does, because byoo is not yet an installed package. The rig imports the stand-in world and the kit actuator from `tests/support`.
+Nothing in byoo was changed. Its `spec` and `tests` folders are put on the path, as the guide's command does, because byoo is not yet an installed package. The rig imports the stand-in world, the kit sensor and the kit actuator from `tests/support`.
 
 ## Steps that wait on phase 4
 

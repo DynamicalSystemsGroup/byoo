@@ -4,7 +4,7 @@ This is a phase 3 design test, not phase 5's examples (WP40, R-9): byoo's own or
 
 ## Level 1: simplistic
 
-`level1/crate_relay.py` is the whole game in one file, as `docs/guides/tool_library.py` is, bound by a `rig()` the same way. It fills the world model and the rules and nothing else, on the base alone (the null filling, no node). One case is one chain of four echelons, works, hub, depot and shop. In a week each echelon orders from its supplier, and then any player closes the week. The close's move update is one week of the laws of motion: shipments arrive, incoming orders are filled from stock or backlogged, and the week's orders enter the pipelines. An order spends 1 week in the mail, a shipment 2 weeks on the road, and the works' production takes 3 weeks. At level 1 an echelon that has not ordered orders nothing, a second order in a week replaces the first, and any card may order for any echelon (the designer's simplifications; level 2 adds the roles, the guards, a metric and the sensors). The customers' demand changes from outside the game, in the stand-in world.
+`level1/crate_relay.py` is the whole game in one file, as `docs/guides/tool_library.py` is, bound by a `rig()` the same way. It fills the world model and the rules and nothing else, on the base alone (the null filling, no node). One case is one chain of four echelons, works, hub, depot and shop. In a week each echelon orders from its supplier, and then any player closes the week. The close's move update is one week of the laws of motion: shipments arrive, incoming orders are filled from stock or backlogged, and the week's orders enter the pipelines. An order spends 1 week in the mail, a shipment 2 weeks on the road, and the works' production takes 3 weeks. At level 1 an echelon that has not ordered orders nothing, a second order in a week replaces the first, and any card may order for any echelon (the designer's simplifications; level 2 adds the roles, the order guards, a metric and the hookups). The close keeps one guard, a MUST read on the posterior that no count goes negative: it makes the close's update run at the decision, so a malformed value from outside is refused, not crashed, and the rig binds one kit sensor over the stand-in world to read the facts back. The customers' demand changes from outside the game, in the stand-in world.
 
 The command plays 30 weeks. Demand steps from 6 to 10 crates in week 4, and every echelon follows one policy, the designer's: order what the customer ordered plus half the gap to 18 crates, ignoring the supply line. This is the failure the genre's experiments find, and the run shows the amplification upstream. Each row is the week after its close, with stock net of backlog per echelon:
 
@@ -47,27 +47,30 @@ week demand | orders works hub depot shop | stock-backlog works hub depot shop
   30     10 |          0   0   1   6 |   366   311    26    33  admitted
 ```
 
-The tests, `uv run --frozen pytest notes/mission-3/games/supply_chain/level1/tests -v`, run of Fri 01 Jan 2027 18:37; the header lines naming the platform and the local root folder are left out, and the test path is shortened to the file name:
+The tests, `uv run --frozen pytest notes/mission-3/games/supply_chain/level1/tests -v`, run of Fri 01 Jan 2027 18:50; the header lines naming the platform and the local root folder are left out, and the test path is shortened to the file name:
 
 ```text
 ============================= test session starts ==============================
-collecting ... collected 13 items
+collecting ... collected 16 items
 
-test_crate_relay_l1.py::test_the_chain_starts_in_flow_equilibrium_and_stays_there PASSED [  7%]
-test_crate_relay_l1.py::test_an_order_reaches_its_supplier_a_week_later_and_its_crates_two_weeks_after PASSED [ 15%]
-test_crate_relay_l1.py::test_the_works_production_takes_three_weeks PASSED [ 23%]
-test_crate_relay_l1.py::test_a_supplier_out_of_stock_backlogs_and_the_lead_time_lengthens PASSED [ 30%]
-test_crate_relay_l1.py::test_a_weeks_orders_land_in_any_order_with_the_same_state PASSED [ 38%]
-test_crate_relay_l1.py::test_an_echelon_that_has_not_ordered_orders_nothing_that_week PASSED [ 46%]
-test_crate_relay_l1.py::test_a_second_order_in_a_week_replaces_the_first PASSED [ 53%]
-test_crate_relay_l1.py::test_a_malformed_order_is_refused_not_crashed[-1] PASSED [ 61%]
-test_crate_relay_l1.py::test_a_malformed_order_is_refused_not_crashed[2.5] PASSED [ 69%]
-test_crate_relay_l1.py::test_a_malformed_order_is_refused_not_crashed[True] PASSED [ 76%]
-test_crate_relay_l1.py::test_a_malformed_order_is_refused_not_crashed[6] PASSED [ 84%]
-test_crate_relay_l1.py::test_a_malformed_order_is_refused_not_crashed[None] PASSED [ 92%]
-test_crate_relay_l1.py::test_an_unknown_card_an_unheld_chain_and_an_unopened_chain_are_refused PASSED [100%]
+test_crate_relay_l1.py::test_the_chain_starts_in_flow_equilibrium_and_stays_there PASSED [  6%]
+test_crate_relay_l1.py::test_an_order_reaches_its_supplier_a_week_later_and_its_crates_two_weeks_after PASSED [ 12%]
+test_crate_relay_l1.py::test_the_works_production_takes_three_weeks PASSED [ 18%]
+test_crate_relay_l1.py::test_a_supplier_out_of_stock_backlogs_and_the_lead_time_lengthens PASSED [ 25%]
+test_crate_relay_l1.py::test_a_weeks_orders_land_in_any_order_with_the_same_state PASSED [ 31%]
+test_crate_relay_l1.py::test_an_echelon_that_has_not_ordered_orders_nothing_that_week PASSED [ 37%]
+test_crate_relay_l1.py::test_a_second_order_in_a_week_replaces_the_first PASSED [ 43%]
+test_crate_relay_l1.py::test_a_malformed_order_is_refused_not_crashed[-1] PASSED [ 50%]
+test_crate_relay_l1.py::test_a_malformed_order_is_refused_not_crashed[2.5] PASSED [ 56%]
+test_crate_relay_l1.py::test_a_malformed_order_is_refused_not_crashed[True] PASSED [ 62%]
+test_crate_relay_l1.py::test_a_malformed_order_is_refused_not_crashed[6] PASSED [ 68%]
+test_crate_relay_l1.py::test_a_malformed_order_is_refused_not_crashed[None] PASSED [ 75%]
+test_crate_relay_l1.py::test_an_unknown_card_an_unheld_chain_and_an_unopened_chain_are_refused PASSED [ 81%]
+test_crate_relay_l1.py::test_a_malformed_outside_change_refuses_the_close_not_crashed[change0] PASSED [ 87%]
+test_crate_relay_l1.py::test_a_malformed_outside_change_refuses_the_close_not_crashed[change1] PASSED [ 93%]
+test_crate_relay_l1.py::test_a_malformed_outside_change_refuses_the_close_not_crashed[change2] PASSED [100%]
 
-============================== 13 passed in 0.14s ==============================
+============================== 16 passed in 0.14s ==============================
 ```
 
 R-4's core at level 1 is shown by four of them: an order reaching its supplier a week later and its crates two weeks after, the works' three weeks of production, a supplier out of stock backlogging so that the lead time lengthens, and a week's orders landing in any order with the same state. The last is why the base filling suffices: an order takes a week to reach its supplier, so nothing one echelon orders changes what another reads that week. How the game was deployed from an empty folder is `level1/DEPLOY.md`.
