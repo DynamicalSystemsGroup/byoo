@@ -94,3 +94,42 @@ Run Fri 01 Jan 2027, 13:28, in the worktree:
 - `uv run --frozen ruff format --check` on both folders and `WP35-findings.md`: 94 files already formatted; with this trace added, 95 (13:28:53).
 - `uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base <folder>`: no listed word in either folder (13 terms, 0 allowed hits). Section 8 was read by eye over the added lines; the only near words are "system of record" and "world model", both glossary terms.
 - `uv run --frozen pytest tests/scripts/test_no_local_paths.py tests/scripts/test_research_record.py tests/scripts/test_record_pointers.py -q`, after `git add`: 206 passed.
+
+## S3: the acceptance review's records fixes
+
+PM15's brief `work-packages/briefs/wp35-s3-brief.txt`, on `work-packages/WP35-review.md`'s G-1, G-2, G-4 to G-6 and O-2 to O-6. Branch WP35-S3, cut from WP35-R at `0ac091761`. Started Fri 01 Jan 2027, 17:02. Records only: no code, no node, no contract. `board.md`, `INDEX.md` and `WP35-decisions.md` are the PM's and are not touched (G-3, and G-4's board, INDEX and line 111 parts).
+
+### Read
+
+- `AGENTS.md`; the brief; `WP35-scope-of-work.md`; `WP35-decisions.md`, every row's title and in full the rows of 02:37, 05:54, and 11:20 to 16:29; `WP35-findings.md`; `WP35-review.md`; `WP32-progress.md` for the form.
+- The seven fragments `coverage/matrix-c8c.md` to `-c8k`, and `matrix-c8.md`'s findings; `matrix.md`; `coverage/README.md`; `roundtrip/findings.md`; `mitigations/README.md`; `c8g-game-call-bound.md` (Scores to Findings, and the page as built, `git show e11571e4c`); `c8h-coupling-answer.md` (Recommendation to Findings); `worker.md` §3, §6, §7.
+- `git log` on `dev` for each unit's commits and gate. No public source was needed; no private source was opened; no reference clone was touched.
+
+### Calls
+
+1. **One matrix row per fragment row**, placed by clause, but C8e's xfail row, which C8f's row on the same test supersedes (the draft's call 2). So 22 rows join: 21 pass and 1 known difference. No new clause id.
+2. **Known difference** is a status of its own, defined in the matrix's head and in `coverage/README.md`, as the ACE's 14:55 row names it; it is counted apart from differs.
+3. **F-16 and F-17 stay in the summary's section 3**, renamed, where they were traded and closed; section 2's seventeen named gaps say where they are.
+4. **C-B5.38 and C8h's optional sentence are quoted by script** from their pages (the clause, its Refusals sentence, and C8h's clarification with its test form); the Trace and Test form are cited, not copied.
+5. **The phase 4 count is nineteen**, stated once, in the summary's section 7, and used in the progress file: four `spec/` lags, six base defects, six engine inputs from the observations' trade, and three from C8g, C8h and C8j. The 13:52 row's twelve and the board's are the PM's to supersede.
+6. **The c8g page keeps its table from before the review** as a compact table of scores, with the one cell that moved quoted whole, since every other reason is the same.
+7. **WK-1 to WK-5 are phase 4's proof plan**, with the reason in `worker.md` §7, F-9's finding and the summary's F-9 row; two lines of `worker.md` that called WK-3 and WK-4 proved or in C6's plan are corrected.
+
+### Checks
+
+R-3 and the totals, by the draft's script, rewritten in the session's scratch, at 17:03 on this branch and on `0ac091761`'s `matrix.md`:
+
+```text
+rows 126 {'passes': 97, 'cannot run': 15, 'differs': 9, 'stand-in': 4, 'known difference': 1} clause ids 82 found 82 missing []
+rows 104 {'passes': 76, 'cannot run': 15, 'differs': 9, 'stand-in': 4} clause ids 82 found 82 missing []
+```
+
+Run Fri 01 Jan 2027, from 17:07, in the worktree, after `git add`:
+
+- `uv run --frozen pytest -q -p no:cacheprovider tests/scripts` (17:08:12 to 17:14:08): 1526 passed, 4 skipped, `test_no_local_paths` among them.
+- `uv run --frozen ruff format --check` on `roundtrip/`, `mitigations/`, `WP35-findings.md`, `WP35-progress.md` and this trace: 151 files already formatted.
+- `uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt`: no listed word (13 terms, 43 allowed hits); on copies of `WP35-progress.md` and `WP35-findings.md` with `--base`: no listed word (0 allowed hits).
+
+## Size (S3)
+
+224 changed lines over ten files (193 added, 31 removed), under the 600-line stop.

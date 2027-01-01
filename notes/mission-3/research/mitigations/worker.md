@@ -155,7 +155,7 @@ exit status 0
 | (c) read back the record after a restart and infer whether the write landed | cannot tell byoo's write from an outside change with the same value | no |
 | (d) a two-phase commit with the system of record | rarely offered; heavy | holds |
 
-**Chosen: (b) where the system of record offers a key, otherwise (a).** `Keyed` emulates (b), holding its record in the worker only for the emulation; in phase 4 the record is the system of record's. The restart itself is proved by C6's WK-3 (section 7). In the test `test_keyed_by_c_b1_15s_key_...`, a repeat gets done again and the catch is unchanged, while an unreachable act keeps nothing, so it is tried again. No contract change: the key is already in the write. **A reading for him:** C-B1.2's "an identity passed with a write adds no way round a token" is read as being about a new write, not the same actuation delivered twice under its key. If he reads it otherwise, (a) alone stands.
+**Chosen: (b) where the system of record offers a key, otherwise (a).** `Keyed` emulates (b), holding its record in the worker only for the emulation; in phase 4 the record is the system of record's. The restart itself is WK-3's to prove, in phase 4's plan (section 7). In the test `test_keyed_by_c_b1_15s_key_...`, a repeat gets done again and the catch is unchanged, while an unreachable act keeps nothing, so it is tried again. No contract change: the key is already in the write. **A reading for him:** C-B1.2's "an identity passed with a write adds no way round a token" is read as being about a new write, not the same actuation delivered twice under its key. If he reads it otherwise, (a) alone stands.
 
 **G-W3: an actuation silently missed (C-B5.16, C-B5.35).** The RPC's event subscription may drop events without notice (WR-1), and U5b's worker notices only a closed connection. A missed actuation leaves its move queued for ever, and the order of acts rests on the push.
 
@@ -166,9 +166,9 @@ exit status 0
 | (c) pull: the worker reads `block_results` by height from a cursor it keeps durably, and acts in (height, transaction) order, which is sequence order; the subscription only wakes it (WR-2's relay, WR-5's relayers) | one RPC call per block; a cursor file; re-acts after a restart are safe under G-W2 (b) | holds, C-B5.35's order included |
 | (d) the application emits every unsettled actuation again in each block | the events grow with the queue; replay-safe but noisy | holds |
 
-**Chosen: (c) with (b)'s setting on.** The proof is in C6's plan (section 7).
+**Chosen: (c) with (b)'s setting on.** Its proof is WK-4, in phase 4's plan (section 7).
 
-## 7. The proof plan for C6 (the worker across the games)
+## 7. The proof plan, written for C6 and now phase 4's (the worker across the games)
 
 | Sequence | What it sends | Expected |
 |---|---|---|
@@ -179,6 +179,8 @@ exit status 0
 | WK-5 lone receipt (F-11 (d)) | the fixed sequence with U5b's application, and a query between each receipt and the next request | the query reads the move settled; under (c), queued |
 
 Each runs on the round trip's node, CometBFT v0.38.17 on 127.0.0.1, one validator, each process by its own PID, waiting on the node's state, not on a clock.
+
+**Not run in WP35, and why** (WP35-S3, on the acceptance review's G-5). C6 and C8 ran the worker across the games with the fixed sequences and none of these five. WK-1 tests the position half at the sending, which is contract text awaiting him (P-2, P-4, section 8), so the harness does not build it. WK-2 to WK-4 test G-W1 (ii), G-W2 and G-W3, page gaps whose picks are built at phase 4 (the held reply is P-1's, a `Keyed` system of record and a pulling worker are the engine's); R-7 asks no proof of a page gap. WK-5 tests F-11's (d), text P-3, awaiting him; (c) is proved in section 5.3. So all five are phase 4's proof plan, run once he has ruled on P-1 to P-4 and the engine builds the worker.
 
 ## 8. Proposed contract text, for his review (R-15)
 
