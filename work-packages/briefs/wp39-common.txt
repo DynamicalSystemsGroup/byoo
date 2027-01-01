@@ -1,0 +1,22 @@
+WP39 common brief (PM15). Scope: work-packages/WP39-scope-of-work.md, approved by the ACE as written with its 18 defaults (WP39-decisions.md). Read it whole, with AGENTS.md, MISSION-3-decisions.md rows of Fri 01 Jan 2027 12:13, 15:10, 15:11, 15:24 and 15:30, and WP39-decisions.md. The contracts are notes/mission-2/architecture/contracts/ (parts.md, adapter.md, bindings.md, couplings.md); the design record's index is notes/mission-3/design/README.md; the glossary is docs/vocabulary/glossary.md.
+
+Where you work: your own worktree ../byoo-wt/WP39-<unit> on branch WP39-<unit>, made from dev. Write only the files your unit's row and the scope's blast radius name. Trace rows go in work-packages/WP39-trace.md, in your unit's own section (the skeleton is on dev); fill only your section.
+
+Rules:
+- Carry each text as its source drafts it (the scope's items table gives file and line). Every word that differs from the draft goes in the trace with why (R-2). A text that would go past its recommendation, or re-trade a pick, stops the unit: report it to the PM.
+- Each changed clause keeps its ID; one minor Version per touched contract per unit, with a Revision line citing the decisions row (12:13 for the engine, 15:11 for the ACE's calls) and "for his sight" (default 7). Update the design README's contracts table for every Version and ID you change.
+- Test forms as the contracts give them; a missing test form is written from the proof its recommendation rests on (default 8).
+- Synthesise the chief engineer's intent; never quote his words. Glossary words; no section 8 words in prose.
+- Untouched (R-7): spec/, tests/ except tests/scripts/test_glossary_rulings.py (G1 only), MISSION-3.md, candidate.md, proposals, research, identity and closure pages, pyproject.toml, uv.lock.
+- No AI attribution. Record times from TZ=America/New_York date. Repository-relative paths only; write <scratchpad> for scratch.
+- Commit only in your worktree; stage named files; no amend, reset, rebase or stash; never skip hooks; do not push.
+- Stop at about 600 changed lines and report; a fix round stops at 60 changed lines and reports, and the rest goes in a new unit.
+- Load is a warning: targeted tests only, never the full suite.
+
+Checks before you report:
+- uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_trade_studies.py tests/scripts/test_design_record.py tests/scripts/test_record_pointers.py tests/scripts/test_research_record.py tests/scripts/test_glossary_rulings.py tests/scripts/test_documentation_scope.py
+- uv run --frozen ruff format --check on changed files
+- uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt
+- R-7's git diff from the scope, empty
+- uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_no_local_paths.py, after git add
+Report the commit hash, changed lines, each item with its clause and Version, every departure from a draft, the checks' output, and "no private source opened".
