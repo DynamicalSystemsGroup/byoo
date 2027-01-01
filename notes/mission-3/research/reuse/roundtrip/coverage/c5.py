@@ -121,7 +121,8 @@ class C5App(Carrier):
         return self.asked[digest(tx)]
 
     def prepare_proposal(self, request):
-        first = self.carrying(request.txs)  # M3's records, after the clock item (WP35-C7c)
+        now = request.time.ToNanoseconds()  # the header's instant (WP35-C7d)
+        first = self.carrying(request.txs, now)  # M3's records, after the clock item (WP35-C7c)
         request = self.tagged_only(request)  # propose only tagged requests (WP35-C7b)
         txs = self._batch(list(request.txs), lambda tx: self._answer(fa.decode(tx)[1], tx))
         if not (self.clock and (txs or first)):  # a block of records alone has its clock item

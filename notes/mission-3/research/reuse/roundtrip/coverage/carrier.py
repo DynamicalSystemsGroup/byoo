@@ -377,15 +377,17 @@ class Carrier(GameApp):
         )
         return out
 
-    def carrying(self, txs):
-        """The items a proposal puts first: CheckTx's pending records, then the pool's, then wakes."""
+    def carrying(self, txs, now):
+        """The items a proposal puts first: CheckTx's records pending at ``now`` (uncommitted, not
+        past their instant, which a pruned nonce always is), then the pool's, then wakes."""
         pool = [t for t in txs if item(t)[0] == "refusal" and not self._forged_tx(t)]
-        mine = [carried(r) for r in self.held if r["nonce"] not in self.seen]
+        mine = [carried(r) for r in self.held if r["nonce"] not in self.seen and r["until"] >= now]
         return [*self._once([*mine, *pool]), *(t for t in txs if item(t)[0] == "wake")]
 
     def prepare_proposal(self, request):
         proposed = super().prepare_proposal(self.tagged_only(request)).txs
-        return abci.ResponsePrepareProposal(txs=[*self.carrying(request.txs), *proposed])
+        now = request.time.ToNanoseconds()  # the header's instant (WP35-C7d)
+        return abci.ResponsePrepareProposal(txs=[*self.carrying(request.txs, now), *proposed])
 
     def peeled(self, txs, now=0):
         """The transactions after the leading items, or None where an item is out of place."""
