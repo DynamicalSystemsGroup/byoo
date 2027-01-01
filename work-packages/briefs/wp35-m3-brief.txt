@@ -1,0 +1,21 @@
+WP35-M3 brief (PM15). Read wp35-common.txt first (its standing rule of 02:22 governs this unit). Unit: refusals and the chain, F-4 and F-6 (L-6), one page with a heading for each, in notes/mission-3/research/mitigations/refusals.md. Research and design now; a proof that needs only WP33's harness may run now, under notes/mission-3/research/mitigations/proofs/, importing WP33's files without editing them. About 300 lines.
+
+1. The gaps, as findings.md states them. F-4: a refusal at entry takes no index on the node, but takes an index in spec/ (C-B5.29). F-6 (L-6): a refusal's link moves a chain head that lives outside the app hash, so a replay of the blocks does not rebuild it (C-B3.8, C-B5.29). Add a held request refused at its bound (C-P4.11), which also takes no index.
+2. Prior art, at least two public sources, linked and dated. For example:
+   - how CometBFT applications keep state outside the app hash and survive replay (ABCI's Info/handshake, state sync, snapshots);
+   - rejected-transaction logs in other ledgers;
+   - write-ahead logs beside a replicated state machine;
+   - the Cosmos SDK's handling of CheckTx failures.
+3. Options, at least three, each with its cost and its fit to the clauses:
+   - (a) the application's own store beside the blocks, written before the reply (F-6's first branch);
+   - (b) refusals entered as their own item in the next block, taking no index but carried by a block;
+   - (c) revising C-B3.8's refusal link (his, R-15);
+   - (d) any option the prior art adds.
+4. The mitigation: one option, designed at the contracts' level. Cover:
+   - what is written, where, and when;
+   - how a replay or a restart rebuilds the chain head;
+   - what the ledger's chain check reads;
+   - how F-4's spec/ departure is handled (spec/ is untouched; say what the base must do at phase 4).
+   A change to a contract's meaning is proposed text, marked for his review.
+5. The proof: if (a) or (b) runs on WP33's harness now, write it test first, as a restart-and-replay sequence showing the head rebuilt. Otherwise give the proof plan for the coverage units.
+6. The clauses touched.
