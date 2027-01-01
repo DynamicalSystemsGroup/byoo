@@ -34,6 +34,16 @@ def test_prepare_proposal_closes_the_batch_at_its_first_request_in_the_mempool_o
     assert app.process_proposal(abci.RequestProcessProposal(txs=txs)).status == status.REJECT
 
 
+def test_a_count_rule_closes_the_batch_at_its_count_of_items_in_the_mempool_order():
+    app, receipt = fa.FisheryApp(close_at=3), tx(receipt={"key": "h1", "says": "done"})
+    txs = [receipt, harvest(1.0), harvest(2.0), harvest(3.0)]
+    made = app.prepare_proposal(abci.RequestPrepareProposal(txs=txs, max_tx_bytes=10**6))
+    assert list(made.txs) == txs[:3]
+    status = abci.ResponseProcessProposal
+    assert app.process_proposal(abci.RequestProcessProposal(txs=txs[:3])).status == status.ACCEPT
+    assert app.process_proposal(abci.RequestProcessProposal(txs=txs)).status == status.REJECT
+
+
 def _finalized(app, txs):
     out = app.finalize_block(abci.RequestFinalizeBlock(txs=txs))
     assert len(out.tx_results) == len(txs)

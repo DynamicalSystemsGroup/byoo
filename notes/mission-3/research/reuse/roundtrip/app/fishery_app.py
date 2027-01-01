@@ -7,6 +7,7 @@ unchanged, and keeps the game's state, with the emulated world, in memory for on
   code, and it takes no index (C-B5.29); a transaction of no known form is refused with code 1;
 - ``PrepareProposal`` closes the batch under the null: transactions in the mempool's order, up to and
   including the first request, so each block carries one request (C-P4.10's order, none reordered);
+  with ``close_at``, a count rule (C-P4.8), it closes at that many items instead, as a test setting;
 - ``ProcessProposal`` accepts a proposal of that shape, which its own always is;
 - ``FinalizeBlock`` fixes each item's sequence index and resolves each request as ``spec/`` does; its
   events are returned for indexing (an outside change of no declared kind as ``reported``), and its ``app_hash`` is the hash of
@@ -89,7 +90,8 @@ def outcome(v):
 class FisheryApp(server.Application):
     """The fishery on one node, with its state in memory for one run."""
 
-    def __init__(self):
+    def __init__(self, close_at=None):
+        self.close_at = close_at  # None is the null: a block per request
         self.run, self.seq, self.commits = Run(), 0, 0
         self.intake = components.intake(self.run.decl)
         self.receipts, self.change, self.unreachable = [], {}, False
@@ -113,13 +115,16 @@ class FisheryApp(server.Application):
             if size > request.max_tx_bytes:
                 break
             txs.append(tx)
-            if decode(tx)[0] == "request":
+            if len(txs) == self.close_at or (self.close_at is None and decode(tx)[0] == "request"):
                 break
         return abci.ResponsePrepareProposal(txs=txs)
 
     def process_proposal(self, request):
         kinds = [decode(tx)[0] for tx in request.txs]
-        ok = kinds.count("request") <= 1 and "request" not in kinds[:-1]
+        if self.close_at is None:
+            ok = kinds.count("request") <= 1 and "request" not in kinds[:-1]
+        else:
+            ok = len(kinds) <= self.close_at
         status = abci.ResponseProcessProposal.ACCEPT if ok else abci.ResponseProcessProposal.REJECT
         return abci.ResponseProcessProposal(status=status)
 
