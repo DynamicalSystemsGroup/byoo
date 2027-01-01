@@ -142,13 +142,13 @@ Any member may return a tool, not only the one who borrowed it. A game that care
 - [**revision**](../vocabulary/glossary.md#6-building-and-changing-a-game): a change to the game, adopted and put into use as a new version.
 - [**custodian**](../vocabulary/glossary.md#1-people-and-responsibilities): whoever runs the game, checks who is asking and puts adopted versions into use; here `Custodian(identify)` is its card check.
 - **base**: byoo's own machinery, which checks and applies every move for any game (the glossary has no entry for it).
-- [**verdict**](../vocabulary/glossary.md#3-playing): what a check returns: true, false or cannot be determined; for a card, verified or not.
+- [**verdict**](../vocabulary/glossary.md#3-playing): what a check returns: true, false or cannot be determined; for a card, verified (`ALLOWED` in the code) or a refusal.
 - **guard**: a check an action must pass, with its strength (`MUST`); the glossary defines it under [**rules**](../vocabulary/glossary.md#3-playing).
 
 ## What a simple game can skip
 
 - **Roles, metrics and a ledger.** A bare game has none: every member may do everything, and nothing is measured or recorded in the game.
-- **Sequencing rules and the engine filling.** A game that declares no order for its moves is run by the base alone: one process, each move checked and applied at once. Only a game that declares an order needs the separate engine (CometBFT).
+- **Sequencing rules and the engine.** A game that declares no order for its moves is run by the base alone: one process, each move checked and applied at once. Only a game that declares an order needs the separate engine (CometBFT).
 - **Couplings.** No rule here depends on another part of the game.
 - **Sensors and actuators.** The game reads nothing from outside and acts on nothing outside. (The code still hands the base an actuator that does nothing, because the base asks for one today.)
 - **Playbooks.** No written guidance for members beyond the rules themselves.
@@ -164,7 +164,7 @@ propose and how it is decided; this bare game's code declares none, so they are 
 2. **Adopted.** The committee decides on it as its rules of change say, for example by a vote.
 3. **Put into use.** The custodian stops the old version and runs the new one; from then on a borrow of up to 21 days
    is admitted. This demo keeps its state in memory, so a restart forgets the loans out. The test's over-long borrow is
-   `LOAN_DAYS + 1`, so it follows the new length: run `tests/guides` again to check.
+   `LOAN_DAYS + 1`, so it follows the new length: run `uv run pytest tests/guides` again to check.
 
 A move works inside the rules in force; a revision changes which rules are in force. Play is fast, revision slow.
 
