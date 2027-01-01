@@ -8,7 +8,7 @@ F-8 (`../reuse/roundtrip/findings.md`): `spec/` builds three of C-P3.5's four ru
 
 Two more gaps came to light, each traded in section 7 under the standing rule of 02:22:
 
-- **G-N1. W-1 takes the null's claim away from writes.** He yielded the atomic write at 19:51 (`WP32-decisions.md`): on the engine a write is sent at actuation and applied only by its receipt at a later index. C-B5.35 leaves a move applied by a later receipt outside the claim under the null, and under the batch's state unless *settle first* is on. Before W-1 that was a rare case; on the engine it is every write. Under the null, a second fourth-form write sent before the first's receipt is judged against a state without the first, and the sum of the bounds can be breached (section 5, the null's test). The same holds across batches, since *settle first* waits only on earlier moves of the move's own batch.
+- **G-N1. On the engine, the null's guarantee reaches no write.** He yielded the atomic write at 19:51 (`WP32-decisions.md`): on the engine a write is sent at actuation and applied only by its receipt at a later index. C-B5.35 leaves a move applied by a later receipt outside the claim under the null, and under the batch's state unless *settle first* is on. Before W-1 that was a rare case; on the engine it is every write. Under the null, a second fourth-form write sent before the first's receipt is judged against a state without the first. Today's text does not breach the guarantee there; the guarantee does not reach that write at all, and its change can exceed the sum of the bounds (section 5, the null's test). The same holds across batches, since *settle first* waits only on earlier moves of the move's own batch.
 - **G-N2. `spec/` builds no batch's state.** Besides the fourth form, `spec/` builds neither C-P4.13's batch's state nor C-B5.35's stale test at actuation or its switches (no clause id of the two appears in `spec/`). The scope's default 3 resolves a count-rule batch one request at a time in block order, which is the null's reading. So C-B5.35's base exists for no form of rule.
 
 ## 2. The prior art
@@ -34,7 +34,7 @@ Each source read on Fri 01 Jan 2027, between 03:21 and 03:25.
 | (c) Settle first by holding the batch | `PrepareProposal` closes a batch before a fourth-form move that follows a queued one, so each such move reads a settled state | no waiting set | it avoids the test rather than running it | no: the declared reading is overridden, his (R-15) | no: the criterion's close is changed | yes |
 | (d) A check at the batch's end (P-3) | after the block's moves, the potential's change is checked against the sum; on a breach the batch is undone or the chain halts | small | no: per-move stale becomes all or nothing | no | yes | yes |
 
-**Chosen: (a).** It adopts the engine's order and its deterministic `FinalizeBlock` (P-4), in the validation pattern of P-1 and P-2, where the move found stale is the later one, as under first-committer-wins. It builds only what C-B5.35 already says. (b) and (d) change what a move's record says; (c) changes the batch.
+**Chosen: (a).** It adopts the engine's order and its deterministic `FinalizeBlock` (P-4), in the validation pattern of P-1 and P-2, where the move found stale is the later one, as under a serialization failure and retry (P-1). It builds only what C-B5.35 already says. (b) and (d) change what a move's record says; (c) changes the batch.
 
 ## 4. The mitigation
 
@@ -65,7 +65,7 @@ Each source read on Fri 01 Jan 2027, between 03:21 and 03:25.
 `proofs/fourth_app.py` builds option (a) as an application over WP33's bindings server, with one case, one potential (the gap $g$, weighting 1) and one action, `cut`. A cut writes $g - r$ and $r \times f$, so its weighted change is $-r$. The rule's coefficient is 0.5 and its scale 2.0, C-B5.35's own test numbers, so the bound is $-1.0$. Each write is applied only by its receipt (W-1). `proofs/fourth_test.py` was written first and failed (no module), then passed. The node tests run the cached CometBFT v0.38.17 on 127.0.0.1 with one validator, each node started and stopped by its own PID (`compare.started`), and they wait on the application's state.
 
 - *Judged again in block order and replayed* (node, count of 2, *settle first* on). Two cuts of factor 0.5, each $-1.0$ against the batch's state, commit in one block, in submission order. The first is sent; the second waits. The first's receipt commits in a later block: the first is applied, and the second, judged again, is now $-0.5$ and is stale. The change is $-1.0$, within the one applied move's bound. The node is stopped and started on its stored blocks with a fresh application, which rebuilds the same log and app hash.
-- *Under the null* (node, a block per request). The two cuts commit in two blocks, the second before the first's receipt. Under today's text the second reads the state without the first, both are applied, and the change is $-1.5$. That is above the sum of the bounds, $-2.0$ (G-N1). Under option (ii) of section 7 the second waits for the first's receipt, is found stale, and the change is $-1.0$.
+- *Under the null* (node, a block per request). The two cuts commit in two blocks, the second before the first's receipt. Under today's text the second reads the state without the first and both are applied: the second is a write the claim does not reach today (C-B5.35), and its change, $-1.5$, exceeds the sum of the bounds, $-2.0$ (G-N1). Under option (ii) of section 7 the second waits for the first's receipt, is found stale, and the change is $-1.0$.
 - *The unit tests* (no node). The fourth form admits $-2.0$ and $-1.0$, refuses $-0.75$ and $0.0$, and refuses a coefficient or scale that is not positive (C-P3.5's lines). Cuts of factor 1.5: the second, judged again at the first's receipt, is $-1.5$, both are applied, and the change is $-2.5 \le -2.0$. With *settle first* off, both are sent against the batch's state, and the change, $-1.5$, lies outside the claim, as C-B5.35 says.
 
 The run of Fri 01 Jan 2027, 03:29, pasted whole:
@@ -82,14 +82,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     pytest notes/mission-3/research/mitigations/proofs/fourth_test.py -q
 ```
 
-**For the coverage units** (C4, potentials and their rules; C5, batches under a count rule). These are "cannot run" rows until `spec/` builds section 4's items. After that, each case is compared line by line with the base:
-
-- C-B5.35's test lines and C-P4.13's four switch combinations;
-- *judge in order*'s move with nothing to write;
-- a receipt declined as deferred, during which the later move still waits;
-- a first receipt that never comes, on M5's clock item: at the bound the later move writes nothing, and the reply is cannot be determined;
-- a re-estimate that cannot say, which leaves the move queued;
-- a replay with a fresh application whose oracle stub raises if called.
+**For the coverage units** (C4, potentials and their rules; C5, batches under a count rule). These are "cannot run" rows until `spec/` builds section 4's items; then section 4's item 4 runs through the node, with the bound on M5's clock item and a replay whose oracle stub raises if called.
 
 ## 6. The clauses touched
 
@@ -106,7 +99,7 @@ Read, not edited: C-P3.5, C-K4.3, C-B5.35 and C-P4.13 (the form, its binding, th
 | (iii) Refuse at the decision, as cannot be determined, while an earlier write on the case is queued | a refusal the caller retries; no waiting set | yes, for what is applied | a new refusal in C-B5.35, his |
 | (iv) Judge against the state with queued writes presumed applied | small | no: an earlier move that ends stale leaves the later judged against a state that never was | unchanged, but it fails the claim |
 
-**Recommended: (ii).** It keeps *settle first*'s meaning and extends its reach to where W-1 has moved the gap. The proof shows it closing the null's breach. His 17:16 (4) would flip, so this goes to him in the packet. The old table is 8-followups' (`../../design/sheets/8-followups.md`), kept as the record. Proposed text, **for his review (R-15)**:
+**Recommended: (ii).** It keeps *settle first*'s meaning and extends its reach to where W-1 has moved the gap. The proof shows it bringing the null's writes inside the claim. His 17:16 (4) would flip, so this goes to him in the packet. The old table is 8-followups' (`../../design/sheets/8-followups.md`), kept as the record. Proposed text, **for his review (R-15)**:
 
 - C-P3.5: "*settle first*, whether its moves wait until no earlier move ~~of their batch~~ **on their case, of their batch or an earlier one,** is queued with a write sent … ; ~~the switches change nothing under the null~~ ***settle first* acts under either value, and *judge in order* under the batch's state only**".
 - C-B5.35: "~~The switches act under the batch's state only: under the null a move applied by a later receipt stays outside the claim whatever they say.~~ ***Settle first* acts under either value, waiting on every earlier move on the move's case still queued with a write sent, of its batch or an earlier one; *judge in order* acts under the batch's state only.**"

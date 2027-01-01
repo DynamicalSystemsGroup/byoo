@@ -26,11 +26,11 @@ The unit writes `notes/mission-3/research/mitigations/fourth-form.md`, `proofs/f
 3. **The count rule holds requests until the count** (as M1's `HeldCount` does) and carries receipts alone when no request is pooled, so a batch's two moves land in one block reliably. It imports WP33's `compare`, `configure` and `server`, and edits none of them.
 4. **Node tests wait on the application's state** (its sequence counter), polled every 0.1 s, never on a fixed sleep.
 5. **The re-estimate is recorded in the block by M5's pattern.** The proof's change is computed in place; an oracle stub is left to C4 and C5.
-6. **New gaps, by the standing rule of 02:22.** G-N1 (W-1 takes the null's claim away from writes) and G-N2 (`spec/` builds no batch's state) are each traded in the page, section 7. G-N1's recommended option changes three contracts' meaning and flips his 17:16 (4), so its text is proposed for his review (R-15) and goes to the PM for the packet. "On their case" rather than "of the rig" is a low-level default, shown.
+6. **New gaps, by the standing rule of 02:22.** G-N1 (on the engine, the null's guarantee reaches no write) and G-N2 (`spec/` builds no batch's state) are each traded in the page, section 7. G-N1's recommended option changes three contracts' meaning and flips his 17:16 (4), so its text is proposed for his review (R-15) and goes to the PM for the packet. "On their case" rather than "of the rig" is a low-level default, shown.
 
 ## Evidence bearing on past trades (standing rule, 02:22 (2))
 
-- **His 17:16 (4), "(a) Batch only".** It was given before W-1 (19:51). Under W-1 a write under the null is no longer settled in the resolution that judges it, so the premise of (a) falls. The proof's null test shows the sum breached (change $-1.5$ against $-2.0$) under today's text, and closed under G-N1's option (ii). This is reported to the PM for reopening; the flip is his.
+- **His 17:16 (4), "(a) Batch only".** It was given before W-1 (19:51). Under W-1 a write under the null is no longer settled in the resolution that judges it, so the premise of (a) falls. The proof's null test shows a write the claim does not reach today (C-B5.35); its change, $-1.5$, exceeds the sum of the bounds, $-2.0$. Under G-N1's option (ii) it is brought inside the claim. This is reported to the PM for reopening; the flip is his.
 - **8-followups' trade.** Its option (a)'s con, "a move settled by a later receipt", is every write under W-1. Its pick, (d), both switches, stands, and the evidence extends it to the null through G-N1.
 - **WP32's engine call.** It is supported: the judgment again runs in `FinalizeBlock` in block order, and is the same on replay. No rescore is asked.
 
@@ -45,13 +45,9 @@ E   ModuleNotFoundError: No module named 'fourth_app'
 
 ## Checks
 
-Run in the worktree between 03:29 and 03:31; output below.
+Run in the worktree between 03:29 and 03:31; output below. The proof's run is pasted in the page, section 5.
 
 ```text
-$ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
-    pytest notes/mission-3/research/mitigations/proofs/fourth_test.py -q
-......                                                                   [100%]
-6 passed in 13.86s
 $ uv run --frozen ruff format --check notes/mission-3/research/mitigations
 11 files already formatted
 $ uv run --frozen ruff check --no-force-exclude notes/mission-3/research/mitigations/proofs/fourth_app.py notes/mission-3/research/mitigations/proofs/fourth_test.py

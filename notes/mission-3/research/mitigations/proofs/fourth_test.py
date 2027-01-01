@@ -44,7 +44,7 @@ def test_a_batch_whose_first_move_raises_the_second_change_applies_both():
     assert app.states() == {"a": "applied", "b": "applied"} and app.change() == -2.5  # <= -2.0
 
 
-def test_settle_first_off_sends_both_and_the_change_breaches_the_sum():
+def test_settle_first_off_sends_both_and_the_change_exceeds_the_sum():
     app = fo.Fourth(close_at=2, settle_first=False)
     block(app, fo.cut("a", 0.5), fo.cut("b", 0.5))
     assert app.states() == {"a": "sent", "b": "sent"}  # b judged against the state without a
@@ -102,5 +102,5 @@ def test_under_the_null_a_write_not_yet_settled_is_not_in_the_state_the_next_rea
             until(lambda: app.seq == 4)
     if proposed:  # settle first under the null (G-N1's option (ii)): b waited, then found stale
         assert app.states() == {"a": "applied", "b": "stale"} and app.change() == -1.0
-    else:  # today's text on the engine: b read the state without a, and the sum is breached
+    else:  # today's text: b read the state without a; the claim does not reach it
         assert app.states() == {"a": "applied", "b": "applied"} and app.change() == -1.5
