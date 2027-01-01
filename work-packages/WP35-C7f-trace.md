@@ -22,3 +22,4 @@ Repository files only: `AGENTS.md`; the C7f and C7d briefs; C7d's trace and `mat
 - Sequences through the node, 09:02:29 to 09:04:08: no summary moved; the listing is in `matrix-c7f.md`.
 - Checks: `ruff format --check` and `ruff check --no-force-exclude` clean on `coverage/`; the vocabulary check clean (13 terms, 43 allowed hits).
 - Size: code and tests 60 lines (`carrier.py` 18+, 8−; `tests/test_c7f.py` 34+), in the first commit, `6b186bc31`; the records (`matrix-c7f.md`, this trace) in the second.
+- Fri 01 Jan 2027, 09:13, fix round (the PM, after C7f's fresh review): `carrying()` judges the pool's records by `_past` as well, since a pooled record past its instant was still proposed and the proposer's own ProcessProposal rejected the block. The test's PrepareProposal assertion now covers entry's pooled record too; it failed before the fix. About 6 lines of code and tests.

@@ -380,7 +380,11 @@ class Carrier(GameApp):
     def carrying(self, txs, now):
         """The items a proposal puts first: CheckTx's records pending at ``now`` (uncommitted, not
         past their instant, which a pruned nonce always is), then the pool's, then wakes."""
-        pool = [t for t in txs if item(t)[0] == "refusal" and not self._forged_tx(t)]
+        pool = [
+            t
+            for t in txs
+            if item(t)[0] == "refusal" and not (self._forged_tx(t) or self._past(t, now))
+        ]
         mine = [carried(r) for r in self.held if r["nonce"] not in self.seen and r["until"] >= now]
         return [*self._once([*mine, *pool]), *(t for t in txs if item(t)[0] == "wake")]
 

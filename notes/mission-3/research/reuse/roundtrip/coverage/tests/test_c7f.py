@@ -27,7 +27,7 @@ def test_a_block_past_an_instant_is_rejected_left_out_and_passed_over_on_the_car
     past = max(json.loads(t).popitem()[1]["until"] for t in [*txs, opened]) + 1
     status = [app.process_proposal(at("ProcessProposal", txs, t)).status for t in (0, past)]
     assert status == [abci.ResponseProcessProposal.ACCEPT, abci.ResponseProcessProposal.REJECT]
-    assert list(app.prepare_proposal(at("PrepareProposal", txs[1:], past)).txs) == []
+    assert list(app.prepare_proposal(at("PrepareProposal", txs, past)).txs) == []
     done = app.finalize_block(at("FinalizeBlock", txs, past)).tx_results
     assert ([(r.code, r.log) for r in done], app.seq, app.seen) == ([(5, "expired")] * 2, 0, {})
     apps = [c5.C5App(h_game, clock=c, oracle=harbour.Oracle()) for c in (False, True)]
