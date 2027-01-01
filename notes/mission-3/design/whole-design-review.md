@@ -14,6 +14,7 @@ The design as it stands: eighteen contracts with their invariants and Versions (
 - **Identity:** H12, a call's actor and roles in its block are the call's own record.
 - **Writes and actuation:** H6, an add-only write carries the token of every record the check read; H13, a write's lone receipt waits in the open batch for the next request (proposed: C-B5.31's P-3).
 - **Measures:** H4, every metric is non-negative, as C-B2.4 and C-P3.3 are written.
+- **A flipped ruling of his, H15:** his 17:16 (4), "(a) Batch only", lost its premise at his W-1 yield of 19:51. Today's text is not violated; its guarantee no longer reaches any write on the engine (M6's proof: -1.5 against the bounds' -2.0). Options: keep (a), standing until he rules, or the proposed change, settle first under either value.
 
 ## 1. The engine: adopt CometBFT with ABCI++
 
@@ -55,7 +56,7 @@ The design as it stands: eighteen contracts with their invariants and Versions (
 
 ## 3. His items: contract meanings and problem-level points
 
-Grouped by theme; each group opens with its question. The numbers stay as first given.
+Grouped by theme; each group opens with its question. H15 is a flipped ruling of his, shown under the standing rule of 02:22 (2). The numbers stay as first given.
 
 ### 3.1 Ledger evidence
 
@@ -112,6 +113,14 @@ Must every metric be non-negative, or only a potential's bound?
 | # | Item | Source | Options (the first is today's record) |
 |---|---|---|---|
 | H4 | **Non-negativity.** C-B2.4 requires every measure output to be non-negative and C-P3.3 every metric, while his ruling 2.1 makes a potential's codomain the non-negative reals, and a metric need not be a potential. The base follows C-B2.4 as written (WP31-U6k) | `WP31-decisions.md`, 23:04 | (a) every metric non-negative, as written; (b) only a potential bound non-negative, C-B2.4 and C-P3.3 revised |
+
+### 3.7 Rules and their guarantee
+
+Should settle first reach the null's writes on the engine?
+
+| # | Item | Source | Options (the first is today's record) |
+|---|---|---|---|
+| H15 | **A flipped ruling of his: the switches under the null.** His ruling of Thu 31 Dec 2026, 17:16 (4), gave the switches under the null as "(a) Batch only". His W-1 yield of 19:51 (`WP32-decisions.md`) made every write settle by a later receipt, and C-B5.35 leaves a move applied by a later receipt outside the null's claim. Today's text is not violated; its guarantee no longer reaches any write on the engine. WP35-M6's proof shows what that leaves uncovered: two fourth-form writes, each bounded at -1.0, give a change of -1.5 against the bounds' sum of -2.0 under (a), and the second is found stale, a change of -1.0, under the proposed change. M6 proposes text for C-P3.5, C-B5.35 and C-P4.13 (`notes/mission-3/research/mitigations/fourth-form.md`, section 7). Until he rules, the design carries his ruling as standing and M6's change as proposed | `MISSION-3-decisions.md`, Thu 31 Dec 2026, 17:16; `WP35-decisions.md`, M6's rows | (a) batch only, his ruling, standing; (b) the proposed change: settle first acts under either value, waiting on every earlier move on the move's case still queued with a write sent, and judge in order stays batch-only |
 
 ## 4. Revisable defaults, for sight
 
