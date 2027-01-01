@@ -98,6 +98,7 @@ Low-level calls made under his mandate, each revisable, listed so he sees them a
 4. **A crash on a queued assessment's receipt** (`settle`). Closed in part by 2.2, since an assessment that writes nothing outside the game is no longer queued. One that also writes outside the game still reaches the crash, to confirm in phase 4.
 5. **The wrong key:** a move with no identity is keyed by its count, not by its sequence index as C-B1.15 says (`key_of`). No outcome differs today.
 6. **A crash on a stamp reading that never answers,** in the emulated world's actuator in test support.
+7. **Claims leak into the records:** the contract makes a record's actor the issuer and subject, plus the roles bound. The base also carries every verified claim, an email address included, into each record, the stored decision and the state kept between calls. The fix drops claims once they're mapped to roles (WP38-I5c), and the custodian keeps claims in the authority's own log.
 
 The harness for the CometBFT filling has two defects of its own, both being traded in WP35: a refusal held at a crash is not reloaded on restart, and a log buffer grows with stray receipts until the next request. Neither is a design gap; the design already rebuilds held state from the blocks and the rig's file.
 
