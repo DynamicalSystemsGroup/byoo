@@ -108,6 +108,6 @@ A leads at 4.60, then L 4.50, K 3.80, D 3.75 and T 2.75.
 ## Losing options and what would reopen them
 
 - **L (the authority's log).** The same design in the base; second by 0.10, led before the review. Reopen where a game requires the mapping audited from the record's side, so that the log is part of the design rather than the custodian's choice.
-- **K (declared claims kept).** Reopen if a game must show a claim on record that no move can carry, such as a clearance its regulator wants beside each move; then a declared extension (item (b)) would be proposed for his sight. It leads where K6 is weighted above 47.06.
-- **D (a digest).** Reopen where the claims are kept elsewhere and an entry must be matched to them without a join by time; it adds a key to hold. It leads where K4 is weighted above 51.43.
+- **K (declared claims kept).** Reopen if a game must show a claim on record that no move can carry, such as a clearance its regulator wants beside each move; then a declared extension (item (b)) would be proposed for his sight. It leads where K6 is weighted above 50.00.
+- **D (a digest).** Reopen where the claims are kept elsewhere and an entry must be matched to them without a join by time; it adds a key to hold. It leads where K4 is weighted above 54.05.
 - **T (as today).** Reopen only if every claim is to be on record, which C-B3's actor would then need to say; it leads only where K4 is weighted above 57.50.
