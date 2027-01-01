@@ -1,0 +1,13 @@
+WP40 common brief (PM15). Scope: work-packages/WP40-scope-of-work.md, approved by the ACE (WP40-decisions.md, Fri 01 Jan 2027, 17:16, with two changes applied). Read it whole, AGENTS.md, the glossary (docs/vocabulary/glossary.md), MISSION-3-decisions.md rows 11:59 and 16:42 to the end, and WP40-decisions.md.
+Where you work: your own worktree ../byoo-wt/WP40-<unit> on branch WP40-<unit>, made from dev. Write only under notes/mission-3/games/<game>/ and your trace work-packages/WP40-<unit>-trace.md (what you read, each call with its reason, the checks' output).
+Rules:
+- Nothing invented. Every claim about the domain's models, measures, roles or failure modes cites a public source you actually read, with its link and the date read. A choice no source makes is marked as the designer's. Where a source is paywalled and you read only its abstract, say so and cite only what the abstract says.
+- Public sources only. Never any private repository or private material of the chief engineer's, and no source that is not public. The firm's concepts cite only MISSION-3-decisions' two 16:50 rows. Never mention any pilot of his.
+- No copied or brand-shaped materials: platforms and products are named only as examples of a kind, and games are byoo's own (names, parameters, layout).
+- Ostrom's *action situation* is used only as her name for her unit of analysis; byoo's *situation* keeps its glossary sense (what one player faces). Say so once.
+- Glossary words for byoo's own things; Ostrom's and the domain's terms used as their names. No section 8 words in prose: run uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt, and grep your files by hand for the words in scripts/vocabulary-prose-terms.txt (the script doesn't scan every folder).
+- Nothing runs against a live platform; no credential; never run a command inside a reference clone; reference clones are read by file reads only.
+- spec/, tests/, contracts, MISSION-3.md, the design record, pyproject.toml and uv.lock untouched.
+- Record times from TZ=America/New_York date. No AI attribution. Commit with hooks; no amend, reset or stash; don't push. Run ruff format --check on your files and tests/scripts/test_no_local_paths.py after git add.
+- Stop at about 600 changed lines and report; the rest goes in a new unit. Fix rounds: stop at 60 changed lines and report; the rest goes in a new unit.
+Report: the commit, the sources read (count, and the three that carry most), the action situation and hookups tables in brief, the game's sketch, open questions for the game unit, and the checks' output.
