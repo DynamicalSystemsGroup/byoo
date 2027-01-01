@@ -165,11 +165,12 @@ def unknown(inputs: Mapping) -> ex.UnknownFact | None:
 
 def metrics_of(d: GameDeclaration, raw: tuple) -> tuple | ex.Ruling:
     """cond_i on each measure's output: the metrics, or the refusal of a malformed one. An output that is the unknown
-    mark or a code failure is not read: its metric is of that kind, with its reason (C-P2.6, C-B5.10)."""
+    mark or a code failure is not read, and a cond_i that fails gives its own: its metric is of that kind, with its
+    reason (C-P2.6, C-B5.10)."""
     assert d.metric is not None
     pairs = list(zip(d.metric.metrics, raw, strict=True))
-    gone = {m.name: v for m, v in pairs if ex.unmeasured(v)}
-    vals = [v if m.name in gone else m.cond(v) for m, v in pairs]
+    vals = [v if ex.unmeasured(v) else ex.supplied(m.cond, v) for m, v in pairs]
+    gone = {m.name: v for (m, _), v in zip(pairs, vals, strict=True) if ex.unmeasured(v)}
     bad = [
         (ex.unmeasured(v) or "malformed measure output", m.name)
         for (m, _), v in zip(pairs, vals, strict=True)
@@ -249,7 +250,18 @@ def expected_metric_scope(d: GameDeclaration, ctx: Context) -> Scoped:
                 Item(c if isinstance(c, Act) else None, None, None, None, ex.refused([why]))
             )
             continue
-        q = questions_for(d, ctx.positions, ctx.observation, c)
+        q = ex.supplied(questions_for, d, ctx.positions, ctx.observation, c)
+        if kind := ex.unmeasured(q):  # the candidate's own game code failed: its answer says so
+            items.append(
+                Item(
+                    c,
+                    None,
+                    None,
+                    None,
+                    ex.refused([(kind, c.action)], reasons={c.action: q.reason}),
+                )
+            )
+            continue
         items.append(Item(c, c.case, q.now, q.as_if))
     reads = base_reads(d, ctx.positions, ctx.observation)
     return Scoped(ctx.move.action, tuple(items), reads)

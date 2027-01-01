@@ -220,6 +220,20 @@ def test_a_draft_that_log_cannot_hash_is_a_malformed_draft_on_both_bindings(valu
     assert vx["decide.decision"].refusals == (("intake", ("malformed draft",), ("write",)),)
 
 
+@pytest.mark.parametrize("value", [1, -1, 0.5, True, None, "purpose", ["purpose"], {1: "Why"}])
+def test_a_draft_that_is_not_a_mapping_of_section_names_is_a_malformed_draft_on_both_bindings(
+    value,
+):
+    """The draft written event names the draft's sections, so intake refuses a draft that names none."""
+    old, ob, new, nb = pair()
+    x = drive(ob, nb, TO_SIGNING[:2])
+    write = ask("dov", "write", "c1", {"draft": value})
+    vx, vy = (Evaluator(b, **e).resolve(x, write)[1] for b, e in ((ob, BASE_OLD), (nb, BASE)))
+    same(vx, vy, "write")
+    agree(old, new)
+    assert vx["decide.decision"].refusals == (("intake", ("malformed draft",), ("write",)),)
+
+
 @pytest.mark.parametrize("name", SHOCKS)
 def test_outside_change_and_silent_systems_of_record_give_the_same_values(name):
     old, ob, new, nb = pair()

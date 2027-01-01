@@ -12,7 +12,6 @@ from __future__ import annotations
 
 from dataclasses import fields, replace
 
-import pytest
 from functional import base as ex
 from functional.base import HeldState, Pos
 from logical import listing
@@ -183,12 +182,10 @@ def typo_decl():
     return replace(d, actions=(*d.actions[:i], typo, *d.actions[i + 1 :]))
 
 
-def test_reads_with_no_parameters_raise_for_a_key_no_declared_parameter_names():
-    with pytest.raises(KeyError, match="tpyo"):
-        typo_decl().reads("bid ana", {})
+def test_reads_with_no_parameters_do_not_raise_for_a_key_no_declared_parameter_names():
+    assert isinstance(typo_decl().reads("bid ana", {}), set)  # the state check refuses the move
 
 
-def test_a_key_no_declared_parameter_names_still_raises_in_a_row():
-    decl = typo_decl()
-    with pytest.raises(KeyError, match="tpyo"):
-        listing.evaluate(Desk(decl).evaluator().binding, OPEN, "tok-ana")
+def test_a_key_no_declared_parameter_names_is_a_code_failure_in_a_row():
+    (row,) = listing.evaluate(Desk(typo_decl()).evaluator().binding, OPEN, "tok-ana").rows
+    assert ("state check", ("code failure",), ("bid ana",)) in row.verdict.refusals

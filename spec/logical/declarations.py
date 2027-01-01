@@ -610,24 +610,22 @@ class GameDeclaration:
             return set()
         return set(a.hooks.reads) | (set(self.metric.variables) if a.hooks.metric else set())
 
-    def wr_of(self, a: Action) -> frozenset[str]:
-        """Wr(a) with the parameters unknown: the fixed ``wr``, else the variables its values name."""
+    def wr_of(self, a: Action, fault: bool = False) -> frozenset[str] | object:
+        """Wr(a) with the parameters unknown: the fixed ``wr``, else the variables its values name. Values that fail
+        give none, so what reads Wr reads less (the state check refuses the move); with ``fault`` they give the
+        :class:`~functional.base.CodeFailure`, for the state check to read."""
         if not self.coupled:
             return frozenset()
-        if a.wr is not None or not a.params:
-            return a.written({})
-        return self._probed(a) or frozenset()
+        w = self._probed(a, {} if a.wr is not None or not a.params else None)
+        return w if isinstance(w, frozenset) or (fault and w is not None) else frozenset()
 
     @staticmethod
-    def _probed(a: Action) -> frozenset[str] | None:
-        """Wr(a) with every parameter the probe; None where the probe value cannot be used.
-
-        The probe gives every declared parameter, so a KeyError is a key no parameter names: a defect, and it raises.
-        """
-        try:
-            return a.written(dict.fromkeys(a.params, _PROBE))
-        except (TypeError, ValueError, AttributeError):
-            return None
+    def _probed(a: Action, p: Mapping[str, object] | None = None) -> object:
+        """Wr(a) with ``p``, by default every parameter the probe, through the boundary (``ex.supplied``); None where the
+        probe value cannot be used (a TypeError, ValueError or AttributeError on it)."""
+        w = ex.supplied(a.written, dict.fromkeys(a.params, _PROBE) if p is None else p)
+        unusable = (TypeError, ValueError, AttributeError) if p is None else ()
+        return None if isinstance(getattr(w, "raised", None), unusable) else w
 
     def holds(self, roles: Collection[str], name: str, stage: str | None) -> bool:
         """Whether a role of ``roles`` is granted the name at the stage (None: no case; ``"*"`` grants count).
@@ -678,11 +676,11 @@ class GameDeclaration:
     def _written_for(a: Action, params: Mapping[str, object] | None) -> frozenset[str] | None:
         """Wr(a) for the parameters given, or for any value of them when a row gives none; None: not known.
 
-        A KeyError for a key no declared parameter names is a defect in the values and raises.
+        Values that fail on the parameters give not known: the sensor reads, and the state check refuses the move.
         """
-        if params or not a.params or a.wr is not None:
-            return a.written(params or {})
-        return GameDeclaration._probed(a)
+        given = params or not a.params or a.wr is not None  # else a row: every parameter the probe
+        w = GameDeclaration._probed(a, (params or {}) if given else None)
+        return w if isinstance(w, frozenset) else None
 
     def _observation_variables(
         self, action: Action | None, params: Mapping[str, object] | None
@@ -817,7 +815,15 @@ class GameDeclaration:
             return out, ()
         for (case, var), r in sorted(reads.items()):
             state = {v: x.value for (c, v), x in out.items() if c == case}
-            if given := dict(update(state, var, r)):
+            given = ex.supplied(lambda *a: dict(update(*a)), state, var, r)
+            if ex.unmeasured(
+                given
+            ):  # an update that fails leaves the reading's fact unknown (C-P2.6, C-K2.3)
+                why = f"the observation update failed: {given.reason}"
+                mark = ex.UnknownFact(why)
+                out[(case, var)] = ex.Read(mark, r.token, r.source, r.time, r.procedure, r.taken_at)
+                continue
+            if given:
                 out |= {
                     (case, k): ex.Read(v, r.token, r.source, r.time, r.procedure, r.taken_at)
                     for k, v in given.items()

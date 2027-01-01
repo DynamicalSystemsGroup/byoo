@@ -18,7 +18,7 @@ from types import SimpleNamespace
 
 from functional import base as ex
 from functional.base import Pos
-from functional.examples.letters import Office
+from functional.examples.letters import Office, drafted
 
 from logical import components
 from logical.declarations import (
@@ -91,7 +91,12 @@ def letters(
         Action("open", frozenset({"request"}), (None,), declares("request"), rule=rule.get("open")),
         Action("submit", frozenset(), ("intake",), rule=rule.get("submit")),
         Action(
-            "write", frozenset({"draft"}), ("drafting",), declares("draft"), rule=rule.get("write")
+            "write",
+            frozenset({"draft"}),
+            ("drafting",),
+            declares("draft"),
+            valid=drafted,
+            rule=rule.get("write"),
         ),
         Action(
             "finish",

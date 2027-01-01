@@ -86,6 +86,7 @@ SCRIPTS = {
     "expected reduction": REDUCTION,
     "stale measurement": STALE,
     "measurement then submit": [("ana", "take", "c2"), ("cy", "a_y"), ("ana", "submit", "c2")],
+    "a write no measure can count": [("ana", "take", "c1"), ("ana", "fix", "c1", {"defects": "x"})],
 }
 NO_TAKE = frozenset(t for t in g.GRANTS if t[1] != "take")
 A_Y_AT_NONE = frozenset({t for t in g.GRANTS if t[1] != g.A_Y} | {("reviewer", g.A_Y, None)})
@@ -187,6 +188,16 @@ def test_the_reduced_questions_carry_the_base_form_and_the_same_measure_values()
         tuple(v["oracle calls.raw"].now) == (9, 0, 2)
         and reads == v["metric evaluation.estimate"].reads
     )
+
+
+def test_a_measure_that_raises_on_a_written_value_is_a_code_failure_in_the_functional_layer():
+    old, new = make()
+    x = drive(old, new, [("ana", "take", "c1")])
+    _, v = Evaluator(old.binding(), **BASE_OLD).resolve(
+        x, ask("ana", "fix", "c1", {"defects": "x"})
+    )
+    assert v["decide.decision"].refusals == (("rule check", ("code failure",), ("defects",)),)
+    assert v["metric evaluation.estimate"].reasons == {"defects": "the measure raised TypeError"}
 
 
 @pytest.mark.parametrize("move", [("ana", "take", "c1"), ("cy", "a_y")])

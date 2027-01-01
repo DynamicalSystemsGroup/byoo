@@ -756,9 +756,9 @@ def _dump(v: object) -> str:
 
 
 def keyed(p: object) -> bool:
-    """Whether ``p`` is a mapping whose every key is text; one whose keys cannot be walked is not."""
+    """Whether ``p`` is a mapping whose every key is text; one whose keys or entries cannot be read is not."""
     try:
-        return isinstance(p, Mapping) and all(isinstance(k, str) for k in p)
+        return isinstance(p, Mapping) and all(isinstance(k, str) for k, _ in p.items())
     except Exception:  # noqa: BLE001  a mapping's own iteration may raise anything
         return False
 
@@ -1143,9 +1143,11 @@ def informed(est: Ruling) -> Ruling:
 
 @dataclass(frozen=True)
 class CodeFailure:
-    """A measure's output where it raised: its metric is a code failure, with this reason (C-B5.10)."""
+    """What a game's code gives where it raised (:func:`supplied`): a measure's metric is a code failure, with this
+    reason (C-B5.10). ``raised`` is what it raised, for the caller alone: it is never compared or shown."""
 
     reason: str
+    raised: BaseException | None = field(default=None, compare=False, repr=False)
 
 
 CANNOT_SAY = (TimeoutError, ConnectionError)
@@ -1164,12 +1166,19 @@ def measured(f: Callable[[Mapping], object], inputs: Mapping) -> object:
     mark where it times out or cannot be reached (C-B2.5, C-B2.6), or a :class:`CodeFailure` where it raises (C-B5.10)."""
     if (mark := unknown_input(inputs)) is not None:
         return mark
+    return supplied(f, inputs, what="the measure")
+
+
+def supplied(f: Callable[..., object], *args: object, what: str = "the game's code") -> object:
+    """The one boundary of a call from the base into code a game supplies: its result, the unknown mark where it
+    times out or cannot be reached (C-B2.5, C-B2.6), or a :class:`CodeFailure` where it raises (C-B5.10). Only the
+    game's call is inside it; :func:`unmeasured` reads the kind of what it gives."""
     try:
-        return f(inputs)
+        return f(*args)
     except CANNOT_SAY as cannot:  # cannot say (C-B2.5, C-B2.6)
-        return UnknownFact(f"the measure could not say: {_named(cannot)}")
-    except Exception as failed:  # noqa: BLE001  a fault in the measure is its code failure
-        return CodeFailure(f"the measure raised {_named(failed)}")
+        return UnknownFact(f"{what} could not say: {_named(cannot)}")
+    except Exception as failed:  # noqa: BLE001  a fault in the game's code is its code failure
+        return CodeFailure(f"{what} raised {_named(failed)}", failed)
 
 
 def unmeasured(output: object) -> str | None:
@@ -1182,7 +1191,4 @@ def unmeasured(output: object) -> str | None:
 def holds(check: Callable[[object], object], values: object) -> bool:
     """Whether a game's check of a draft's values (X_k) holds on them. A check that raises on them does not hold, so
     the draft is malformed and nothing raises out of intake."""
-    try:
-        return bool(check(values))
-    except Exception:  # noqa: BLE001  the values a draft carries may raise anything when read
-        return False
+    return supplied(lambda v: bool(check(v)), values) is True
