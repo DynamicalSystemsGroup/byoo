@@ -133,6 +133,27 @@ Weights and criteria as above. Cells changed from M7b's: (a) on criterion 3, 2 t
 3. **`FinalizeBlock`** reads the attached reading where the observation would read the sensor; the reading enters the state of play beside the resolution's index (C-B1.5), and the conditional write carries its token. A round refused or timed out reads again; only the committed block's reading is read. The adapter's cursor (C-B1.4) moves with the committed block, not the proposal.
 4. **Replay** reads the readings from the blocks, and the app hash covers the state of play, never the system of record (f).
 
+**Proved (M7f).** `proofs/replay_g.py` (with `proofs/replay_g_test.py`, 4 passed) builds (g) on C6's worker application: the copy is a fresh application given the committed blocks, and the attachment is an item the proposer puts just before the request, naming its hash and index, which `CheckTx` refuses from the pool. Through the node, Fri 01 Jan 2027, 05:26:11 and 05:26:24, the summary lines of `python .../proofs/replay_g.py <sequence>` (the trace holds both runs whole):
+
+```text
+sequence gating.worker, option (g): 5 calls, 0 differ
+  first run app hash 50e190645bbe83bb, 5 results, 0 ledger entries, the last -
+  replay    app hash 50e190645bbe83bb, 5 results, 0 ledger entries, the last -
+  results, ledger, app hash: same, same, same
+  sensor reads: first run 8 (in PrepareProposal's copies), replay 0
+  replay's reads served from attachments 16, missed 0
+  readings made for their request's index: 5 of 5
+sequence fishery.fixed, option (g): 10 calls, 0 differ
+  first run app hash 63400ab55161c54f, 10 results, 0 ledger entries, the last -
+  replay    app hash 63400ab55161c54f, 10 results, 0 ledger entries, the last -
+  results, ledger, app hash: same, same, same
+  sensor reads: first run 21 (in PrepareProposal's copies), replay 0
+  replay's reads served from attachments 53, missed 0
+  readings made for their request's index: 10 of 10
+```
+
+Each hash is the one the first run gave with the world out of the hash (section 7; M7b's trace for the fishery), so (g) leaves the state of play as it was and removes only the replay's reads. The clauses of section 6 that the harness reaches held as read: each reading was made for its request's index on the state the previous index left, and no resolution asked a sensor in `FinalizeBlock`. The cursor (C-B1.4), a refused round and several validators are not exercised.
+
 ### 4.2 (e), M7b's design, the runner-up
 
 1. **The reader.** The custodian binds, beside the node, a reader for each system of record its sensors read: the sensor side of the worker. Before a request goes in, and whenever the system of record reports a change (C-B1.4's cursor), it reads the records its sensors name and submits the reading as its own transaction: its source, procedure, source instant, and each record with its value and token (C-B1.5).
