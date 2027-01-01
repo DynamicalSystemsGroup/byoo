@@ -42,8 +42,8 @@ def test_a_settled_write_writes_the_carried_paths_entries_at_its_receipts_index(
     plan = [t for _, t in c6.calls(game, steps)]
     carried = ea.carried_ledger(game, plan)
     assert [z.env.kind for z in carried] == ["bid by ana", "bid by bo"]
-    before = ea.offline(c6.GameWorkerApp(game), plan)  # C6's finding: none written
-    assert before.run.ledger == []
+    before = ea.offline(c6.GameWorkerApp(game), plan)  # C6's finding, none written, fixed by C7
+    assert before.run.ledger == carried
     after = ea.offline(ea.Entries(game), plan)
     assert after.run.ledger == carried  # the same entries, hashes and links
     assert after.sent == {}  # nothing is kept once its move has settled

@@ -78,7 +78,8 @@ class Recorded(fa.FisheryApp):
 
     def check_tx(self, request):
         out = super().check_tx(request)
-        kinds = [k for k in out.log.split(", ") if k != NOT_AT_ENTRY]
+        kinds = [k for k in out.log.split(", ") if k != NOT_AT_ENTRY]  # code 1's text kept
+        kinds = json.loads(out.log)["kinds"] if out.codespace == fa.CHECK else kinds  # F-15's log
         if kind(request.tx) == "wake" or (out.code and not kinds):
             return abci.ResponseCheckTx(code=0)
         if out.code and out.code != 1 and request.type == abci.CheckTxType.NEW:
@@ -136,6 +137,7 @@ class Recorded(fa.FisheryApp):
                 results.append(abci.ExecTxResult())
             else:
                 results.append(self._finalize(*fa.decode(tx)))
+        self.record(results)  # WP33's hash covers the results since WP35-C7
         return abci.ResponseFinalizeBlock(tx_results=results, app_hash=self.app_hash())
 
     def app_hash(self):

@@ -6,18 +6,12 @@ import actors
 import carrier
 import pytest
 from app import fishery_app as fa
-from tendermint.abci import types_pb2 as abci
 
 
 def on_app(game, plan):
-    """Each call's outcome from the carrier called as the node calls it, a block per transaction."""
-    app, rows = carrier.Carrier(game), []
-    for _, txs in plan:
-        for tx in txs:
-            assert app.check_tx(abci.RequestCheckTx(tx=tx)).code == 0
-            (result,) = app.finalize_block(abci.RequestFinalizeBlock(txs=[tx])).tx_results
-        rows.append(json.loads(result.data)["outcome"])
-    return rows
+    """Each call's row from the carrier called as the node calls it, a block per transaction; a call
+    entry refused is its line (``carrier.in_process``)."""
+    return carrier.in_process(carrier.Carrier(game), [txs for _, txs in plan])
 
 
 @pytest.mark.parametrize("name", ["dock_gate.calls", "dock_gate.lost", "dock_gate.status"])
@@ -25,25 +19,31 @@ def test_calls_are_wp33s_transactions_and_the_application_gives_the_base_column(
     game, steps, credential = actors.load(name)
     plan = actors.calls(game, steps, credential)
     for args, (_, txs) in zip(actors.requests(steps), plan, strict=True):
+        if carrier.refusal(txs[-1]) is not None:  # refused at entry (C-B5.29)
+            continue
         kinds = [fa.decode(tx)[0] for tx in txs]
         assert kinds.index("request") == len(kinds) - 1
         request = json.loads(txs[-1])["request"]
         assert request["case"] == args.get("case", game.case) and "credential" not in request
-    assert on_app(game, plan) == actors.on_base(game, steps, credential)
+    labels, base = [label for label, _ in plan], actors.on_base(game, steps, credential)
+    assert carrier.report(labels, base, on_app(game, plan))[1] == 0  # F-4's known lines aside
 
 
 def test_r1_the_desks_credential_reaches_identification_on_the_node_and_alters_that_line_alone():
     game, steps, credential = actors.load("review_desk.desk")
     plan, base = actors.calls(game, steps, credential), actors.on_base(game, steps, credential)
-    assert on_app(game, plan) == base
+    assert carrier.report([label for label, _ in plan], base, on_app(game, plan))[1] == 0
     label, txs = plan[5]  # the editor's decide on m1, refused as cannot be determined
     request = json.loads(txs[-1])
     request["request"]["credential"] = "tok-nobody"  # through entry again, as another caller
     plan[5] = (label, [*txs[:-1], carrier.Entry(game).enter(json.dumps(request).encode())])
-    node = [(o, k + 2, k) for k, o in enumerate(on_app(game, plan))]
-    lines, status = actors.drive.report([label for label, _ in plan], base, node)
-    assert [k for k, line in enumerate(lines[2:-2]) if "DIFFERS" in line] == [5]
-    assert status == 1 and node[5][0][1] == [[["credential not verified"], ["x"]]]
+    node = on_app(game, plan)  # refused at entry now: the lines after it differ in n alone
+    lines, status = carrier.report([label for label, _ in plan], base, node)
+    counted = [
+        k for k, line in enumerate(lines[2:-2]) if "DIFFERS" in line and carrier.KNOWN not in line
+    ]
+    assert counted == [5] and status == 1
+    assert node[5][0][1] == [[["credential not verified"], ["x"]]]
 
 
 def test_the_base_columns_are_what_the_contract_examples_pin():

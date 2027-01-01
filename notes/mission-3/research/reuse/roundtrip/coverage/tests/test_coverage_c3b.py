@@ -11,40 +11,33 @@ import pytest
 from app import fishery_app as fa
 from contract_examples import tender as td
 from sequences import stock_gauging as sg
-from tendermint.abci import types_pb2 as abci
 
 NAMES = ["tender.bids", "tender.tie", "route_choice_entry.refused", "stock_gauging_entry.refused"]
 
 
 def in_process(game, steps):
     """Each call's line as the node gives it, the application called as the node calls it."""
-    app, rows = carrier.Carrier(game), []
-    for _, txs in drive_entry.calls(game, steps):
-        for tx in txs:
-            if (checked := app.check_tx(abci.RequestCheckTx(tx=tx))).code:
-                rows.append(drive_entry.at_entry(checked.log))
-                break
-            (result,) = app.finalize_block(abci.RequestFinalizeBlock(txs=[tx])).tx_results
-        else:
-            rows.append(json.loads(result.data)["outcome"])
-    return rows
+    plan = [txs for _, txs in drive_entry.calls(game, steps)]
+    return [o for o, *_ in carrier.in_process(carrier.Carrier(game), plan)]
 
 
 @pytest.mark.parametrize("name", NAMES)
 def test_through_the_application_entrys_refusals_differ_and_later_lines_in_n(name):
     game, steps = drive.load(name)
-    for _, txs in drive_entry.calls(game, steps):
-        assert [fa.decode(tx)[0] for tx in txs][-1] == "request"
+    for _, txs in drive_entry.calls(game, steps):  # a request, or entry's refusal (C-B5.29)
+        assert carrier.refusal(txs[-1]) or [fa.decode(tx)[0] for tx in txs][-1] == "request"
     base, node, behind = drive_entry.on_base(game, steps), in_process(game, steps), 0
     for b, n in zip(base, node, strict=True):
         if n[3] == "-":  # refused at entry: the same kinds, of entry's, and no index
             assert b[0] == n[0] == "refused" and b[1][0][0] == n[1][0][0]
-            assert set(n[1][0][0]) <= set(fa.ENTRY)
+            assert set(n[1][0][0]) <= {*fa.ENTRY, "credential not verified"}
             behind += 1
         else:
             assert b[:3] == n[:3] and b[3] == n[3] + behind
-            assert b[4] == n[4] or name == "stock_gauging_entry.refused"
-    assert behind == {"tender.tie": 0, "tender.bids": 2}.get(name, 2)
+            # the gauges read n; the tender's refusal entry, which the base writes at its index,
+            # is not in the node's chain, so the links after it differ (L-6)
+            assert b[4] == n[4] or name in ("stock_gauging_entry.refused", "tender.bids")
+    assert behind == {"tender.tie": 0, "tender.bids": 3}.get(name, 2)
 
 
 def test_a_harvest_after_entrys_refusals_is_carried_over_the_bases_n_not_the_nodes():

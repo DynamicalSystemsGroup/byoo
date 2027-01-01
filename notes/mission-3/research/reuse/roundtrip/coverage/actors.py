@@ -18,7 +18,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent)]
 
 import compare
 import drive
-from carrier import Carrier, Entry
+from carrier import Carrier, Entry, on_node, report
 
 
 def load(name):
@@ -69,8 +69,8 @@ def main(argv):
     game, steps, credential = load(name := argv[0])
     plan, base = calls(game, steps, credential), on_base(game, steps, credential)
     with compare.serving(Carrier(game)) as home:
-        node = compare.on_node(home.rpc, [txs for _, txs in plan])
-    lines, status = drive.report([label for label, _ in plan], base, node)
+        node = on_node(home.rpc, [txs for _, txs in plan])
+    lines, status = report([label for label, _ in plan], base, node)
     print(f"sequence {name}, game {game.name}")
     print("\n".join(lines))
     return status
