@@ -39,3 +39,4 @@ At about 08:32, shown the ten changes made under the mandate, on item 2 (three g
 - **Thu 31 Dec 2026, 19:51, on WP32's G-1 (writes atomic, 8.4):** "i am willing to yield on the writes are atomic".
 - **Fri 01 Jan 2027, 00:21, on the CometBFT round trip (packet A2):** "Yes, allow it".
 - **Fri 01 Jan 2027, 01:53, on sensors and actuators:** "you can also vet the koi tools dsg built for sensors and actuators to our common platforms like slack, github and google drive."
+- **Fri 01 Jan 2027, 01:53, on the KOI vetting:** "don't bias in favor of koi just be aware of it"; then "would need to win on it own merits".
