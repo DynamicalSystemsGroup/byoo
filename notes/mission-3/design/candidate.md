@@ -99,6 +99,8 @@ Low-level calls made under his mandate, each revisable, listed so he sees them a
 5. **The wrong key:** a move with no identity is keyed by its count, not by its sequence index as C-B1.15 says (`key_of`). No outcome differs today.
 6. **A crash on a stamp reading that never answers,** in the emulated world's actuator in test support.
 7. **Claims leak into the records:** the contract makes a record's actor the issuer and subject, plus the roles bound. The base also carries every verified claim, an email address included, into each record, the stored decision and the state kept between calls. The fix drops claims once they're mapped to roles (WP38-I5c), and the custodian keeps claims in the authority's own log.
+8. **Another player's move refused wrongly:** a move by another player that reuses a spent move identity is refused as "not permissible to the role". It should be decided on its merits, since his ruling makes another player's move a different move. The fault was the ACE's reading of 30 Dec, now revised.
+9. **Two players can share an actor:** the actor is stored as the issuer and the subject joined by `#` and split at the first `#`, so two different pairs can collide. The fix is an encoding that can't collide; the stubs refuse such an issuer meanwhile.
 
 The harness for the CometBFT filling has two defects of its own, both being traded in WP35: a refusal held at a crash is not reloaded on restart, and a log buffer grows with stray receipts until the next request. Neither is a design gap; the design already rebuilds held state from the blocks and the rig's file.
 
