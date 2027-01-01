@@ -15,14 +15,14 @@ Calls are numbered by their line in each run. The columns compared are C1's: the
 | C-B5.33 | indices and n grow by one across two cases and two actors, refused requests included | all four, both forms | passes |
 | C-B5.2 | two actors identified per call from their credentials; a credential not verified is refused (9) | `harbour.cases` 9 | passes, at the index as `spec/` resolves it; refusal at entry is C6's and F-4's |
 | C-B2.6 | a survey answered within the bound (`jobs` 3, `counted` 8); one whose job reaches the bound reads cannot be determined (`jobs` 4, 6; `bound` 5), in `spec/`'s form, with the answer taken in the resolution | `harbour.jobs` 3 to 6; `harbour.counted` 8; `harbour.bound` 5 | passes on the first run, in both forms |
-| C-B2.6 | the replay: as it stands, the oracle is asked again (3 times in `jobs`, once in `counted`), and a warm oracle's answers replace cannot be determined; on the clock item it is asked 0 times, and results and app hash are the same | `harbour.jobs`, `harbour.counted`, replays | as it stands: **differs** (an F-7 instance, below); on the clock item: passes |
+| C-B2.6 | the replay: as it stands, the oracle is asked again: 3 times in `jobs`, where a warm oracle's answers replace cannot be determined and the results differ; once in `counted`, with the same results, app hash and node; on the clock item it is asked 0 times, and results and app hash are the same | `harbour.jobs`, `harbour.counted`, replays | as it stands: **differs** (an F-7 instance, below); on the clock item: passes |
 | C-B5.31, C-P4.8 | V1: under a count of 3, the batch holding a job at its bound. As it stands, the batch is held and never committed (4, 5); on the clock item it closes at the survey, one item short of the count (block 3) | `harbour.bound` 4, 5 | as it stands: **differs** (an F-7 instance, below); on the clock item: passes |
 | C-P4.8 | a batch closes at its count of 3 and holds the item that meets it (`counted` blocks 2, 3, 4); the item after it (10) is held past its group and goes to the next batch with 11 and 12, the count's form of V3 | `harbour.counted` 1 to 12, both forms | passes, in part: every counted item is a request. No sequence puts a receipt under a count, so a receipt's place in the count is checked only through `c5.SEQUENCED`, not by a run. V3's form for time (M5's T-2) is not run, since the stand-in has no time criterion |
 | C-P4.8, C-P4.13 | one batch holding moves of two actors on one case (4 to 6): the third move reads the state the first two left and is refused under_quota, as the base resolves it one at a time | `harbour.counted` 4 to 6 | passes (the null value of C-P4.13) |
 | C-P4.10 | within a batch, items are in arrival order, which is the order sent | `harbour.counted`, `harbour.bound` | passes |
 | C-B5.34, C-B5.36, C-B5.37 | an execute's answer as a signal at its own index, held under the move's identity for its span; at the bound, cannot be determined entered by the base as a signal | none | cannot run: `spec/` takes the answer in the resolution and holds no answer as a signal (`../../proofs/README.md` section 2) |
 
-**Counts:** 12 rows: 8 pass outright, 2 differ as they stand and pass on the clock item, and 2 cannot run.
+**Counts:** 12 rows: 8 pass (one, C-P4.8's count, in part), 2 differ as they stand and pass on the clock item, and 2 cannot run.
 
 ## Findings
 
@@ -75,7 +75,7 @@ The weights sum to 1.00.
 
 **Sweep.** Each weight is run from 0 to 1, with the others scaled in proportion; the script is in scratch and not kept. (f) leads at every value of criteria 1 to 4, tying only at the ends. On criterion 5 it loses the lead to (b) above 0.605, four times its base weight: that is the value of building nothing, weighed against a silent divergence.
 
-**Pick: (f).** The answer is recorded in the block (M5, section 4), and the app hash covers the results, so any other cause of divergence halts the handshake instead of passing it. (d) is the phase 4 form, and once `spec/` holds answers as signals it meets criterion 1 in the same way. Neither (f) nor (d) changes a contract's meaning: the contracts name no app hash, and M5's page proposes no text. So nothing goes to him, and WP33's trades are not reopened. The change to the app hash is the application's, for M5's proof or an M7 unit, as the PM routes it.
+**Pick: (f).** The answer is recorded in the block (M5, section 4), and the app hash covers the results, so any other cause of divergence halts the handshake instead of passing it. (d) is the phase 4 form, and once `spec/` holds answers as signals it meets criterion 1 in the same way. (f) does not show C-B5.34's form, the answer as a signal at its own index held under the identity: its clock item carries the answer inside the block, and that form is left to (d). So criterion 4's 5 means no contract text changes now. Neither (f) nor (d) changes a contract's meaning: the contracts name no app hash, and M5's page proposes no text. So nothing goes to him, and WP33's trades are not reopened. The change to the app hash is the application's, for M5's proof or an M7 unit, as the PM routes it.
 
 ## The runs
 

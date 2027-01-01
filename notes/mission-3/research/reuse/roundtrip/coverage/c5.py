@@ -12,7 +12,8 @@ through the node, as ``drive.py`` does, with ``C5App``, ``GameApp`` subclassed w
   of which no proof is under ``mitigations/proofs``): ``PrepareProposal`` puts a clock item first in
   each block carrying anything, with the custodian's instant and the oracle's answer to each execute
   in the block, asked there; nothing here times the wait: the bound is the oracle's own TimeoutError,
-  read as cannot be determined as ``spec/`` reads it. A job at its bound closes its batch (C-B5.31). ``FinalizeBlock`` reads the answers from the item and calls no oracle and no clock.
+  read as cannot be determined as ``spec/`` reads it. A job at its bound closes its batch (C-B5.31).
+``FinalizeBlock`` reads the answers from the item and calls no oracle and no clock.
   Left out, since no sequence reads them: arrivals, due instants, the wake and the time criteria.
 
 Without the clock item, the application calls the oracle inside ``FinalizeBlock``, on the wall clock

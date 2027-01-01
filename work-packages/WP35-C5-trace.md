@@ -60,3 +60,4 @@ vocabulary: no listed word in notes/mission-3/research/reuse/roundtrip/coverage 
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 2 passed in 0.31s
 ```
+- Fri 01 Jan 2027 05:04: the fresh review's four wording fixes applied by the PM: the counts line, the replay row (only `jobs` differs), the pick's note on C-B5.34's form, and the docstring's line break. No code changed.
