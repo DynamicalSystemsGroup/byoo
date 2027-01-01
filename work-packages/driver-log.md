@@ -1086,3 +1086,11 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** holds. Design before code (R-18): `spec/` changes only fix defects against approved contracts. The lean stack is kept: adopting CometBFT puts sequencing in a mature engine, with TLA+ and Hypothesis as checks. The spine: WP31 closes, then his review of the whole design, WP28's acceptance, and M7.
 - **Clean-up:** no processes of mine; no merged local branches or `ci/` branches left; one live worktree (WP31-U6j).
 - **PM:** PM14 stays until WP31 is accepted, then rotates to PM15, who prepares his review of the whole design.
+
+### Step-back, Thu 31 Dec 2026, 23:13 (ACE)
+
+- **Last two hours:** 2 merges to dev: WP31-U6j (one boundary for game-supplied code, after three delta rounds) and U6b (WP31's records). CI green. No new acceptance. WP31's first acceptance review did not recommend acceptance: three defects (G-1 measure output, G-2 a dropped fix reopened, G-3 stale citations), fixed forward in U6k, which is reviewed and going to its gate; the review is then rerun.
+- **Remaining:** U6k's gate and the rerun of WP31's acceptance review, down from about 2 units at 21:13. The slope is flat in units, because each acceptance check has found small defects, and every one is fixed forward, not deferred.
+- **Strategy:** holds. Design before code (R-18). The items for his review of the whole design are gathered in WP30's, WP31's and WP32's closing lists and rows, including the new C-B2.4 and C-P3.3 non-negativity question and *envelope*'s physical sense.
+- **Clean-up:** no processes of mine; no merged local branches; live worktrees WP31-review and WP31-U6k.
+- **PM:** PM14 stays until WP31 is accepted (a quiet point is near), then rotates to PM15 for his review's packet.
