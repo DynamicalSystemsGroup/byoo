@@ -44,3 +44,4 @@ At about 08:32, shown the ten changes made under the mandate, on item 2 (three g
 - **Fri 01 Jan 2027, 01:56, on the KOI vetting:** "basically koi is a cadidate technology for hookups."
 - **Fri 01 Jan 2027, 02:08, before the night:** "i need to go to bed so i will pre approve you start to researchand design mitigations for the named gaps."
 - **Fri 01 Jan 2027, 02:09, on the round trip's tests:** "you can rerun tests such as the fisheries test at will and extent to exercise the full capabilities".
+- **Fri 01 Jan 2027, 02:21, on the design phase's scope:** "i've extended the scope for you design phase based on what we learned. essentially i am having you determine the closure of our choices to make sure we have "some of everything" working and tests with an extended fisheries example. this doesn;t mean we need locked in components for every piece. but we need something that works so we can sshow our architecture works even if the components are iterated on later"
