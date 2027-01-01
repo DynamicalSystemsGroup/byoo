@@ -249,3 +249,19 @@ def test_q2_an_unmatched_receipt_is_in_the_ledger_for_an_unknown_key_and_for_a_s
     assert x["held"].sigma["b1"] == Pos("inside")
     logged = [(z.env.kind, z.payload["receipt"]) for z in log.stores.get("dock log", [])]
     assert logged == [(ex.UNMATCHED, stray), (ex.UNMATCHED, real)]
+
+
+@pytest.mark.parametrize(
+    ("kind", "state", "position"),
+    [("done", "applied", Pos("inside")), ("mismatch", "stale", None)],
+    ids=["done", "mismatch"],
+)
+def test_q2_a_repeat_after_a_late_receipt_returns_the_first_moves_state_now(kind, state, position):
+    _, slow, _, ev, x = slow_rig()
+    x, first = ev.resolve(x, ask("enter", "b1", "m1"))
+    (late,) = slow.deliver()
+    x, again = ev.resolve(x, ask("enter", "b1", "m1", receipts=(ex.Receipt("b1", late.key, kind),)))
+    assert first["reply.result"].move_result == UNKNOWN
+    assert again["reply.result"].move_result.kind == state and x["held"].sigma["b1"] == position
+    assert slow.due == [] and slow.owed == []  # the repeat actuated nothing
+    assert x["held"].spent[("b1", "m1")][1].kind == state and x["held"].queue == {}

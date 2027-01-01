@@ -42,7 +42,7 @@ Trace == <<
   TReq("harvest", 1, "none"),
   TClose("applied", "refused", "-", 8, 10),
   TReq("harvest", 4, "h1"),
-  TClose("applied", "admitted", "queued", 9, 10)
+  TClose("applied", "admitted", "stale", 9, 10)
 >>
 
 At(i) == IF i \in Ids THEN st.spent[i] ELSE 0   \* a receipt's key, as an index
