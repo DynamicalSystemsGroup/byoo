@@ -38,7 +38,7 @@ A glossary curated by a team is itself a game:
 - **Observation:** new sources and new uses found in the fieldsite's documents.
 - **Terraforming:** the people who use the terms curate them.
 
-It would exercise every slot without domain expertise, and it would serve the chief engineer's own recurring need.
+It would exercise every slot and hookup without domain expertise, and it would serve the chief engineer's own recurring need.
 
 ## Not yet
 
