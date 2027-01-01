@@ -1,7 +1,7 @@
 """The neighbourhood tool library: the game of the designer's page, docs/guides/simple-game.md."""
 
 from functional import base
-from functional.base import ALLOWED, Act, HeldState, Pos, Refusal, Shock, Who
+from functional.base import ALLOWED, Act, HeldState, Pos, Shock, Who
 from functional.evaluate import Evaluator
 from logical.binding import bind
 from logical.components import BASE, Custodian
@@ -61,8 +61,11 @@ def rig():
             "receipt input": {"receipts": ()},
         }
         state, seen = resolve(state, {"request": request, **nothing_else})
-        d, at = seen["decide.decision"], state["held"].sigma[tool]  # the decision; the tool's stage
-        said = f"refused ({d.refusals[0][1][0]})" if isinstance(d, Refusal) else "admitted"
+        d, r = seen["decide.decision"], seen["actuate.move_result"]  # the decision; the result
+        said = f"admitted and {r.kind}" if r else f"refused ({d.refusals[0][1][0]})"
+        if tool not in TOOLS:  # not a tool of the library (a list, say), so it has no stage
+            return said
+        at = state["held"].sigma[tool]  # the tool's stage
         return f"{said}; the {tool} is {at.stage if at else 'on shelf'}"
 
     return play

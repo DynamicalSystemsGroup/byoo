@@ -21,12 +21,16 @@ def tl():
 
 def test_a_member_borrows_a_tool_no_one_else_can_borrow_it_and_a_return_frees_it(tl):
     play = tl.rig()
-    assert play("tok-ana", "borrow", "drill", days=7) == "admitted; the drill is on loan"
+    assert (
+        play("tok-ana", "borrow", "drill", days=7) == "admitted and applied; the drill is on loan"
+    )
     assert (
         play("tok-ben", "borrow", "drill", days=3) == "refused (not afforded); the drill is on loan"
     )
-    assert play("tok-ana", "return", "drill") == "admitted; the drill is on shelf"
-    assert play("tok-ben", "borrow", "drill", days=3) == "admitted; the drill is on loan"
+    assert play("tok-ana", "return", "drill") == "admitted and applied; the drill is on shelf"
+    assert (
+        play("tok-ben", "borrow", "drill", days=3) == "admitted and applied; the drill is on loan"
+    )
 
 
 def test_a_long_borrow_and_an_unknown_card_are_refused(tl):
@@ -36,6 +40,19 @@ def test_a_long_borrow_and_an_unknown_card_are_refused(tl):
     assert (
         play("tok-zed", "borrow", "saw", days=1) == "refused (card not known); the saw is on shelf"
     )
+
+
+def test_the_line_says_an_admitted_move_was_applied(tl):
+    assert (
+        tl.rig()("tok-ana", "borrow", "ladder", days=2)
+        == "admitted and applied; the ladder is on loan"
+    )
+
+
+def test_a_tool_given_as_a_list_or_not_in_the_library_is_refused_not_a_crash(tl):
+    play = tl.rig()
+    assert play("tok-ana", "borrow", ["drill"], days=2) == "refused (malformed draft)"
+    assert play("tok-ana", "borrow", "hammer", days=2).startswith("refused (")
 
 
 def test_the_page_shows_the_game_whole():
