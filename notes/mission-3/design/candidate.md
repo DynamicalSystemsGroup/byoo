@@ -65,7 +65,7 @@ Eleven picks were traded; eight need no contract text. Four moved on review, and
 
 P wins the most random weightings (41%), so this is a three-way close call. **Recommended: Q,** because it answers his point that players can't take actions their identities don't have, without the base holding any player credential.
 
-**(b) A subject never reassigned (C-B4.3).** Today the actor is the issuer and subject together, but nothing says a subject names one holder for good. A handle or address passed to a new holder would hand the old player's moves and answers to a stranger. Pick: the provider's public permanent id (GitHub's numeric id, not the handle), 4.40 against a per-application id at 4.30. This is close, and it flipped on review, since under MCP each player's own app is the client, so a per-application id would make one person on two apps two players.
+**(b) A subject never reassigned (C-B4.3).** Today the actor is the issuer and subject together, but nothing says a subject names one holder for good. A handle or address passed to a new holder would hand the old player's moves and answers to a stranger. Pick: the provider's public permanent id (GitHub's numeric id, not the handle), 4.40 against a per-application id at 4.30. This is close (the per-application id wins 58% of random weightings), and it flipped on review, since under MCP each player's own app is the client, so a per-application id would make one person on two apps two players.
 - **Recommended:** approve the proposed sentence: never reassigned; a transferable value is never the subject; one subject shared by indistinguishable players is not a reassignment.
 - **Other option:** today's text, with the rule in the custodian's guide only.
 
