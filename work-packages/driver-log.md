@@ -1120,3 +1120,14 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Method notes:** a flaky restart test was traced to its cause (the node not yet accepting connections), not retried away, and the same race is being fixed in WP33's harness. Two overruns were recorded (U3 at 790 lines, U5b at 590 against 340).
 - **Clean-up:** no processes of mine; no merged local branches; 11 worktrees, all live.
 - **PM:** PM15 has run since 23:4x with a long transcript. There is no quiet point while a gate and three writers are live. It rotates at the next quiet point, likely after WP33's acceptance; PM16's brief is drafted then from the board's handover.
+
+### Step-back, Fri 01 Jan 2027, 05:13 (ACE)
+
+- **Last two hours:** four gates merged (pm15-8 to pm15-11), about 30 units: WP35-M1 to M7d (the mitigations), C1 to C4b and C6/C6b (coverage: all six example games through the node, every sequence matching its record), WP33-U6 to U8, WP34-U2 to U4, WP28-U19 (the prose check over `notes/mission-3` and `notes/directions`). CI green. **Accepted:** WP33 and WP34 at 04:11.
+- **In flight:** gate pm15-12 (C5, C5b); M7b, failed review, fixed forward as M7e (and M7f if option (g) wins); C7 (the one serialised harness edit) briefed; then C8, the coverage gate, and WP36-E1 to E5, K2.
+- **Remaining:** falling, at about 12 units from a peak of 27. New gaps keep arriving from the node runs (F-13 to F-15, G-E1, the listing oracle, C-K4.3 in `spec/`). Each was traded or placed, none deferred.
+- **Strategy:** holds. R-18: code is proof at phase 3 in `notes/mission-3/`, no contract or `spec/` edit. Three `spec/` gaps found (G-N2, C-K4.3, C-B5.3's listing) are placed as phase 4 inputs for him. The lean stack holds.
+- **Method:** the reviews are catching real errors, including two of the ACE's (the 00:23 S7 premise earlier; the 04:2x engines claim, corrected at 05:1x). The node runs found our own proof code copying a `spec/` defect (the listing's oracle call), now fixed to the contract.
+- **For him in the morning:** the packet (A1, A3, H1 to H16, V1 to V12, H15 a flipped ruling, two reopened records), the MISSION-3 amendment text, and the private names in older public records (three options).
+- **Clean-up:** no processes of mine; no merged local branches; four live worktrees.
+- **PM:** a rotation needs his click; PM15 continues, with the board's handover kept current.
