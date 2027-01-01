@@ -36,6 +36,8 @@ def test_each_row_has_its_cells_and_a_status():
     for rid, cells in rows(TRACE):
         assert len(cells) == 4, rid
         assert cells[3].startswith(STATUSES), (rid, cells[3])
+        if cells[3].startswith("shown"):
+            assert CITE.search(cells[2]), (rid, "shown with no test cited")
 
 
 def test_every_test_the_table_cites_exists():
