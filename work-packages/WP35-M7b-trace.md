@@ -119,3 +119,4 @@ vocabulary: no listed word in spec, tests, notes/mission-2/architecture/contract
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py tests/scripts/test_research_record.py -q
 201 passed in 3.10s
 ```
+- Fri 01 Jan 2027 05:28: the fresh review's fixes applied by the PM: the packet item shows (g) and (e) side by side with no lean, the margin, the hinge and (g)'s proof as M7f's, and is a default he may overturn (the ACE, 05:22). Section 3's recommendation and section 6's hinge and C-B1.5 ground were added, and criterion 4's flip reads "at or above 0.5".
