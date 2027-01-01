@@ -1,4 +1,4 @@
-"""The approved glossary holds the chief engineer's rulings of 29 to 31 Dec, and keeps holding them.
+"""The approved glossary holds the chief engineer's rulings of 29 Dec to 1 Jan, and keeps holding them.
 
 The checks are functions of a glossary text and of data written here from the rulings (never read from the
 glossary or from the code that edits it). The real tests run them on this checkout's glossary. The planted tests
@@ -53,13 +53,27 @@ HOLDS = [
     (3, "playbook", ("collection of plays", "guidance, not rules")),
     (4, "signal", ("reading", "receipt", "answer", "identification", "not a signal")),
     (3, "verdict", ("guard", "role check", "state check", "cannot be determined", "not verified")),
+    # His ruling of 1 Jan 2027, 10:19, tuned at 10:20: the anchor concepts, not the exact phrasing.
+    (
+        1,
+        "organisation",
+        (
+            "governance, game designer, custodian and players",
+            "participants",
+            "hookups",
+            "never specifies it fully",
+            "inside the game",
+            "from outside",
+        ),
+    ),
 ]
 
 # The names of every entry by section, as they are after the change: the approved glossary's, the seven, the four, and
-# the two of 31 Dec (signal, verdict).
+# the two of 31 Dec (signal, verdict), and organisation (1 Jan).
 SNAPSHOT = {
     1: [
         "participant",
+        "organisation",
         "governance",
         "game designer",
         "custodian",
@@ -526,7 +540,7 @@ def test_the_snapshot_holds_exactly_signal_and_verdict_as_the_entries_of_31_dec(
     assert SIGNAL_VERDICT == {"signal": (4, "narrower"), "verdict": (3, "narrower")}
     for name, (number, _) in SIGNAL_VERDICT.items():
         assert SNAPSHOT[number].count(name) == 1
-    assert sum(len(names) for names in SNAPSHOT.values()) == 96
+    assert sum(len(names) for names in SNAPSHOT.values()) == 97
 
 
 def test_a_missing_signal_or_verdict_entry_is_found():
