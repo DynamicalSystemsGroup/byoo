@@ -116,7 +116,7 @@ byoo:goals a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "goals"
 byoo:stakeholder a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "stakeholder"@en ;
     skos:definition "Anyone the game affects."@en .
 byoo:integration a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "integration"@en ;
-    skos:definition "Connecting a game to its fieldsite: its hookups, existing tools and, where the roles slot leaves it empty, identity."@en .
+    skos:definition "Connecting a game to its fieldsite: its hookups, existing tools and the identity authority participants already trust."@en .
 byoo:verification a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "verification"@en ;
     skos:definition "Checking that the game is as adopted and runs as written."@en .
 byoo:validation a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "validation"@en ;
@@ -128,7 +128,7 @@ byoo:glass-box a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "gl
 byoo:white-box a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "white box"@en ;
     skos:definition "A game open down to its implementation: code, facilities and logs."@en .
 byoo:identity a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "identity"@en ;
-    skos:definition "What a game holds of who a player is, as the ontology the user brings defines it: from nothing, for anonymous players, to a strict identity regime."@en .
+    skos:definition "Who a player is, as an identity authority the custodian connects vouches for it; byoo keeps none of it. The ontology the user brings defines what it is: from nothing, for anonymous players, to a strict identity regime."@en .
 byoo:permissionless a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "permissionless"@en ;
     skos:definition "A game that runs entirely on admissibility, with no identity-based permissions."@en .
 byoo:memoryless a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "memoryless"@en ;
