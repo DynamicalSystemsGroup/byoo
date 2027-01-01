@@ -84,15 +84,20 @@ class C5App(Carrier):
         answer = self.answers[self.current]
         if answer is None:
             raise TimeoutError("the job reached its bound")
+        if isinstance(answer, dict) and answer.keys() == {"raised"}:  # its fault, carried (O-28)
+            raise RuntimeError(answer["raised"])  # ``supplied`` types it: a code failure
         return (answer,)
 
     def _ask(self, value):
-        """The proposer's one ask of an execute's oracle: its answer, or None at the job's bound."""
+        """The proposer's one ask of an execute's oracle: its answer, None where it cannot say (at the
+        job's bound or unreached, C-B2.5), or what it raised (``{"raised": ...}``), carried (O-28)."""
         item = oracles.Item(None, value.get("case", self.game.case), dict(value.get("params", {})))
         try:
             (answer,) = self.oracle(oracles.Scoped(value["action"], (item,), {}))
-        except TimeoutError:
+        except ex.CANNOT_SAY:
             return None
+        except Exception as failed:  # noqa: BLE001  the oracle's fault: a code failure at its index
+            return {"raised": f"{type(failed).__name__}: {failed}"}
         return answer
 
     def _execute(self, value):
@@ -141,13 +146,27 @@ class C5App(Carrier):
             ok = ok and type(value.get("answers")) is dict
             answers = value.get("answers", {}) if ok else {}
             now = round(value["at"] * 1e9) if ok else now  # the clock item's instant, s to ns
-        if (txs := self.peeled(txs, now)) is None:  # items first and every one tagged (WP35-C7c)
+        if (txs := self.peeled(txs, now)) is None or any(map(self._formless, txs)):  # C7c, O-20
             return abci.ResponseProcessProposal(status=abci.ResponseProcessProposal.REJECT)
         asked = [digest(t) in answers for t in txs if self._execute(fa.decode(t)[1])]
         ok = ok and (all(asked) or not self.clock)
         ok = ok and self._batch(txs, lambda tx: answers.get(digest(tx), False)) == txs
         accept = abci.ResponseProcessProposal.ACCEPT if ok else abci.ResponseProcessProposal.REJECT
         return abci.ResponseProcessProposal(status=accept)
+
+    @staticmethod
+    def _formless(tx):  # an outside change not ``{case: {fact: value}}`` (O-20); a receipt's case
+        kind, value = carrier.item(tx)  # not text or none (O-29)
+        outside = kind == "outside" and not all(isinstance(f, dict) for f in value.values())
+        return outside or kind == "receipt" and type(value.get("case")) not in (str, type(None))
+
+    def _forged_tx(self, tx):  # and one of no form, left out at PrepareProposal (O-29)
+        return super()._forged_tx(tx) or self._formless(tx)
+
+    def check_tx(self, request):
+        if self._formless(request.tx):  # code 1: no known form, as WP33's
+            return abci.ResponseCheckTx(code=1, log="no transaction of a known form")
+        return super().check_tx(request)
 
     def _decode(self, tx):
         try:
