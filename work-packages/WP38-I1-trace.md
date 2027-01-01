@@ -28,3 +28,7 @@ No private source was opened or named, no confidential specification was opened,
 ## Size
 
 `cases.md` 199 lines, `README.md` 3, this trace under 40: about 240 lines, under the brief's 500.
+
+## The review's fix round
+
+PM15's fixes after a fresh review that passed: F1, the membership's `billing_manager` role; F2, the actor in events cited as C-B3.1 and C-B1.15; F3, the address in events and blocks sent to T1's stable subjects; F4, the rate limit shared with the person's other use; F5, identification at entry (C-B5.29); F6, a signed access token checked as the ID token is; F7 and F8, C-B4.3's test form and C-P5.5's future scope; and the optional note that nothing records an agent's move made with its principal's credential, for T3. In the email row the trade cell keeps stable subjects with the address, as one T1 entry.
