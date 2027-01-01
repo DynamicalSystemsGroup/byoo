@@ -1,0 +1,24 @@
+WP40 game units (G1 to G4): the common brief (PM15, Fri 01 Jan 2027)
+
+Read first: AGENTS.md; work-packages/WP40-scope-of-work.md (G3, D-2, R-4, R-8, R-9, R-10, defaults 1, 2, 5, 6, 7, 12, 13); work-packages/briefs/wp40-common.txt (still in force: public sources only, nothing private, no pilot, glossary words, platforms only as kinds); your game's merged spike, notes/mission-3/games/<game>/spike.md, whole, its sketch and open questions above all; docs/vocabulary/glossary.md; the contracts in notes/mission-2/architecture/contracts/ at their current Versions; tests/closure/test_null_filling.py (how a game is played in process on the base filling); notes/mission-3/closure/fishery/declaration.py (a declaration in spec/'s forms).
+
+What you write, all under notes/mission-3/games/<game>/ (default 1):
+- declaration.py: the game declared in spec/'s forms, importing spec/ without editing it; a header naming the contract Versions it is written against (R-4).
+- emulated hookups in the same folder where the game reads or acts on a system of record, shaped by the spike's hookups table; no network call, no credential (R-9, default 6).
+- tests/: the moves played as named tests, each named by what it shows, test first (write the test, watch it fail, then make it pass). The scope's R-4 names your game's core tests; they are required.
+- one command that plays the game and prints its moves and outcomes, and README.md saying in its first lines that this is a phase 3 design test, not phase 5's examples, with the command and its output pasted whole, and the tests' run pasted whole.
+- work-packages/WP40-Gn-trace.md: your calls with times (from TZ=America/New_York date), what you read, the checks pasted; and a section "Friction notes for Ln": each place the contracts made something easy, hard, or impossible to say, or contradicted themselves or the glossary, one line each with the clause, so the friction-log unit can start from it. Do not write friction.md itself.
+
+How:
+- Play the moves in process on the base filling (default 2). If your spike shows the game needs a sequencing rule, stop and report before building on the node.
+- Keep the sketch simple; a choice no source makes is the designer's and is said so in a comment or the README.
+- Where the contracts cannot say something the game needs, do not invent machinery: say it as closely as the contracts allow, mark it, and put it in the friction notes. A spec/ defect you meet is noted, never fixed (R-9).
+- Names, parameters and layout are byoo's own (default 12); kinds, not products (default 13).
+- The engine is a slot, described by what it does (the records' wording).
+- The 09:55 rule: where a rejection belongs, a crash is a defect; test bad inputs.
+
+Limits: about 500 lines; stop at 600 and report, and the rest goes in a new unit. Commit in your worktree with hooks, no AI attribution, no amend, reset, rebase or stash; stage named files only; run tests/scripts/test_no_local_paths.py after git add and commit as a separate command; never push. Write scratch output only to /private/tmp/claude-501/s/152190454376/scratchpad/<your unit>/. Kill no process but your own, by its PID. Run no node.
+
+Checks to run and paste in the trace: your game's tests; ruff format --check and ruff check --no-force-exclude on notes/mission-3/games/<game>; scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt; test_no_local_paths; R-9's diff, git diff --exit-code $(git merge-base origin/dev HEAD) -- spec tests MISSION-3.md pyproject.toml uv.lock.
+
+Report: the commit, the lines, each R-4 core test and its result, and the friction notes in brief.

@@ -1,0 +1,7 @@
+WP40-G4: firm (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-g-common.txt. Your game: the firm (G3's fourth bullet): a small professional services firm, at heart a project-management case. Core (R-4): an assignment admitted, one refused for qualifications, and one refused for capacity. Partners assign from above; people have qualifications and capacity; work items need qualifications and carry deadlines. The concepts of MISSION-3-decisions' two 16:50 rows sit around that core, kept simple; note in the friction notes which are carried, carried beside the numbers, or left out.
+
+Folder: notes/mission-3/games/firm/. Spike: notes/mission-3/games/firm/spike.md. Trace: work-packages/WP40-G4-trace.md.
+
+Stop at 600 changed lines and report; the rest goes in a new unit.
