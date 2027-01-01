@@ -543,7 +543,7 @@ TIERS_RECORD = (
 )
 BASE_GUARD_LINE = re.compile(
     r"[Tt]he entries \*base\* and \*guard\*: his ruling of "
-    r"(?:<date, filled at merge>|\d{1,2} [A-Z][a-z]{2} \d{4}(?:,? at \d{2}:\d{2})?)"
+    r"(?:\d{1,2} [A-Z][a-z]{2} \d{4}(?:,? at \d{2}:\d{2})?)"
 )
 
 
@@ -595,7 +595,6 @@ def check_guide(guide: str, glossary: str) -> list[str]:
 
 def check_all(text: str) -> list[str]:
     return [
-        *check_header(text),
         *check_new_entries(text, PLAY_ENTRY),
         *check_new_entries(text, SIGNAL_VERDICT),
         *check_new_entries(text, BASE_GUARD),
@@ -665,7 +664,7 @@ def test_the_glossary_header_names_where_the_rulings_are_recorded():
 
 def test_start_here_holds_the_words_the_designers_page_lists_with_base_and_guard_and_no_others():
     words = [word for word, _ in guide_words(GUIDE.read_text(encoding="utf-8"))]
-    assert sorted(words) == sorted(SNAPSHOT[START])
+    assert words == SNAPSHOT[START]
     assert {"base", "guard"} <= set(words) and len(words) == len(set(words)) == 18
 
 
@@ -719,7 +718,7 @@ def small(
 
 def good_small() -> str:
     """The small glossary with its header and every changed row at its new phrase."""
-    text = small().replace("\n\n", "\n\n" + HEADER.format(date="<date, filled at merge>"), 1)
+    text = small().replace("\n\n", "\n\n" + HEADER.format(date="2 Jan 2027"), 1)
     for change in CHANGED:
         if change.section <= 7:
             text = re.sub(
@@ -1020,14 +1019,15 @@ def test_an_entry_copied_rather_than_moved_is_found():
     assert check_new_entries(left, SIGNAL_VERDICT) == ["'verdict' is in section 3, not Start here"]
 
 
-def test_the_header_line_for_base_and_guard_passes_with_the_placeholder_or_a_date():
-    for date in ("<date, filled at merge>", "2 Jan 2027", "2 Jan 2027 at 09:14"):
+def test_the_header_line_for_base_and_guard_passes_with_his_rulings_date():
+    for date in ("2 Jan 2027", "2 Jan 2027 at 09:14"):
         assert check_header(HEADER.format(date=date) + small()) == [], date
 
 
 def test_a_header_without_the_line_or_its_date_or_the_tiers_is_found():
     line = "the header has no line for *base* and *guard* with his ruling's date"
     assert check_header(HEADER.format(date="soon") + small()) == [line]
+    assert check_header(HEADER.format(date="<date, filled at merge>") + small()) == [line]
     plain_head = HEADER.format(date="2 Jan 2027").replace("the ACE's call", "decided")
     assert check_header(plain_head + small()) == ['the header does not say "the ACE\'s call"']
     assert len(check_header(small())) == len(TIERS_RECORD) + 1
