@@ -23,8 +23,8 @@ Where a default fixes what a row reads at the close (defaults 3 to 5 of the scop
 
 - **RT-C**: `roundtrip/compare.py`, the fixed sequence's ten calls through the node beside the base: 10 calls, 0 differ. Run of Fri 01 Jan 2027, 01:32, pasted whole in `roundtrip/README.md` (Result); again at 01:59 in `run.sh`'s run, pasted in `work-packages/WP33-U5-trace.md` (Checks).
 - **RT-W**: `roundtrip/compare_worker.py`, the same ten calls through the node, each write acted on by the actuator worker outside `FinalizeBlock` and settled by its receipt: 10 calls, 0 differ. Run of 01:56, pasted whole in `roundtrip/worker.md` (Result).
-- **RT-P**: `roundtrip/tests/test_profile.py`, five tests through the node: R-5 (no gas), R-6 (blocks on traffic), R-7 (one validator), R-8 (block order is the order sent, under a count rule), F-2 (no transaction cache). In `run.sh`'s run of 01:59, 49 passed, pasted in `work-packages/WP33-U5-trace.md`.
-- **RT-G**: `roundtrip/tests/test_gaps.py`, three tests through the node: P-4 (readings held apart by sensor, combined only by a declared fusion), L-6 (a refusal at entry takes no index and is in no block), L-7 (block time). Same run.
+- **RT-P**: `roundtrip/tests/test_profile.py`, five tests through the node: R-5 (no gas), R-6 (blocks on traffic), R-7 (one validator), R-8 (block order is the order sent, under a count rule), F-2 (no transaction cache). In `run.sh`'s run of 01:59, 49 passed, pasted in `work-packages/WP33-U5-trace.md`. The paste is the run's total; the named tests are pasted with `-v` by K2 or E1.
+- **RT-G**: `roundtrip/tests/test_gaps.py`, three tests through the node: P-4 (readings held apart by sensor, combined only by a declared fusion), L-6 (a refusal at entry takes no index and is in no block), L-7 (block time). Same run. The paste is the run's total (49 passed); K2 or E1 pastes these named tests with `-v`, and the rows resting only on RT-P or RT-G carry that caveat until then.
 
 ## The table
 
@@ -61,7 +61,7 @@ Where a default fixes what a row reads at the close (defaults 3 to 5 of the scop
 | C-B1 domain adapter | C-B1 | `spec/`'s emulated adapter over its emulated world, in WP33's application and worker | no platform: the emulated binding stands in (default 3) | stand-in in part: the actuation with C-B1.15's fields and its receipt, acted on by the worker | RT-W; sensors and the platforms' adapters E3 |
 | C-B2 oracle | C-B2 | S10's | S10 | missing | E2; E3 |
 | C-B3 ledger and event schema | C-B3 | S5's and S11's | S5, S11 | missing | E4 |
-| C-B4 identity and role authority | C-B4 | S4's authority interface; today the fishery's authority verifies every credential | S4 | missing; at the close stand-in, an emulated authority, since no credential may be used (common brief) | E1 |
+| C-B4 identity and role authority | C-B4 | S4's authority interface; today the fishery's authority verifies every credential | S4 | missing; at the close stand-in, an emulated authority that issues and checks role grants, since no credential may be used (`WP36-decisions.md`, 02:39) | E1 |
 | C-B5 adapter and action contract | C-B5 | S9's, S12's and S13's, over the engine | S9, S12, S13, the engine | working in part: C-B5.25's move states; C-B5.26's repeat; C-B5.27 and C-B5.34's receipts; C-B5.29's refusal at entry; C-B5.33's indices | RT-C; RT-W; RT-G (L-6); the operations and listing E1 and E5, C-B5.30's bound E3 |
 | Slack hookup | C-B1 | WP34's leading call once it exists (none yet); until then own code, the smallest adapter that meets C-B1, against an emulated Slack shaped by its documented calls | default 2; default 3; WP34 (`notes/mission-3/research/hookup-layer/README.md`, the method only) | missing; at the close stand-in for the platform, working for byoo's side (default 3) | E3 |
 | GitHub hookup | C-B1 | As Slack's, against an emulated GitHub | as Slack's | missing; at the close as Slack's | E3 |
@@ -90,7 +90,7 @@ Counts now, of 36 rows: working 1; working in part 8; stand-in in part 1; stand-
 17. The five operations over MCP and the command line (C-B5.1 to C-B5.5, C-B5.19 to C-B5.22; S12): E5.
 18. The image (C-B5.23; S13): E5, the static check.
 19. The engine's release lags its line's security patches, and newer releases ship no binary (F-1): WP35's M1; the row stays on v0.38.17, since a new binary is his (R-15).
-20. C-B4 can only be a stand-in while no credential may be used, and no default names it: reported to the PM for a default or a T page (02:22).
+20. C-B4 can only be a stand-in while no credential may be used: at the close a stand-in, an emulated authority that issues and checks role grants, built by E1 (`WP36-decisions.md`, 02:39).
 21. At the pinned release a batch held open makes an empty block every round, evidence on PC1's blocks on traffic and L-5 (`WP35-decisions.md`, 02:32): with the ACE through WP35's M1 (02:22, item 2).
 
 ## How the table closes
