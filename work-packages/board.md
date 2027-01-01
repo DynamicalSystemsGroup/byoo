@@ -243,8 +243,10 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP31-U6d | Python developer | — | merged | U6a | a draft's identity, case or action Log cannot hash is a malformed draft at every intake (brief `briefs/wp31-u6d-brief.txt`); review PASS, trace wording verified; gate 4072 passed, CI green; merged `fe6df8421` |
 | WP31-U6e | Python developer | — | merged | U6c, U6d | a draft's params not a mapping, and the expected-metric candidate check (brief `briefs/wp31-u6e-brief.txt`); review PASS; gate 4141 passed, CI green; merged with U6g at `1ffb7e20b` |
 | WP31-U6g | Python developer | — | merged | U6e | traceability's fixed nesting bound (64); review PASS WITH FIXES, delta PASS; merged `1ffb7e20b` |
-| WP31-U6h | Python developer | WP31-U6h | in review | | base `loggable` and `keyed`; intake refuses what Log cannot hash (games that log moves) and params not keyed; re-cut at 111 lines, the sweep split to U6i |
-| WP31-U6i | Python developer | WP31-U6i | in review | U6h | the draft sweep test, data-driven over every game and rig, both layers and the candidate path (the ACE's suggestion) |
+| WP31-U6h | Python developer | WP31-U6h | merged | | base `loggable` and `keyed`; intake and the candidate check refuse what Log cannot hash and params not keyed; review, one delta round; merged with U6i (gate 4194 passed, CI green) |
+| WP31-U6i | Python developer | WP31-U6i | merged | U6h | the draft sweep, every game and rig, both layers and the candidate path; base `holds`; review, two delta rounds; merged `067ceff59` |
+| WP31-U6j | Python developer | WP31-U6j | active | U6i | the last unit of the class: one boundary for every call into game-supplied code, the sweep over every write action (the ACE, WP31-decisions; brief `briefs/wp31-u6j-brief.txt`) |
+| WP31-U6b | records | — | waiting | U6j | WP31's records and closing check (brief `briefs/wp31-u6b-brief.txt`) |
 | WP31-U6f | Python developer | WP31-U6f | merged | | a repeat returns the first move's state now (C-B5.26 with C-B5.25); the proof's trace agrees, TLC matched 23 lines; review, documents round verified; gate 4145 passed, CI green; merged `02dc399e1` |
 | WP31-U6b | records | — | pending | U6a | D-4's records, request 7's Ruled row, and the closing review bounded to R-1 to R-8 |
 | WP31-U5 | Python developer | WP31-U5 | merged | U7 | 6.7 in spec/ (brief `briefs/wp31-u5-brief.txt`); reviews: PASS WITH FIXES, then two delta rounds, round 4 PASS; gate 3974 passed, CI green; merged with U7 `b4d0543ff` |
@@ -261,4 +263,4 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP32-U6b | researcher | — | merged | U7 | the trade of four options, section 1 (brief `briefs/wp32-u6b-brief.txt`, the ACE 19:30 to 19:35); review, two delta rounds; gate 4141 passed, CI green; merged with U6c `8a15c502d` |
 | WP32-U6c | researcher | — | merged | U6b | the call: adopt CometBFT with ABCI++ (no Cosmos SDK); its one problem-level revision yielded by him (19:51); merged `8a15c502d` |
 | WP32-U8 | records | WP32-U8 | merged | U6c | WP32's records and closing check; review, one wording round verified from the diff; gate 4145 passed, CI green; merged `1605f3c17` |
-| WP32-review | PM | — | active | U8 | WP32's acceptance review for the ACE |
+| WP32-review | PM | — | merged | U8 | WP32's acceptance review (fresh reviewer); O-3 fixed forward at `6ddc70241`; gate 4145 passed, CI green; merged `deb9c5241`; WP32 accepted by the ACE |
