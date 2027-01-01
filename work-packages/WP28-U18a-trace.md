@@ -12,3 +12,7 @@ Each study is re-read against the contract clauses it cites, as they stand at `d
 ## S7: re-cut after the ACE's call (a)
 
 The first commit held S7 and reported it, because C-K7's Interface says the base composes nothing and leaves out a text form and the comparison of results. The ACE chose option (a) (`work-packages/WP28-decisions.md`, 1 Jan 2027, 00:23): T3 and T5 are dropped under R-2, their weight spread over the rest in proportion and written exactly, A's T1 and T2 rescored on C-K7, the old tables kept as the record at the end of the study, and A recommended (callables over declared facts with declared schemas). Sweeps at seed 4: only T1 flips the leader, above 42.11, to C; at T4 weight 0 A ties C. Random weights (20,000 draws): A 87.2%, C 12.8%. Cell shifts: A 57.3%, C 30.9%, B 9.7%, D 2.1%. Kept at their weights with A's cells rescored, B would still lead (4.25 against A 3.75); the drop is the decision. A text form in the base reopens as a new decision.
+
+## Text fixes after the fresh review (no cell moves)
+
+In `ledger.md`, criterion 1, column C: the id fault no longer applies (C-B3.13), and the 3 rests on the scalar-only extensions, the single `time` and the mapping. In criterion 6, A's and B's cells no longer say the spec cell is 2 with old totals, and A's "to be fixed by name (finding 1)" now says item (b) names the lists. In `metrics.md`, the C-K4 line says C-K4.4 to C-K4.6 and C-K4.8 changed and bear on no cell.
