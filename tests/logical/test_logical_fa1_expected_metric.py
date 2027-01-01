@@ -240,6 +240,18 @@ def test_logical_fa1_an_unfit_candidate_is_refused_in_its_row_and_the_rest_are_c
     assert isinstance(v["decide.decision"], Permissible)  # the execute itself is permissible
 
 
+WRONG_FORM = {"candidate": [Act("take", ["c2"]), Act(7, "c2")], "take": [Act("take", "c2", None)]}
+
+
+@pytest.mark.parametrize(("name", "bad"), [(n, c) for n, cs in WRONG_FORM.items() for c in cs])
+def test_logical_fa1_a_candidate_of_the_wrong_form_is_a_malformed_draft(name, bad):
+    _, _, _, ev = machine()
+    _, v = consider(ev, at_what_if(ev), bad, TAKE_C2)
+    refused, good = processed(v).answers
+    assert good.value.delta == (-1, 0, 0) and refused.value is None
+    assert refused.ruling == fx.refused([("malformed draft", name)])  # a text action is named
+
+
 def test_logical_fa1_the_direct_call_gives_what_the_execute_returns():
     _, decl, _, ev = machine()
     x = at_what_if(ev)

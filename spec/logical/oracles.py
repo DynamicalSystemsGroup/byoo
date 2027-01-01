@@ -215,6 +215,10 @@ def _unfit(d: GameDeclaration, positions: Mapping, c: object) -> tuple[str, str]
     """Why a candidate has no estimate: the kind and name of the refusal, or None."""
     if not isinstance(c, Act):
         return ("malformed draft", "candidate")
+    if not isinstance(c.action, str) or not isinstance(c.case, str | None):
+        return ("malformed draft", "candidate")  # a value that is not text is never named (LR-6)
+    if not isinstance(c.params, Mapping):
+        return ("malformed draft", c.action)
     if c.action == A_Y:
         return ("not a write action", A_Y)  # x-tilde is defined off a_y (spec 2.3)
     if (a := d.action(c.action)) is None:
