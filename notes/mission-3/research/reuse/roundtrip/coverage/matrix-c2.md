@@ -30,12 +30,28 @@ Calls are named `<sequence> <line>`. The columns compared are C1's; the last sho
 | C-B2.1 | the measure's value on each assessment: 3, then 2 reports outstanding | desk 5, 13 | passes |
 | C-B5.33 | n counts each request and assessment; on the node each receipt takes a sequence index too | every call | passes for n |
 | C-B5.3 | the listing for an actor's roles, with the plays that meet each row (C-P6.5, C-P6.6) | none | cannot run: the listing is a query (C-B5.37), and WP33's application answers no ABCI `Query` (its server gives the empty response); below |
+| C-B3.8 | each case's entries carry their predecessor's hash: the sequences' pipelines link them, as `test_contract_review_desk.py` checks | none compared | cannot run (not reached): the columns compare no log entry, only that the dock log took an unmatched receipt |
+| C-P6.2 | a play with an empty text is refused naming the playbook | none | cannot run: refused at assembly, which no call reaches |
+| C-P6.4 | a fourth value for whether a play worked is refused | none | cannot run: refused at assembly, which no call reaches |
+| C-P6.5 | a play naming an undeclared role or stage is refused | none | cannot run: refused at assembly, which no call reaches |
+| C-P6.8 | a play naming an action, metric or condition is refused | none | cannot run: refused at assembly, which no call reaches |
 
 ## Findings
 
 None: every line is the same. Two limits of the harness, not findings:
 
-- **The listing does not reach the node** (C-B5.3, C-B5.37, C-P6). Options: (a) a `query` method on a `GameApp` subclass answering `spec/`'s listing from the state the last commit left, read through the node's `abci_query` and compared with the base's listing at the same point (about 40 lines; adopts CometBFT's own query path); (b) the listing computed beside the node from the committed state (no engine path exercised); (c) left cannot run. (a) is recommended, for a unit of its own; reported to the PM.
+- **The listing does not reach the node** (C-B5.3, C-B5.37, C-P6.5, C-P6.6); reported to the PM, and (a) is picked.
+  - (a) A `query` method on a `GameApp` subclass answers `spec/`'s listing from the state the last commit left, read through the node's `abci_query`, and is compared with the base's listing at the same point. About 40 lines. Exercises all four clauses, C-B5.37 on the engine's own query path (no index, the last fixed state).
+  - (b) The listing computed beside the node from the committed state. About 30 lines. Exercises C-B5.3, C-P6.5 and C-P6.6; C-B5.37 only in part, since it bypasses the engine's path.
+  - (c) Left cannot run. No cost; exercises none.
+
+  | Criterion | Weight | (a) | (b) | (c) |
+  |---|---|---|---|---|
+  | Clause fit (the four clauses) | 0.4 | 5 | 3 | 1 |
+  | The engine's path exercised | 0.3 | 5 | 1 | 1 |
+  | Cost (5 is least) | 0.2 | 3 | 4 | 5 |
+  | R-1, no shared state making equality trivial | 0.1 | 4 | 3 | 5 |
+  | **Total** | | **4.5** | **2.6** | **2.2** |
 - **A receipt for an unreachable write.** The harness gives a lost receipt as the system of record unreachable, so nothing is written, where the source's lost receipt follows a write that landed. A later done receipt applies the move (calls 4) while the confirmation stays unwritten, so b1's leave waits for an outside change (calls 8, 9). Both columns agree; the source's "write landed twice" (Q2) is not shown.
 
 ## The runs, pasted whole, each with its exit status
