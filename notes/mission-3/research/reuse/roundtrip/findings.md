@@ -16,6 +16,11 @@ Each finding names what differs and the smallest change proposed; none edits a c
 
 **Smallest change proposed.** The engine's operating profile gains a fifth point beside the four of 00:16: no transaction cache (`[mempool] cache_size = 0`, for which the tag uses a cache that keeps nothing), so every call reaches `CheckTx` and byoo's intake judges a repeat. The round trip runs with it (`node/configure.py`), and with it every outcome is the base's.
 
+**Kept, and when to revisit.** The cache stays off, and byoo's move identity is the only protection against duplicates (`WP33-decisions.md`, Fri 01 Jan 2027, 02:05). Two conditions reopen the call:
+
+1. More than one validator. The cache also damps the re-checking and re-gossip of transactions between peers, so the cost of running without it is measured again before such a rig is built.
+2. Untrusted submitters, or an endpoint reachable from outside. The cache then also damps floods, so intake is rate-limited, or the call is reconsidered.
+
 ## F-3. W-1's late resolution: named, not exercised (C-B5.25, C-B1.15)
 
 **What was found.** The emulated system of record lives in the application, as `spec/`'s emulated binding has it, so a write's actuation and its stale test run inside `FinalizeBlock`, and a reachable write replies applied or stale in its own call, as the base does. Under the pattern the application follows (`prior-art.md`, part 1) a real system of record is written by the custodian's actuator worker outside the chain: each write would reply queued and take applied or stale at its receipt's later index. On the fixed sequence that is the first, fourth, fifth, sixth and eighth calls. This is W-1, which he yielded (`WP32-decisions.md`, Thu 31 Dec 2026, 19:51), so it is named here and not counted a failure. One thing it needs that `spec/` lacks: `spec/` raises its actuation event only once a move is applied (`raise_events` in `spec/logical/components.py`), so a queued move emits nothing for a worker to act on (`tests/test_app.py` shows it).
