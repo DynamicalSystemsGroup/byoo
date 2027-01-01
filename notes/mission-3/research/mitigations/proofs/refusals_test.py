@@ -115,6 +115,15 @@ def height(home):
     return int(compare.rpc(home.rpc, "status")["sync_info"]["latest_block_height"])
 
 
+def answering(home):
+    """Whether the node's RPC answers. After a restart the handshake replays the stored blocks to the
+    application before the RPC opens, so the replay can be done while the RPC still refuses."""
+    try:
+        return height(home) >= 0
+    except (OSError, RuntimeError):
+        return False
+
+
 def carried(home, heights):
     blocks = [compare.rpc(home.rpc, f"block?height={h}")["block"] for h in heights]
     return [base64.b64decode(t) for b in blocks for t in b["data"]["txs"] or []]
@@ -148,12 +157,14 @@ def test_a_restart_before_any_block_keeps_the_refusal_in_the_rigs_file(tmp_path)
         first = ra.Recorded(wal)  # no wake: the timer is down
         with compare.started(first, home):
             at = commit(home, tx(request={"action": "open_season"}))
-            until(lambda: height(home) == at + 1)  # the empty block that carries its app hash
+            until(lambda: height(home) > at)  # the empty block that carries its app hash
             assert compare.rpc(home.rpc, f"broadcast_tx_sync?tx=0x{REFUSED.hex()}")["code"]
-            time.sleep(2.5)  # nothing is pooled, so no block is made
-            assert first.last == 0 and height(home) == at + 1
+            time.sleep(2.5)  # a window of two rounds: nothing is pooled, so no block carries it
+            kinds = [ra.kind(t) for t in carried(home, range(1, height(home) + 1))]
+            assert first.last == 0 and "refusal" not in kinds and 1 in first.held
         again = ra.Recorded(wal)  # a fresh application over the same file
-        with compare.started(again, home, ready=lambda: again.seq == first.seq):
+        ready = lambda: again.seq == first.seq and answering(home)
+        with compare.started(again, home, ready=ready):
             at = commit(home, tx(request={"action": "harvest", "params": {"haul": 1.0}}))
             txs = carried(home, [at])
     assert [ra.kind(t) for t in txs] == ["refusal", None]  # the record first, then the request

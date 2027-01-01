@@ -76,3 +76,19 @@ vocabulary: no listed word in notes/mission-3/research/mitigations (13 terms, 0 
 $ pytest tests/scripts/test_no_local_paths.py -q
 2 passed in 0.40s
 ```
+
+## The restart test under load (03:09)
+
+PM15 reported that `test_a_restart_before_any_block_keeps_the_refusal_in_the_rigs_file` failed once in gate pm15-8, while two other units were running nodes. It passed on both reruns.
+
+**Reproduced.** The test ran 10 times in a loop. Beside it ran WP33's `tests/test_profile.py` and this file's other tests, in parallel, each on nodes this unit started and stopped by their own PIDs. Runs 2 and 6 failed, in the same place: line 157, the harvest's `broadcast_tx_commit` after the restart, with `urllib.error.URLError: <urlopen error [Errno 61] Connection refused>`.
+
+**Cause.** The restart's readiness check waited only for the fresh application's sequence index to reach the first run's (`again.seq == first.seq`). The node's handshake replays the stored blocks to the application before it opens its RPC. So that condition can hold while the RPC still refuses connections, and under load the gap is long enough for the harvest to arrive first. The 2.5 s window was not the cause: no run failed there.
+
+**Fix.** Only the test changed; the application did not.
+- Readiness now also waits for the node's own RPC to answer: `answering(home)`, a status call that returns False while the connection is refused.
+- The two wall-clock assumptions now assert the property instead of an exact height.
+  - The wait for the empty block that carries the app hash is `height > at`, not `== at + 1`.
+  - After the window, the test asserts three things: no block up to the current height carries a refusal record, the application has carried none (`first.last == 0`), and the file holds the record.
+
+**Loop after the fix**, with the same load: 12 of 12 passed (6.3 to 6.9 s each). The whole file then passed: 6 in 11.16 s. `pgrep` afterwards listed none of this unit's nodes.
