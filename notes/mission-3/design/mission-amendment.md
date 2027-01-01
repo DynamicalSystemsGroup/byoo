@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | DRAFT for the chief engineer, read as one item (`work-packages/MISSION-3-decisions.md`, 15:11 and 15:30). `MISSION-3.md` is unchanged until he approves it. Drafted by the ACE, Fri 01 Jan 2027, 15:53; revised after its fresh review |
+| **Status** | **Approved** by the chief engineer, 1 Jan 2027, 16:09, and applied to `MISSION-3.md`. Was: draft for the chief engineer, read as one item (`work-packages/MISSION-3-decisions.md`, 15:11 and 15:30). `MISSION-3.md` is unchanged until he approves it. Drafted by the ACE, Fri 01 Jan 2027, 15:53; revised after its fresh review |
 | **Why** | `MISSION-3.md` was approved on 27 Dec 2026, before phase 3's loops. He has since ruled on the engine, the governance surface, identity and the closure. A reader of the mission alone would miss those rulings. This amendment adds no requirement he has not given; each change cites the row it carries |
 | **With it** | The two new glossary entries, *base* and *guard* (WP39-G1), for his ruling at the same reading |
 
@@ -20,9 +20,9 @@ This explains how the parts relate; it is not a requirement.
 
 ## 2. Intent: the engine is a slot
 
-**Proposed, added** after "The base supplies the machinery that resolves moves": "What orders moves is a slot. The base alone is the default. A game that declares sequencing rules takes an adopted engine, used for ordering events among permissioned players, with no payments and no gas. The custodian runs it, pinned; it is not a dependency of the core."
+**Proposed, added** after "The base supplies the machinery that resolves moves": "What orders moves is a slot, defined by what any engine in it must do: put moves in one agreed order, settle each write in its call or by a later receipt, and give the same order and results on every replay. Anything that does so can fill it. The base alone is the default; games that declare sequencing rules take an adopted engine, which the custodian runs, pinned, and which is not a dependency of the core."
 
-**Source:** 12:13 (the engine is a slot, his ruling); Thu 31 Dec, 19:33 (adopt rather than invent); `WP28-decisions.md`, 00:16 (no payments, gas kept out of the way); `WP33-decisions.md`, 00:41 (used for its event management, not its cryptography).
+**Source:** 12:13 (the engine is a slot, his ruling); 16:07 (the slot defined by what a filling must do, his words); Thu 31 Dec, 19:33 (adopt rather than invent).
 
 ## 3. Phase 3: the closure
 
@@ -57,9 +57,9 @@ The first of the Agent's defaults ("contract changes from phase 3 on are his") i
 ## 6. Non-goals: two added
 
 - "byoo owning identity: it connects to authorities the custodian chooses (R-10)."
-- "A public or trustless chain, and payments or gas for moves."
+- "Charging players for moves."
 
-**Source:** 12:21; `WP28-decisions.md`, 00:16; `WP33-decisions.md`, 00:41.
+**Source:** 12:21; `WP28-decisions.md`, 00:16.
 
 ## 7. What does not change
 

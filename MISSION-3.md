@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **Approved** by the chief engineer, verbally, 27 Dec 2026, 16:27 (`work-packages/MISSION-3-decisions.md`), with its defaults. |
+| **Status** | **Approved** by the chief engineer, verbally, 27 Dec 2026, 16:27 (`work-packages/MISSION-3-decisions.md`), with its defaults. **Amended** for phase 3 on his approval, 1 Jan 2027, 16:09 (`notes/mission-3/design/mission-amendment.md`). |
 | **Supervisor (accountable)** | mzargham |
 | **Records** | Acceptance: his merge of the closing milestone PR (M8) |
 | **Home** | `DynamicalSystemsGroup/byoo` (public), on `dev`, merged to `main` by him at each milestone |
@@ -17,7 +17,7 @@ Every game is a dynamic game. A game fills slots with components that meet each 
 - it **should** have roles, metrics, a ledger and playbooks;
 - it **may** have couplings.
 
-The base supplies the machinery that resolves moves, the slot contracts, and the hookup contracts through which a game takes readings from the world, actuates it, and puts questions to oracles. The user brings the rest. Governance gives a game its purpose, and the custodian gives it its facilities; the designer builds the game, and players, people and agents, play it.
+The base supplies the machinery that resolves moves, the slot contracts, and the hookup contracts through which a game takes readings from the world, actuates it, and puts questions to oracles. What orders moves is a slot, defined by what any engine in it must do: put moves in one agreed order, settle each write in its call or by a later receipt, and give the same order and results on every replay. Anything that does so can fill it. The base alone is the default; games that declare sequencing rules take an adopted engine, which the custodian runs, pinned, and which is not a dependency of the core. The user brings the rest. A game sits inside an organisation: governance, the designer, the custodian and the players. Players act inside the game; the other three act on it, in layers of the governance surface. The designer configures and adjusts the game within the ranges governance sets; the custodian runs and changes its facilities (the engine, the hookups, delivery); governance keeps the goals, the ranges and the rules of change. With delivery in place, a designer's change may reach the game as little more than a merged pull request. Players, people and agents, play it.
 
 A game is a live application, not software that shipped once. It needs CI/CD, to test each revision of its code and hand the adopted version to the custodian's deployment, and CA/CP, to monitor how it behaves in play and assess whether it is achieving governance's goals. CI/CD serves the custodian, and is essentially verification: the game is as adopted and runs as written. CA/CP serves the other stakeholders, as their common operating picture, and supports validation: their judgement of whether the game is fit for its purpose at the fieldsite.
 
@@ -75,6 +75,8 @@ byoo is a dependency of each game: it organises the game and makes it easy to de
 - Persisting or rebuilding the full state *(default)*.
 - Libraries of components users can grab and use, organised the way scientific Python packages organise components for pipelines (future scope). Pipelines are linear information processing; byoo's games are loopy knowledge processing, so its libraries will differ in kind.
 - Telling a test from a fieldsite in code (glossary: byoo cannot tell the two apart, and does not need to).
+- byoo owning identity: it connects to authorities the custodian chooses (R-10).
+- Charging players for moves.
 
 ## How the work is organised
 
@@ -87,7 +89,7 @@ As in Mission 2, per `ORG.md` and `work-packages/README.md`: every package has a
 | 0. Opening | Pruning (the closing plan's WP18), the engine with it; the carve-back (WP19); the vocabulary applied to records and specification (WP20); the documentation site's scope (WP21) | D-1 to D-4 | ACE; **M6**, his merge |
 | 1. Research sprint | Existing tools and standards for each slot and hookup, and for what the code inventory found missing (receipts, playbooks, the logs' interface, the image, CI/CD and CA/CP for games); what the inventory says to reuse | D-12 | ACE |
 | 2. Examples against the contracts | Examples played against the slot and hookup contracts, to find where they are wrong (the closing plan's WP16, recast) | D-5 | ACE |
-| 3. Design sprint | Detailed design of each slot and hookup, correcting the contracts by what phase 2 found, the result kinds among them (WP17, recast); component trade studies, choosing an existing tool or own code for each part | D-6 | **His review** of each contract change; the ACE accepts the design |
+| 3. Design sprint | Detailed design of each slot and hookup, correcting the contracts by what phase 2 found, the result kinds among them (WP17, recast); component trade studies, choosing an existing tool or own code for each part; and the closure: for every part the design names, one working component, provisional and replaceable behind its contract, all run together in an extended fishery, with tests, so the architecture is shown working | D-6, with the closure | His read of the design; the ACE accepts it |
 | 4. The base | The base built from the specification, reusing the engine's and the specification's code where it meets the contracts, with its contract suite | D-7 | ACE; **M7**, his merge |
 | 5. Examples | A short research and design sprint, then the examples (G8), the three preconfigured games among them (R-21), and a template game with its CI/CD and CA/CP (G11). Building the preconfigured games tests the base: what they show it lacks goes back into the base, and a contract change goes to him (R-15) | D-8, D-13 (D-6, D-7 and D-12 extended) | ACE accepts the sprint's design, then the phase |
 | 6. Documentation | A short research and design sprint, then the documentation site, built | D-9 (D-6 and D-12 extended) | ACE accepts the sprint's design, then the phase |
@@ -126,15 +128,15 @@ Phase 2 plays examples against the contracts in the specification, before the ba
 | R-7 | Couplings are three-valued, with schemas; a fact that cannot be determined never counts as false | Tests planting each value |
 | R-8 | Where a game has metrics, each has an acceptable range, whether play is within the envelope can be checked, metric by metric, and the potential is computable; a game without metrics runs, with no envelope | Tests on an unquantified and a full example |
 | R-9 | Where a game has a ledger, it records each move, by whom and why, its result and any actuation; with the version of the game in force, it proves which rules applied to each move | A test reconstructing the version in force for each move |
-| R-10 | The roles slot holds players' identity, or identity is inherited from the tools the game acts on; a permissionless game checks admissibility only | Tests of each |
+| R-10 | byoo owns no identity. It connects to an identity authority the custodian chooses, and the roles slot maps what that authority vouches for onto the game's roles. Players play as themselves, so a move on an outside tool is done only if the player's own standing there allows it. A permissionless game checks admissibility only | Tests of each |
 | R-11 | Each game is served through MCP and a command line over the same interface, from an image definition built locally | Each example served and built in CI |
 | R-12 | The core imports no library of a representation, an adapter or a standard tool; it has fewer lines than the first mission's engine at M3 (14,998 in `src/byoo` at `5dc1b1a0`) and no more runtime dependencies | An import-graph test; the count script |
 | R-13 | A designer writes a game outside the repository with no change to byoo; any game runs as two rigs side by side, with separate state, and ledgers where kept | A game in a temporary folder; two rigs of one example |
 | R-14 | The package follows the Scientific Python Development Guide, with NumPy-style docstrings on the public API; the site builds strictly with MkDocs, Material and mkdocstrings, and the code in its guides runs as tests | Docstring lint; a strict build in CI; the guides' tests |
-| R-15 | From phase 3 on, each change to a slot or hookup contract goes to the chief engineer | `git log` of the contracts against the decisions file |
+| R-15 | From phase 3 on, each change to a slot or hookup contract is traced to its decisions row and listed for his sight. A change to what a slot or hookup is for, a change to the mission, a glossary entry, a new binary and a milestone merge are his. Lower-level contract text is the ACE's call, as a revisable default | `git log` of the contracts against the decisions file |
 | R-16 | Each unit that builds the base or the examples starts from what exists: its brief names what it reuses or learns from the first mission's engine (at the reference commits) and from the specification, or says why nothing fits | The briefs, at each gate |
 | R-17 | The base emits its logs to the custodian's tooling, and keeps no log store of its own *(default)* | A test with an emulated log sink |
-| R-18 | No code for the base, the examples or the documentation site starts before its phase's design is accepted; each new runtime dependency comes from a recorded trade study naming the alternatives, its upkeep, and why a lighter tool or own code would not do | First code commits against the design acceptances in the decisions file; the trade studies in D-6 |
+| R-18 | No code for the base, the examples or the documentation site starts before its phase's design is accepted (the closure's code proves the architecture at phase 3; it is neither the base nor the examples, and phase 4 may reuse it where it meets the contracts); each new runtime dependency comes from a recorded trade study naming the alternatives, its upkeep, and why a lighter tool or own code would not do | First code commits against the design acceptances in the decisions file; the trade studies in D-6 |
 | R-19 | A game built from the template runs its tests and builds its image on each revision (CI), and hands the adopted version to a rig in test, publishing nothing (CD); a running rig reports, continuously, play against governance's goals: where the game has metrics, each metric against its acceptable range and whether play is within the envelope; where it has a ledger, its record (CA/CP), leaving outcomes to adjudication | The template's CI run on an example game; a CD run handing an example's adopted version to a rig in test; CA/CP reports from that rig |
 | R-20 | The examples are diverse: they span different subjects (world models) and different rules of play, and no two share both | A table in D-5 and D-8 of each game's world model, rules and game profile |
 | R-21 | Three examples are preconfigured games: each is simple, runs once its hookups are bound with no other change, and is documented as a starting point; the three differ from each other in world model, rules and game profile, to show the breadth | A guide for each that binds emulated hookups and plays it, run as a test; the R-20 table |
@@ -147,7 +149,7 @@ Phase 2 plays examples against the contracts in the specification, before the ba
 
 ## Agent's defaults
 
-- His mandate carries over from Mission 2: the ACE holds package scopes and acceptance; contract changes from phase 3 on are his; milestone PRs M6, M7 and M8 at the ends of phases 0, 4 and 7.
+- His mandate carries over from Mission 2: the ACE holds package scopes and acceptance; contract changes from phase 3 on are his, as R-15 reads; milestone PRs M6, M7 and M8 at the ends of phases 0, 4 and 7.
 - Diagram labels are brought into the glossary's words where their source is editable (Mermaid); a rendered SVG with no source gets a caption mapping its old names to the glossary's, until it is redrawn for the documentation. The three figures in `docs/images/` move to the documentation source.
 - A real deployment is the custodian's, and publishing is his; Mission 3 shows CI/CD and CA/CP on a rig in test (D-13).
 - The code inventory (`notes/mission-3/code-inventory.md`) is the starting map for the research sprint and for R-16.

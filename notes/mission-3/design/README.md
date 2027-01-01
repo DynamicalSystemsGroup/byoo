@@ -233,6 +233,7 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 15:11 | The candidate's low-level items decided by the ACE as defaults and listed for his sight; the mission amendment's text stays his | not yet: the re-cut candidate |
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 15:30 | The glossary's *base* and *guard* entries: his ruling, read with the mission amendment | not yet: the amendment and entries |
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 15:53 | The mission amendment (`mission-amendment.md`), for his read with *base* and *guard* | not yet: after its fresh review |
+| MISSION-3-decisions.md | Fri 01 Jan 2027, 16:07 | The engine slot defined by what any filling must do; the base and CometBFT as two known fillings | not yet: WP39-C1's restatement |
 
 ### Physical choices
 
