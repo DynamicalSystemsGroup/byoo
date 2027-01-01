@@ -5,7 +5,10 @@ glossary or from the code that edits it). The real tests run them on this checko
 run them on a small glossary built here and show that each fault fails: a missing, extra or misplaced entry, an
 eighth new entry, an entry without its four cells or with a gap word outside the glossary's set, a changed row
 that still holds its old phrase, section 9's `step` row not naming resolution, a first column of section 8 or 9
-that changed, and an entry for one of the ten words that have none.
+that changed, and an entry for one of the ten words that have none. The unnumbered first section, *Start here*, is
+read as section 0: an entry missing from it, doubled in it or left behind in its old section fails, and so does a
+link of the designer's page (docs/guides/simple-game.md) to a section that does not hold the entry, or a header that
+does not record the tiers and the line for *base* and *guard*.
 """
 
 from __future__ import annotations
@@ -17,13 +20,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 GLOSSARY = ROOT / "docs" / "vocabulary" / "glossary.md"
+GUIDE = ROOT / "docs" / "guides" / "simple-game.md"
+
+# The unnumbered first section, the words a designer meets first, read as section 0: the tiers, the ACE's call
+# (work-packages/MISSION-3-decisions.md, 1 Jan 2027, 15:11 and 15:30).
+START = 0
+START_HEADING = "## Start here"
 
 GAP_WORDS = {"same", "narrower", "broader", "defined"}
 
 # The seven new entries: word -> (section, gap), from the rulings of 29 Dec.
 NEW_ENTRIES = {
     "binding": (6, "narrower"),
-    "rig": (6, "narrower"),
+    "rig": (START, "narrower"),
     "adapter": (4, "narrower"),
     "plugin": (4, "narrower"),
     "resolution": (3, "defined"),
@@ -35,7 +44,11 @@ NEW_ENTRIES = {
 PLAY_ENTRY = {"play": (3, "narrower")}
 
 # The two entries of his mapping of 31 Dec 2026, 08:28 (6.14): *signal* between the game and the world, *verdict* in playing.
-SIGNAL_VERDICT = {"signal": (4, "narrower"), "verdict": (3, "narrower")}
+SIGNAL_VERDICT = {"signal": (4, "narrower"), "verdict": (START, "narrower")}
+
+# The two entries drafted in WP39-G1 for the words the designer's page uses without one; they land only on his ruling
+# (MISSION-3-decisions, 1 Jan 2027, 15:30), whose date the header records.
+BASE_GUARD = {"base": (START, "narrower"), "guard": (START, "narrower")}
 
 # What the reworded and the new entries must say, from the rulings of 30 Dec (14:17, 3.1; 14:40): section, key, phrases.
 HOLDS = [
@@ -52,7 +65,11 @@ HOLDS = [
     ),
     (3, "playbook", ("collection of plays", "guidance, not rules")),
     (4, "signal", ("reading", "receipt", "answer", "identification", "not a signal")),
-    (3, "verdict", ("guard", "role check", "state check", "cannot be determined", "not verified")),
+    (
+        START,
+        "verdict",
+        ("guard", "role check", "state check", "cannot be determined", "not verified"),
+    ),
     # His ruling of 1 Jan 2027, 10:19, tuned at 10:20: the anchor concepts, not the exact phrasing.
     (
         1,
@@ -69,15 +86,33 @@ HOLDS = [
 ]
 
 # The names of every entry by section, as they are after the change: the approved glossary's, the seven, the four, and
-# the two of 31 Dec (signal, verdict), and organisation (1 Jan).
+# the two of 31 Dec (signal, verdict), and organisation (1 Jan). Start here holds the words the designer's page lists,
+# moved from sections 1, 2, 3 and 6, with base and guard.
 SNAPSHOT = {
+    START: [
+        "game",
+        "world model",
+        "rules",
+        "case",
+        "stage",
+        "action",
+        "move",
+        "result",
+        "player",
+        "bare game",
+        "rig",
+        "governance",
+        "rules of change",
+        "revision",
+        "custodian",
+        "base",
+        "verdict",
+        "guard",
+    ],
     1: [
         "participant",
         "organisation",
-        "governance",
         "game designer",
-        "custodian",
-        "player",
         "identity",
         "agent",
         "principal",
@@ -85,8 +120,6 @@ SNAPSHOT = {
         "stakeholder",
     ],
     2: [
-        "game",
-        "world model",
         "state of play",
         "laws of motion",
         "fieldsite",
@@ -96,14 +129,7 @@ SNAPSHOT = {
     ],
     3: [
         "situation",
-        "action",
-        "move",
-        "result",
-        "case",
-        "stage",
-        "rules",
         "role",
-        "verdict",
         "session",
         "turn",
         "call",
@@ -151,21 +177,17 @@ SNAPSHOT = {
         "permissionless",
         "unquantified",
         "memoryless",
-        "bare game",
         "full game",
         "deployment",
         "continuous integration (CI)",
         "continuous delivery (CD)",
         "integration",
         "calibration",
-        "rules of change",
         "adjudication",
         "governance surface",
-        "revision",
         "verification",
         "validation",
         "binding",
-        "rig",
     ],
     7: [
         "envelope",
@@ -318,16 +340,32 @@ CHANGED = [
 ]
 
 
+def section_number(line: str) -> int | None:
+    """The number of a section's heading line, START for *Start here*; None for any other line."""
+    if line.rstrip() == START_HEADING:
+        return START
+    heading = re.match(r"## (\d+)\. ", line)
+    return int(heading.group(1)) if heading else None
+
+
+def label(number: int) -> str:
+    """A section's name in a problem."""
+    return "Start here" if number == START else f"section {number}"
+
+
 def sections(text: str) -> dict[int, list[list[str]]]:
-    """The data rows of each numbered section's tables, as lists of cells."""
+    """The data rows of the tables of Start here (START) and of each numbered section, as lists of cells.
+
+    A heading that comes twice adds its rows to the first, so an entry it repeats is found doubled.
+    """
     found: dict[int, list[list[str]]] = {}
-    number = 0
+    number: int | None = None
     for line in text.splitlines():
-        heading = re.match(r"## (\d+)\. ", line)
-        if heading:
-            number = int(heading.group(1))
-            found[number] = []
-        elif number and line.startswith("|"):
+        heading = section_number(line)
+        if heading is not None:
+            number = heading
+            found.setdefault(number, [])
+        elif number is not None and line.startswith("|"):
             cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
             if cells[0] in ("Word", "Code today") or set(line) <= set("|- "):
                 continue
@@ -348,7 +386,7 @@ def gap_word(cell: str) -> str:
 
 def entry_names(text: str) -> dict[int, list[str]]:
     rows = sections(text)
-    return {n: [plain(cells[0]) for cells in rows.get(n, [])] for n in range(1, 8)}
+    return {n: [plain(cells[0]) for cells in rows.get(n, [])] for n in range(START, 8)}
 
 
 def check_snapshot(text: str, snapshot: dict[int, list[str]]) -> list[str]:
@@ -358,14 +396,14 @@ def check_snapshot(text: str, snapshot: dict[int, list[str]]) -> list[str]:
     for number, want in snapshot.items():
         got = have.get(number, [])
         for name in sorted((Counter(want) - Counter(got)).elements()):
-            problems.append(f"section {number}: missing entry {name!r}")
+            problems.append(f"{label(number)}: missing entry {name!r}")
         for name in sorted((Counter(got) - Counter(want)).elements()):
-            problems.append(f"section {number}: extra or misplaced entry {name!r}")
+            problems.append(f"{label(number)}: extra or misplaced entry {name!r}")
     return problems
 
 
 def check_entry_form(text: str, gaps: set[str]) -> list[str]:
-    """Each entry of sections 1 to 7 has four cells, a nonempty one each, and a gap word of the set."""
+    """Each entry of Start here and sections 1 to 7 has four cells, a nonempty one each, and a gap word of the set."""
     problems: list[str] = []
     for number, rows in sections(text).items():
         if number > 7:
@@ -373,9 +411,9 @@ def check_entry_form(text: str, gaps: set[str]) -> list[str]:
         for cells in rows:
             name = plain(cells[0])
             if len(cells) != 4 or not all(cells):
-                problems.append(f"section {number}: {name!r} is not four filled cells")
+                problems.append(f"{label(number)}: {name!r} is not four filled cells")
             elif gap_word(cells[3]) not in gaps:
-                problems.append(f"section {number}: {name!r} has the gap word {cells[3]!r}")
+                problems.append(f"{label(number)}: {name!r} has the gap word {cells[3]!r}")
     return problems
 
 
@@ -390,7 +428,7 @@ def check_new_entries(text: str, new: dict[str, tuple[int, str]]) -> list[str]:
             continue
         found, cells = hits[0]
         if found != number:
-            problems.append(f"{name!r} is in section {found}, not {number}")
+            problems.append(f"{name!r} is in {label(found)}, not {label(number)}")
         if len(cells) == 4 and gap_word(cells[3]) != gap:
             problems.append(f"{name!r} has the gap {cells[3]!r}, not {gap!r}")
     return problems
@@ -466,7 +504,7 @@ def check_holds(text: str, holds: list[tuple[int, str, tuple[str, ...]]]) -> lis
     for number, key, phrases in holds:
         keyed = [c for c in rows.get(number, []) if plain(c[0]).lower() == key]
         if len(keyed) != 1 or len(keyed[0]) < 3:
-            problems.append(f"section {number}: {key!r} is {len(keyed)} rows")
+            problems.append(f"{label(number)}: {key!r} is {len(keyed)} rows")
             continue
         problems += [f"{key!r} does not say {p!r}" for p in phrases if p not in keyed[0][2]]
     return problems
@@ -495,10 +533,72 @@ def check_skill_words(text: str) -> list[str]:
     return problems
 
 
+# The header's record of the tiers, and its line for base and guard, whose date is filled when he rules.
+TIERS_RECORD = (
+    "Start here",
+    "the ACE's call",
+    "work-packages/MISSION-3-decisions.md",
+    "15:11",
+    "15:30",
+)
+BASE_GUARD_LINE = re.compile(
+    r"[Tt]he entries \*base\* and \*guard\*: his ruling of "
+    r"(?:<date, filled at merge>|\d{1,2} [A-Z][a-z]{2} \d{4}(?:,? at \d{2}:\d{2})?)"
+)
+
+
+def check_header(text: str) -> list[str]:
+    """The header, before the first section, records the tiers as the ACE's call and the line for base and guard."""
+    head = text.split("\n## ", 1)[0]
+    problems = [f"the header does not say {p!r}" for p in TIERS_RECORD if p not in head]
+    if not BASE_GUARD_LINE.search(head):
+        problems.append("the header has no line for *base* and *guard* with his ruling's date")
+    return problems
+
+
+def slug(heading: str) -> str:
+    """A heading's anchor, as the documentation site makes it."""
+    return re.sub(r"\s+", "-", re.sub(r"[^\w\s-]", "", heading.lower()).strip())
+
+
+GUIDE_ITEM = re.compile(
+    r"^- (?:\[\*\*(?P<linked>[^*]+)\*\*\]\(\.\./vocabulary/glossary\.md#(?P<anchor>[^)]+)\)"
+    r"|\*\*(?P<bare>[^*]+)\*\*)"
+)
+
+
+def guide_words(guide: str) -> list[tuple[str, str | None]]:
+    """The words of the page's list of the words it uses, each with its link's anchor, or None when it has none."""
+    body = guide.split("## The words you need", 1)[-1].split("\n## ", 1)[0]
+    found = [GUIDE_ITEM.match(line) for line in body.splitlines()]
+    return [(m["linked"] or m["bare"], m["anchor"]) for m in found if m]
+
+
+def check_guide(guide: str, glossary: str) -> list[str]:
+    """Each word the page lists links to the section of the glossary that holds its entry."""
+    where = {
+        slug(line[3:]): number
+        for line in glossary.splitlines()
+        if (number := section_number(line)) is not None
+    }
+    names = entry_names(glossary)
+    problems: list[str] = []
+    for word, anchor in guide_words(guide):
+        if anchor is None:
+            problems.append(f"{word!r} has no link to the glossary")
+        elif anchor not in where:
+            problems.append(f"{word!r} links to {anchor!r}, which is no section")
+        elif word not in names.get(where[anchor], []):
+            problems.append(f"{word!r} links to {label(where[anchor])}, which does not hold it")
+    return problems
+
+
 def check_all(text: str) -> list[str]:
     return [
+        *check_header(text),
         *check_new_entries(text, PLAY_ENTRY),
         *check_new_entries(text, SIGNAL_VERDICT),
+        *check_new_entries(text, BASE_GUARD),
         *check_holds(text, HOLDS),
         *check_skill_words(text),
         *check_snapshot(text, SNAPSHOT),
@@ -538,17 +638,17 @@ def test_the_contracts_use_skill_file_only_as_a_plays_implementation():
 
 
 def test_the_snapshot_holds_exactly_signal_and_verdict_as_the_entries_of_31_dec():
-    assert SIGNAL_VERDICT == {"signal": (4, "narrower"), "verdict": (3, "narrower")}
+    assert SIGNAL_VERDICT == {"signal": (4, "narrower"), "verdict": (START, "narrower")}
     for name, (number, _) in SIGNAL_VERDICT.items():
         assert SNAPSHOT[number].count(name) == 1
-    assert sum(len(names) for names in SNAPSHOT.values()) == 97
+    assert sum(len(names) for names in SNAPSHOT.values()) == 99
 
 
 def test_a_missing_signal_or_verdict_entry_is_found():
     for name, (number, _) in SIGNAL_VERDICT.items():
         text = small(drop=(name,))
         assert check_new_entries(text, SIGNAL_VERDICT) == [f"{name!r} is an entry 0 times"]
-        assert check_snapshot(text, SNAPSHOT) == [f"section {number}: missing entry {name!r}"]
+        assert check_snapshot(text, SNAPSHOT) == [f"{label(number)}: missing entry {name!r}"]
 
 
 def test_the_snapshot_holds_play_once_in_section_3():
@@ -560,6 +660,19 @@ def test_the_glossary_header_names_where_the_rulings_are_recorded():
     head = GLOSSARY.read_text(encoding="utf-8").split("## What byoo does", 1)[0]
     assert "work-packages/MISSION-3-decisions.md" in head
     assert "29 Dec" in head
+    assert check_header(GLOSSARY.read_text(encoding="utf-8")) == []
+
+
+def test_start_here_holds_the_words_the_designers_page_lists_with_base_and_guard_and_no_others():
+    words = [word for word, _ in guide_words(GUIDE.read_text(encoding="utf-8"))]
+    assert sorted(words) == sorted(SNAPSHOT[START])
+    assert {"base", "guard"} <= set(words) and len(words) == len(set(words)) == 18
+
+
+def test_the_designers_page_links_each_word_to_the_section_that_holds_it():
+    guide, glossary = GUIDE.read_text(encoding="utf-8"), GLOSSARY.read_text(encoding="utf-8")
+    assert check_guide(guide, glossary) == []
+    assert {anchor for _, anchor in guide_words(guide)} == {"start-here"}
 
 
 # Planted cases: a small glossary, and each fault.
@@ -580,7 +693,7 @@ def small(
     out = ["# small glossary", ""]
     for number, names in SNAPSHOT.items():
         out += [
-            f"## {number}. Section {number}",
+            START_HEADING if number == START else f"## {number}. Section {number}",
             "",
             "| Word | Everyday sense | byoo's sense | Gap |",
             "|---|---|---|---|",
@@ -605,8 +718,8 @@ def small(
 
 
 def good_small() -> str:
-    """The small glossary with every changed row at its new phrase."""
-    text = small()
+    """The small glossary with its header and every changed row at its new phrase."""
+    text = small().replace("\n\n", "\n\n" + HEADER.format(date="<date, filled at merge>"), 1)
     for change in CHANGED:
         if change.section <= 7:
             text = re.sub(
@@ -640,8 +753,8 @@ def test_the_small_glossary_passes_every_check():
 
 
 def test_a_missing_entry_is_found():
-    problems = check_snapshot(small(drop=("rig",)), SNAPSHOT)
-    assert problems == ["section 6: missing entry 'rig'"]
+    problems = check_snapshot(small(drop=("binding",)), SNAPSHOT)
+    assert problems == ["section 6: missing entry 'binding'"]
 
 
 def test_an_extra_entry_is_found():
@@ -660,7 +773,7 @@ def test_a_misplaced_entry_is_found_in_both_sections():
         "section 5: missing entry 'assessment'",
         "section 6: extra or misplaced entry 'assessment'",
     ]
-    assert check_new_entries(text, NEW_ENTRIES) == ["'assessment' is in section 6, not 5"]
+    assert check_new_entries(text, NEW_ENTRIES) == ["'assessment' is in section 6, not section 5"]
 
 
 def test_a_new_entry_of_the_wrong_gap_is_found():
@@ -681,10 +794,12 @@ def test_a_remark_after_the_gap_word_is_allowed():
 
 
 def test_an_entry_without_four_cells_is_found():
-    text = small().replace("| **rig** | y | x | narrower |", "| **rig** | y | narrower |")
-    assert check_entry_form(text, GAP_WORDS) == ["section 6: 'rig' is not four filled cells"]
-    empty = small().replace("| **rig** | y | x | narrower |", "| **rig** | y |  | narrower |")
-    assert check_entry_form(empty, GAP_WORDS) == ["section 6: 'rig' is not four filled cells"]
+    text = small().replace("| **binding** | y | x | narrower |", "| **binding** | y | narrower |")
+    assert check_entry_form(text, GAP_WORDS) == ["section 6: 'binding' is not four filled cells"]
+    empty = small().replace(
+        "| **binding** | y | x | narrower |", "| **binding** | y |  | narrower |"
+    )
+    assert check_entry_form(empty, GAP_WORDS) == ["section 6: 'binding' is not four filled cells"]
 
 
 def test_each_changed_row_that_keeps_its_old_phrase_is_found():
@@ -857,3 +972,89 @@ def test_an_old_section_8_row_is_found():
         "section 8: first column lost 'skill, skill file (except as the way a play is implemented)'",
         "section 8: first column gained 'skill, skill file'",
     ]
+
+
+# Planted cases: Start here, the header and the designer's page.
+
+HEADER = (
+    "Rulings of 29 Dec in `work-packages/MISSION-3-decisions.md`. The tiers, Start here first, "
+    "are the ACE's call (15:11 and 15:30). The entries *base* and *guard*: his ruling of {date}.\n\n"
+)
+
+
+def test_the_small_glossary_reads_start_here_as_its_first_section():
+    rows = sections(small())
+    assert min(rows) == START
+    assert [plain(c[0]) for c in rows[START]] == SNAPSHOT[START]
+
+
+def test_a_missing_start_here_heading_loses_its_entries():
+    text = small().replace(START_HEADING + "\n", "## Start\n")
+    assert check_snapshot(text, SNAPSHOT) == [
+        f"Start here: missing entry {name!r}" for name in sorted(SNAPSHOT[START])
+    ]
+
+
+def test_an_entry_missing_from_start_here_is_found():
+    for name in ("base", "guard", "rules"):
+        assert check_snapshot(small(drop=(name,)), SNAPSHOT) == [
+            f"Start here: missing entry {name!r}"
+        ]
+    assert check_new_entries(small(drop=("guard",)), BASE_GUARD) == ["'guard' is an entry 0 times"]
+
+
+def test_an_entry_doubled_in_start_here_is_found():
+    text = small(extra=((START, "guard"),))
+    assert check_snapshot(text, SNAPSHOT) == ["Start here: extra or misplaced entry 'guard'"]
+    assert check_new_entries(text, BASE_GUARD) == ["'guard' is an entry 2 times"]
+    again = small().replace(
+        "## 1. Section 1", f"{START_HEADING}\n\n| **base** | y | x | narrower |\n\n## 1. Section 1"
+    )
+    assert check_snapshot(again, SNAPSHOT) == ["Start here: extra or misplaced entry 'base'"]
+
+
+def test_an_entry_copied_rather_than_moved_is_found():
+    text = small(extra=((3, "rules"),))
+    assert check_snapshot(text, SNAPSHOT) == ["section 3: extra or misplaced entry 'rules'"]
+    left = small(drop=("verdict",), extra=((3, "verdict"),))
+    assert check_new_entries(left, SIGNAL_VERDICT) == ["'verdict' is in section 3, not Start here"]
+
+
+def test_the_header_line_for_base_and_guard_passes_with_the_placeholder_or_a_date():
+    for date in ("<date, filled at merge>", "2 Jan 2027", "2 Jan 2027 at 09:14"):
+        assert check_header(HEADER.format(date=date) + small()) == [], date
+
+
+def test_a_header_without_the_line_or_its_date_or_the_tiers_is_found():
+    line = "the header has no line for *base* and *guard* with his ruling's date"
+    assert check_header(HEADER.format(date="soon") + small()) == [line]
+    plain_head = HEADER.format(date="2 Jan 2027").replace("the ACE's call", "decided")
+    assert check_header(plain_head + small()) == ['the header does not say "the ACE\'s call"']
+    assert len(check_header(small())) == len(TIERS_RECORD) + 1
+
+
+GUIDE_SMALL = (
+    "# page\n\n## The words you need\n\n"
+    "- [**rules**](../vocabulary/glossary.md#start-here): what a player may do.\n"
+    "- [**slot**](../vocabulary/glossary.md#6-section-6): a part with a job.\n"
+    "- **guard**: a check an action must pass.\n\n## Next\n\n- **other**: not a word of the list.\n"
+)
+
+
+def test_the_page_words_are_read_with_their_anchors():
+    assert guide_words(GUIDE_SMALL) == [
+        ("rules", "start-here"),
+        ("slot", "6-section-6"),
+        ("guard", None),
+    ]
+
+
+def test_a_page_link_to_a_section_that_does_not_hold_the_word_or_no_link_is_found():
+    assert check_guide(GUIDE_SMALL, small()) == ["'guard' has no link to the glossary"]
+    moved = GUIDE_SMALL.replace("#start-here", "#3-section-3")
+    assert check_guide(moved, small()) == [
+        "'rules' links to section 3, which does not hold it",
+        "'guard' has no link to the glossary",
+    ]
+    gone = GUIDE_SMALL.replace("#start-here", "#3-playing")
+    assert check_guide(gone, small())[0] == "'rules' links to '3-playing', which is no section"
