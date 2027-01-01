@@ -35,7 +35,7 @@ That brings one ordering change. In a game with a ledger, the form check, Log's 
 ## What the scratch sweep found
 
 A sweep outside the repository ran before the fix and again after it.
-- **Logical layer:** every example declaration that takes no arguments (17), on a generic emulated rig. Each of 8 values went into every draft field: object(), NaN, inf, -inf, 70 deep, 3000 deep, a cyclic list, and a list key. Each ran as two moves, one by an actor holding every role and one refused at the role check. The candidate path ran too, with `consider` added to every game with a metric.
+- **Logical layer:** every example declaration that takes no arguments (16), on a generic emulated rig. Each of 8 values went into every draft field: object(), NaN, inf, -inf, 70 deep, 3000 deep, a cyclic list, and a list key. Each ran as two moves, one by an actor holding every role and one refused at the role check. The candidate path ran too, with `consider` added to every game with a metric.
 - **Functional layer:** the six rigs, over the same values and fields.
 
 Besides the brief's letters and tank, the sweep found two more escapes, both fixed here.
@@ -69,7 +69,7 @@ An intake comparison across the six paired games found a port disagreement, fixe
 
 ## Review round 1
 
-Review of `1108c2325`: pass with fixes, two of them blocking. Fixed in one commit, finished Thu 31 Dec 2026 at 20:26. 13 added hand lines in this round (spec 4, tests 9).
+Review of `1108c2325`: pass with fixes, two of them blocking. Fixed in one commit, finished Thu 31 Dec 2026 at 20:26. 17 added hand lines in this round (spec 4, tests 13).
 
 | Finding | Fix | Test |
 |---|---|---|

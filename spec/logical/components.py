@@ -180,7 +180,7 @@ def intake(d: GameDeclaration) -> Fill:
             found = found or ([(d.assessment_case, A_Y)] if dr.case is not None else [])
         elif a is None:
             found = [("undeclared action", dr.action)]
-        elif not set(dr.params) <= a.params or (a.valid and not a.valid(dr.params)):
+        elif not set(dr.params) <= a.params or (a.valid and not ex.holds(a.valid, dr.params)):
             found = [("malformed draft", dr.action)]
         elif dr.case not in i["held"].sigma and not (a.kind != "write" and dr.case is None):
             found = [("case not held", dr.action)]
