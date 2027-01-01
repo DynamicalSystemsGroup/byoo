@@ -27,9 +27,9 @@ Standards' and tools' names (OIDC, SAML, DID, Keycloak, Dex, MCP) are used only 
   - T-1. MCP, [Security Best Practices](https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices) (served as latest, linking to revision 2025-11-25): token passthrough, where a server takes tokens not issued to it and passes them to a downstream API, is forbidden; its risks include bypassed rate limits and an audit trail that cannot tell clients apart; servers "MUST NOT accept any tokens that were not explicitly issued for the MCP server".
   - T-2. Dex, [Connectors](https://dexidp.io/docs/connectors/) (latest): fifteen connectors, among them GitHub, SAML 2.0, LDAP, OpenID Connect and Microsoft; SAML 2.0 without refresh tokens. The GitHub connector's page (S-8) adds that on a refresh Dex re-queries GitHub for the user's information.
   - T-3. Dex, [Custom scopes, claims and clients](https://dexidp.io/docs/configuration/custom-scopes-claims-clients/) (latest): the `federated:id` scope returns the connector's id and the user id the upstream provider assigned; a client may ask for a token whose audience is another, trusting client. Neither page read describes linking two upstream accounts.
-  - T-4. Keycloak, [Server Administration Guide](https://www.keycloak.org/docs/latest/server_admin/index.html) (latest), the sections on integrating identity providers: the brokering overview (Keycloak issues its own token to the application, which does not see the outside provider's protocol); general configuration (sync mode: import updates a user's data at the first login only, force at each login); the first login flow (a user with the same email or username is asked to confirm the link, then verified by email or by re-authenticating); linking an existing user to a provider. The guide's contents list a pairwise subject identifier mapper among the token mappings; its text was not reached.
+  - T-4. Keycloak, [Server Administration Guide](https://www.keycloak.org/docs/latest/server_admin/index.html) (latest), the sections on integrating identity providers: the brokering overview (Keycloak issues its own token to the application, which does not see the outside provider's protocol); general configuration (sync mode: import updates a user's data at the first login only, force at each login); the first login flow (a user with the same email or username is asked to confirm the link, then verified by email or by re-authenticating); linking an existing user to a provider. The pairwise subject identifier mapper, a protocol mapper that replaces `sub` and stores a sector identifier URL; and, for a SAML provider, the Principal Type, which tracks a user by the Subject NameID or an attribute, the Subject NameID not allowed with the transient NameID format (read after the review, by 12:59).
   - T-5. The projects' public metadata, [api.github.com/repos/dexidp/dex](https://api.github.com/repos/dexidp/dex) and [api.github.com/repos/keycloak/keycloak](https://api.github.com/repos/keycloak/keycloak), with their latest releases: Dex, Apache-2.0, Go, v2.46.1 on 2026-10-21; Keycloak, Apache-2.0, Java, 26.8.4 on 2026-12-21.
-- **Contracts read, not edited:** C-B4 (interface, C-B4.1 to C-B4.8, points 2 and 17, `bindings.md`); C-B5.2, C-B5.5, C-B5.26, C-B5.29 (`adapter.md`); C-P5.2, C-P5.5 (`parts.md`). Past studies read: S4 (`notes/mission-3/design/trade-studies/roles.md`: own code for the check; Keycloak read as the custodian's tooling, not scored) and Mission 2's `role-policy-authority.md` (the authority verifies, byoo maps). No tool was installed or run, and no sign-in, account or credential was used.
+- **Contracts read, not edited:** C-B4 (interface, C-B4.1 to C-B4.8, points 2 and 17, `bindings.md`); C-B5.2, C-B5.5, C-B5.26, C-B5.29 (`adapter.md`); C-P5.2, C-P5.5, C-P4.11 (`parts.md`). Past studies read: S4 (`notes/mission-3/design/trade-studies/roles.md`: own code for the check; Keycloak read as the custodian's tooling, not scored) and Mission 2's `role-policy-authority.md` (the authority verifies, byoo maps). No tool was installed or run, and no sign-in, account or credential was used.
 
 ## Alternatives
 
@@ -68,7 +68,7 @@ Standards' and tools' names (OIDC, SAML, DID, Keycloak, Dex, MCP) are used only 
 | X | **One shared subject** | Every player is one actor: the indistinguishable players of the glossary's *identity* |
 
 - **O.** Pros: never reassigned; offered by every case's authority. Cons: the same value at every service, and GitHub's id resolves publicly to the profile (S-1's by-id endpoint).
-- **P.** Pros: never reassigned, and tells nothing across services. Cons: only providers that offer it (GitHub offers none, S-3), unless a broker issues one (T-4's pairwise mapper).
+- **P.** Pros: never reassigned, and tells nothing across services. Cons: only providers that offer it (GitHub offers none, S-3), unless a broker issues one (T-4's pairwise mapper); the value is keyed to the client's sector (S-9, 8.1: the redirect host, or a sector_identifier_uri the client registers), and under MCP over HTTP the client is the player's application, which registers itself, so one player on two applications, or one registered again under another host, is two actors.
 - **H.** Pros: readable; every provider has one. Cons: a given-up login goes to another holder (S-2), an address may be reused (S-9, 5.7), taking the old player's actor, move identities and held answers; a personal value in every event (cases 4.2).
 - **Y.** Pros: anonymous and distinct; never reassigned. Cons: lasts only while the player keeps the token; a per-call pseudonym is the limit, with which no move identity ever repeats.
 - **X.** Pros: the simplest open authority; no personal value anywhere. Cons: players cannot be told apart, so move identities collide unless callers choose them at random, and an answer held under an identity goes to anyone presenting it (C-B5.26, C-B5.5; cases 4.7).
@@ -145,11 +145,23 @@ Scale 1 (poor) to 5 (good). Totals are weighted means (maximum 5).
 | | O | P | H | Y | X |
 |---|---|---|---|---|---|
 | M1 | 5: never reassigned (S-9, section 2; S-1) | 5: as O (S-9, section 8) | 1: reclaimable login (S-2), reusable address (S-9, 5.7) | 5: minted once | 1: names every player |
-| M2 | 5: durable | 5: within the sector, which the custodian sets across its rigs | 3: a rename makes a new actor | 3: while the token is kept | 1: never one player |
+| M2 | 5: durable | 3: within one client's sector only (S-9, 8.1); another application or host is a new actor | 3: a rename makes a new actor | 3: while the token is kept | 1: never one player |
 | M3 | 3: opaque, but GitHub's id resolves to the profile (S-1) | 5: opaque and local | 1: an address in every event (cases 4.2) | 5: opaque | 5: nothing personal |
 | M4 | 2: the same value at every service | 5: differs by sector | 1: the same everywhere | 5: local to the open authority | 5: nothing to correlate |
 | M5 | 5: returned as claims | 5: as O | 4: it is the subject, and may also be a claim | 2: none, unless the open authority issues a display name | 1: none |
 | M6 | 5: GitHub, OIDC, key registries, DIDs | 3: OIDC providers that offer it, or a broker (T-4); not GitHub (S-3) | 4: every provider has one | 2: only an open authority the custodian runs | 3: any open authority |
+| **Total** | **4.40** | **4.30** | **2.15** | **3.85** | **2.30** |
+
+### Before the review (at `1b7cfb28b`), kept: Q3's scores, with P's M2 at 5 ("within the sector, which the custodian sets across its rigs")
+
+| | O | P | H | Y | X |
+|---|---|---|---|---|---|
+| M1 | 5 | 5 | 1 | 5 | 1 |
+| M2 | 5 | 5 | 3 | 3 | 1 |
+| M3 | 3 | 5 | 1 | 5 | 5 |
+| M4 | 2 | 5 | 1 | 5 | 5 |
+| M5 | 5 | 5 | 4 | 2 | 1 |
+| M6 | 5 | 3 | 4 | 2 | 3 |
 | **Total** | **4.40** | **4.70** | **2.15** | **3.85** | **2.30** |
 
 ## Robustness
@@ -193,20 +205,20 @@ U leads at 4.35, then N 3.75 and G 1.80.
 
 ### Q3: the subject
 
-P leads at 4.70, then O 4.40, Y 3.85, X 2.30 and H 2.15.
+O leads at 4.40, then P 4.30, Y 3.85, X 2.30 and H 2.15. **Flipped from P by the review's F1**: P's M2 fell from 5 to 3 (OIDC Core 8.1); the table before it is kept under Scores.
 
-| Criterion (base) | Flip point of the leader (P) |
+| Criterion (base) | Flip point of the leader (O) |
 |---|---|
 | M1 (30) | none |
-| M2 (20) | none |
-| M3 (15) | none |
-| M4 (10) | none |
+| M2 (20) | below 15.79, P leads |
+| M3 (15) | above 19.05, P leads |
+| M4 (10) | above 12.90, P leads |
 | M5 (10) | none |
-| M6 (15) | above 26.09, O leads |
+| M6 (15) | below 10.53, P leads |
 
-- **Random weights** (20,000 draws, seed 4): O 20.1%, P 79.9%, H 0.0%, Y 0.0%, X 0.0%.
-- **Cell shifts** (20,000 draws, seed 4): O 21.5%, P 77.7%, H 0.0%, Y 0.8%, X 0.0%.
-- **What the lead rests on.** P and O share M1 and M2, the two criteria the clauses rest on; P's lead is privacy (M3, M4) and O's answer is availability (M6). Where the authorities at hand offer no pairwise subject (GitHub, with no broker), M6 governs and O is the pick. H and X lead under no weighting: both fail M1.
+- **Random weights** (20,000 draws, seed 4): O 41.9%, P 58.1%, H 0.0%, Y 0.0%, X 0.0%.
+- **Cell shifts** (20,000 draws, seed 4): O 55.8%, P 40.4%, H 0.0%, Y 3.8%, X 0.0%.
+- **What the lead rests on.** O and P share M1. P's privacy (M3, M4) does not make up for its shorter life (M2) and narrower offer (M6), though the close call shows in the weight draws, where P leads more often. Where the custodian fixes one sector for every client of its rigs, P's M2 is 5 again and P leads at 4.70, the table before the review. H and X lead under no weighting: both fail M1.
 
 ## Recommendation
 
@@ -214,15 +226,15 @@ P leads at 4.70, then O 4.40, Y 3.85, X 2.30 and H 2.15.
 
 **Q2: linking, when wanted, in the authority (U); not linking (N) stays the default.** The base and the game hold no link. A custodian who wants one person to be one player links in the broker (Keycloak, with the person's confirmation) or in its binding; with no link, two identities are two players, as built (cases 4.8). **Declared:** the custodian, per rig. **Left open:** a game that must keep two roles apart for one person (C-P5.5's future scope).
 
-**Q3: a subject that is never reassigned, pairwise (P) where the authority offers one, otherwise the provider's public durable subject (O); handles and addresses as claims.** A GitHub rig with no broker returns GitHub's numeric id; a broker can issue pairwise subjects in front of it. **Declared:** the authority binding declares which value is the subject, whether public or pairwise, and its sector; the game declares nothing. A game of indistinguishable players may declare one shared subject (X) through an open authority, taking C-B5.26 and C-B5.5 as they then read (move identities chosen at random by callers, an answer going to whoever presents its identity); a game of anonymous but distinct players binds a pseudonym per player (Y). **Left open:** an authority that cannot know of reassignment, such as a custodian's own mail check keyed by address, whose opaque subject would pass with the address (cases 4.2); it is named in the proposed text's reach below.
+**Q3: a subject that is never reassigned, the provider's public durable subject (O), with a pairwise subject (P) where the custodian fixes the clients' sector; handles and addresses as claims.** A GitHub rig returns GitHub's numeric id; a broker can issue pairwise subjects in front of it under a sector the custodian fixes. **Declared:** the authority binding declares which value is the subject, whether public or pairwise, and the sector; the game declares nothing. A game of indistinguishable players may declare one shared subject (X) through an open authority, taking C-B5.26 and C-B5.5 as they then read (move identities chosen at random by callers, an answer going to whoever presents its identity; and a ledger slot declaring per-actor order (C-P4.11) would order every player by one counter, so such a game keeps it null); a game of anonymous but distinct players binds a pseudonym per player (Y). **Not met:** an authority that cannot know of reassignment, such as a custodian's own mail check keyed by address, whose opaque subject would pass with the address (cases 4.2); it is named in the proposed text's reach below.
 
 ### The cases' T1 gaps, answered
 
 | Case (cases.md) | Gap sent to T1 | Answer |
 |---|---|---|
 | 4.1 GitHub | MCP's audience rule, the per-call cost, a broker's issuer | Over HTTP under MCP, a broker (Q1, K2, K4); over standard input and output, the GitHub adapter direct (A); the issuer is fixed when the rig is first bound, since changing it renews every actor |
-| 4.2 Email | The address as subject; the address in events | A provider's subject, the address as a claim (Q3); a mail check alone stays open |
-| 4.3 SSO | Pairwise subjects; SAML; the transient NameID | Pairwise is Q3's pick; SAML through a broker (Q1), whose subject replaces the transient NameID, which lasts one sign-in |
+| 4.2 Email | The address as subject; the address in events | A provider's subject, the address as a claim (Q3); a mail check keyed by address alone cannot meet the proposed C-B4.3 text (its reach, below); the custodian's guide says so |
+| 4.3 SSO | Pairwise subjects; SAML; the transient NameID | Pairwise where the custodian fixes the sector (Q3); SAML through a broker (Q1), whose subject lasts only where it tracks the person by a persistent NameID or an identifying attribute; Keycloak refuses to track by a transient NameID (T-4, Principal Type) |
 | 4.4 Public keys | The account subject across rotation | The registry's account as subject (O); the key chooses, not names (rotation itself is T2's) |
 | 4.5 Trust over IP | The issuer of a self-vouching DID | The binding declares one constant issuer (the verifier's name or the DID method) and keeps it for the rig's life; the DID is the subject (O) |
 | 4.7 Anonymous | A shared or per-call subject | A pseudonym per player (Y) keeps C-B5.26 and C-B5.5 whole; a shared subject (X) is a game's declared choice with the consequences above; a per-call subject is a pseudonym that lasts one call |
@@ -234,17 +246,17 @@ Q3's pick asks something of every authority binding that C-B4.3 does not yet say
 
 - **Clause.** C-B4.3 (`notes/mission-2/architecture/contracts/bindings.md`, Version 0.1).
 - **Today's text.** Invariant: "The actor is the verified identity: issuer and subject together, never the subject alone." Test form: "Two identities with one subject and two issuers: two actors, each bound to its own roles."
-- **Proposed invariant.** "The actor is the verified identity: issuer and subject together, never the subject alone. A subject is never reassigned: once it names a holder, it never comes to name another in that holder's place within its issuer. A value that can pass to another holder, such as a handle or an address, is returned as a claim, not as the subject. Which value is the subject, how long it lasts, whether it is public or pairwise, and whether it names one player or every player of a game whose players are indistinguishable, is the authority binding's to declare."
-- **Proposed test form.** Today's, and: "The authority adapter's conformance suite: a stub provider whose holder gives up a handle that a second holder then takes returns two subjects, the first holder's unchanged; an adapter that returns the handle as the subject fails, as a reply of another shape does under C-B4.1."
+- **Proposed invariant.** "The actor is the verified identity: issuer and subject together, never the subject alone. A subject is never reassigned: once it names a holder, it never comes to name another in that holder's place within its issuer. A value that can pass to another holder, such as a handle or an address, is never the subject; it may be a claim. One subject shared by every player of a game whose players are indistinguishable names no single holder, and is no reassignment."
+- **Proposed test form.** Today's, and: "The authority adapter's conformance suite: a stub provider whose holder gives up a handle that a second holder then takes returns two subjects, the first holder's unchanged; an adapter that returns the handle as the subject fails, as a reply of another shape does under C-B4.1; a stub open authority returning one subject for every credential passes, as one actor."
 - **Its reach.** It binds the adapter, not the base, which cannot see a reassignment. An authority that cannot know of one (a mail check keyed by address) cannot meet it, which the custodian's guide should say.
 - **Trace.** S-1, S-2; S-9, sections 2 and 5.7; cases 4.1, 4.2, 4.7; this page, Q3.
 
-Q1 and Q2 change no contract's meaning: a broker is one authority, and a link in the authority is the authority's. They become lines for the custodian's guide in S.
+Q1 and Q2 change no contract's meaning: a broker is one authority, and a link in the authority is the authority's. They become lines for the custodian's guide in S, with Q3's choices the clause leaves to the binding: which value is the subject, public or pairwise, and its sector.
 
 ### Findings
 
 - **A shared anonymous subject collides only where identities repeat.** C-B5.26's identity is the caller's to choose. Under one shared subject, identities chosen at random do not collide in practice; the held answer of C-B5.5 then goes to whoever presents the identity, which makes the identity a bearer value. This narrows I1's reading of case 4.7: the shared subject is a declarable choice for indistinguishable players, not a defect of the slot.
-- **Changing the authority after play begins renews every actor.** Moving from a direct provider to a broker, or changing a binding's declared issuer, makes each player a new actor under C-B4.3, with move identities and held answers left behind. No clause names this; it is for S, as a line for the custodian's guide or an item for the packet.
+- **Changing the authority after play begins renews every actor.** Moving from a direct provider to a broker, or changing a binding's declared issuer or the value it returns as the subject (public to pairwise, a client's sector, Dex's useLoginAsID), makes each player a new actor under C-B4.3, with move identities and held answers left behind. No clause names this. It is for S: a line for the custodian's guide and the packet's identity item; no clause, since the base cannot see it.
 - **MCP forbids the GitHub adapter over HTTP.** Sending a player's GitHub token to `GET /user` is the token passthrough MCP forbids (T-1); over HTTP a GitHub rig needs a broker, and over standard input and output the adapter is fine. This refines I1's reading of case 4.1 from the same source.
 
 ## Losing options and what would reopen them
@@ -253,6 +265,6 @@ Q1 and Q2 change no contract's meaning: a broker is one authority, and a link in
 - **B (a binding holding several authorities).** Reopen if an adopted library composes verifiers and types their refusals (K6 from 2 to 4 gives B 3.45, still behind C; with K2 at 4 as well, for providers that all issue tokens for the game, 3.75), or if T2 finds that claims must be current at each call, which only a direct reach gives; even then K3's weight above 32.00 hands the lead to A, not B, since B's own code still weighs on it.
 - **N (no linking), as the recommendation.** It stays the default. Reopen as the only answer if a ruling says a link is an identity the custodian may not keep either, or if keeping identities apart is weighted above 34.62.
 - **G (linking in the game).** Reopen only if the role mapping may read facts of the world model, a change to C-B4.7 and C-P5.5, which is future scope.
-- **O (a public durable subject).** The pick where no pairwise subject is offered. Reopen as the first choice if the custodian wants a player's one value across other services (M4 reversed), or if availability (M6) weighs above 26.09.
+- **P (a pairwise subject).** Pick of the reading before the review, flipped by F1. Reopen if the custodian fixes one sector for every client (M2 at 5: P 4.70), or if M3 weighs above 19.05 or M4 above 12.90.
 - **H (a handle or address).** Reopen only for a provider that guarantees its handles are never reassigned; none read does (S-2, S-9).
 - **Y and X (a pseudonym per player; one shared subject).** Not losers for their games: they are the declarations for anonymous and for indistinguishable players. Reopen as the general pick never; both fail to distinguish or to last (M1, M2).

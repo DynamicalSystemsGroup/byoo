@@ -57,3 +57,8 @@ Run as `uv run --frozen python <script> notes/mission-3/identity/t1-authorities.
 ## Size
 
 The page 258 lines and this trace 59: 317 lines in all, under the brief's 400 and the stop at 600.
+
+## The review's fix round (PM15's F1 to F6)
+
+- **F1 flips Q3 from P to O, on evidence.** OIDC Core 8.1, read before 12:59 (`TZ=America/New_York date` taken after): the sector is the host of the registered redirect URI, or of a sector_identifier_uri the client registers; Keycloak's pairwise mapper stores its own sector identifier URL (read by the same reading). Under MCP over HTTP the client is the player's application, so P's M2 falls from 5 to 3: O 4.40, P 4.30. The old table is kept on the page, labelled as the reading before the review; P leads again (4.70) where the custodian fixes one sector for every client. Flip points, draws and totals recomputed with `breakpoints` and `draws`, and `number_problems` (each question) and `form_problems` (the page) run clean.
+- F2 to F6: the proposed C-B4.3 text narrowed, with the subject's form moved to the guide's lines; the mail check "not met"; Keycloak's Principal Type for the transient NameID; a shared subject keeps C-P4.11 null; the renewal of actors widened to a changed subject value, for S and I2b.
