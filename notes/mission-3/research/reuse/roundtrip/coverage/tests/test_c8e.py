@@ -2,6 +2,7 @@
 
 import json
 import random
+import secrets
 import signal
 
 import c5
@@ -26,6 +27,7 @@ APPS = [lambda: c5.C5App(harbour.GAME), lambda: c8.Worked(ROUTE, ROUTE.run().wor
 APPS += [lambda: c5.C5App(harbour.GAME, clock=True, oracle=harbour.Oracle(), source=lambda: 1.0)]
 STOCK = c8.actors.load("stock_gauging.readings")[0]
 OPEN = ITEMS[0][1] | {"action": "open_season", "params": {}}
+RIG = '[1]\n"x"\n' + json.dumps(dict(ITEMS)["refusal"] | {"nonce": "h", "until": 2**62}) + "\n"
 for g in ("route_choice.rules", "stock_gauging.readings"):  # declared moves; a record, a harvest
     ITEMS += [json.loads(t[-1]).popitem() for _, t in c8.actors.calls(*c8.actors.load(g))]
 
@@ -38,8 +40,14 @@ def opened(app, value):
     return app, app.finalize_block(at("FinalizeBlock", txs, NOW)).tx_results
 
 
+def rig():
+    """The carrier on a file it reads at its start: two lines not records, then a record held."""
+    (wal := carrier.FILES / f"rig-{secrets.token_hex(4)}.jsonl").write_text(RIG)
+    return carrier.Carrier(harbour.GAME, wal=wal)
+
+
 APPS += [lambda: c8.Worked(STOCK, STOCK.run().world)]
-APPS = [lambda make=make: opened(make(), OPEN)[0] for make in APPS]
+APPS = [lambda make=make: opened(make(), OPEN)[0] for make in APPS] + [rig]  # its record held
 
 
 def mutated(rng, v, depth=2):

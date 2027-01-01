@@ -155,13 +155,17 @@ class C5App(Carrier):
         return abci.ResponseProcessProposal(status=accept)
 
     @staticmethod
-    def _formless(tx):  # an outside change not of the form ``{case: {fact: value}}`` (O-20)
-        kind, value = carrier.item(tx)
-        return kind == "outside" and not all(isinstance(f, dict) for f in value.values())
+    def _formless(tx):  # an outside change not ``{case: {fact: value}}`` (O-20); a receipt's case
+        kind, value = carrier.item(tx)  # not text or none (O-29)
+        outside = kind == "outside" and not all(isinstance(f, dict) for f in value.values())
+        return outside or kind == "receipt" and type(value.get("case")) not in (str, type(None))
+
+    def _forged_tx(self, tx):  # and one of no form, left out at PrepareProposal (O-29)
+        return super()._forged_tx(tx) or self._formless(tx)
 
     def check_tx(self, request):
         if self._formless(request.tx):  # code 1: no known form, as WP33's
-            return abci.ResponseCheckTx(code=1, log="no transaction of the form 'outside'")
+            return abci.ResponseCheckTx(code=1, log="no transaction of a known form")
         return super().check_tx(request)
 
     def _decode(self, tx):

@@ -12,6 +12,7 @@ from test_c7f import at
 from test_c8d import P
 
 HARBOUR = functools.partial(c5.C5App, harbour.GAME)  # and Worked on route choice
+CLOCK = functools.partial(HARBOUR, clock=True, oracle=harbour.Oracle(), source=lambda: 1.0)
 GAME = c8.actors.load("route_choice.rules")[0]
 ROUTE = functools.partial(c8.Worked, GAME, GAME.run().world)
 ASK = {"action": "harvest", "case": "bay", "params": {"haul": 4}, "roles": [], "actor": "a"}
@@ -36,6 +37,8 @@ CASES = {  # each crash's application, item and CheckTx code: 5 forged, 2 intake
     "O-24 roles gone": (HARBOUR, signed(roles=...), 5),
     "O-25 actor": (ROUTE, signed(actor=1, action="move_a", case="a", params={"route": "r2"}), 5),
     "O-26 case": (HARBOUR, signed(case={"at": 1}), 2),
+    "O-29 receipt's case": (HARBOUR, b'{"receipt": {"key": 0, "says": "done", "case": [1]}}', 1),
+    "O-29 on the clock": (CLOCK, b'{"receipt": {"key": 0, "says": "done", "case": {"a": 1}}}', 1),
 }
 
 
@@ -43,7 +46,7 @@ CASES = {  # each crash's application, item and CheckTx code: 5 forged, 2 intake
 def test_a_malformed_item_is_refused_and_dropped_not_raised(crash):
     make, tx, code = CASES[crash]
     if (status := (app := make()).process_proposal(at("ProcessProposal", [tx], 1)).status) == 1:
-        app.finalize_block(at("FinalizeBlock", [tx], 1))  # a validator's block: it raised here
+        app.finalize_block(at("FinalizeBlock", [tx, signed()], 1))  # a validator's: it raised here
     assert tx not in make().prepare_proposal(at("PrepareProposal", [tx], 1)).txs  # if pooled
     checked = (app := make()).check_tx(c8.abci.RequestCheckTx(tx=tx)).code
     assert status == P.REJECT and checked == code
