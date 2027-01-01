@@ -1,0 +1,20 @@
+WP35-M5 brief (PM15). Read wp35-common.txt first. Unit: the mitigation page for F-7 (L-7), time: notes/mission-3/research/mitigations/time.md. This is a research and design unit, started before the coverage gate as the scope allows. Its proof follows the coverage units, so write no code now. About 250 lines.
+
+The page, in the scope's form (D-5):
+1. The gap: F-7 as `findings.md` states it, clause by clause (C-P4.8, C-B2.6, C-P4.11, C-P4.12), and the related point it names (an estimate's oracle answer inside FinalizeBlock must be recorded for replay).
+2. The prior art, public, linked and dated, at least two sources. For example:
+   - how CometBFT applications handle time: BFT time, proposer-based timestamps in later releases (read, not run), and timeouts in the Cosmos SDK or IBC;
+   - oracle and "clock transaction" or beacon patterns on other chains;
+   - deterministic-replay practice for external inputs (recording nondeterministic inputs as log entries).
+3. The options, at least three, with each one's cost and its fit to the clauses:
+   - (a) block time alone;
+   - (b) a clock item submitted by a timer beside the node (F-7's proposal);
+   - (c) any adopted mechanism the prior art shows.
+4. The mitigation: one option, designed at the contracts' level. Say:
+   - what enters, who submits it, and how PrepareProposal and FinalizeBlock read it;
+   - how replay rebuilds it;
+   - how the estimate's oracle answer is recorded;
+   - for each clause, whether it now holds.
+   If the design needs "the base's clock" read as the clock item and that changes a clause's meaning, write the proposed text, marked for his review (R-15). Otherwise say that no contract change is needed, and why.
+5. The proof plan: the sequence, or sequences, a coverage unit or this unit's later proof step will run on the harness, with the expected lines. The proof itself waits for the coverage harness (C1) and the clock-bound sequences (C5).
+6. The clauses touched.

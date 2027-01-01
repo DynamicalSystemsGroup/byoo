@@ -1,0 +1,23 @@
+WP35 common brief (PM15). Scope: work-packages/WP35-scope-of-work.md, approved by the ACE (WP35-decisions, Fri 01 Jan 2027, 02:14). Read it whole, AGENTS.md, MISSION-3-decisions.md rows Fri 01 Jan 2027 02:08 and 02:09, and WP35-decisions.md (all rows). Background: notes/mission-3/research/reuse/roundtrip/README.md and findings.md (F-1 to F-8 now; F-9 to F-11 come with WP33-U6 from worker.md's findings), the packet's L-4 to L-7 (notes/mission-3/design/whole-design-review.md), the contracts in notes/mission-2/architecture/contracts/, and the glossary docs/vocabulary/glossary.md.
+
+Where you work: your own worktree ../byoo-wt/WP35-<unit> on branch WP35-<unit>, made from dev. A mitigation unit writes notes/mission-3/research/mitigations/<page>.md. A coverage unit writes notes/mission-3/research/reuse/roundtrip/coverage/. Each unit also writes its trace, work-packages/WP35-<unit>-trace.md: what you read (public sources linked and dated), each call with its reason, the checks' output. Nothing else changes (R-8). WP33's harness files are imported, not edited; a change needed there is reported to the PM first.
+
+Rules:
+- Prior art first (R-6): at least two public sources, linked and dated, before the design. Say why you adopt, wrap or build.
+- Contracts untouched (R-8). A mitigation that changes a contract's meaning is written as proposed text in the page, marked "for his review (R-15)".
+- Only the cached CometBFT v0.38.17 runs, on 127.0.0.1, with one validator. Start and stop each node by its own PID. Never stop another process. No other binary or tag (R-10).
+- Public sources only; nothing private named or quoted. Never run commands inside a reference clone.
+- Glossary words for byoo's own things. No section 8 words in prose (read section 8 by eye; the script checks 13).
+- No AI attribution. Record times from TZ=America/New_York date.
+- Test first where there is code.
+- Commit only in your worktree; stage named files; no amend, reset, rebase or stash; never skip hooks; do not push.
+- Stop at about 600 changed lines and report.
+- Load is a warning: run only targeted tests, never the full suite.
+
+Checks before you report:
+- uv run --frozen ruff format --check <your folder>
+- ruff check --no-force-exclude, on any Python
+- uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base <your folder>
+- uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+
+Report the commit hash, changed lines, the checks' output, and "no private source opened".
