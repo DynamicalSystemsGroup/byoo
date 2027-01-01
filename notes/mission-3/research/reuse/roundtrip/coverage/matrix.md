@@ -190,7 +190,7 @@ The 1 known difference is C-P1.9, C-B2.5 (the bad stamp against the base): O-21'
 
 ## R-3: every clause exists
 
-Each of the 82 clause ids in the table was checked against the ids written in `notes/mission-2/architecture/contracts/` (`README.md`, `adapter.md`, `bindings.md`, `couplings.md`, `parts.md`) by a script, first on Fri 01 Jan 2027 at 06:01 (77 of 77) again after S2's rows at 13:25, and after S3's at 17:03: 82 found, 0 missing, over 126 rows (the trace gives the command). Each status cites a fragment's pasted runs, through the row's link, or a reason.
+Each of the 82 clause ids in the table was checked against the ids written in `notes/mission-2/architecture/contracts/` (`README.md`, `adapter.md`, `bindings.md`, `couplings.md`, `parts.md`) by a script, first on Fri 01 Jan 2027 at 06:01 (77 of 77), again after S2's rows at 13:25, and after S3's at 17:03: 82 found, 0 missing, over 126 rows (the trace gives the command). Each status cites a fragment's pasted runs, through the row's link, or a reason.
 
 ## The later fragments
 

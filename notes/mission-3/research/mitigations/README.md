@@ -7,7 +7,7 @@ The summary of WP35's coverage and of the mitigation for each named gap (`work-p
 From `../reuse/roundtrip/coverage/matrix.md`, which joins the twenty-six merged fragments: **126 rows over 82 clauses: 97 pass, 9 differ, 1 known difference, 15 cannot run, 4 stand-in.** The draft's 90 rows (60 pass, 11 differ) gained C7 to C8b's, then C8c to C8k's 22 (21 pass, 1 known difference).
 
 - **Differ:** 5 are the known `spec/` gaps, the node conforming: F-4 in four, M7d's listing gap in one (C-B5.3). F-7 in two (both pass on the clock item's stand-in); F-13's layer 2 in one, on WP33's worker as it stands (it passes on (g)); F-3 in one, the reading at the reply (W-1, yielded).
-- **Closed since the draft:** F-6 (C7c), F-14 and F-15 (C7), G-C2 (C7, corrected by C7b), C8's two gaps, F-16 and F-17 (C8b), the crashes where a rejection belongs, O-6, O-12 and O-18 to O-29 (C8c to C8k), and O-21's halt in the harness (C8j).
+- **Closed since the draft:** F-6 (C7c), F-14 and F-15 (C7), G-C2 (C7, corrected by C7b), C8's two gaps, F-16 and F-17 (C8b), the thirteen crashes where a rejection belongs, O-6, O-12, O-18 to O-20 and O-22 to O-29 (C8c to C8k), and O-21's halt in the harness (C8j).
 - **Known difference:** C8j's bad stamp against the base (O-21): the harness's copy of stock gauging refuses it, the contract example's copy stalls; section 7's item 19 ends it.
 - **Cannot run:** 6 refused at assembly, 1 a property no outcome shows, 5 on what `spec/` does not build, 3 on what the harness has no step for.
 - **Stand-in:** the fourth form and the batch's state, on M6's application (C-P3.5, C-K4.7, C-B5.35, C-P4.13).
@@ -189,7 +189,7 @@ Items 3 and 4 come with G5b's pick (a) and its proposed text for his sight, merg
 
 ## 9. Hand-overs to WP36 (R-9)
 
-None. By the default of `WP35-decisions.md`, 05:54, the draft was not "S begins" for R-9: the list of gaps closes when S formally begins, after the coverage gate, so C8's two gaps, F-16 and F-17, were mitigated in WP35, in C8b, and the three found by C8e and C8g (section 3's last rows) were traded in C8f, C8g and C8h, O-21's pick built in C8j. WP36-E1's draft carries items that follow WP35's working defaults (`WP35-decisions.md`, 05:18 and 05:29); they are constraints, not gaps handed over.
+None; R-9's closed list is recorded in `work-packages/WP35-decisions.md`, Fri 01 Jan 2027, 16:58. By the default of `WP35-decisions.md`, 05:54, the draft was not "S begins" for R-9: the list of gaps closes when S formally begins, after the coverage gate, so C8's two gaps, F-16 and F-17, were mitigated in WP35, in C8b, and the three found by C8e and C8g (section 3's last rows) were traded in C8f, C8g and C8h, O-21's pick built in C8j. WP36-E1's draft carries items that follow WP35's working defaults (`WP35-decisions.md`, 05:18 and 05:29); they are constraints, not gaps handed over.
 
 ## 10. Still to come
 
