@@ -56,9 +56,10 @@ def test_today_the_replay_halts_on_the_hash_and_then_on_the_reading_request(name
     game = ra.drive.load(name)[0]
     for left in (False, True):  # the world out of the hash; a fresh world, then the world as left
         make = ra.unhashed(game, left)
-        _, _, same = ra.today(name, make)
+        _, lines, same = ra.today(name, make)
         _, first, again = ra.diverged(make)  # a request that read what the worker wrote
         assert not same and first[3] == again[3] and first != again
+        assert any("the node halts" in line for line in lines)
 
 
 @pytest.mark.parametrize("name", NAMES)

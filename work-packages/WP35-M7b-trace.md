@@ -22,7 +22,15 @@ No private source was opened, and no command was run inside a reference clone.
 5. **Both games.** The fishery is run as well as the call for bids, at the PM's note that its halt is not the tender's alone.
 6. **The engines question answered no**, with the reason in the page's section 5; WP32's trade is not weighed again. One row of it (readings entering the order listed under option 1 only) is named as belonging to every replaying option.
 7. **New gaps (02:22).** G-Y1 (a reading older than the request) traded in the page; G-Y2 (the app hash covering the system of record) is WP33's harness fault, reported for a fix forward in WP33.
-8. **Section 8's "score".** The record's table is headed "Cells" and the sweeps say "weighed again", to keep the word out of prose.
+
+## M7e, the fix forward (from 05:16)
+
+Brief `briefs/wp35-m7e-brief.txt`; branch `WP35-M7e`, cut from `WP35-M7b` at `95c4e826b`. M7b's fresh review failed on the trade (`WP35-decisions.md`, 05:12); its code, numbers and runs stood. Read: `time.md`, sections 4 and 5; `fourth-form.md` (the re-estimate); `WP32-decisions.md`, 19:30; the packet's L-1 row. Calls:
+
+1. **(g) added**, M5's shape, and weighed on every criterion; (a) and (e) each move to 4 on criterion 3 on L-1's ground; T and (f) to 4 on criterion 6. M7b's tables are kept as the record. The sweep and both 20,000-draw sets were rerun at seed 4 (a scratch script, not kept). (g) leads (e) by 0.05; the draws split, and the page says so.
+2. **No text for (g)**: each clause of the brief is read in the page's section 6, on M5's reading of the estimate's answer. The packet item becomes a row for sight.
+3. **The engines section rewritten**: the finding belongs to engines that replay their inputs; WP32 stands on L-1 (19:30). M7b's WP32 row correction is withdrawn (the ACE's correction of his own addition, 05:12).
+4. **Smaller fixes**: C-B5.34's text says "every reading"; C-B1.3 and C-B1.4 added; G-Y1's remainder stated; G-Y2's file is U5b's `worker_app.py` and C6's `GameWorkerApp`; the unhashed cases now assert the halt (rerun 05:18:34 to 05:21:01, 6 passed). Cut: the flip table's restated line, this trace's old call 8, (e)'s nine pasted rows. (g)'s proof is M7f's and is not built here.
 
 ## Runs
 
@@ -97,4 +105,17 @@ $ uv run --frozen pytest tests/scripts/test_no_local_paths.py tests/scripts/test
 201 passed in 2.98s
 $ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 --with websockets==17.4 pytest notes/mission-3/research/mitigations/proofs/replay_test.py -q
 6 passed in 145.30s (0:02:25)
+```
+
+M7e's checks, Fri 01 Jan 2027, 05:21:17 to 05:21:24 (paths from the repository's root):
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/research/mitigations work-packages/WP35-M7b-trace.md
+24 files already formatted
+$ uv run --frozen ruff check --no-force-exclude notes/mission-3/research/mitigations
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt
+vocabulary: no listed word in spec, tests, notes/mission-2/architecture/contracts, notes/mission-3, notes/directions (13 terms, 43 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py tests/scripts/test_research_record.py -q
+201 passed in 3.10s
 ```

@@ -1,6 +1,6 @@
-# Replay through the actuator worker: readings as their own signals (C6's finding 1)
+# Replay through the actuator worker: the reading carried on the request's item (C6's finding 1, F-13)
 
-WP35's mitigation page for replay through the actuator worker (unit M7b; `work-packages/WP35-scope-of-work.md`, D-5, G3; R-5 to R-8, R-12). Written on Fri 01 Jan 2027 from 04:34 (`TZ=America/New_York date`). The proof imports WP33's harness, C1's coverage harness and C6's driver, and edits none of them (section 7). Only the cached CometBFT v0.38.17 ran, on 127.0.0.1, with one validator, each node started and stopped by its own PID. No contract is edited (R-8): the text proposed for him is in section 6. The unit's trace is `work-packages/WP35-M7b-trace.md`.
+WP35's mitigation page for replay through the actuator worker (unit M7b; `work-packages/WP35-scope-of-work.md`, D-5, G3; R-5 to R-8, R-12). Written on Fri 01 Jan 2027 from 04:34 (`TZ=America/New_York date`). The proof imports WP33's harness, C1's coverage harness and C6's driver, and edits none of them (section 7). Only the cached CometBFT v0.38.17 ran, on 127.0.0.1, with one validator, each node started and stopped by its own PID. No contract is edited (R-8): the pick needs no text, and the text the runner-up would need is in section 6. The unit's trace is `work-packages/WP35-M7b-trace.md`. **Re-traded by M7e** from 05:16, after M7b's fresh review: option (g), M5's shape, is added, (a) is weighed again against M5, the engines section is rewritten, and the pick is now (g), which needs no contract text (sections 3 to 6, 8). M7b's tables are kept as the record; (g)'s proof is M7f's.
 
 ## 1. The gap, in two layers
 
@@ -9,7 +9,7 @@ C6 (`../reuse/roundtrip/coverage/c6.py`, path `worker`) plays a sequence through
 - **Layer 1: the app hash covers the system of record.** WP33's `FisheryApp.app_hash` hashes `run.world`, the emulated world the worker writes outside the blocks. The replaying application starts from a fresh world, so the hash fails at the block of the first receipt after a write changed the world (index 3 on the call for bids, the receipt of `bid ana 5`), before any request reads that write. This is the halt C6 recorded.
 - **Layer 2: the observation reads the sensors at the request's index.** With the world left out of the hash, the replay still departs, at the first request whose observation reads what the worker wrote. On the call for bids, `close` (its guard *MUST any_bid*) is admitted in the first run and refused *not admissible* in the replay, and the node halts at index 7 of 10. On the fishery the second request's gauges read 52.00 in the first run and 40.00 in the replay (the regrowth was the worker's), and the node halts at index 13 of 18. A replay that meets the system of record as the first run left it, as a real restart would, departs earlier: `bid ana 5` is refused as *has_bid_ana* already holds (section 7).
 
-So layer 1 is a harness fault that hides layer 2, and layer 2 is the contract's: C-B5.34 ("each request's observation still reads the sensors at its own index") and C-B5.35 ("its observation reads the sensors at that index") have every resolution read the live world, while W-1 writes that world beside the chain. A replayed `FinalizeBlock` then reads a world the first never read. Nothing else in C6's worker application departs: with both layers removed the replay gives the same results and app hash (section 7). WP32's record already named the change of meaning this needs (`../reuse/blockchain.md`, CometBFT, Would change: "an observation no longer reads the sensors at the request's index").
+So layer 1 is a harness fault that hides layer 2, and layer 2 is the read's place: made inside `FinalizeBlock`, C-B5.34 ("each request's observation still reads the sensors at its own index") and C-B5.35 ("its observation reads the sensors at that index") reach the live world, while W-1 writes that world beside the chain. A replayed `FinalizeBlock` then reads a world the first never read. Nothing else in C6's worker application departs: with both layers removed the replay gives the same results and app hash (section 7). WP32's record named a change of meaning for readings entering the order ahead of the move (`../reuse/blockchain.md`, CometBFT, Would change), L-1, which he called no concern (`WP32-decisions.md`, Thu 31 Dec 2026, 19:30); section 3's (g) needs none.
 
 ## 2. The prior art
 
@@ -39,6 +39,7 @@ Each source read on Fri 01 Jan 2027, between 04:34 and 04:36; M2's, M3's and M4'
 | (d) | **Restart from snapshots only** | the application persists its state at each commit and never replays blocks; a new node takes a snapshot |
 | (e) | **Readings as their own transactions (the pull shape)** | a reader beside the node, the sensor side of the worker, submits each reading as a signal before the request; it clears at its index (C-B1.16); the observation reads only readings already held |
 | (f) | **The system of record out of the app hash** | the hash covers only what the blocks build; the observation as today |
+| (g) | **The reading carried on the request's item (M5's shape; added by M7e)** | `PrepareProposal` runs the block's resolutions on a copy, the batch's signals cleared first, reads the sensors each observation asks, and attaches each reading to the item of the request that reads it; `ProcessProposal` refuses a request lacking one; `FinalizeBlock` reads the attached reading where it would read the sensor, as it reads the estimate's answer (`time.md`, section 4; M6's re-estimate, `fourth-form.md`) |
 
 (f) is part of every option but T and (c): it is necessary and not enough (section 1, layer 2).
 
@@ -48,7 +49,7 @@ Each source read on Fri 01 Jan 2027, between 04:34 and 04:36; M2's, M3's and M4'
 |---|---|---|---|
 | 1 | A replay of the blocks alone rebuilds the state | C-B5.16, C-B3.13; M3's, M4's and M7a's proofs | 0.25 |
 | 2 | No actuation repeated; W-1 kept | WR-6; C-B1.2, C-B5.14 | 0.15 |
-| 3 | The contracts' meaning kept, or least changed | C-B5.34, C-B5.35, C-B1.16; R-15 | 0.15 |
+| 3 | The contracts' meaning kept, or least changed | C-B5.34, C-B5.35, C-B1.16; R-15; L-1, readings entering the order before the move, no concern to him (`WP32-decisions.md`, 19:30; the packet's L-1 row) | 0.15 |
 | 4 | The reading is fresh at the request | C-B5.35 ("at that index"); the stale test catches the rest (C-B5.14) | 0.10 |
 | 5 | Holds with several validators | C-B5.23 (L-3) | 0.10 |
 | 6 | Any engine in WP32's trade carries it | `../reuse/recommendation.md`, section 1 | 0.10 |
@@ -56,7 +57,7 @@ Each source read on Fri 01 Jan 2027, between 04:34 and 04:36; M2's, M3's and M4'
 
 The weights sum to 1.00.
 
-### Cells (1 poor to 5 good) and totals
+### Cells (1 poor to 5 good) and totals: M7b's table, kept as the record
 
 | | T | (a) | (b) | (c) | (d) | (e) | (f) |
 |---|---|---|---|---|---|---|---|
@@ -69,7 +70,7 @@ The weights sum to 1.00.
 | 7 | 5: nothing | 3: sensor reads on the proposer's path delay each block; a check in `ProcessProposal` | 2: a store with its own recovery | 4: U4's application | 2: a snapshot per commit and its restore | 3: a reader beside the node; a reading per request at worst, a block each under the null unless pooled with it; M4's forms | 5: a line |
 | **Total** | **3.30** | **3.75** | **2.90** | **2.65** | **3.05** | **4.10** | **3.30** |
 
-### Robustness
+### Robustness: M7b's, the record
 
 Method as in the design record's studies (`../../design/trade-studies/oracle.md`, Robustness): a script in scratch, not kept; single-weight sweeps with the others rescaled, on a 0.00001 step, a tie not a lead; 20,000 random weight draws (`random.Random(4)`, `expovariate(1.0)` per criterion, normalised) and 20,000 cell shifts (`random.Random(4)`, `choice((-1, 0, 1))` per cell, clipped to 1 to 5), a tie sharing its draw.
 
@@ -86,13 +87,53 @@ Method as in the design record's studies (`../../design/trade-studies/oracle.md`
 - **Random weights:** (e) 69.0%, T 13.6%, (f) 13.6%, (a) 3.0%, (d) 0.8%, (b) 0.0%, (c) 0.0%.
 - **Cell shifts:** (e) 79.3%, (a) 19.3%, (f) 0.6%, T 0.5%, (d) 0.3%, (b) 0.0%, (c) 0.0%.
 - **One cell alone** never flips it: (e) a point lower anywhere stays at 3.85 or above; (a) a point higher anywhere reaches at most 3.90.
-- T leads only where replay weighs under 0.0625, that is where a halted node is accepted; the record keeps its total, but a halt is not a state the rig may run in (C-B5.16).
 
-### The recommendation
+### M7b's recommendation, the record (superseded below)
 
 **(e), readings as their own transactions, with (f).** It adopts the pull shape (RP-3) and event sourcing's rule (RP-4, RP-5): the replicated step reads only what the log carries, and the sensor side of W-1's worker puts it there. It builds nothing new in kind: C-B1.16's signal and M4's reading forms already exist. **The option that came closest, (a), 3.75,** leads only where freshness weighs above 0.3333, and it is the same change of meaning. Neither (a) nor (e) can be taken without him (section 6).
 
-## 4. The mitigation: the observation reads what the sequence carries
+### The re-trade (M7e, 05:16): (g) added, (a) weighed again against M5
+
+Weights and criteria as above. Cells changed from M7b's: (a) on criterion 3, 2 to 4 (M5's clock item already admits an item the proposer makes past entry, so what remains is C-B5.34's sentence, L-1, no concern to him); (e) on criterion 3, 3 to 4, on the same ground; T and (f) on criterion 6, 2 to 4 (engines that replay recorded results keep today's reading: section 5).
+
+| | T | (a) | (b) | (c) | (d) | (e) | (f) | (g) |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | 5 | 2 | 2 | 2 | 5 | 1 | 5: the readings ride the block |
+| 2 | 5 | 5 | 5 | 1 | 5 | 5 | 5 | 5 |
+| 3 | 5 | 4: L-1's sentence | 3 | 4 | 4 | 4: L-1's sentence | 5 | 5: no text (section 6) |
+| 4 | 5 | 4 | 5 | 5 | 5 | 3 | 5 | 4: read for the index's state, a round before `FinalizeBlock` |
+| 5 | 1 | 3 | 1 | 1 | 1 | 4 | 1 | 3: only the proposer reads; `ProcessProposal` checks presence and form, not value (M5's bound) |
+| 6 | 4: Temporal and eventsourcing | 3 | 3 | 2 | 3 | 5 | 4 | 4: a step's read recorded with it (RP-4, RP-5) |
+| 7 | 5 | 3 | 2 | 4 | 2 | 3 | 5 | 3: each resolution run twice, on M5's and M6's copy; the block waits for its slowest sensor, under `timeout_propose` |
+| **Total** | **3.50** | **4.05** | **2.90** | **2.65** | **3.05** | **4.25** | **3.50** | **4.30** |
+
+**Robustness**, by the same method and seed. (g) leads (e) by 0.05.
+
+| Criterion (base) | Where (g) loses the lead |
+|---|---|
+| 1 (0.25) | at or below 0.0625, T and (f) |
+| 2 (0.15) | nowhere; at 1 all but (c) tie |
+| 3 (0.15) | below 0.1053, (e) |
+| 4 (0.10) | below 0.0526, (e); above 0.5, T and (f) |
+| 5 (0.10), 6 (0.10) | above 0.1429, (e) |
+| 7 (0.15) | above 0.3929, T and (f) |
+
+- **Random weights:** (e) 44.0%, (g) 31.6%, T 12.2%, (f) 12.2%, the rest 0.0%.
+- **Cell shifts:** (g) 45.6%, (e) 38.2%, (a) 16.0%, T 0.1%, (f) 0.1%, the rest 0.0%.
+- **One cell** flips it to (e): any of (g)'s a point lower, or (e)'s a point higher on 3, 4, 5 or 7.
+
+### The recommendation (M7e)
+
+**(g), the reading carried on the request's item, with (f).** It adopts M5's shape, already designed for the estimate's answer and reused by M6, and event sourcing's rule (RP-4, RP-5): the log records the read the resolution made. It changes no contract's meaning, so nothing goes to him for this finding but a row for sight (section 8). The lead is thin: (e) is as good on the balance, better with several validators (criterion 5 above 0.1429) and in any engine, and it is proved (section 7). What would reopen it: several validators sharing a rig, or a sensor too slow for `timeout_propose`; then (e), with the text of section 6.
+
+## 4. The mitigation: the reading carried on the request's item (g)
+
+1. **`PrepareProposal`** runs the block's resolutions in order on a copy of the state, each batch's signals cleared first (C-B5.35). Where an observation asks a sensor, it reads it through the adapter (C-B1.3, C-B1.4) and attaches the reading, with its source, procedure, source instant and token (C-B1.5), or cannot be determined where the system of record cannot say (C-B1.10), to that request's item. A reading asked by no resolution is not read.
+2. **`ProcessProposal`** refuses a request whose observation lacks its attached reading; it checks form, not value (the one-validator bound, as M5's estimate).
+3. **`FinalizeBlock`** reads the attached reading where the observation would read the sensor; the reading enters the state of play beside the resolution's index (C-B1.5), and the conditional write carries its token. A round refused or timed out reads again; only the committed block's reading is read. The adapter's cursor (C-B1.4) moves with the committed block, not the proposal.
+4. **Replay** reads the readings from the blocks, and the app hash covers the state of play, never the system of record (f).
+
+### 4.2 (e), M7b's design, the runner-up
 
 1. **The reader.** The custodian binds, beside the node, a reader for each system of record its sensors read: the sensor side of the worker. Before a request goes in, and whenever the system of record reports a change (C-B1.4's cursor), it reads the records its sensors name and submits the reading as its own transaction: its source, procedure, source instant, and each record with its value and token (C-B1.5).
 2. **Entry.** `CheckTx` refuses a reading from an unbound source (C-B1.16, C-B5.29). A reading takes no request's place: it is a signal.
@@ -101,35 +142,33 @@ Method as in the design record's studies (`../../design/trade-studies/oracle.md`
 5. **The resolution** reads the readings held, as the state the previous index left (null) or the batch's signals left; it asks no sensor. The conditional write carries the held reading's tokens, so a change between the reading and the actuation makes the write mismatch and the move stale (C-B1.2, C-B5.14): freshness costs stale moves, never a wrong write.
 6. **Replay** reads the readings from the blocks and rebuilds every held reading, fact and app hash. Several validators see the same transactions.
 
-**G-Y1, new (traded under 02:22): a reading older than the request.** (i) Accept it, the stale test guarding the write (above). (ii) The reader also reports each change (C-B1.4), so the reading held is as fresh as the system of record's notice. (iii) Add (a) on top: the proposer reads again in `PrepareProposal`. (iv) A game's guard reads the reading's source instant against the request's (C-B5.28) and refuses one too old (RP-3's maximum age). **Chosen (i) with (ii)**, and (iv) left to any game that wants it, with no text.
+**G-Y1, new (traded under 02:22): a reading older than the request.** (i) Accept it, the stale test guarding the write (above). (ii) The reader also reports each change (C-B1.4), so the reading held is as fresh as the system of record's notice. (iii) Add (a) on top: the proposer reads again in `PrepareProposal`. (iv) A game's guard reads the reading's source instant against the request's (C-B5.28) and refuses one too old (RP-3's maximum age). **Chosen (i) with (ii)**, and (iv) left to any game that wants it, with no text. **The remainder:** a move with nothing to write is decided on the reading it was given, and no stale test catches a later change. Under (g) the window is the round between the proposal's read and the block; under (e), from the reading's submission to the request's index.
 
-**G-Y2, new: the app hash covers the system of record (layer 1).** A WP33 harness fault (`app/fishery_app.py`, `app_hash`), reported to the PM to be fixed forward in WP33, as G-R1 was; this page's proof leaves the world out of the hash by holding only readings in it.
+**G-Y2, new: the app hash covers the system of record (layer 1).** U4's hash (`app/fishery_app.py`) is right where the world is written in `FinalizeBlock`; the fault is in U5b's `app/worker_app.py` and C6's `GameWorkerApp`, which inherit it while the worker writes the world outside. Reported to the PM, to be fixed forward (C7, item 4); this page's proof leaves the world out of the hash by holding only readings in it.
 
 ## 5. Does the finding tell the engines apart?
 
-**No.** Layer 2 comes from the contract, not from CometBFT: an observation that reads the live world at resolution, with W-1's writes landing beside the replicated step, departs under any recovery that runs the resolutions again from a log. Each option in WP32's trade meets it the same way:
+**Yes, by how an engine replays; it moves no cell of WP32's trade.** The finding belongs to engines that replay their inputs, running the resolutions again: CometBFT's handshake replays transactions through `FinalizeBlock` (RP-1), and so would a build that replays commands. Engines that replay recorded results keep C-B5.34 as written: Temporal records an activity's result and its replay reads the stored result (RP-5), and the eventsourcing library replays events, not commands (`../reuse/event-sourcing-workflow.md`, the family; RP-4). A build that never replays (C-P4.6 as written) never departs, and rebuilds nothing after a restart (C-B5.16).
 
-- **1, CometBFT:** the handshake replays transactions through `FinalizeBlock` (RP-1); proved here.
-- **2, Temporal:** a workflow is replayed against its history, and an outside read must be an activity whose result the history records (RP-5). The reading enters the log, as under (e); the engine makes it the rule.
-- **3, the eventsourcing library:** state is rebuilt from the stored events (`../reuse/event-sourcing-workflow.md`, the family), so the reading must be recorded in an event to rebuild the facts (RP-4's gateway).
-- **4, build:** a base that never replays (C-P4.6 as written) never departs, but restarts with nothing rebuilt (C-B5.16's cannot be determined); one that replays departs as CometBFT does.
-
-So every option needs the reading in its log before the resolution that reads it, and the change of meaning is the same under all four. WP32's row "Low-level defaults revised" lists readings entering the order under option 1 only; the evidence says it belongs to every option that replays. That corrects a row and moves no cell: Temporal's history does the recording for it, but its loss, no one sequence across cases, is untouched. **WP32's ranking stands**, and the call to adopt with it; the trade is not weighed again.
+**WP32's ranking stands**, on its own record: CometBFT's one cost here is L-1, readings entering the order before the move (C-B5.34, C-B5.35), which he called no concern (`WP32-decisions.md`, Thu 31 Dec 2026, 19:30; the packet's L-1 row). Under (g) even that cost falls, since the reading is the resolution's own read, recorded in the block as Temporal records an activity's result. M7b's correction of WP32's row is withdrawn.
 
 ## 6. The contracts' meaning
 
-(a) and (e) both change what an observation reads. **Proposed text, for his review (R-15); not merged.**
+**(g) changes no contract's meaning.** Clause by clause, on M5's reading of the estimate's answer ("taken in the resolution that asks", C-B5.34):
 
-- **C-B5.34.** In place of "Each request's observation still reads the sensors at its own index." read: "Each request's observation reads the readings held at its own index, each carried by a signal before it (C-B1.16); it asks no sensor, so that the sequence carries every value a resolution reads."
+- **C-B5.34**, "each request's observation still reads the sensors at its own index": the read is made for that index, on the state the previous index left, and read by that resolution only. It is made a round before `FinalizeBlock`, as the estimate's answer is.
+- **C-B5.35**: the copy clears the batch's signals first; under the batch's state each request's observation reads once, after them.
+- **C-B1.5**, "beside the index of the resolution that read it": the reading enters at that resolution's index, with the sensor's own time.
+- **C-B1.3, C-B1.4**: the read is the adapter's observation as today; a "cannot say" is re-read in `PrepareProposal`, and the cursor moves with the committed block.
+
+One reading is for his sight, with no text: "at its own index" is read as "made for that index", up to a round earlier in time.
+
+**If he prefers (e)**, it needs text (R-15), L-1's shape, which he called no concern at 19:30:
+
+- **C-B5.34.** In place of "Each request's observation still reads the sensors at its own index." read: "Each request's observation reads the readings held at its own index, each carried by a signal before it (C-B1.16); it asks no sensor, so that the sequence carries every reading."
 - **C-B5.35.** In place of "its observation reads the sensors at that index, after its batch's signals have cleared" read "its observation reads the readings held at that index, after its batch's signals have cleared (C-B5.34)"; in place of "each request's observation reads the sensors once, when those signals have cleared" read "each request's observation reads the readings held once those signals have cleared".
 - **C-B1.16.** After its first sentence add: "A resolution asks no sensor: every reading reaches the state of play as such a signal, reported by the sensor or by a reader the custodian binds beside the base."
 - **C-B1.5.** In place of "It enters the state of play beside the index of the resolution that read it" read "It enters the state of play beside the index of the signal that carried it". Its test lines stand.
-
-Under (a) the same first two sentences would read "carried ahead of it in its batch", and C-B5.29 would need an item the base enters past entry, as at a job's bound.
-
-**The packet item, for him** (its number the PM's):
-
-> **What a request's observation reads, under W-1.** Does a request's observation read the sensors at its own index, or only readings the sequence already carries? (a) The sensors at its index, as written today; (b) readings entered as their own signals before the request (C-B1.16), the text above; (c) readings the proposer reads and carries in the block ahead of the request. Evidence (WP35-C6, M7b): through the worker a replay from the blocks halts the node. First, the app hash covered the system of record (a harness fault, G-Y2): `0f7ea7da...` against `094bebf9...` at index 4 of 10. With that removed, a request that reads what the worker wrote departs: `close` admitted, then refused, halting at index 7 of 10 (the fishery: gauges 52.00 against 40.00, index 13 of 18). Under (b) both games replay to the same app hash (`e86a55aa...`, `384302db...`). Whether it tells the engines apart: no; every replaying engine needs the reading in its log.
 
 ## 7. The proof
 
@@ -138,12 +177,12 @@ Test first: `proofs/replay_test.py` was collected at 04:36 with no module and fa
 ```text
 $ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 --with websockets==17.4 \
     pytest notes/mission-3/research/mitigations/proofs/replay_test.py -q
-Fri Jan  1 04:41:29 EST 2027
+Fri Jan  1 05:18:34 EST 2027
 ......                                                                   [100%]
-6 passed in 145.72s (0:02:25)
+6 passed in 145.46s (0:02:25)
 ```
 
-`python notes/mission-3/research/mitigations/proofs/replay_app.py gating.worker` (the same `uv run --with` line), 04:38:43, pasted whole but for the panics' full hashes, cut at "Got":
+`python notes/mission-3/research/mitigations/proofs/replay_app.py gating.worker` (the same `uv run --with` line), 04:38:43, pasted whole but for the panics' full hashes, cut at "Got", and (e)'s table:
 
 ```text
 2027-01-01T09:38:43+00:00 | sequence gating.worker
@@ -172,15 +211,7 @@ the same, the replay meeting the world as left:
   first divergence (request, first run, replay): (2, ['admitted', [], 'queued', 1, None], ['refused', [[['not admissible'], ['has_bid_ana']]], None, 1, None])
 
 option (e), readings as their own transactions:
-call                        | base (spec/)                             | reply   | settled through the worker
-                            | decision  refused by   move      n gauges | move    | decision  refused by   move      n gauges |
-cy: call                    | admitted  -            applied   0      - | queued  | admitted  -            applied   0      - | same    block 3, receipt 4
-ana: bid ana 5              | admitted  -            applied   1      - | queued  | admitted  -            applied   1      - | same    block 6, receipt 7
-bo: bid bo 4                | admitted  -            applied   2      - | queued  | admitted  -            applied   2      - | same    block 9, receipt 10
-cy: close                   | admitted  -            applied   3      - | queued  | admitted  -            applied   3      - | same    block 12, receipt 13
-cy: award                   | admitted  -            applied   4      - | queued  | admitted  -            applied   4      - | same    block 15, receipt 16
-
-5 calls, 0 differ
+[(e)'s table, nine lines, cut by M7e: five calls, each same; 5 calls, 0 differ]
 a fresh application given the node's stored blocks:
   first run app hash e86a55aa6fbcc38b, 5 results, 0 ledger entries, the last -
   replay    app hash e86a55aa6fbcc38b, 5 results, 0 ledger entries, the last -
@@ -191,10 +222,14 @@ exit status 0
 
 The fishery, 04:39:42 (the trace holds the run whole): as C6 ran it, halted at index 3 of 18; with the world out of the hash, first divergence at request 2 (gauges 52.00 against 40.00), halted at index 13 of 18; meeting the world as left, request 2 refused *under_quota*, halted at index 3 of 18. Under (e): 10 calls, 0 differ, first run and replay app hash `384302db79bccb73`, results, ledger and app hash the same, exit status 0.
 
-**What it shows.** Layer 1 alone gives C6's halt; removing it exposes layer 2 on both games; (e) removes both, the settled lines stay the base's, and the blocks alone rebuild the state. Each reading took a block of its own here, as the harness commits each transaction before the next (blocks 2, 5, 8...). **What it does not show.** `spec/`'s observation stamps a fact with its own resolution's instant, not the reading's source instant (C-B1.16), and reads the world through its sensors, so the proof holds the readings in the run's world; several validators; G-Y1's window.
+**(g)'s proof is M7f's**, a unit of its own: this proof shows the two layers and (e). **What it shows.** Layer 1 alone gives C6's halt; removing it exposes layer 2 on both games; (e) removes both, the settled lines stay the base's, and the blocks alone rebuild the state. Each reading took a block of its own here, as the harness commits each transaction before the next (blocks 2, 5, 8...). **What it does not show.** `spec/`'s observation stamps a fact with its own resolution's instant, not the reading's source instant (C-B1.16), and reads the world through its sensors, so the proof holds the readings in the run's world; several validators; G-Y1's window.
 
-## 8. The clauses touched, and phase 4
+## 8. The clauses touched, phase 4, and the packet item
 
-Read, not edited: C-B5.34, C-B5.35, C-B1.16, C-B1.5 (proposed text, section 6); C-B5.16, C-B3.13, C-P4.6, C-B3.17 (replay); C-B1.2, C-B1.4, C-B5.14, C-B5.28, C-B5.29, C-B5.31, C-B5.32 (the reader, entry and the window); C-P1.9, C-B1.12 (held readings); C-B5.23 (validators).
+Read, not edited: C-B5.34, C-B5.35, C-B1.5, C-B1.3, C-B1.4 ((g)'s reading, section 6); C-B1.16 ((e)'s text, section 6); C-B5.16, C-B3.13, C-P4.6, C-B3.17 (replay); C-B1.2, C-B1.10, C-B5.14, C-B5.28, C-B5.29, C-B5.31, C-B5.32 (entry, the batch and the window); C-P1.9, C-B1.12 (held readings); C-B5.23 (validators).
 
-**What `spec/` must build at phase 4** (untouched now): (1) the resolution's observation reads the readings held in the state of play, never a sensor; `binding.observation` becomes the reader's, beside the base; (2) a reading signal with its records' tokens, cleared at its index through the observation update, the fact keeping the reading's source instant (C-B1.16); (3) the conditional write carries the held reading's token; (4) the engine's application hashes the state of play and never the system of record (G-Y2). If he keeps today's reading, the worker path runs without replay, as the closure table's stand-in row has it.
+**What `spec/` must build at phase 4** (untouched now), for (g): (1) the resolution's observation reads an attached reading where the engine gives one, as the estimate reads an attached answer (M5's item); (2) the reading carries its records' tokens, and the conditional write carries them; (3) the fact keeps the reading's source instant; (4) the engine's application hashes the state of play and never the system of record (G-Y2). If he keeps today's reading, the worker path runs without replay, as the closure table's stand-in row has it.
+
+**The packet item** (its number the PM's). **No text for him**: a row for sight.
+
+> **What a request's observation reads, under W-1.** Today's reading: each request's observation reads the sensors at its own index (C-B5.34, C-B5.35). Through the worker a replay from the blocks halts the node (WP35-C6, M7b). First, the app hash covered the system of record (G-Y2, a harness fault): `0f7ea7da...` against `094bebf9...`, halting at index 4 of 10. With that removed, a request that reads what the worker wrote departs: `close` admitted, then refused, halting at index 7 of 10 (the fishery: gauges 52.00 against 40.00, halting at index 13 of 18). The pick, (g), reads the sensors for that index in `PrepareProposal` and carries the reading on the request's item, as M5 carries the estimate's answer: no text changes, and "at its own index" reads as "made for that index", up to a round earlier. The runner-up, (e), readings as their own signals, needs text (section 6), L-1's shape, which he called no concern (`WP32-decisions.md`, 19:30); both games replayed to one app hash under it (`e86a55aa...`, `384302db...`). The finding belongs to engines that replay their inputs; WP32's ranking stands on L-1.
