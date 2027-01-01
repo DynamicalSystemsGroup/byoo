@@ -60,7 +60,7 @@ Each stands unless he overturns it. The first three are WP30's, carried at its a
 
 | # | Default | Source |
 |---|---|---|
-| V1 | At a job's bound, the cannot be determined the base enters closes the batch that holds it, so it clears at its own index without waiting for later traffic, under the null and under any criterion (C-B5 0.18, C-P4 0.8). It keeps his purpose for 18:23's option (a), that the actor learns the job failed or ran out; what a player notices was named to him at 19:26 | `WP30-decisions.md`, 19:26; WP30-review G-1 |
+| V1 | At a job's bound, the cannot be determined the base enters closes the batch that holds it, so it clears at its own index without waiting for later traffic, under the null and under any criterion (C-B5 0.18, C-P4 0.8). It keeps his purpose for 18:23's option (a), that the actor learns the job failed or ran out; what a player notices is named to him here, as the 19:26 row provides | `WP30-decisions.md`, 19:26; WP30-review G-1 |
 | V2 | A coupling's answer is kept keyed by the coupling, the case and the values of the facts it reads, not by session; an answer that timed out or could not be reached is not kept (C-B5.4) | `WP30-decisions.md`, 17:41 |
 | V3 | The batch boundary: an item arriving at the instant a batch closes goes to the next batch (C-P4.8) | `WP30-decisions.md`, 18:33 |
 | V4 | Two couplings answering one condition are refused at assembly, a reading of C-K7's Refusals | `WP31-decisions.md`, 11:51 |
