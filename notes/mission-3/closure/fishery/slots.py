@@ -29,23 +29,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import applied as ap
 import declaration as d
 from functional import base as ex
-from logical import oracles
 from logical.declarations import Condition, Coupling, Play, Undetermined
 
 
 def from_update(decl, plain):
     """The measure inputs with the as-if state from the move's update (C-K3.6 as WP36-T1 reads it):
-    ``spec/``'s questions, the as-if values rebuilt from ``decl.writes`` over the case's observed state at
-    the readings' time, with the case moved by tau. An update over an unknown fact is not called, and each
-    fact the move writes is unknown with its reason (C-P2.6); a move whose writes cannot be had keeps
-    ``spec/``'s questions, since the state check refuses it."""
+    ``spec/``'s questions, its as-if values overlaid with ``decl.writes`` over the case's observed state at
+    the readings' time. An update over an unknown fact is not called, and each fact the move writes is
+    unknown with its reason (C-P2.6); a move whose writes cannot be had keeps ``spec/``'s questions, since
+    the state check refuses it."""
 
     def fill(i):
         out, u = plain(i), i["move"]
         q = out["questions"]
         if not (isinstance(q, ex.Questions) and q.as_if is not None and u is not None):
             return out
-        a, obs, positions = decl.action(u.action), i["observation"], i["positions"]
+        a, obs = decl.action(u.action), i["observation"]
         if a.kind != "write" or a.update is None:
             return out
         prior = {k: r.value for (c, k), r in obs.items() if c == u.case}
@@ -55,11 +54,15 @@ def from_update(decl, plain):
             time = max((r.time for r in obs.values()), default=0)
             got = decl.writes(u.action, u.params, prior, time) if mark is None else {}
             got = dict.fromkeys(a.written(u.params), mark) if mark is not None else got
-            moved = {**positions, u.case: decl.tau(u.action, positions[u.case], u.params)}
         except Exception:  # noqa: BLE001  the state check refuses such a move (C-B5.10)
             return out
-        now = {key: oracles._fit(decl, key[1], r.value) for key, r in obs.items()}
-        as_if = oracles.inputs(decl, moved, now | {(u.case, k): v for k, v in got.items()})
+        as_if = tuple(
+            {
+                c: {k: got.get(k, v) if c == u.case and k != "σ" else v for k, v in row.items()}
+                for c, row in m.items()
+            }
+            for m in q.as_if
+        )
         return {"questions": q._replace(as_if=as_if)}
 
     return fill
@@ -110,8 +113,12 @@ def quota_watch(facts):
 
 
 ABOVE_FLOOR = Condition(
-    "above_floor", lambda x: x.after("stock") >= 24, frozenset({"stock"}), posterior=True
+    "above_floor",
+    lambda x: x.after("stock") >= 30 and x.after("catch") == 0,
+    frozenset({"stock", "catch"}),
+    posterior=True,
 )
+"""Its own predicate differs from the floor watch's, so a line shows the answer is the coupling's."""
 FLOOR_WATCH = Coupling("floor_watch", "above_floor", {"stock": real}, answer, floor_watch)
 QUOTA_WATCH = Coupling(
     "quota_watch", "under_quota", {"catch": real, "quota": real}, answer, quota_watch

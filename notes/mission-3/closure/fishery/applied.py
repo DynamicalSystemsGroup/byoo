@@ -124,7 +124,8 @@ class Run:
     """One run: the emulated world of three cases, the game bound to it, the ledger kept here; with
     ``rules`` (the rules and their binding) the application's rule check in place of ``spec/``'s.
     ``shaped`` turns E1a's declaration into the run's (WP36-E2's slots), and ``fills`` maps a fill's
-    name to ``(declaration, spec/'s fill) -> fill``, bound in its place (E2's estimate)."""
+    name to ``(declaration, spec/'s fill) -> fill``, bound in its place (E2's estimate); ``rules``
+    overrides a rule check ``fills`` names."""
 
     def __init__(self, rules=None, shaped=None, fills=()):
         decl = d.extended() if shaped is None else shaped(d.extended())

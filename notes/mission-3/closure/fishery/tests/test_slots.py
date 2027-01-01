@@ -6,8 +6,11 @@ Three runs of the cached CometBFT v0.38.17 on 127.0.0.1, each node started and s
 Three tests need no node: ``spec/``'s estimate (G1) and the two slots' refusals at assembly.
 """
 
+from types import SimpleNamespace
+
 import pytest
 import slots as s
+from functional import base as ex
 from logical.declarations import Coupling, Play
 
 ap, d = s.ap, s.d
@@ -76,6 +79,8 @@ def test_c_k7_1_and_c_k7_4_refused_at_assembly():
         s.couple(d.extended(), (s.FLOOR_WATCH,), (s.ABOVE_FLOOR,))
     with pytest.raises(ValueError, match="has no schema"):
         Coupling("bare", "above_floor", {"stock": None}, s.answer, s.floor_watch)
+    with pytest.raises(ValueError, match="its answer has no schema"):
+        Coupling("mute", "above_floor", {"stock": s.real}, None, s.floor_watch)
 
 
 def test_c_p6_plays_listed_by_role_and_stage_through_the_node(plays):
@@ -118,5 +123,27 @@ def test_c_p6_2_c_p6_4_c_p6_5_c_p6_8_refused_at_assembly():
     ):
         with pytest.raises(ValueError, match="play 0"):
             s.with_plays(d.extended(), (bad,))
+    assert s.with_plays(d.extended(), (Play("x", role="warden"),)).playbook  # a role only (C-P6.5)
     fields = [f for x in (*ap.LEDGER, *ap.EVENTS) for f in x.fields]
     assert fields and "worked" not in fields  # C-P6.4
+
+
+def test_c_p6_3_reworded_plays_list_alike_through_the_node(plays):
+    """C-P6.3's listing half: every text reworded, the listings through the node equal but for it."""
+    reword = {p.text: p.text.upper() for p in s.PLAYS}
+    plays_again = [Play(reword[p.text], p.role, p.stage, p.worked) for p in s.PLAYS]
+    again = s.game(lambda decl: s.with_plays(decl, plays_again))
+    _, status, _, listings = s.listed(again, s.SEQUENCES["plays"])
+    back = {v: k for k, v in reword.items()}
+    undo = [[*r[:-1], [back[t] for t in r[-1]]] for x, _ in listings for r in x["rows"]]
+    assert status == 0 and undo == [r for x, _ in plays[3] for r in x["rows"]]
+
+
+def test_from_update_an_update_over_an_unknown_fact_is_not_called():
+    """C-P2.6 as T1's proposed C-K3.6 text reads: each fact the move writes takes the unknown mark."""
+    mark = ex.UnknownFact("no record of 'stock'")
+    q = ex.Questions(None, ({"bay": {"stock": 12.0}, "cove": {"stock": 70.0}},), {})
+    fill = s.from_update(d.extended(), lambda i: {"questions": q})
+    obs = {("bay", "stock"): SimpleNamespace(value=mark, time=0)}
+    got = fill({"move": ex.Act("restock", "bay", {"amount": 5.0}, None), "observation": obs})
+    assert got["questions"].as_if == ({"bay": {"stock": mark}, "cove": {"stock": 70.0}},)
