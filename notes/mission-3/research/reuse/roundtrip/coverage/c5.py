@@ -121,23 +121,25 @@ class C5App(Carrier):
         return self.asked[digest(tx)]
 
     def prepare_proposal(self, request):
-        first = self.carrying(request.txs)  # M3's records, after the clock item (WP35-C7c)
-        request = self.tagged_only(request)  # propose only tagged requests (WP35-C7b)
+        at = max(self.source(), self.last + 0.001) if self.clock else 0  # judged by it (WP35-C7h)
+        now = round(at * 1e9) or request.time.ToNanoseconds()  # s to ns, else the header's
+        first = self.carrying(request.txs, now)  # M3's records, after the clock item (WP35-C7c)
+        request = self.tagged_only(request, now)  # propose only tagged requests (WP35-C7b)
         txs = self._batch(list(request.txs), lambda tx: self._answer(fa.decode(tx)[1], tx))
         if not (self.clock and (txs or first)):  # a block of records alone has its clock item
             return abci.ResponsePrepareProposal(txs=[*first, *txs])
         held = {digest(tx): self.asked[digest(tx)] for tx in txs if digest(tx) in self.asked}
-        at = max(self.source(), self.last + 0.001)
         item = json.dumps({"clock": {"at": at, "answers": held}}).encode()
         return abci.ResponsePrepareProposal(txs=[item, *first, *txs])
 
     def process_proposal(self, request):
-        txs, answers, ok = list(request.txs), {}, True
+        txs, answers, ok, now = list(request.txs), {}, True, request.time.ToNanoseconds()
         if self.clock and txs:
             kind, value = self._decode(txs.pop(0))
             ok = kind == "clock" and value["at"] > self.last
             answers = value.get("answers", {}) if ok else {}
-        if (txs := self.peeled(txs)) is None:  # items first and every one tagged (WP35-C7c)
+            now = round(value["at"] * 1e9) if ok else now  # the clock item's instant, s to ns
+        if (txs := self.peeled(txs, now)) is None:  # items first and every one tagged (WP35-C7c)
             return abci.ResponseProcessProposal(status=abci.ResponseProcessProposal.REJECT)
         asked = [digest(t) in answers for t in txs if self._execute(fa.decode(t)[1])]
         ok = ok and (all(asked) or not self.clock)
@@ -155,12 +157,12 @@ class C5App(Carrier):
         return carrier.item(tx)
 
     def finalize_block(self, request):
-        results = []
+        results, header = [], request.time.ToNanoseconds()  # judged by the clock item (WP35-C7g)
         for tx in request.txs:
-            self.current = digest(tx)
-            results.append(self._finalize(*self._decode(tx)))
-        self.record(results)
-        return abci.ResponseFinalizeBlock(tx_results=results, app_hash=self.app_hash())
+            self.current, now = digest(tx), round(self.last * 1e9) or header  # s to ns
+            past = abci.ExecTxResult(code=carrier.UNTAGGED, log=carrier.EXPIRED)  # passed over
+            results.append(past if self._past(tx, now) else self._finalize(*self._decode(tx)))
+        return self.pruned(round(self.last * 1e9) or header, results)  # and the set pruned
 
     def _finalize(self, kind, value):
         if kind == "clock":
