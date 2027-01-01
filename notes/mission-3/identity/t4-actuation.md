@@ -19,11 +19,12 @@ Under whose identity does an actuation act on the system of record: the actuator
 
 ## Sources
 
-Public documentation, read on Fri 01 Jan 2027 between 12:36 and 12:43, as on T3's page.
+Public documentation, read on Fri 01 Jan 2027 between 12:36 and 12:43, as on T3's page; U-6 read at 12:58. U-5 is cited as WP35 read it, not re-read.
 
 | # | Source | What it shows, for this page |
 |---|---|---|
-| U-1 | IETF, [RFC 8693, OAuth 2.0 Token Exchange](https://www.rfc-editor.org/rfc/rfc8693) | Delegation (1.1); a subject token and an actor token (2.1); the `act` claim (4.1); `may_act` (4.4); issuance is at the authorization server's discretion |
+| U-1 | IETF, [RFC 8693, OAuth 2.0 Token Exchange](https://www.rfc-editor.org/rfc/rfc8693) | Delegation (1.1); a subject token and an actor token (2.1); the `act` claim (4.1); `may_act` (4.4), a claim inside the subject token set by its issuer, not a rule the token service applies; the `subject_token` is required (2.1); issuance is at the authorization server's discretion |
+| U-6 | IETF, [RFC 7523, JWT Profile for OAuth 2.0 Client Authentication and Authorization Grants](https://www.rfc-editor.org/rfc/rfc7523) | A signed JWT as a grant (2.1): `iss` the issuer, `sub` the party the token is requested for, `aud` the authorization server, which rejects a bad signature, a wrong audience or an expired JWT (3); issuer, keys and subjects are agreed out of band, with no user-approval step |
 | U-2 | GitHub, [Authenticating with a GitHub App on behalf of a user](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-with-a-github-app-on-behalf-of-a-user) | One app, two identities: as an installation its acts are attributed to the app; with a user access token they are attributed to the user, with the app shown, and reach only what both the user and the app may reach |
 | U-3 | Kubernetes, [User impersonation](https://kubernetes.io/docs/reference/access-authn-authz/user-impersonation/) | A privileged caller, holding the `impersonate` verb for a named user, has its request authorized as that user, and the page warns that this allows any action as that user; the audit event names both |
 | U-4 | AWS IAM, [Monitor and control actions taken with assumed roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_monitor.html) | A role session may carry a source identity, fixed for the session and present in every request and in CloudTrail: the service's own identity acts, and the person behind it is recorded |
@@ -37,7 +38,7 @@ byoo's own: the glossary's *actuation*, *hookup*, *binding*, *custodian* and *pl
 |---|---|---|
 | P | **Provisioned** (today) | Every actuator acts under its own identity, which the custodian provisions, holds and bounds (WP34's criterion 2). The actuation carries its player as data (C-B1.15); the adapter may pass it to the system of record as a label where one is taken (U-4's source identity), which records and does not bound |
 | D1 | **Delegated, the player's token carried** | Entry exchanges the player's credential for a token for the system of record, naming the player as subject and the actuator as actor (U-1), and the request waits with that token until its actuation |
-| D2 | **Delegated at actuation, for every actuator** | The base requires each actuation to act as its player: the actuator exchanges its own token, with the player named by C-B1.15, at a token service the system of record trusts, which issues only where the actuator may act for that player (`may_act`, U-1 4.4; as U-3's `impersonate` verb). The system of record checks the player's standing (U-2's overlap). No player's credential is kept |
+| D2 | **Delegated at actuation, for every actuator** | The base requires each actuation to act as its player: the actuator presents, at a token service the system of record trusts, a subject token naming the player C-B1.15 carries, one it is trusted to mint, with its own as the actor token (U-1 2.1); or a JWT grant with the player as `sub` (U-6); or it impersonates per request, as U-3's `impersonate` verb allows. Which actuator may name which player is the custodian's rule at that service. The system of record checks the player's standing (U-2's overlap). No player's credential is kept |
 | B | **Declared per actuator, in the binding** | Each actuator's hookup declares at assembly, for each write, the identity its actuation runs under: its own (P), or the player's by D2's exchange where the system of record affords it. A bare binding declares nothing and runs as P. The declaration is readable at assembly, so the designer and governance can see where an actuation acts beyond its player |
 
 ### Pros and cons
@@ -74,7 +75,7 @@ byoo's own: the glossary's *actuation*, *hookup*, *binding*, *custodian* and *pl
 | 6 | **The slot open.** Any system of record and any authority; the custodian's hookup declares | C-B1.9; C-B4.8; WP38 R-3; WP34's criterion 2 | 15 |
 | 7 | **Adopted, not invented.** Rests on a public standard or a mature practice | MISSION-3-decisions, 31 Dec 2026, 19:33; U-1 to U-4 | 10 |
 
-The weights sum to 100. Criteria 2 and 3 carry the two halves of his 12:21 statement (players cannot act beyond their identities; nothing is kept) and weigh most.
+The weights sum to 100. Criteria 2 and 3 carry the two halves of the 12:21 row (players cannot act beyond their identities; nothing is kept) and weigh most.
 
 ## Scores
 
@@ -109,14 +110,14 @@ B leads P by 0.05 at the base weights (4.05 against 4.00); D2 is third at 3.60, 
 
 - **Random weights** (20,000 draws, seed 4): P 62.6%, D1 2.3%, D2 10.2%, B 24.9%.
 - **Cell shifts** (20,000 draws, seed 4; a tie shares the draw): P 34.7%, D1 0.0%, D2 7.1%, B 58.2%.
-- **The close call is B against P, and it is close.** They differ on four criteria: B gains on 1 and 2 (the player at the system of record), P on 4 and 5 (nothing new to settle, no text). The weight draws favour P, because B's gain sits on two criteria and P's spread over the rest; the cell draws favour B. What holds in every sweep: D1 leads only where the gap weighs above 54.29, and D2 only where it weighs above 44.83 or the player's attribution above 41.38.
+- **The close call is B against P, and it is close.** They differ on four criteria: B gains a point each on 1 and 2 (the player at the system of record), P a point on 4 and two on 5 (nothing new to settle, no text). The weight draws favour P and the cell draws B. One fair cell flips the lead: P's criterion 7 at 5 gives P 4.10, and B's criterion 5 at 2 gives B 3.95. What holds in every sweep: D1 leads only where the gap weighs above 54.29, and D2 only where it weighs above 44.83 or the player's attribution above 41.38.
 - **What the pick rests on.** The 12:21 statement: criterion 2 is held at 20 because it is the gap he was told of. Below 15.79 the study would keep P and name the gap in the custodian's guide alone.
 
 ## Recommendation
 
 **B: each actuator declares, in the binding, the identity its actuation runs under, its own or its player's by token exchange at actuation; with nothing declared, its own, as today.** No player's credential is kept in either case: the exchange, where declared, is the actuator's, with the player C-B1.15 already gives it. What each party declares:
 
-- **The custodian's hookup** declares, per write, its own identity or the player's. Under the player's, the custodian runs or binds a token service the system of record trusts, with the actuator's `may_act` for the game's players, and links the game's identity to the system of record's (T1). The custodian's guide gains these lines (for S).
+- **The custodian's hookup** declares, per write, its own identity or the player's. Under the player's, the custodian runs or binds a token service the system of record trusts, whose rules say which actuator may name which of the game's players, and links the game's identity to the system of record's (T1). The custodian's guide gains these lines (for S).
 - **The game** declares nothing new. A designer reading an actuator that acts under its own identity can narrow the grant of that write to the roles whose holders the actuator's scope suits; governance may refuse such a binding. The game is the same whatever binding fills it.
 - **The authority binding** is unchanged: it verifies at entry, and the credential is dropped there.
 
@@ -124,13 +125,13 @@ B leads P by 0.05 at the base weights (4.05 against 4.00); D2 is third at 3.60, 
 
 ### Proposed text for his sight
 
-**C-B1's interface, first bullet.** Today: "At assembly it declares, for each kind it serves, what the system of record affords (read, write, observation; F-I3), each write's consistency scope and whether it can resume observation." Proposed: "At assembly it declares, for each kind it serves, what the system of record affords (read, write, observation; F-I3), each write's consistency scope, whether it can resume observation, and, for each write, the identity its actuation runs under: the adapter's own, which the custodian provisions, or the actuation's player's, by a delegation the custodian's authority grants at actuation; with none declared, the adapter's own."
+**C-B1's interface, first bullet.** Today: "At assembly it declares, for each kind it serves, what the system of record affords (read, write, observation; F-I3), each write's consistency scope and whether it can resume observation." Proposed: "At assembly it declares, for each kind it serves, what the system of record affords (read, write, observation; F-I3), each write's consistency scope, whether it can resume observation, and, for each write, the identity its actuation runs under: the adapter's own, which the custodian provisions, or the actuation's player's, by a delegation a token service the system of record trusts grants at actuation; with none declared, the adapter's own."
 
-**A new invariant, C-B1.17 (proposed).** "Each write's declared identity is the one its actuation runs under. Under the player's, the adapter acts for the player the actuation carries (C-B1.15) and holds no credential of that player's (C-B4.4); a system of record that refuses the player declines the write, which leaves its declared status (C-B1.7). The base reads the declaration and requires neither identity (C-B1.9)."
+**A new invariant, C-B1.18 (proposed).** "Each write's declared identity is the one its actuation runs under. Under the player's, the adapter acts for the player the actuation carries (C-B1.15) and holds no credential of that player's (C-B4.4); a system of record that refuses the player declines the write, which leaves its declared status (C-B1.7). The base reads the declaration and requires neither identity (C-B1.9)."
 
-**Its test form.** "Two actuator stubs, one declaring its own identity for a write and one the player's: both assemble, and each records the identity declared and the actuation's player. Under the player's, a stub system of record that refuses that player declines the write with its declared status, and the base refuses no move for it; no credential of the player's appears in the stub, in any refusal or in any event. A stub declaring nothing runs under its own identity."
+**Its test form.** "Two actuator stubs, one declaring its own identity for a write and one the player's: both assemble, the assembled game lists each write with its declared identity, and each stub records the identity declared and the actuation's player. Under the player's, a stub system of record that refuses that player declines the write with its declared status, and the base refuses no move for it; no credential of the player's appears in the stub, in any refusal or in any event. A stub declaring nothing runs under its own identity."
 
-**Its place.** The binding, *may*; the bare binding is today's. It touches C-B1's interface and adds C-B1.17; it touches no clause of C-B4 or C-B5.
+**Its place.** The binding, *may*; the bare binding is today's. It touches C-B1's interface and adds C-B1.18; it touches no clause of C-B4 or C-B5. Numbered C-B1.18 because G5b proposes a C-B1.17; the two do not conflict in substance.
 
 ## Losing options and what would reopen them
 

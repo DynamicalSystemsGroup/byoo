@@ -18,7 +18,7 @@ When an agent plays, how does its principal reach the role check: not at all, th
 
 ## Sources
 
-Public documentation, read on Fri 01 Jan 2027 between 12:36 and 12:43 (`TZ=America/New_York date` after the last). Pages are unversioned unless a version is named.
+Public documentation, read on Fri 01 Jan 2027 between 12:36 and 12:43 (`TZ=America/New_York date` after the last). Pages are unversioned unless a version is named. A-2 and A-6 are cited as I1 read them, not re-read.
 
 | # | Source | What it shows, for this page |
 |---|---|---|
@@ -37,7 +37,7 @@ byoo's own: the glossary's *agent*, *principal*, *player*, *assistant* and *iden
 |---|---|---|
 | A | **The agent as its own player** (as built; WP37's shape) | The custodian provisions the agent an identity at the authority; the game declares its role, grants and moves. The actor is the agent's issuer and subject. The principal does not reach the check: it is known to the custodian, who provisioned the agent for it. The authority may return a claim naming the agent's principal, which the game maps or ignores (C-B4.7) |
 | B | **The principal's credential** (as built; impersonation, A-1 1.1) | The agent presents a credential issued to its principal, or a token issued to the agent's client for that principal (A-2). The actor is the principal, with the principal's roles; the base cannot see that an agent made the move |
-| C | **Delegated: the principal as actor, the agent as a claim** (RFC 8693's reading) | The agent exchanges its principal's token and its own at the custodian's token service for a token for the game as audience: subject the principal, `act` the agent. The service issues it only where `may_act` allows, and narrows its claims to the overlap of the principal's standing and what the agent is allowed (as A-3's user token is). The authority binding verifies it and returns the `act` party as a claim under a name it declares; the game may map that claim to a role of its own. The actor is the principal |
+| C | **Delegated: the principal as actor, the agent as a claim** (RFC 8693's reading) | The agent exchanges its principal's token and its own at the custodian's token service for a token for the game as audience: subject the principal, `act` the agent. The service issues it only where `may_act` allows, and narrows its claims to the overlap of the principal's standing and what the agent is allowed (as A-3's user token is). The authority binding verifies it and returns the `act` party as a claim under a name it declares; the game may map that claim to a role of its own. The actor is the principal. **C's per-call form:** the agent authenticates as itself on each call and names its principal, and the authority checks both every time, as Kubernetes checks the caller and the impersonated user (A-4), so no token outlives a withdrawal |
 | D | **Delegated: the agent as actor, the principal's standing as claims** | The same token, read the other way: the binding reports the `act` party as the verified identity's subject, and returns the principal's standing as claims under names it declares (as A-5's source identity rides beside a role session). The actor is the agent |
 | E | **An acting party carried beside the actor** (a contract change) | C's token and check, and the verified identity gains an optional acting party, issuer and subject, which the bundle and each actuation carry beside the actor and which no check reads (A-1 4.1: informational; A-4: both named in the audit event) |
 
@@ -55,7 +55,8 @@ byoo's own: the glossary's *agent*, *principal*, *player*, *assistant* and *iden
 - **C, delegated, the principal as actor.**
   - Pro: both reach the check: the principal's standing through the token's narrowed claims, the agent through `may_act` at the token service and, where the game maps it, a role of its own; each call asks anew, so either's withdrawal refuses the next move once the token is renewed.
   - Pro: adopts RFC 8693 as written, with no contract change: the `act` party is one more claim, matched by name (C-B4.7), and the narrowing is the authority's, not inferred by the base.
-  - Con: needs a token service in the custodian's binding; a token already issued lives to its expiry after a withdrawal (T2).
+  - Con: needs a token service in the custodian's binding; in the exchange form a token already issued lives to its expiry after a withdrawal (T2), which the per-call form avoids at a check of both on every call.
+  - Con: the agent holds its principal's token to exchange it; that token's audience is the token service, and its use is bound by `may_act`.
   - Con: the agent reaches the record only as a role bound, its kind and not its identity, because the bundle carries the actor and the roles and no claim.
 - **D, delegated, the agent as actor.**
   - Pro: the agent is attributed and the principal's standing bounds each move, as in C.
@@ -87,7 +88,7 @@ Scale 1 (poor) to 5 (good). Totals are weighted means.
 | | A | B | C | D | E |
 |---|---|---|---|---|---|
 | 1 | 3: the agent is the actor; whom it served is outside the record, in the custodian's provisioning, unless a principal claim is mapped to a role | 1: every move is the principal's; no agent is recorded (I1) | 3: the principal is the actor; the agent appears only as a role bound where its claim is mapped, its kind and not its identity | 3: the agent is the actor; the principal appears only as a role bound | 5: both, on every event and actuation |
-| 2 | 3: bound by the game's grants to the agent's role, static; the agent's claim withdrawn refuses its next move; the principal's withdrawal does not reach it | 2: exactly the principal's roles, never fewer; the agent cannot be withdrawn apart from the principal | 4: the token service issues under `may_act` and narrows the claims (A-3's overlap); either's withdrawal stops the next token; not 5, since an issued token lives to its expiry (T2) | 4: as C | 4: as C |
+| 2 | 3: bound by the game's grants to the agent's role, static; the agent's claim withdrawn refuses its next move; the principal's withdrawal does not reach it | 2: exactly the principal's roles, never fewer; the agent cannot be withdrawn apart from the principal | 4: the token service issues under `may_act` and narrows the claims (A-3's overlap); either's withdrawal stops the next token; not 5, since in the exchange form an issued token lives to its expiry (T2); the per-call form would earn 5 | 4: as C | 4: as C |
 | 3 | 5: as built | 5: as built | 5: the `act` party is a claim by name (C-B4.7); the narrowing is the authority's | 3: C-B4.3 holds only by the binding reporting the `act` party as the subject, against the token's own subject | 1: C-B4's interface, C-B4.3, the actor field and C-B1.15 change |
 | 4 | 5: any authority that can verify the agent | 5: any authority | 4: a binding option; a game that wants it needs an authority with token exchange | 4: as C | 4: as C, with an optional field |
 | 5 | 5: the agent is a player with a declared role | 5: the agent is invisible | 4: the agent shows only if the game maps its claim | 4: the principal's standing shows only as the game maps it | 2: every event marks an agent acting |
@@ -113,12 +114,12 @@ A leads C by 0.05 at the base weights (4.10 against 4.05); E is third at 3.75, D
 
 - **Random weights** (20,000 draws, seed 4): A 59.3%, B 0.0%, C 22.9%, D 0.0%, E 17.8%.
 - **Cell shifts** (20,000 draws, seed 4; a tie shares the draw): A 38.5%, B 0.0%, C 45.2%, D 7.0%, E 9.3%.
-- **The close call is A against C, and it is close.** A and C differ on five criteria, each by one point: C gains on 2 (the live bound) and 6 (the standard), A on 4, 5 and 7. One cell moved ties or flips them, and the cell draws give C the larger share. What does not move: B, the principal's credential, leads in no sweep and no draw; D never leads on weights; E leads only where attribution weighs above 31.91 or contracts as written below 6.85.
+- **The close call is A against C, and it is close.** A and C differ on five criteria, each by one point: C gains on 2 (the live bound) and 6 (the standard), A on 4, 5 and 7. One cell moved flips them: criterion 2 at 5, C's per-call form, puts C at 4.25, ahead of A; and the cell draws give C the larger share. What does not move: B, the principal's credential, leads in no sweep and no draw; D never leads on weights; E leads only where attribution weighs above 31.91 or contracts as written below 6.85.
 - **What the pick asks of him does not depend on the close call.** A and C are both bindings under the contracts as written; neither needs text. Only E, which no sweep puts first at the base weights, would.
 
 ## Recommendation
 
-**A and C, each a binding the custodian declares, with no contract change: the agent plays as its own player (A), as WP37 declared it, by default; and where a principal's standing must bound each move, the custodian binds a delegating authority (C), whose token names the principal as subject and the agent as actor, narrowed to the overlap, with the `act` party returned as a claim the game may map.** What each party declares:
+**A and C, each a binding the custodian declares, with no contract change: the agent plays as its own player (A), as WP37 declared it, by default, a default resting on WP37 and on A being as built, not on the margin; and where a principal's standing must bound each move, the custodian binds a delegating authority (C), whose token names the principal as subject and the agent as actor, narrowed to the overlap, with the `act` party returned as a claim the game may map.** What each party declares:
 
 - **The game** declares the agent's role, grants, moves and plays (WP37), and, under C, a role mapped from the agent's claim if it wants the agent's moves told apart; nothing else changes in the game, which is the same whatever binding fills it.
 - **The custodian** provisions the agent an identity (A), or runs the token service with the agent's `may_act` for each principal (C), and keeps the record of which agent serves which principal, as the glossary's *principal* gives it. The custodian's guide gains these lines (for S).

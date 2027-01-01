@@ -21,7 +21,7 @@ No private source was opened or named, and no command was run inside a reference
 | 12:43 | T3 splits delegation in two (C, the principal as actor; D, the agent as actor) and adds E, an acting party carried | The brief's third option leaves open which party the binding reports as the subject; E is the only form that puts both in the record, and it is the contract-changing one, scored so its cost shows |
 | 12:44 | T3's pick is A and C together, both bindings, no text | A leads by 0.05 and the cell draws favour C; both need no contract change, so what the pick asks of him does not depend on the close call |
 | 12:45 | T4's D2 is scored as required of every actuator, and B as D2's mechanism per actuator with a declaration | "Delegated by token exchange" taken as an option for the base would impose it on every hookup; taken per actuator it is the brief's third option, which then needs only a declaration |
-| 12:46 | T4's pick B gets proposed text: C-B1's interface and a new C-B1.17, with its test form | The declaration is a new item on C-B1's assembly face, a change of meaning under R-15; the default stays today's |
+| 12:46 | T4's pick B gets proposed text: C-B1's interface and a new C-B1.18 (G5b proposes a C-B1.17), with its test form | The declaration is a new item on C-B1's assembly face, a change of meaning under R-15; the default stays today's |
 | 12:47 | Whether the ledger entry names the identity an actuation ran under is left open, not proposed | It would touch C-B3's bundle; the declaration is readable at assembly, which meets the criterion without it |
 | 12:48 | Sweeps and draws computed with `breakpoints` and `draws` from `trade_study_checks.py`; both pages run through `number_problems` and `form_problems` | The brief's scoring checks; the repository's tests bind only S1 to S13, so the pages were checked directly (clean), and a planted wrong total, flip and share were each caught |
 
@@ -33,3 +33,7 @@ No private source was opened or named, and no command was run inside a reference
 ## Size
 
 `t3-agent-principal.md` 138 lines, `t4-actuation.md` 139, this trace 35: 312 lines, under the brief's 550 and its 600. The pages' lines are long; their text is about the size the brief sized.
+
+## The review's fix round
+
+PM15's fixes after a fresh review that failed T4 alone, at 13:00. F2: RFC 8693's `subject_token` is required and `may_act` is a claim in it, so D2's and B's mechanism is reworded: the actuator presents a subject token naming the player, one it is trusted to mint, or an RFC 7523 JWT grant (U-6, read at 12:58), or impersonates per request, and which actuator may name which player is the custodian's rule. F3: P's gain is on criteria 4 and 5 only, and one fair cell flips the lead. F4 and F5: the proposed text names a token service the system of record trusts, and the test form lists each write's declared identity. F6: the invariant is renumbered C-B1.18, since G5b proposes a C-B1.17. F7: "the 12:21 row". F8: sources cited from I1 and WP35 are marked not re-read. F9 and F10: T3 names C's per-call form (criterion 2 at 5 puts C at 4.25) and the agent holding its principal's token; T3's pick stands. No number in either table moved.
