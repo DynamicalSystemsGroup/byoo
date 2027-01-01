@@ -167,7 +167,7 @@ For each need, which is the lowest rung of amendment 5's ladder that meets it? T
 
 ## Losing options and what would reopen them
 
-- **T-1 R0, stopping calls.** Stays the fallback where a game binds no posture sensor; reopens as the pick if size weighs above 0.400.
+- **T-1 R0, stopping calls.** Stays the fallback where a game binds no posture sensor; reopens as the pick if size weighs above 0.308 (the sweep's crossing).
 - **T-1 R2, stale at the boundary** (C-B5.14, C-P1.6; his). Reopen if a game cannot drain, for example one whose receipts routinely outlast any release, and only with a rule for a move whose actuation is done: its late receipt would have to apply it (C-B5.27), or the record and the world part.
 - **T-1 R3, a release plan.** Reopen if releases must take force at an index fixed in advance across several rigs at once, as a chain's upgrade does, or if state mappings between versions become common enough to outweigh a slot.
 - **T-2 R0, outside byoo.** Stays open to any organisation that governs through its own forms; the second game is an example, not a requirement.

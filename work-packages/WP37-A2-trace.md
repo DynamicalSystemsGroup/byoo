@@ -66,3 +66,4 @@ The script repeats a leader where another pair crosses inside its segment (for e
 ## Checks
 
 Run before the commit; their output is in the report to PM15.
+- Fri 01 Jan 2027, 10:12, correction by the PM after WP37-S's review: T-1 R0's reopen condition now cites the sweep's crossing, 0.308, not 0.400.
