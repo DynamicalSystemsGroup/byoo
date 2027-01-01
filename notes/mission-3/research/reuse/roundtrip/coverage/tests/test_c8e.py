@@ -6,7 +6,6 @@ import random
 import c5
 import c8
 import carrier
-import pytest
 from sequences import harbour
 from tendermint.abci import types_pb2 as abci
 from test_c7f import at
@@ -54,7 +53,6 @@ def block(rng):
     return rng.sample(txs, len(txs)) if rng.random() < 0.2 else txs
 
 
-@pytest.mark.xfail(strict=True, reason="the crashes matrix-c8e.md lists, fixed in C8f")
 def test_every_malformed_item_is_refused_or_dropped_never_raised():
     rng, failed = random.Random(SEED), []
     for n in range(CASES):

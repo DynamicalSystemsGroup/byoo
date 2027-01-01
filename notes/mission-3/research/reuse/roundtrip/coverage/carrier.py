@@ -80,6 +80,10 @@ def attested(key, kind, request):
         or "credential" in request
         or (kind == "refusal" and {k: type(v) for k, v in request.items()} not in RECORDS)
         or (kind == "refusal" and {*map(type, request["kinds"] + request["names"])} - {str})  # O-6
+        or (kind == "request" and type(request.get("actor")) is not str)  # C8f, O-23 to O-26
+        or (kind == "request" and type(request.get("roles")) is not list)
+        or (kind == "request" and {*map(type, request["roles"])} - {str})
+        or (kind == "request" and type(request.get("case")) not in (str, type(None)))
         or not all(isinstance(request.get(k), str) for k in ("tag", "nonce"))
         or not isinstance(request.get("until"), int)
     ):
@@ -122,7 +126,7 @@ def item(tx):
     """A transaction's ``(kind, value)``: WP33's forms, a record or a wake; ``(None, None)`` else."""
     try:
         return fa.decode(tx)
-    except ValueError:
+    except (ValueError, TypeError):  # TypeError: an unhashable value where it reads one (C8f)
         try:
             (kind, value), *more = json.loads(tx).items()
         except (ValueError, AttributeError, UnicodeDecodeError):
@@ -373,7 +377,10 @@ class Carrier(GameApp):
             return abci.ResponseCheckTx(code=UNTAGGED, log=EXPIRED)
         if kind in ITEMS:
             return abci.ResponseCheckTx(code=0)
-        out = super().check_tx(request)
+        try:
+            out = super().check_tx(request)
+        except TypeError:  # no form WP33's decode reads: an unhashable value (C8f)
+            return abci.ResponseCheckTx(code=1, log="no transaction of a known form")
         if out.codespace == fa.CHECK and request.type == abci.CheckTxType.NEW:  # M3's Recorded
             r, at = json.loads(out.log), value.get("time")
             self.held.append(recorded(self.key, self.wal, r["check"], r["kinds"], r["names"], at))
@@ -385,7 +392,8 @@ class Carrier(GameApp):
         out, now = abci.RequestPrepareProposal(), now or request.time.ToNanoseconds()
         out.CopyFrom(request)
         del out.txs[:]
-        kept = (t for t in request.txs if item(t)[0] not in ITEMS and not self._forged_tx(t))
+        kept = [t for t in request.txs if item(t)[0] not in (*ITEMS, None)]  # a form (C8f)
+        kept = (t for t in kept if not self._forged_tx(t))
         out.txs.extend(self._once(t for t in kept if not self._past(t, now)))  # tag first (C8c)
         return out
 
