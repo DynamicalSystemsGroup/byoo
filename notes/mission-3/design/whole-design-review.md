@@ -71,6 +71,7 @@ Each stands unless he overturns it. The first three are WP30's, carried at its a
 | V9 | EV-14: the actor's signature as a covered extension under C-B3's item (b), for the adoption's schema work | WP32-review G-6 |
 | V10 | For phase 4's adapters: an adapter on `urllib.request` reads an unreachable host as a code failure (`URLError` is neither a `ConnectionError` nor the resolver's error), and `spec/physical/component_map.py` plans the SysML adapter on it | WP31-review G-4 |
 | V11 | The studies the adoption bears on (S5 ledger, S9 actuator and receipts, S12 the adapter, S13 the image) stand as recommended and are re-read after the round trip; WP32's trade is the engine's study under mission R-18, named in this folder's index beside the thirteen | proposed here, for WP28's closing |
+| V12 | S7, the coupling slot, now recommends A, own code: callables over declared facts with declared schemas, the base composing nothing, matching C-K7; the criteria C-K7 leaves without an invariant (a text form walked by the base, equivalence and rendering) were dropped under R-2 and the old table kept as the record. No contract changes; a text form in the base would reopen as a new decision | `WP28-decisions.md`, Fri 01 Jan 2027, 00:23; WP28-U18a |
 
 The phase 4 inputs (S1 F2, S2 F2 (c), S3's note, S4 F3, S6 F2, S9 F3, S9 F4, S10 F2, S10 F3), mostly the spec's lags behind complete contract text, ask nothing of him (`README.md`, Findings).
 
