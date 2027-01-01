@@ -73,6 +73,20 @@ Scale 1 (poor) to 5 (good). Totals are weighted means.
 | 6 | 3: standard library, but a process per call, or signals in the main thread only | 4: standard library (G-7), games unchanged, no binary; 3.4 times slower while metered (probe) | 4: no base code; a supervisor is the custodian's tooling. Not 5: the declaration is never checked | 5: nothing | 2: the time page's scale again per call, block items and their checks, and CometBFT only | 1: a new binary (Wasmtime and CPython for WASI) or a rewrite of every game in Starlark: his (R-15, R-10) |
 | **Total** | **3.10** | **4.05** | **2.35** | **2.50** | **3.05** | **4.25** |
 
+**The table before the review** (the page as built, `e11571e4c`), kept as the record (R-12). One cell differs: B's on criterion 1 read "5: the count is a function of the code and inputs on the image, which C-B5.23 pins for every validator; the probe counted 12 on both runs (G-4)". Every other cell, and its reason, is the one above.
+
+| Criterion | A | B | C | D | E | F |
+|---|---|---|---|---|---|---|
+| 1 | 1 | 5 | 4 | 4 | 3 | 5 |
+| 2 | 4 | 4 | 1 | 1 | 2 | 5 |
+| 3 | 5 | 4 | 1 | 1 | 5 | 4 |
+| 4 | 3 | 5 | 2 | 2 | 3 | 5 |
+| 5 | 4 | 3 | 1 | 1 | 4 | 5 |
+| 6 | 3 | 4 | 4 | 5 | 2 | 1 |
+| **Total** | **3.10** | **4.30** | **2.35** | **2.50** | **3.05** | **4.25** |
+
+On it B led F by 0.05, with 43.1% of random weights to F's 53.3% and 60.5% of cell shifts to F's 39.4%. The review's second probe showed the count depends on the process's history, so B's cell fell to 4 and the meter's lead moved to F, 4.25 against 4.05 (`work-packages/WP35-decisions.md`, 14:46). The contract-level pick did not move.
+
 ## Robustness
 
 Method, as the design record's studies: the check module's functions (`tests/scripts/trade_study_checks.py::breakpoints` and `tests/scripts/trade_study_checks.py::draws`) run on the tables above from a scratch script, not kept. Seed 4, the standard library's `random.Random(4)`, fresh for each draw set; random weights are 20,000 draws of `expovariate(1.0)` per criterion, normalised; cell shifts are 20,000 draws adding `choice((-1, 0, 1))` to each cell, clipped to 1 to 5, at the base weights; totals rounded to nine decimals, and a tie shares the draw. Single-weight sweeps run each weight from 0 to 1 with the others scaled in proportion, crossings found in closed form.
@@ -118,7 +132,7 @@ With it, C-B5's Refusals name C-B5.38 beside C-B5.9 at the state check's first s
 1. **The meter**, chosen by a phase 4 trade with adoption weighed (the Recommendation). B's: a wrapper around each call C-B5.38 names, counting `sys.monitoring`'s jump and call events local to the game's own code objects (`set_local_events`; the global set counts the standard library's caches and first imports), under one tool id, with the image pinning `PYTHONHASHSEED`, raising at the bound. F's: the sandbox, with his allowance for its binary. B's pitfall in the probe: the meter switches its events off before it raises, or the handler's own jumps raise again.
 2. **The bound's declarations:** the custodian's count at rig build, with its calibration in time on the image; a game's shorter count; the assembly check.
 3. **The watchdog**, under B, the custodian's tooling: a wall-clock limit per call, past which it stops the node or rig by its own process id and names the call. After such a stop the custodian lowers the count or the game changes, which is a new version of the rig, since replayed verdicts change with the bound.
-4. **Tests** to C-B5.38's test form, in `spec/`'s suite and through the node; the C8e reproduction as one of them, with C8f's stamp bound (O-21) kept as an input check beside it.
+4. **Tests** to C-B5.38's test form, in `spec/`'s suite and through the node; the C8e reproduction as one of them, beside the game's own span bound on a stamp, which C8j built in the harness's copy of stock gauging (O-21's pick (b)); C8f added no bound at the node.
 
 ### Findings
 

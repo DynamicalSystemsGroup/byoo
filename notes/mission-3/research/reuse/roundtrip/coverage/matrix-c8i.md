@@ -11,4 +11,4 @@
 | C-B2.5, C-K7.5 (an oracle that cannot be reached cannot say) | an oracle that raises ConnectionError, on the clock application: the survey finalizes as cannot be determined. Before the round, as a code failure | `test_an_oracle_not_reached_cannot_say_not_a_code_failure` | passes |
 | C-B5.29, C-B5.6 (the class), C-B2.5 | the property test, widened, at seed 35, 500 cases: no raise and no halt | `test_every_malformed_item_is_refused_or_dropped_never_raised` | passes |
 
-**Counts:** 4 pass, 0 differs, 0 cannot run.
+**Counts:** 3 rows, all pass (4 tests: the first row holds two), 0 differs, 0 cannot run.

@@ -11,7 +11,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     python notes/mission-3/research/reuse/roundtrip/coverage/drive.py fishery.fixed
 ```
 
-The argument is `<game>.<sequence>`: the module `sequences/<game>.py` and a name in its `SEQUENCES`. The pins are WP33's bindings' three (its default 6; `uv.lock` and `pyproject.toml` unchanged). The node is WP33's: CometBFT v0.38.17 from the per-user cache, one validator, on 127.0.0.1 at address numbers free when it starts, started and stopped by its own PID. The tests: `uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 pytest notes/mission-3/research/reuse/roundtrip/coverage/tests -q`.
+The argument is `<game>.<sequence>`: the module `sequences/<game>.py` and a name in its `SEQUENCES`. The pins are WP33's bindings' three (its default 6; `uv.lock` and `pyproject.toml` unchanged). The node is WP33's: CometBFT v0.38.17 from the per-user cache, one validator, on 127.0.0.1 at address numbers free when it starts, started and stopped by its own PID. The tests take a fourth pin, `websockets==17.4`, WP33's (the scope's default 7), as the gates run them: `uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 --with websockets==17.4 pytest notes/mission-3/research/reuse/roundtrip/coverage/tests -q`.
 
 ## What is reused, and what is new
 
@@ -35,6 +35,6 @@ Two limits hold today, each lifted by subclassing `GameApp`: receipts and outsid
 Each coverage unit writes `matrix-<unit>.md` and no other unit's. S joins them into `matrix.md` (D-3). The form, as `matrix-c1.md` has it:
 
 1. A head: the unit, the sequences run, the command, and the run's time from `TZ=America/New_York date`.
-2. A table, one row per contract clause the sequences exercise: the clause id (it must exist in `notes/mission-2/architecture/contracts/`), what the calls show of it, the sequences and calls that reach it, and the status. A status is one of: **passes**; **differs**, with the finding; **cannot run**, with the reason (as the scope's default 3 states for what `spec/` does not build).
+2. A table, one row per contract clause the sequences exercise: the clause id (it must exist in `notes/mission-2/architecture/contracts/`), what the calls show of it, the sequences and calls that reach it, and the status. A status is one of: **passes**; **differs**, with the finding; **cannot run**, with the reason (as the scope's default 3 states for what `spec/` does not build); **stand-in**, where only a mitigation's own application runs it; **known difference**, where the harness's copy of a game carries a fix on a recorded call that the contract example awaits (`matrix.md` defines both).
 3. The findings, unnumbered, each in WP33's form (what differs, the clause, the smallest change). The PM numbers them from F-13 in merge order.
 4. Each run's output, pasted whole, with its exit status.
