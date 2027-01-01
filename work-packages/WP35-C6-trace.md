@@ -37,6 +37,10 @@ All repository files; no public source was needed, since the unit builds no miti
 - The node runs of C6, between 04:22 and 04:25, are superseded by the pasted runs of C6b, 04:27:35 to 04:28:51, in `coverage/matrix-c6.md`, section The runs.
 - Each node was started and stopped by its own PID through `compare.started`. Every wait was on the node's state: a commit, the RPC, or the replayed sequence index.
 
+## The review's fixes (C6b)
+
+The PM relayed four fixes from the fresh review. (1) Finding 1 and the C-B5.16 row now say where the halt comes from: WP33's app hash covers the emulated world, and with the world left out the replay still diverges at `close` and `award`. The review's node-free probe showed this (`scratchpad/c6-review/probe.py`, in the session's scratchpad, not committed). Options (e) and (f) were added. (2) The C-B4.4 row notes the CheckTx refusal, code 5, shown in the tests. (3) `gating.py`'s comment on the `ana2` bid now says it is refused. (4) Finding 2's row is now C-B5.7, the log step.
+
 ## Checks (C6b, on the worktree's tip)
 
 ```text
