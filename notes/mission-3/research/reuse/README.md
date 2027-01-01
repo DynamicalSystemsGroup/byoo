@@ -42,7 +42,7 @@ For each, an entry says whether the candidate carries it, carries a part (which)
 | [`state-machines.md`](state-machines.md) | U3 | Statechart engines carry only C-B5.25's table, which byoo already holds in a few lines, and synchronous languages are a reading of batches, not a runtime; the verification tools (TLA+, P, Hypothesis's stateful testing) check what is load-bearing and change no contract |
 | [`event-sourcing-workflow.md`](event-sourcing-workflow.md) | U4 | An event store can be the custodian's pipeline, and a durable workflow the job behind an oracle, each with no contract changed; none carries admission or the one sequence across cases without changing a contract's meaning |
 | [`evidence.md`](evidence.md) | U5 | Twenty-four requirements: against C-B3, 3 met, 16 not met, 5 not addressed; against C-P4, 6 met, 1 not met, 17 not addressed; the gaps lie mostly outside the entry's form (trusted time, an outside anchor, proofs, a seal, the agent's principal, an erasable payload), and three are his |
-| [`recommendation.md`](recommendation.md) | U6 | Build: the engine stays byoo's own code, checked by TLA+ and Hypothesis's stateful testing; tools sit behind the ledger's pipeline and the oracle with no contract changed |
+| [`recommendation.md`](recommendation.md) | U6, U6b, U6c | Adopt, on a trade of three engines against building: CometBFT as the engine's sequencing machinery, the game's rules its application in Python, with low-level revisions only; TLA+ and Hypothesis's stateful testing check it beside the trade; its proof, a Python ABCI++ round trip, is a later package's |
 
 ## 5. Words
 
