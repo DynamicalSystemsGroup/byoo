@@ -6,6 +6,36 @@
 
 Each row is one clause the runs exercise, or one aspect of a clause where the fragments split it. A status is one of: **passes**; **differs**, with the finding (F-1 to F-15) or the known `spec/` gap and its phase 4 input; **cannot run**, with the reason; **stand-in**, where the engine runs it on a mitigation's own application and the side-by-side with `spec/` cannot run. Where two fragments record a clause differently, the row shows both and names the evidence that decides it. The columns each fragment compares are in its head.
 
+## The totals
+
+Counted over the 90 rows of the table below, which name 77 distinct clauses:
+
+| Status | Rows |
+|---|---|
+| passes (13 with a limit the row states: in part, one side only, or a column not compared) | 60 |
+| differs | 11 |
+| cannot run | 15 |
+| stand-in | 4 |
+| **Total** | **90** |
+
+The 11 rows that differ: F-4 in four (C-B3.8 with F-6, C-B5.29, C-B5.33, C-P1.9), F-7 in two (C-B2.6, C-B5.31 with C-P4.8; both pass on the clock item's stand-in), F-13, F-14 and F-15 in one each, G-C2 in one (C-B4.4), and the known `spec/` gap in one (C-B5.3, M7d's listing gap). Of the 15 that cannot run, 6 are refused at assembly; 1 is a property of a coupling's signature and wiring that no outcome shows (C-K7.7); 5 rest on what `spec/` does not build (a fusion, a start action, an answer as a signal, a spent identity scoped by actor, several rules on one action); and 3 on what the harness has no step for (a signal, in two rows, and a chain check read by a call).
+
+The 11 rows that differ, by clause and finding:
+
+- C-B2.6 (the replay): F-7; passes on the clock item's stand-in
+- C-B3.8 (a request refused at entry): F-4 and F-6
+- C-B4.4: G-C2
+- C-B5.3: the known `spec/` gap (M7d's listing gap)
+- C-B5.6: F-15
+- C-B5.7 (the log step at a receipt): F-14
+- C-B5.16 (a restart through the worker): F-13
+- C-B5.29: F-4
+- C-B5.31, C-P4.8 (V1): F-7; passes on the clock item's stand-in
+- C-B5.33 (after refusals at entry): F-4
+- C-P1.9 (the move's time): F-4
+
+## The rows
+
 | Clause | What the calls show | Reached by | Status |
 |---|---|---|---|
 | C-B1.12 | a gauge's reading enters only through the observation update, with its time | [C1] `fishery.fixed` 2, 4 to 9; [C3a] `stock_gauging.readings` 3, 7, 11, `stock_gauging.unrecorded` | **passes** |
@@ -40,7 +70,7 @@ Each row is one clause the runs exercise, or one aspect of a clause where the fr
 | C-B5.12 | an action not afforded at the case's stage | [C2] `dock_gate.calls` 6, 10, `review_desk.desk` 18; [C3b] `tender.bids` 11; [C6] `gating.index` 12 | **passes** |
 | C-B5.14 | a change since the checks read makes a queued move stale, not refused | [C1] `fishery.fixed` 4, 5, 10 | **passes** |
 | C-B5.16 (the status) | a write with no receipt leaves its case's status unknown; a guard reads it; it clears at the receipt | [C2] `dock_gate.calls`, `lost`, `status` | **passes** |
-| C-B5.16 (a restart through the worker) | the node halts at the first receipt's block, for both games | [C6] `worker gating.worker`, `worker fishery.fixed` | **differs**: F-13. Later evidence, outside the fragments: M7f's proof of (g) replays both games to the same app hash (`../../../mitigations/replay.md`, section 4), and the closure's replay row is working (`WP35-decisions.md`, 05:52); C8 reruns it |
+| C-B5.16 (a restart through the worker) | the node halts at the first receipt's block, for both games | [C6] `worker gating.worker`, `worker fishery.fixed` | **differs** (F-13), closed on the default (g) by M7f, awaiting C8's rerun. The evidence, outside the fragments: M7f's proof of (g) replays both games to the same app hash (`../../../mitigations/replay.md`, section 4), and the closure's replay row is working (`WP35-decisions.md`, 05:52) |
 | C-B5.17 | a refusal names only a declared MUST guard | [C1] `fishery.fixed` 7, 9 | **passes**, the refusal side only |
 | C-B5.24 | with no handler named, a MUST that cannot be determined refuses and a SHOULD warns | [C4a] `coupled_gate.slot` 7, 9, 12, 15 | **passes**, the no-handler side |
 | C-B5.25 | an admitted move applied or queued, then applied or stale; through the worker every write replies queued and settles at its receipt | [C1] `fishery.fixed` 1 to 10; [C2] `calls`, `lost`, `status`; [C6] `gating.worker` 1 to 5, `fishery.fixed` (worker) | **passes** |
@@ -98,20 +128,6 @@ Each row is one clause the runs exercise, or one aspect of a clause where the fr
 | C-P6.6 | two plays at one address are both listed, in declared order | [M7d] `plays`; [C2] none | **passes** (M7d); C2 had it under C-B5.3's cannot run |
 | C-P6.7 | the same verdicts with two plays and with five | [M7d] `review_desk`, `plays` | **passes** |
 | C-P6.8 | a play naming an action, metric or condition is refused | [C2] none | **cannot run**: refused at assembly |
-
-## The totals
-
-Counted over the 90 rows above, which name 77 distinct clauses:
-
-| Status | Rows |
-|---|---|
-| passes (13 with a limit the row states: in part, one side only, or a column not compared) | 60 |
-| differs | 11 |
-| cannot run | 15 |
-| stand-in | 4 |
-| **Total** | **90** |
-
-The 11 rows that differ: F-4 in four (C-B3.8 with F-6, C-B5.29, C-B5.33, C-P1.9), F-7 in two (C-B2.6, C-B5.31 with C-P4.8; both pass on the clock item's stand-in), F-13, F-14 and F-15 in one each, G-C2 in one (C-B4.4), and the known `spec/` gap in one (C-B5.3, M7d's listing gap). Of the 15 that cannot run, 6 are refused at assembly; 1 is a property of a coupling's signature and wiring that no outcome shows (C-K7.7); 5 rest on what `spec/` does not build (a fusion, a start action, an answer as a signal, a spent identity scoped by actor, several rules on one action); and 3 on what the harness has no step for (a signal, in two rows, and a chain check read by a call).
 
 ## R-2: every game, every named capability
 
