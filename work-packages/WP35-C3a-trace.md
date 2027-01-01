@@ -8,7 +8,7 @@ Route choice and stock gauging through the node (D-2, D-3), in `notes/mission-3/
 - The coverage harness: `README.md`, `drive.py`, `game_app.py`, `sequences/fishery.py`, `matrix-c1.md`, `tests/`. WP33's `compare.py` and `app/fishery_app.py`.
 - `tests/contract_examples/route_choice.py` and `stock_gauging.py`, read and transcribed, not imported by the sequences. Their tests, `test_contract_route_choice.py` and `test_contract_stock_gauging.py`. `tests/support/world.py` (`Sensor`), `tests/support/harness.py`, and `spec/logical/components.py` (`oracle_calls`, `Custodian`).
 - `findings.md` (F-4, F-5); `../../mitigations/readings.md` (M4), sections 1 to 4; `../../mitigations/refusals.md` and `credentials.md`, for entry's refusals and identification.
-- The clauses cited in `matrix-c3a.md`, each checked to exist in `notes/mission-2/architecture/contracts/`: C-P1.9 to C-P1.12, C-P2.5, C-P3.5, C-K4.7, C-B1.12, C-B5.7, C-B5.10, C-B5.11, C-B5.33. Also read, and not reached: C-B1.16 and C-B5.34 (signals).
+- The clauses cited in `matrix-c3a.md`, each checked to exist in `notes/mission-2/architecture/contracts/`: C-P1.9 to C-P1.12, C-P2.5, C-P3.5, C-K4.7, C-B1.12, C-B5.7, C-B5.10, C-B5.11, C-B5.33. Also read, and not reached: C-K4.3 (a declaration-time check), and C-B1.16 and C-B5.34 (signals).
 
 ## Calls, with their reasons
 
@@ -37,4 +37,17 @@ $ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-
 vocabulary: no listed word in notes/mission-3/research/reuse/roundtrip/coverage (13 terms, 0 allowed hits)
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 2 passed in 0.37s
+```
+
+## The review's fixes (PM15)
+
+Three fixes after the fresh review. C-K4.3 gets a cannot-run row: it is a declaration-time check, reached by no call. C-B1.16 and C-B5.34 get cannot-run rows in place of the prose: readings enter as reads, and the harness has no signal step. Route choice gets an R-1 test in stock gauging's form: altering move_b's zero change makes that line alone differ. The fragment now has 12 passes, 0 differs and 4 cannot run. The checks, 04:34:57:
+
+```text
+14 passed in 0.20s
+13 files already formatted
+All checks passed!
+vocabulary: no listed word in spec, tests, notes/mission-2/architecture/contracts, notes/mission-3, notes/directions (13 terms, 43 allowed hits)
+vocabulary: no listed word in notes/mission-3/research/reuse/roundtrip/coverage (13 terms, 0 allowed hits)
+2 passed in 0.34s
 ```

@@ -57,3 +57,12 @@ def test_r1_a_stock_level_altered_in_its_last_digit_makes_that_line_alone_differ
     node[2][0][4] += 1e-12  # the first corrected level, one part in about 10^13
     lines, status = drive.report(labels, base, node)
     assert [k for k, line in enumerate(lines[2:-2]) if "DIFFERS" in line] == [2] and status == 1
+
+
+def test_r1_a_movers_change_in_cost_altered_makes_that_line_alone_differ():
+    game, steps = drive.load("route_choice.rules")
+    labels, base = [label for label, _ in drive.calls(game, steps)], drive.on_base(game, steps)
+    node = [(json.loads(json.dumps(row)), k + 2, k) for k, row in enumerate(base)]
+    node[1][0][4] = -1  # the zero change of move_b, altered to a fall
+    lines, status = drive.report(labels, base, node)
+    assert [k for k, line in enumerate(lines[2:-2]) if "DIFFERS" in line] == [1] and status == 1
