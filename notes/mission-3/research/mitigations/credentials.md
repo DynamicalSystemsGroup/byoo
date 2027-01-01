@@ -89,6 +89,8 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     pytest notes/mission-3/research/mitigations/proofs/credentials_test.py -q
 ```
 
+**Since C7b** (WP35-C7c, Fri 01 Jan 2027). On the coverage harness's carrier, entry's tag also covers a fresh nonce, M1's per-submission nonce (`profile.md`), and the nonces the blocks hold are kept in the state, so a request copied from a block and sent again is refused at `CheckTx`. Entry also submits its refusal record under the tag. A replay still needs the blocks alone: a restart in a new process holding no key rebuilds the same app hash (`../reuse/roundtrip/coverage/matrix-c7c.md`).
+
 **For C6** (identity gating): the gap test and the closed run as matrix rows; then two identities with one subject and two issuers, an identity mapped to two roles, and an unmapped one, each through entry, compared with `spec/` as the actor it carries.
 
 ## 6. The clauses touched

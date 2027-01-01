@@ -58,9 +58,8 @@ def test_several_cases_and_actors_on_the_base_and_in_the_application():
     )  # settled by a receipt sent with cove's call
     rows = []
     node = play_in_process(c5.C5App(game), c5.calls(game, steps), rows)
-    assert (
-        set(compare.differs(base, node)) == carrier.known(base, rows) == {8, 9}
-    )  # ben refused at entry
+    again = carrier.without(lambda s: c5.on_base(game, s), steps)
+    assert set(compare.differs(base, node)) == carrier.known(base, rows, again) == {8, 9}
 
 
 def test_the_count_rule_holds_a_batch_until_its_count_and_the_item_meeting_it_closes_it():

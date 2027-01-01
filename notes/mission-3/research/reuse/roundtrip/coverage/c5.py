@@ -121,14 +121,15 @@ class C5App(Carrier):
         return self.asked[digest(tx)]
 
     def prepare_proposal(self, request):
+        first = self.carrying(request.txs)  # M3's records, after the clock item (WP35-C7c)
         request = self.tagged_only(request)  # propose only tagged requests (WP35-C7b)
         txs = self._batch(list(request.txs), lambda tx: self._answer(fa.decode(tx)[1], tx))
         if not (self.clock and txs):
-            return abci.ResponsePrepareProposal(txs=txs)
+            return abci.ResponsePrepareProposal(txs=[*first, *txs])
         held = {digest(tx): self.asked[digest(tx)] for tx in txs if digest(tx) in self.asked}
         at = max(self.source(), self.last + 0.001)
         item = json.dumps({"clock": {"at": at, "answers": held}}).encode()
-        return abci.ResponsePrepareProposal(txs=[item, *txs])
+        return abci.ResponsePrepareProposal(txs=[item, *first, *txs])
 
     def process_proposal(self, request):
         txs, answers, ok = list(request.txs), {}, True
@@ -136,8 +137,10 @@ class C5App(Carrier):
             kind, value = self._decode(txs.pop(0))
             ok = kind == "clock" and value["at"] > self.last
             answers = value.get("answers", {}) if ok else {}
-            ok = ok and all(digest(t) in answers for t in txs if self._execute(fa.decode(t)[1]))
-        ok = ok and not any(self._forged_tx(tx) for tx in txs)
+        if (txs := self.peeled(txs)) is None:  # items first and every one tagged (WP35-C7c)
+            return abci.ResponseProcessProposal(status=abci.ResponseProcessProposal.REJECT)
+        asked = [digest(t) in answers for t in txs if self._execute(fa.decode(t)[1])]
+        ok = ok and (all(asked) or not self.clock)
         ok = ok and self._batch(txs, lambda tx: answers.get(digest(tx), False)) == txs
         accept = abci.ResponseProcessProposal.ACCEPT if ok else abci.ResponseProcessProposal.REJECT
         return abci.ResponseProcessProposal(status=accept)
@@ -149,7 +152,7 @@ class C5App(Carrier):
                 return kind, value
         except (ValueError, AttributeError):
             pass
-        return fa.decode(tx)
+        return carrier.item(tx)
 
     def finalize_block(self, request):
         results = []
@@ -263,16 +266,16 @@ def on_node(port, groups, count=None):
     count sends no call twice (G-T2)."""
     if count is None:  # the null: each call waited on, its transactions committed one by one
         return carrier.on_node(port, [txs for group in groups for _, txs in group]), []
-    sent, done, late = [], {}, []
+    sent, done, late, entered = [], {}, [], {}
     for group in groups:
         for _, txs in group:
-            if (refused := carrier.refusal(txs[-1])) is not None:  # refused at entry: no index
-                txs, done[f"entry {len(sent)}"] = txs[:-1], refused
-            for tx in txs:
+            for tx in txs:  # a call refused at entry: its record is sent (WP35-C7c)
                 r = compare.rpc(port, f"broadcast_tx_sync?tx=0x{tx.hex()}")
                 if r["code"] != 0:
                     raise RuntimeError(f"{tx!r} refused at entry: {r['log']}")
-            sent.append(r["hash"] if refused is None else f"entry {len(sent)}")
+            sent.append(r["hash"])
+            if (refused := carrier.refusal(txs[-1])) is not None:  # refused at entry: no index
+                entered[r["hash"]] = refused
         start, deadline = _height(port), time.monotonic() + 60
         while not set(sent[-len(group) :]) <= set(done) and time.monotonic() < deadline:
             if _height(port) >= start + HOLD + len(group):
@@ -286,10 +289,12 @@ def on_node(port, groups, count=None):
         late += [k + 1 for k in range(len(sent) - len(group), len(sent)) if sent[k] not in done]
     rows = []
     for h in sent:
-        if h.startswith("entry"):
-            rows.append((carrier.at_entry(done[h]), carrier.ENTRY, "-"))
-            continue
         data = json.loads(base64.b64decode(done[h]["tx_result"]["data"])) if h in done else None
+        if h in entered:
+            rows.append(
+                (carrier.at_entry(entered[h], data and data["reading"]), carrier.ENTRY, "-")
+            )
+            continue
         rows.append((data["outcome"], int(done[h]["height"]), data["seq"]) if data else (None,) * 3)
     return rows, late
 
@@ -298,9 +303,9 @@ def _height(port):
     return int(compare.rpc(port, "status")["sync_info"]["latest_block_height"])
 
 
-def report(labels, base, node, late=()):
+def report(labels, base, node, late=(), again=None):
     """``drive.report``'s lines, with a call never committed said as held, and those held past
-    their group named."""
+    their group named; known lines judged against the contract base ``again``."""
     shown = [
         (o, h, s) if o else ([*b[:2], "held", b[3], None], "-", "-")
         for b, (o, h, s) in zip(base, node, strict=True)
@@ -311,7 +316,7 @@ def report(labels, base, node, late=()):
     lines[-1] = f"{len(base)} calls, {len(where)} differ"
     lines[-1] += f"; held past their group: {list(late)}" if late else ""
     lines[-1] += f"; held, never committed: {held}" if held else ""
-    return carrier.tagged(lines, base, node, 1 if where else 0)
+    return carrier.tagged(lines, base, node, 1 if where else 0, again)
 
 
 def replayed(make, groups, count=None):
@@ -359,7 +364,8 @@ def play(name, clock):
         return C5App(game, count, clock, oracle)
 
     (rows, late), extra, ok = replayed(make, groups, count)
-    lines, status = report([label for g in groups for label, _ in g], base, rows, late)
+    again = carrier.without(lambda s: on_base(game, s), steps)  # the contract base (WP35-C7c)
+    lines, status = report([label for g in groups for label, _ in g], base, rows, late, again)
     form = "on the clock item" if clock else "as it stands"
     return [
         f"sequence {name}, game {game.name}, {form}, count {count or 'null'}",
