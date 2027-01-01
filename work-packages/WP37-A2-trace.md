@@ -20,7 +20,7 @@ Unit A2 of WP37 (`work-packages/briefs/wp37-a2-brief.txt`, under `wp37-common.tx
 4. **Criteria.** Change to byoo 0.30 (the heaviest, base only); the bare game 0.20; fidelity under stress 0.20; replay and evidence 0.10; accountability 0.10; size and reuse 0.10, added so that R1 is judged on its size and reuse as amendment 5 says.
 5. **Recursion scored, not presumed** (default 5): T-2 R1, the second game. It wins on its cells, not by default.
 6. **T-1 R2 found to part the record from the world.** Making queued moves stale at a boundary would also make stale a move whose actuation is done, and its late receipt would change nothing (C-B5.27). Scored at fidelity 3, and named as what R2 would have to answer if reopened.
-7. **One reading to test, not asserted:** that the custodian may settle an outstanding actuation by a reconciled receipt through the rig's actuator side (C-B1.14, C-B5.27). Flagged for F2; if it fails it goes to him as a question on C-B5.27.
+7. **T-1's outstanding actuation** is settled by the actuator adapter's own late receipt, read from the system of record under the actuation's key (C-B1.14, C-B1.15, C-B5.27); a receipt the custodian composes would be invented and is not on R1 (fix round, item 2).
 8. **No proposed text.** No pick changes a contract's or the glossary's meaning; the rungs that would are named with their clauses. The stress review's optional glossary line is judged unneeded (*fieldsite* covers it).
 9. **Words.** *Pause*, *drain* and *posture* are everyday words; *the second game* describes an example, not a term. Two hits of *cooperative* from the vocabulary check were rewritten as *fishing association*; one *effect* rewritten by eye.
 
@@ -28,15 +28,15 @@ Unit A2 of WP37 (`work-packages/briefs/wp37-a2-brief.txt`, under `wp37-common.tx
 
 ```
 T-1 (N8, N10 releases)
-  totals: R0 4.10, R1 4.60, R2 3.30, R3 3.20
-  criterion 1 (base 0.30): none [at 1 tie R0/R1]
+  totals: R0 4.10, R1 4.40, R2 3.30, R3 3.20
+  criterion 1 (base 0.30): none [at 0 tie R1/R3; at 1 tie R0/R1]
   criterion 2 (base 0.20): none [at 1 tie R0/R1]
-  criterion 3 (base 0.20): above 0.667, R3 leads
+  criterion 3 (base 0.20): above 0.500, R3 leads; above 0.556, R3 leads
   criterion 4 (base 0.10): none [at 1 tie R1/R2/R3]
   criterion 5 (base 0.10): none [at 1 tie R1/R2/R3]
-  criterion 6 (base 0.10): above 0.400, R0 leads
-  random weights: R1 88.1%, R0 8.3%, R3 3.5%, R2 0.0%
-  cell shifts: R1 90.2%, R0 9.5%, R2 0.3%, R3 0.0%
+  criterion 6 (base 0.10): above 0.308, R0 leads
+  random weights: R1 76.4%, R0 12.5%, R3 11.2%, R2 0.0%
+  cell shifts: R1 77.4%, R0 21.6%, R2 0.9%, R3 0.1%
 T-2 (N9, N11)
   totals: R0 3.90, R1 4.70, R2 2.90, R3 3.10
   criterion 1 (base 0.30): none [at 1 tie R0/R1]
@@ -48,18 +48,20 @@ T-2 (N9, N11)
   random weights: R1 96.1%, R0 2.7%, R3 1.2%, R2 0.0%
   cell shifts: R1 98.1%, R0 1.9%, R2 0.0%, R3 0.0%
 T-3 (N9, N10 integrity)
-  totals: R0 4.40, R1 4.60, R2 3.50, R3 3.30
-  criterion 1 (base 0.30): none [at 1 tie R0/R1]
+  totals: R0 4.40, R1 4.50, R2 3.50, R3 3.30
+  criterion 1 (base 0.30): none [at 0 tie R1/R3; at 1 tie R0/R1]
   criterion 2 (base 0.20): none [at 1 tie R0/R1]
-  criterion 3 (base 0.20): above 0.619, R2 leads; above 0.652, R2 leads [at 0 tie R0/R1; at 1 tie R2/R3]
-  criterion 4 (base 0.10): none [at 1 tie R1/R2/R3]
-  criterion 5 (base 0.10): above 0.609, R3 leads
-  criterion 6 (base 0.10): above 0.250, R0 leads
-  random weights: R1 62.0%, R0 24.8%, R3 8.2%, R2 5.1%
-  cell shifts: R1 69.7%, R0 30.1%, R2 0.2%, R3 0.0%
+  criterion 3 (base 0.20): below 0.111, R0 leads; above 0.600, R2 leads; above 0.636, R2 leads [at 1 tie R2/R3]
+  criterion 4 (base 0.10): above 0.550, R2 leads; above 0.571, R2 leads; above 0.591, R2 leads [at 1 tie R2/R3]
+  criterion 5 (base 0.10): above 0.591, R3 leads
+  criterion 6 (base 0.10): above 0.182, R0 leads
+  random weights: R0 45.3%, R1 32.1%, R3 12.7%, R2 9.9%
+  cell shifts: R1 63.3%, R0 36.4%, R2 0.3%, R3 0.0%
 ```
 
-The script repeats a leader where another pair crosses inside its segment (T-3's criterion 3 at 0.652, where R2 still leads); the page states only the crossing where the leader changes. The raw intervals were printed and read to confirm each crossing.
+The script repeats a leader where another pair crosses inside its segment (for example T-3's criterion 3 at 0.636, where R2 still leads); the page states only the crossing where the leader changes. The raw intervals were printed and read to confirm each crossing.
+
+10. **Fix round after fresh review (PM15).** The ladder's stop rule stated per trade; T-1's receipt and its reach by observation (C-B5.35, C-B1.16, C-P1.9); T-3's slot named as C-B3's append face (C-P4.4, C-B3's interface); N7's R0 changes to the fishery's declaration listed (C-P1.3, C-B1.8, C-K2.6, C-K2.7); every score cell given its reason; T-1 R1 criterion 3 from 4 to 3; T-3 criterion 4 equalised (R1 from 5 to 4, no reason distinct from criterion 3's); the governed game's own revision stages left out. Sweep rerun, below.
 
 ## Checks
 
