@@ -12,13 +12,14 @@ The unit: the proof of (g), the pick of `notes/mission-3/research/mitigations/re
 2. **The attachment is an item before the request, not a changed request.** A changed request would have another hash, and the mempool removes committed transactions by hash, so the original would be proposed again. The proposer's added item never enters the pool (RP-1), and `CheckTx` refuses its form (WP33's `decode` knows no `attached`, code 1). It names the request's hash and the index the copy gave it.
 3. **The run's world holds nothing** (`Gated`, a subclass of `EmulatedWorld` replacing `record`, as its docstring allows, set on the world the game's sensors are already bound to). In the copy a read goes to the system of record and is recorded; in `FinalizeBlock` it is served from the attachment. So the app hash's world is always empty (G-Y2) and every read in `FinalizeBlock` is counted.
 4. **The window** is shown by the index: each attachment's `at` (the copy's index for the request, after this block's signals) equals the index `FinalizeBlock` gives the request.
+5. **The cursor** (the PM's point, 05:29, after M7e's review): each record's token as last committed, folded in at `FinalizeBlock` from the attachment and hashed with the state. The copy starts from it and names the records changed since it. A unit test shows a proposal that never commits leaving it in place, and the next round naming the same change. The app hashes changed with it (50e19064... and 63400ab5... before). M7e's fixes (`4b170b145`) were merged in first, with no conflict (`24844ac3f`).
 
 ## Runs
 
-- Tests first: `replay_g_test.py` at 05:24:56 with no module: `ImportError`. Then `replay_g.py`; 4 passed at 05:26:04 (32.63 s), first time.
-- Each node was started and stopped by its own PID (`compare.started`); none halted. At 05:26:45 the only CometBFT processes running were another session's (parent: a pytest of `replay_test.py` in the WP35-M7e worktree, M7e's review), not this unit's.
+- Tests first: `replay_g_test.py` at 05:24:56 with no module: `ImportError`. Then `replay_g.py`; 4 passed at 05:26:04 (32.63 s), first time. The cursor's test failed at 05:29:34 (no `changed`), then on a request that reads nothing (the call), and passed at 05:31:12 on `close`: 5 passed.
+- Each node was started and stopped by its own PID (`compare.started`); none halted. At 05:26:45 and 05:31:51 the only CometBFT processes running were other sessions' (parents: a pytest in the WP35-M7e worktree, then `c5.py` in WP35-C7), not this unit's.
 
-The runs, 05:26:11 and 05:26:24, whole; each ends with its exit status:
+The runs, 05:31:17 and 05:31:30, with the cursor, whole; each ends with its exit status (the runs of 05:26, before the cursor, gave the same lines with the hashes 50e190645bbe83bb and 63400ab55161c54f):
 
 ```text
 sequence gating.worker, option (g)
@@ -32,12 +33,13 @@ cy: award                   | admitted  -            applied   4      - | queued
 
 5 calls, 0 differ
 a fresh application given the node's stored blocks:
-  first run app hash 50e190645bbe83bb, 5 results, 0 ledger entries, the last -
-  replay    app hash 50e190645bbe83bb, 5 results, 0 ledger entries, the last -
+  first run app hash cac11c3db7ef592c, 5 results, 0 ledger entries, the last -
+  replay    app hash cac11c3db7ef592c, 5 results, 0 ledger entries, the last -
   results, ledger, app hash: same, same, same
   sensor reads: first run 8 (in PrepareProposal's copies), replay 0
   replay's reads served from attachments 16, missed 0
   readings made for their request's index: 5 of 5
+  cursor: 2 records; the replay's the same: True
 exit status 0
 sequence fishery.fixed, option (g)
 call                        | base (spec/)                             | reply   | settled through the worker
@@ -55,18 +57,19 @@ harvest 4 h1                | admitted  -            stale     9      - | stale 
 
 10 calls, 0 differ
 a fresh application given the node's stored blocks:
-  first run app hash 63400ab55161c54f, 10 results, 0 ledger entries, the last -
-  replay    app hash 63400ab55161c54f, 10 results, 0 ledger entries, the last -
+  first run app hash 589ecda587560cb5, 10 results, 0 ledger entries, the last -
+  replay    app hash 589ecda587560cb5, 10 results, 0 ledger entries, the last -
   results, ledger, app hash: same, same, same
   sensor reads: first run 21 (in PrepareProposal's copies), replay 0
   replay's reads served from attachments 53, missed 0
   readings made for their request's index: 10 of 10
+  cursor: 3 records; the replay's the same: True
 exit status 0
 ```
 
 ## Checks
 
-Fri 01 Jan 2027, 05:27:25 to 05:28:45, after `ruff format` rewrapped two lines of `replay_g.py` (layout only; the proof rerun after it); paths from the repository's root:
+Fri 01 Jan 2027, 05:32:22 to 05:33:02, with the cursor (the first round, 05:27:25 to 05:28:45, gave the same with 4 passed); paths from the repository's root:
 
 ```text
 $ uv run --frozen ruff format --check notes/mission-3/research/mitigations work-packages/WP35-M7f-trace.md
@@ -76,7 +79,7 @@ All checks passed!
 $ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt
 vocabulary: no listed word in spec, tests, notes/mission-2/architecture/contracts, notes/mission-3, notes/directions (13 terms, 43 allowed hits)
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py tests/scripts/test_research_record.py -q
-201 passed in 3.16s
+201 passed in 3.68s
 $ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 --with websockets==17.4 pytest -q notes/mission-3/research/mitigations/proofs/replay_g_test.py
-4 passed in 32.83s
+5 passed in 32.85s
 ```

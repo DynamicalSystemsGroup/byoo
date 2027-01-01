@@ -51,6 +51,24 @@ def test_the_copy_reads_the_system_of_record_for_the_index_and_finalize_reads_on
     assert app.run.world.values() == {} and app.run.world.missed == 0 and app.window[-1][0] == 4
 
 
+def test_the_cursor_moves_with_the_committed_block_not_the_proposal():
+    game, steps = rg.drive.load("gating.worker")
+    system = game.run().world
+    app = rg.Proposed(game, system)
+    close = rg.c6.calls(game, steps)[3][1][-1]  # its guard reads the bids
+    system.put(("t1", "bid_ana"), 5)
+    ask = abci.RequestPrepareProposal(txs=[close], max_tx_bytes=10**6)
+    refused = json.loads(app.prepare_proposal(ask).txs[0])["attached"]  # a round that never commits
+    assert refused["changed"] == [["t1", "bid_ana"]] and app.cursor == {}
+    txs = app.prepare_proposal(ask).txs  # the next round reads from the committed cursor again
+    assert json.loads(txs[0])["attached"]["changed"] == [["t1", "bid_ana"]]
+    before = app.app_hash()
+    block(app, *txs)
+    assert app.cursor == {("t1", "bid_ana"): 1} and app.app_hash() != before
+    again = json.loads(app.prepare_proposal(ask).txs[0])["attached"]
+    assert again["changed"] == []
+
+
 @pytest.mark.parametrize("name", NAMES)
 def test_through_the_node_the_replay_rebuilds_with_no_sensor_read(name):
     base, rows, _, same, (first, again) = rg.proved(name)
@@ -58,3 +76,4 @@ def test_through_the_node_the_replay_rebuilds_with_no_sensor_read(name):
     assert first.reads > 0 and again.reads == 0 and again.run.world.missed == 0
     assert again.run.world.served > 0  # the replay read the attachments
     assert all(at == seq for at, seq in first.window) and first.window == again.window
+    assert first.cursor and again.cursor == first.cursor  # rebuilt from the blocks (C-B1.4)

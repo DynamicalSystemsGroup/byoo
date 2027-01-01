@@ -37,9 +37,12 @@ class Gated(EmulatedWorld):
         return self.attached.get(key)
 
 
-def attachment(tx, at, asked):
+def attachment(tx, at, asked, cursor=None):
+    """The request's attachment; ``changed`` names the records whose token moved since ``cursor``."""
     records = [[*k, *(v or (None, None))] for k, v in sorted(asked.items())]
+    changed = [[*k] for k, v in sorted(asked.items()) if v and (cursor or {}).get(k) != v[1]]
     value = {"for": hashlib.sha256(tx).hexdigest(), "at": at, "records": records}
+    value["changed"] = changed
     return json.dumps({"attached": value}).encode()
 
 
@@ -60,6 +63,7 @@ class Proposed(c6.GameWorkerApp):
     def __init__(self, game, system):
         super().__init__(game)
         self.system, self.blocks, self.reads, self.window, self.at = system, [], 0, [], None
+        self.cursor = {}  # each record's token as last committed: the sensor's cursor (C-B1.4)
         w = self.run.world
         w.__class__ = Gated  # the world the game's sensors are bound to, emptied
         w._rec, w.system, w.asked, w.attached, w.served, w.missed = {}, system, None, {}, 0, 0
@@ -81,7 +85,7 @@ class Proposed(c6.GameWorkerApp):
             at, c.run.world.asked = c.seq, {}
             c._finalize(kind, value)
             self.reads += len(c.run.world.asked)
-            txs += [attachment(tx, at, c.run.world.asked), tx]
+            txs += [attachment(tx, at, c.run.world.asked, c.cursor), tx]
             break
         return abci.ResponsePrepareProposal(txs=txs)
 
@@ -105,6 +109,7 @@ class Proposed(c6.GameWorkerApp):
         if kind == "attached":  # no index: the request's own read, carried with it
             w.attached = {(c, k): None if t is None else (v, t) for c, k, v, t in value["records"]}
             self.at = value["at"]
+            self.cursor |= {(c, k): t for c, k, _, t in value["records"] if t is not None}
             return abci.ExecTxResult()
         if kind == "request" and w.asked is None:
             self.window.append((self.at, self.seq))
@@ -112,6 +117,11 @@ class Proposed(c6.GameWorkerApp):
         if kind == "request":
             w.attached = {}
         return result
+
+    def app_hash(self):
+        """WP33's hash of the state, with the cursor the blocks build."""
+        cursor = json.dumps(sorted([*k, t] for k, t in self.cursor.items())).encode()
+        return hashlib.sha256(super().app_hash() + cursor).digest()
 
 
 def proved(name):
@@ -156,6 +166,9 @@ def main(name):
         f"  replay's reads served from attachments {again.run.world.served}, missed {again.run.world.missed}"
     )
     print(f"  readings made for their request's index: {made} of {len(first.window)}")
+    print(
+        f"  cursor: {len(first.cursor)} records; the replay's the same: {again.cursor == first.cursor}"
+    )
     return 0 if same and not compare_worker.differs(base, rows) else 1
 
 
