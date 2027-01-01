@@ -111,12 +111,11 @@ Row = namedtuple("Row", "label action haul ident receipts base plain catch repea
 
 class Fishery(RuleBasedStateMachine):
     checks: ClassVar[dict[str, int]] = {}
-    found: ClassVar[list[Row]] = []
 
     def __init__(self) -> None:
         super().__init__()
         self.run, self.plain, self.pending = Run(), Plain(), []
-        self.v, self.calls, self.rows, self.findings = None, 0, [], []
+        self.v, self.calls, self.rows = None, 0, []
         self.chains: dict[object, list] = {}  # the proof as the pipeline: each case's entries
         self.spent, self.left, self.queued_before = set(), set(), set()
 
@@ -150,13 +149,7 @@ class Fishery(RuleBasedStateMachine):
         self.rows.append(
             Row(" ".join(label.split()), action, haul, ident, receipts, base, plain, catch, repeat)
         )
-        if base != plain:  # only a repeat after its first move settled: the state kept at spending
-            settled = repeat and base[2] == "queued" and plain[2] in ("applied", "stale")
-            assert settled and base[:2] + base[3:] == plain[:2] + plain[3:], (base, plain)
-            self.findings.append(self.rows[-1])
-
-    def teardown(self):
-        Fishery.found.extend(self.findings)
+        assert base == plain, (base, plain)
 
     @rule()
     def grow(self):
@@ -315,9 +308,6 @@ def main() -> int:
     print(f"\nGenerated: {runs} sequences of up to {steps} steps; checks of each invariant:")
     for name, count in Fishery.checks.items():
         print(f"  {count:>6}  {name}")
-    print(
-        f"Repeats replying with the state kept at spending, not the settled one: {len(Fishery.found)}"
-    )
     return 0 if same else 1
 
 

@@ -2,7 +2,7 @@
 
 WP32's unit U7 (`work-packages/WP32-scope-of-work.md`, R-4 and default 3), as `recommendation.md` section 3 sets it: the fishery (`tests/contract_examples/fishery.py`) is driven through each of the top two, TLA+ with TLC and Hypothesis's stateful testing, on one fixed sequence of calls, and each compares its outcomes with the base's, as `spec/` states them. It shows what each can check of the engine byoo builds and adopts nothing. Neither proof is part of `scripts/check.sh`; neither touches `spec/` or `tests/`; `uv.lock` and `pyproject.toml` are unchanged. The trace is `work-packages/WP32-U7-trace.md`.
 
-**Status.** The Hypothesis proof ran on Thu 31 Dec 2026 at 19:24 (section 2; `TZ=America/New_York date`). The TLA+ proof ran at 19:26, once the chief engineer allowed the download (`WP32-decisions.md`, 19:25), with `tla2tools.jar` kept outside the repository (section 3).
+**Status.** The Hypothesis proof ran on Thu 31 Dec 2026 at 19:24 (section 2; `TZ=America/New_York date`). The TLA+ proof ran at 19:26, once the chief engineer allowed the download (`WP32-decisions.md`, 19:25), with `tla2tools.jar` kept outside the repository (section 3). Section 4's finding was then fixed in `spec/` by WP31-U6f (`work-packages/WP31-U6f-trace.md`), and the Hypothesis proof reran at 19:56 against the fix; the TLA+ proof was not rerun.
 
 ## 1. The fixed sequence
 
@@ -17,7 +17,7 @@ One case, the bay, and one actor, the warden, with the bay's starting facts (sto
 7. Two harvests of 4: the first applied (catch 7), the second refused by `under_quota`.
 8. A harvest of 3 carrying a receipt that names no move: applied, to the quota (catch 10).
 9. A harvest of 1: refused by `under_quota`.
-10. `h1` again, after its move settled as stale: a repeat.
+10. `h1` again, after its move settled as stale: a repeat, which replies stale.
 
 ## 2. Hypothesis stateful testing
 
@@ -33,7 +33,7 @@ It plays the fixed sequence once and prints its outcomes beside the base's, writ
 
 **How to run**, from the repository's root: `uv run --with hypothesis==6.179.0 python notes/mission-3/research/reuse/proofs/hypothesis/fishery_machine.py`. It takes about ten seconds and leaves `uv.lock` alone.
 
-**Result** (the run of 19:24, pasted whole; the gauges' column is the stock both gauges read):
+**Result** (the run of 19:56, after the fix, pasted whole; the gauges' column is the stock both gauges read):
 
 ```text
 The fixed sequence, played once
@@ -48,20 +48,19 @@ harvest 4                           | admitted  -            applied   5  30.00 
 harvest 4                           | refused   under_quota  -         6  26.00 | refused   under_quota  -         6  26.00 | same
 harvest 3 +done(h9)                 | admitted  -            applied   7  26.00 | admitted  -            applied   7  26.00 | same
 harvest 1                           | refused   under_quota  -         8  23.00 | refused   under_quota  -         8  23.00 | same
-harvest 4 h1                        | admitted  -            queued    9      - | admitted  -            stale     9      - | DIFFERS
+harvest 4 h1                        | admitted  -            stale     9      - | admitted  -            stale     9      - | same
 
 The base's 23 trace lines are FisheryTrace.tla's: True
 
 Generated: 300 sequences of up to 30 steps; checks of each invariant:
-    8269  the metric overcatch in its range
-    8269  C-B3.8: each case's chain links
-    8269  E-6: the resolution index only grows, by one per call
-    6536  C-B5.26: identities spent once; a repeat actuates nothing
-    6536  C-B5.25: the decision and move machines' transitions
-Repeats replying with the state kept at spending, not the settled one: 43
+    8451  the metric overcatch in its range
+    8451  C-B3.8: each case's chain links
+    8451  E-6: the resolution index only grows, by one per call
+    7073  C-B5.26: identities spent once; a repeat actuates nothing
+    7073  C-B5.25: the decision and move machines' transitions
 ```
 
-Every invariant held on every step. Every outcome agreed but one kind, section 4's.
+Every invariant held on every step, and every outcome agreed: the script asserts that the base's outcome and `Plain`'s are the same on every call. The run of 19:24, before the fix, differed at the fixed sequence's last call and in 43 generated repeats (section 4); the counts above differ from that run's because Hypothesis's generation follows what earlier examples did.
 
 **What it could not check, and why.** What `spec/` does not implement, the rules leave out rather than fake:
 
@@ -100,7 +99,7 @@ The depth of the complete state graph search is 14.
 Finished in 13s at (2026-12-31 19:26:56)
 ```
 
-The trace check ended as predicted: lines 1 to 22 matched (`matched = 22` in its last state), and line 23, the close of `h1`'s repeat after its move settled as stale, matched no step, because the specification replies stale where the base replied queued (section 4). Its last state's pool holds that one request:
+The trace check ended as predicted: lines 1 to 22 matched (`matched = 22` in its last state), and line 23, the close of `h1`'s repeat after its move settled as stale, matched no step, because the specification replies stale where the base replied queued (section 4). Its last state's pool held that one request:
 
 ```text
 Error: Deadlock reached.
@@ -111,11 +110,13 @@ The depth of the complete state graph search is 23.
 TLC exit status: the specification 0, the trace 11
 ```
 
+After the fix the base replies stale there, so line 23 of `tla/FisheryTrace.tla` now reads `TClose("applied", "admitted", "stale", 9, 10)`, the line the Hypothesis script writes from the base (its run of 19:56 found the file's 23 lines the same). The specification replies stale at that step, so the trace is expected to match all 23 lines; TLC has not been rerun on it, since running it again is held for the chief engineer's approval.
+
 **What it could not check, and why.** One case and one actor, so no order across cases or actors; no count or source-time criterion, late items, per-actor order, identity span, batch's state, *settle first* or *judge in order* (C-P4.8 to C-P4.13, C-B5.35); no restart; not that the order reads no payload, which needs two copies run side by side. An admitted write is fixed as applied, queued or stale in its own step (stale through queued, as `spec/`'s `settled` does), so *stale only from queued* is checked for later steps only. Overcatch through a queued harvest later settled done: the emulated world writes no catch for it, and the specification follows it, so the quota holds on that path by construction. The trace is written as TLA+ lines, not JSON, so that the check needs no module beyond the standard ones.
 
 ## 4. What the proofs found
 
-**A repeat after its first move has settled replies with the state kept at spending.** `spec/` keeps each spent identity with its first move's decision and the state that move had when the identity was spent (`HeldState.spent` in `spec/functional/base.py`). A receipt that later settles the move changes the queue and not that record, so a repeat of a move queued and then settled replies queued. C-B5.26 says a repeat returns the first move's state, and C-B5.25 says that state is now applied or stale. The Hypothesis proof shows it at the fixed sequence's last call and in 43 of the generated runs' repeats; the TLA+ trace check stops at the same line. No other outcome differed. This unit changes nothing under `spec/` (R-4); the difference is for the ACE.
+**A repeat after its first move had settled replied with the state kept at spending.** `spec/` kept each spent identity with its first move's decision and the state that move had when the identity was spent (`HeldState.spent` in `spec/functional/base.py`). A receipt that later settled the move changed the queue and not that record, so a repeat of a move queued and then settled replied queued. C-B5.26 says a repeat returns the first move's state, and C-B5.25 says that state is by then applied or stale. The Hypothesis proof showed it at the fixed sequence's last call and in 43 of the generated runs' repeats; the TLA+ trace check stopped at the same line. No other outcome differed. This unit changed nothing under `spec/` (R-4) and left the difference to the ACE. **Fixed** by WP31-U6f: `settle` now updates the state `spent` holds for a move as a receipt settles it, so a repeat replies with the first move's state now; the Hypothesis script no longer allows the difference, and its run of 19:56 agreed on every call (section 2).
 
 ## 5. Words
 

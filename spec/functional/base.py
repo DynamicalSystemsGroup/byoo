@@ -305,10 +305,9 @@ class Queued:
 class HeldState:
     """The held state (σ, y, n) and the identities spent: each held case's position or none, the last assessment, the index.
 
-    ``spent`` maps a case and an identity (C-B5.26) to the first move that spent it: its decision and its state, the
-    state none where its receipt said nothing. The case's position lives here too (C-B5.16), and so do the identities a case has spent.
-    ``queue`` holds, per case, its queued moves: each has an actuation with no receipt, so its status is unknown
-    (C-B5.16); a case with none has no entry.
+    ``spent`` maps a case and an identity (C-B5.26) to the first move that spent it: its decision and its state now,
+    which :func:`settle` updates (C-B5.25), none where its receipt said nothing. ``queue`` holds, per case, its
+    queued moves: each has an actuation with no receipt, so its status is unknown (C-B5.16); a case with none has no entry.
     """
 
     sigma: Mapping[str, Pos | None]
@@ -347,23 +346,24 @@ def status_of(held: HeldState) -> dict[str, str]:
 def settle(held: HeldState, receipts: Sequence[Receipt]) -> tuple[HeldState, tuple[Receipt, ...]]:
     """The held state once ``receipts`` have settled the queued moves they name, and the receipts that named none (C-B5.27).
 
-    A receipt settles by the move machine: done applies the move, mismatch and declined as compensated make it
-    stale, declined as deferred or staged leave it queued. A receipt that names no queued move, because the key is
-    unknown or the move is already applied or stale, changes nothing and is returned as unmatched.
+    A receipt settles by the move machine, and the move's state in ``spent`` with it (C-B5.26): done applies the move,
+    mismatch and declined as compensated make it stale, declined as deferred or staged leave it queued. A receipt that
+    names no queued move (its key unknown, or its move applied or stale) changes nothing and is returned as unmatched.
     """
-    sigma, y = dict(held.sigma), held.y
+    sigma, y, spent = dict(held.sigma), held.y, dict(held.spent)
     queue, stray = {c: list(q) for c, q in held.queue.items()}, []
     for r in receipts:
-        hit = next((q for q in queue.get(r.case, ()) if q.key == r.key), None)
-        if hit is None:
+        if (hit := next((q for q in queue.get(r.case, ()) if q.key == r.key), None)) is None:
             stray.append(r)
         elif (state := next_state("Move", "queued", r.event)) != "queued":
             queue[r.case].remove(hit)
+            if (k := (r.case, hit.move.identity)) in spent:
+                spent[k] = (spent[k][0], replace(spent[k][1], kind=state))
             if state == "applied":
                 sigma[r.case] = hit.after if hit.after is not None else sigma[r.case]
                 y = hit.y if hit.y is not None else y
     kept = {c: tuple(q) for c, q in queue.items() if q}
-    return replace(held, sigma=sigma, y=y, queue=kept), tuple(stray)
+    return replace(held, sigma=sigma, y=y, spent=spent, queue=kept), tuple(stray)
 
 
 CHANGE_KINDS = ("move", "forecast", "observation")
@@ -519,7 +519,7 @@ def with_actor(identify: Callable[[Mapping], dict]) -> Callable[[Mapping], dict]
 
 
 def first_move(held: HeldState, move: Act) -> MoveResult | None:
-    """The state of the first move that spent the move's identity on its case: what a repeat returns."""
+    """The state now of the first move that spent the move's identity on its case (:func:`settle`): what a repeat returns."""
     return held.spent[(move.case, move.identity)][1]  # type: ignore[index]
 
 
