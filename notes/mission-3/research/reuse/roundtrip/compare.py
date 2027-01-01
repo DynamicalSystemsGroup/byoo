@@ -10,6 +10,7 @@ same columns and marked same or DIFFERS; the node's block and sequence index fol
 """
 
 import base64
+import contextlib
 import json
 import sys
 import time
@@ -93,7 +94,8 @@ def on_base(steps=FIXED):
     return rows
 
 
-def _rpc(port, path):
+def rpc(port, path):
+    """The ``result`` of one call to the node's RPC on 127.0.0.1; RuntimeError on its error."""
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/{path}", timeout=30) as response:
             return json.load(response)["result"]
@@ -107,13 +109,37 @@ def on_node(port, txs_by_call):
     rows = []
     for txs in txs_by_call:
         for tx in txs:
-            result = _rpc(port, f"broadcast_tx_commit?tx=0x{tx.hex()}")
+            result = rpc(port, f"broadcast_tx_commit?tx=0x{tx.hex()}")
             for phase in ("check_tx", "tx_result"):
                 if result[phase]["code"] != 0:
                     raise RuntimeError(f"{tx!r} refused at {phase}: {result[phase]['log']}")
         data = json.loads(base64.b64decode(result["tx_result"]["data"]))
         rows.append((data["outcome"], int(result["height"]), data["seq"]))
     return rows
+
+
+@contextlib.contextmanager
+def started(app, home, ready=None):
+    """Serve ``app`` at the node's ``proxy_app`` and start the node in ``home``; yield its process once
+    ``ready()`` holds (by default, a first commit); stop the node by its own PID after, then the server."""
+    with server.running(app, home.abci):
+        proc = configure.start(BINARY, home, proxy_app=None)
+        try:
+            deadline = time.monotonic() + 30
+            while not (ready() if ready else app.commits):
+                if proc.poll() is not None or time.monotonic() > deadline:
+                    raise RuntimeError((home.path / "node.log").read_text()[-2000:])
+                time.sleep(0.2)
+            yield proc
+        finally:
+            configure.stop(proc)
+
+
+@contextlib.contextmanager
+def serving(app):
+    """A node in a fresh home with ``app`` at its ``proxy_app``, running; yield the home."""
+    with configure.node_home(BINARY) as home, started(app, home):
+        yield home
 
 
 def differs(base, node):
@@ -147,18 +173,8 @@ def table(labels, base, node):
 
 def main():
     plan, base = calls(), on_base()
-    app = fa.FisheryApp()
-    with configure.node_home(BINARY) as home, server.running(app, home.abci):
-        proc = configure.start(BINARY, home, proxy_app=None)
-        try:
-            deadline = time.monotonic() + 30
-            while app.commits == 0:
-                if proc.poll() is not None or time.monotonic() > deadline:
-                    raise RuntimeError((home.path / "node.log").read_text()[-2000:])
-                time.sleep(0.2)
-            node = on_node(home.rpc, [txs for _, txs in plan])
-        finally:
-            configure.stop(proc)
+    with serving(fa.FisheryApp()) as home:
+        node = on_node(home.rpc, [txs for _, txs in plan])
     print("\n".join(table([label for label, _ in plan], base, node)))
     outcomes = [n for n, _, _ in node]
     print(f"\n{len(base)} calls, {len(differs(base, outcomes))} differ")

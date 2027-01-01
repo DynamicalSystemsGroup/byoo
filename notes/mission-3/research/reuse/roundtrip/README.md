@@ -4,7 +4,7 @@ The fishery's fixed sequence (`../proofs/README.md`, section 1), driven through 
 The node runs on localhost only, under the engine's operating profile (no gas, blocks on traffic, one validator, first in first out).
 It is evidence for phase 4's trade, not product: nothing in `spec/` or `tests/` imports it (`work-packages/WP33-scope-of-work.md`).
 
-**How to run**, from anywhere: `sh notes/mission-3/research/reuse/roundtrip/run.sh`. It fetches the pinned release into `${XDG_CACHE_HOME:-$HOME/.cache}/byoo-cometbft`, checked against the release's published checksum, and the tag's message definitions beside it, checked against `size.md`; then it runs the tests with the locked pytest and the bindings' three pinned packages (default 6; `uv.lock` and `pyproject.toml` unchanged):
+**How to run**, from anywhere: `sh notes/mission-3/research/reuse/roundtrip/run.sh`. It fetches the pinned release into `${XDG_CACHE_HOME:-$HOME/.cache}/byoo-cometbft`, checked against the release's published checksum, and the tag's message definitions beside it, checked against `size.md`; then it runs the tests with the locked pytest and the bindings' three pinned packages (default 6; `uv.lock` and `pyproject.toml` unchanged), then the comparison. The latency run, which takes several minutes, is its own command (section Latency):
 
 ```sh
 uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
@@ -70,4 +70,56 @@ Each request took its own block; the signals and the emulated world's inputs too
 The sequence index counts receipts beside requests, so from the fourth call it runs ahead of $n$; both are the contracts' (C-B5.33, E-6).
 W-1's late resolution is named, not exercised (F-3), and a refusal at entry differs from `spec/` outside the sequence (F-4).
 
-**Results of U5:** pending.
+## The operating profile, tested on the game (WP33-U5)
+
+Each point runs through the node to the fishery's application, in `tests/test_profile.py`; the configuration is `node/configure.py`, and U2's tests of it with the node's built-in application are `tests/test_node.py`.
+
+| Point | What the test sends and reads | Result |
+|---|---|---|
+| R-5, no gas | a 50 kB transaction, then a small one: both committed with code 0, gas wanted and used zero, in the order sent; `CheckTx` reports no gas; `max_gas` is -1 in genesis | passes |
+| R-6, blocks on traffic | three requests under the null: each in its own block, the request last. Then idle for 4 s, twice: the height is the last request's block plus one. That one is the empty block that carries the last app hash (`needProofBlock` in `consensus/state.go` at the tag); it changes no state, so no block follows | passes |
+| R-7, one validator | the `validators` call and genesis: one validator | passes |
+| R-8, no reordering | a count rule closing at three items (`FisheryApp(close_at=3)`, a test setting of `PrepareProposal`); nine requests sent at once: the block order is the order sent, at most three a block, and some block carries more than one. `CheckTx`'s response has no priority field at v0.38 | passes |
+| F-2, no cache | one request sent twice, byte for byte: both reach the application and take their own sequence index | passes |
+
+**Finality on commit**, what C-B5's indices rest on (R-7): the tag's introduction (`docs/introduction/README.md`, section "Consensus Overview", https://github.com/cometbft/cometbft/blob/v0.38.17/docs/introduction/README.md, read Fri 01 Jan 2027) says validators never commit conflicting blocks at the same height while fewer than a third of them are faulty, and that a block is committed once more than two thirds precommit it. With one validator the block it commits is the only one at its height, and no later block replaces it. So an index fixed in a committed block is final, and the application needs no wait for forks.
+
+**The batch close** (L-5): under the null, `PrepareProposal` closes a block at the mempool's first request; under a count rule it closes at the count. A count rule here caps a block; it does not hold a batch open until the count is met, which is not examined: a proposal left short would make an empty block at each round.
+
+## Latency (R-6, default 8)
+
+From the call to `broadcast_tx_commit` to its return, once the transaction is committed, over 200 harvests a run, each run on a fresh node. The command takes several minutes, so `run.sh` leaves it out:
+
+```sh
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    python notes/mission-3/research/reuse/roundtrip/latency.py
+```
+
+The run of Fri 01 Jan 2027, 01:51 to 01:59, pasted whole. Its label "Darwin 26.5.2" is macOS 26.5.2 (the Darwin kernel is 25.5.0); `latency.py` now writes it as macOS:
+
+```text
+Fri 01 Jan 2027, 01:51 EST | MacBookPro18,2, Apple M1 Max, Darwin 26.5.2, Python 3.12.12
+CometBFT v0.38.17, one validator, create_empty_blocks = false, timeout_commit = 1s, 200 harvests a run
+| batch rule | senders | blocks | median (ms) | 95th percentile (ms) |
+|---|---|---|---|---|
+| null | 1 | 200 | 1038 | 1093 |
+| null | 4 | 200 | 4160 | 4293 |
+| count of 4 | 4 | 50 | 1036 | 1088 |
+```
+
+| Batch rule | Senders at once | Blocks for 200 | Median | 95th percentile |
+|---|---|---|---|---|
+| null | 1 | 200 | 1.04 s | 1.09 s |
+| null | 4 | 200 | 4.16 s | 4.29 s |
+| count of 4 | 4 | 50 | 1.04 s | 1.09 s |
+
+**Does L-5's block per request under the null hold?** For one request at a time, yes: the reply comes in about a second, almost all of it the node's default wait between blocks (`timeout_commit`, 1 s, which the profile leaves unchanged). But the null caps the game at about one request a second. With four senders each request waits behind the others, about four seconds, one block each. A count rule of four gives four senders the one-second reply again, in a quarter of the blocks. So the null holds for a game whose requests come less often than once a second. A busier game declares a count or a time (C-P4.8). A shorter `timeout_commit` is a tuning choice, not examined here.
+
+## The gaps (R-9)
+
+Each is a test and a finding in `findings.md`, with its clause and the smallest change proposed; no contract is edited.
+
+- **P-4** (F-5): readings enter as their own transactions, held apart by sensor, and combine only by a declared fusion, through the node with a test-only world model (`app/readings.py`); `spec/` has no form to declare a fusion.
+- **L-6** (F-6): a refusal at entry is in no block; a replay of the stored blocks rebuilds the indices and the state, not the refusal's link. The loss is recorded; several nodes are not examined, by non-goal.
+- **L-7** (F-7): the block's time lags the wall clock, by the idle spell before it; it serves C-P4.12, not C-P4.8, C-B2.6 or C-P4.11.
+- **N-3** (F-8): `spec/` builds no fourth-form rule, so the re-judgment cannot run; the engine resolves a batch's requests in block order, which is what it needs.
