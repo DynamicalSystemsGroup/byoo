@@ -239,7 +239,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP31-U4n | Python developer | — | merged | U4m | the rerun over misshapen records, mixed-type ids (brief `briefs/wp31-u4n-brief.txt`); review PASS WITH FIXES; the stack round `284fcfbcc` (brief `briefs/wp31-stack-round-brief.txt`), delta PASS; stack gate 4052 passed, CI green; merged `b0219db64` |
 | WP31-U6a | Python developer | — | merged | stack | the frozen list's named fixes (brief `briefs/wp31-u6a-brief.txt`); review PASS WITH FIXES, delta PASS; gate 4058 passed, CI green; merged `d301f3e8b` |
 | WP31-U6c | Python developer | WP31-U6c | in review | U6a | a key, a move value or a number Log cannot hash escapes resolve, a defect on dev (brief `briefs/wp31-u6c-brief.txt`); review PASS WITH FIXES; round in delta review |
-| WP31-U6d | Python developer | WP31-U6d | active | U6a | a draft's identity, case or action Log cannot hash escapes every game's intake, a defect on dev (brief `briefs/wp31-u6d-brief.txt`) |
+| WP31-U6d | Python developer | WP31-U6d | reviewed | U6a | a draft's identity, case or action Log cannot hash escapes every game's intake, a defect on dev (brief `briefs/wp31-u6d-brief.txt`); review PASS, trace wording verified; gate next |
+| WP31-U6e | Python developer | — | pending | U6c, U6d | a draft's params not a mapping, and the expected-metric candidate check, escape on dev (brief `briefs/wp31-u6e-brief.txt`) |
 | WP31-U6b | records | — | pending | U6a | D-4's records, request 7's Ruled row, and the closing review bounded to R-1 to R-8 |
 | WP31-U5 | Python developer | WP31-U5 | merged | U7 | 6.7 in spec/ (brief `briefs/wp31-u5-brief.txt`); reviews: PASS WITH FIXES, then two delta rounds, round 4 PASS; gate 3974 passed, CI green; merged with U7 `b4d0543ff` |
 | WP31-U7a | interface designer | WP31-U7 | merged | | combined in WP31-U7; approved by him as written; merged with U5 `b4d0543ff` |
