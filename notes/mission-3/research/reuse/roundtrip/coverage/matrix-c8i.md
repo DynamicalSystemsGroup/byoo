@@ -1,0 +1,13 @@
+# Matrix fragment: WP35-C8i
+
+- **Unit:** C8i: the review's F4 (O-28) fixed, and C8e's property test widened so game code and the oracle path run. The new test is `tests/test_c8i.py`; the property test is `tests/test_c8e.py`, seed 35, 500 cases. No sequence is run, since none sends such an item.
+- **The fix, in `c5.py`:** `_ask` catches any raise from the oracle other than TimeoutError and carries it in the clock item as `{"raised": "<kind>: <text>"}`; `_hook` raises it at FinalizeBlock, where `ex.supplied` types it as a code failure, as it types any raise in a game's code. TimeoutError is unchanged: no answer, so the outcome is cannot be determined.
+- **The property test, widened:** its items now include a survey (the execute), a receipt naming a case, and every request route's and stock gauging's sequences send (declared moves; stock gauging's `record` and `harvest`). It adds `Worked` on stock gauging. Each application has its game opened first, with a signed `open_season` block, so requests reach game code. The clock application runs on a fixed source, so a fresh validator accepts the proposer's block. A block may start with a clock item whose answers, one per item, are drawn at random. Each case runs under a 5 s alarm: a case past it fails, with its seed and case, as a halt. `-10**400` is no longer a leaf, so stamps stay in stock gauging's normal range; the bad-stamp halt (O-21) is C8j's test.
+- **Found, and left for a new unit** (the 60-line cap; code and tests are at 58): O-29, a client's receipt whose `case` is an object or a list, then any request, raises TypeError in the base's `settle` at FinalizeBlock on `C5App`. The explorer found it at seed 30, case 34; the test at seed 35 does not reach it. The fix, tried in scratch, holds a receipt's case to text or none in `C5App._formless`. Also left: the rig's file with held lines as one of the property test's applications (C8f's `test_held_lines_not_records_are_left_out_not_raised_on` covers that path by example).
+
+| Clause | What the calls show | Reached by | Status |
+|---|---|---|---|
+| C-B2.5 (a code failure told apart from cannot be determined) | O-28: a survey of text `depth`, and a warm ask of `10**400`, on the clock application: proposed, and finalized as a code failure. Before the fix, TypeError and OverflowError in PrepareProposal | `test_an_oracle_that_raises_is_a_code_failure_not_a_crash["x"]`, `[10**400]` | passes |
+| C-B5.29, C-B5.6 (the class), C-B2.5 | the property test, widened, at seed 35, 500 cases: no raise and no halt | `test_every_malformed_item_is_refused_or_dropped_never_raised` | passes |
+
+**Counts:** 3 pass, 0 differs, 0 cannot run.

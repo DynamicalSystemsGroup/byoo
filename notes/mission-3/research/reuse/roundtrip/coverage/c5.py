@@ -84,15 +84,20 @@ class C5App(Carrier):
         answer = self.answers[self.current]
         if answer is None:
             raise TimeoutError("the job reached its bound")
+        if isinstance(answer, dict) and answer.keys() == {"raised"}:  # its fault, carried (O-28)
+            raise RuntimeError(answer["raised"])  # ``supplied`` types it: a code failure
         return (answer,)
 
     def _ask(self, value):
-        """The proposer's one ask of an execute's oracle: its answer, or None at the job's bound."""
+        """The proposer's one ask of an execute's oracle: its answer, None at the job's bound, or what
+        it raised (``{"raised": ...}``), carried in the clock item (O-28)."""
         item = oracles.Item(None, value.get("case", self.game.case), dict(value.get("params", {})))
         try:
             (answer,) = self.oracle(oracles.Scoped(value["action"], (item,), {}))
         except TimeoutError:
             return None
+        except Exception as failed:  # noqa: BLE001  the oracle's fault: a code failure at its index
+            return {"raised": f"{type(failed).__name__}: {failed}"}
         return answer
 
     def _execute(self, value):
