@@ -19,4 +19,6 @@ At the PM's request, S9's Recommendation cell now reads "the identity spent per 
 
 At the PM's request, S7's Recommendation cell now follows the ACE's re-cut of S7 to C-K7 (newest row of `WP28-decisions.md` on origin/dev): own code (A), callables over declared facts with declared schemas, the base composing nothing, a text form in the base reopening as a new decision.
 
+Fixes from the fresh review: S4 now names C-B5's settled point 14 (a listing runs no estimate; his ruling of 31 Dec 2026, 15:47, Q1) in its note, Physical choices (2) and the Finding, with criterion 6's A1 cell reworded to C-K4.5 as written; S1's C-P1.13 bullet drops the unsupported own-code sentence and gives a contract reason for B's 5. No cell moves.
+
 No private source opened.
