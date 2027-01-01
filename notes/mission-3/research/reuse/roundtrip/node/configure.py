@@ -63,6 +63,11 @@ def set_key(text, section, key, value):
     return "\n".join(lines) + "\n"
 
 
+def proxy_address(home):
+    """Return the application's address, the node's ``proxy_app``: ``tcp://127.0.0.1:<abci>``."""
+    return f"tcp://{LOCALHOST}:{home.abci}"
+
+
 def configure(binary, home):
     """Run ``cometbft init`` in ``home.path`` and set the profile."""
     subprocess.run(
@@ -74,7 +79,7 @@ def configure(binary, home):
     config = home.path / "config" / "config.toml"
     text = config.read_text()
     for section, key, value in [
-        (None, "proxy_app", f'"tcp://{LOCALHOST}:{home.abci}"'),
+        (None, "proxy_app", f'"{proxy_address(home)}"'),
         ("rpc", "laddr", f'"tcp://{LOCALHOST}:{home.rpc}"'),
         ("rpc", "grpc_laddr", '""'),
         ("rpc", "pprof_laddr", '""'),
@@ -105,10 +110,15 @@ def node_home(binary):
 
 
 def start(binary, home, proxy_app="kvstore"):
-    """Start the node as a child process, its log in ``node.log`` in its home; return the process."""
+    """Start the node as a child process, its log in ``node.log`` in its home; return the process.
+
+    ``proxy_app`` names a built-in application, such as ``kvstore``; None leaves the configured
+    ``proxy_address(home)``, where the harness serves an out-of-process application (WP33-U3).
+    """
+    flag = [] if proxy_app is None else [f"--proxy_app={proxy_app}"]
     with open(home.path / "node.log", "wb") as log:
         return subprocess.Popen(
-            [str(binary), "start", "--home", str(home.path), f"--proxy_app={proxy_app}"],
+            [str(binary), "start", "--home", str(home.path), *flag],
             stdout=log,
             stderr=subprocess.STDOUT,
         )
