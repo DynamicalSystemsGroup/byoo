@@ -244,7 +244,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP31-U6e | Python developer | — | merged | U6c, U6d | a draft's params not a mapping, and the expected-metric candidate check (brief `briefs/wp31-u6e-brief.txt`); review PASS; gate 4141 passed, CI green; merged with U6g at `1ffb7e20b` |
 | WP31-U6g | Python developer | — | merged | U6e | traceability's fixed nesting bound (64); review PASS WITH FIXES, delta PASS; merged `1ffb7e20b` |
 | WP31-U6h | Python developer | WP31-U6h | active | U6e, U6g | one base `loggable` check for every game with a ledger, non-text param keys, and a sweep test over every field (brief `briefs/wp31-u6h-brief.txt`) |
-| WP31-U6f | Python developer | WP31-U6f | active | U6e | a repeat returns its move's state now (C-B5.26), found by WP32-U7's proof (brief `briefs/wp31-u6f-brief.txt`; approved, the ACE) |
+| WP31-U6f | Python developer | WP31-U6f | in review | U6e | a repeat returns its move's state now (C-B5.26), found by WP32-U7's proof (brief `briefs/wp31-u6f-brief.txt`; approved, the ACE) |
 | WP31-U6b | records | — | pending | U6a | D-4's records, request 7's Ruled row, and the closing review bounded to R-1 to R-8 |
 | WP31-U5 | Python developer | WP31-U5 | merged | U7 | 6.7 in spec/ (brief `briefs/wp31-u5-brief.txt`); reviews: PASS WITH FIXES, then two delta rounds, round 4 PASS; gate 3974 passed, CI green; merged with U7 `b4d0543ff` |
 | WP31-U7a | interface designer | WP31-U7 | merged | | combined in WP31-U7; approved by him as written; merged with U5 `b4d0543ff` |
@@ -257,5 +257,6 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP32-U5 | researcher | — | merged | | the evidentiary burden, `reuse/evidence.md`; C-B3 3 met, 16 not met, 5 not addressed; C-P4 6, 1, 17; reviewed and delta-reviewed; gate passed with U1 to U5, CI green; merged `d5ad313b3` |
 | WP32-U6 | researcher | — | merged | U1–U5 | the shortlist and `reuse/README.md`; recommendation: build; reviewed, two delta rounds, rechecked after WP30-U13; gate 4052 passed, CI green; merged `89d4813c9` |
 | WP32-U7 | Python developer | — | merged | U6 | the proof: Hypothesis and TLA+ on the fishery (brief `briefs/wp32-u7-brief.txt`); TLC under his allowance (19:25): no error in 137,457 states, the trace stops at the repeat finding; review and three delta rounds; gate 4084 passed, CI green; merged `f11391aee` |
-| WP32-U6b | researcher | WP32-U6b | round | U7 | the trade of four options, section 1 (brief `briefs/wp32-u6b-brief.txt`, the ACE 19:30 to 19:35) |
-| WP32-U6c | researcher | WP32-U6b | round | U6b | the call (adopt CometBFT with ABCI++, no Cosmos SDK) and its revision list, section 2 |
+| WP32-U6b | researcher | — | merged | U7 | the trade of four options, section 1 (brief `briefs/wp32-u6b-brief.txt`, the ACE 19:30 to 19:35); review, two delta rounds; gate 4141 passed, CI green; merged with U6c `8a15c502d` |
+| WP32-U6c | researcher | — | merged | U6b | the call: adopt CometBFT with ABCI++ (no Cosmos SDK); its one problem-level revision yielded by him (19:51); merged `8a15c502d` |
+| WP32-U8 | records | WP32-U8 | active | U6c | WP32's records and closing check (brief `briefs/wp32-u8-brief.txt`) |
