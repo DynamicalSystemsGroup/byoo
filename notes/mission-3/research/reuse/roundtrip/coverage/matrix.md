@@ -1,24 +1,25 @@
 # The capability matrix (WP35, D-3)
 
-- **Unit:** S, the summary, as a documents-only draft (`work-packages/briefs/wp35-s-brief.txt`; `WP35-decisions.md`, Fri 01 Jan 2027, 05:54). Drafted on Fri 01 Jan 2027 from 05:59 (`TZ=America/New_York date`); brought up to date by S2 from 13:23 (`work-packages/briefs/wp35-s2-brief.txt`; `WP35-decisions.md`, 13:17).
-- **What it joins:** the nineteen merged fragments: [C1], [C2], [C3a], [C3b], [C4a], [C4b], [C5], [C6] and [M7d], then the harness chain [C7], [C7b], [C7c], [C7d], [C7e], [C7f], [C7g] and [C7h], and the worker on the other four games, [C8] and [C8b].
+- **Unit:** S, the summary, as a documents-only draft (`work-packages/briefs/wp35-s-brief.txt`; `WP35-decisions.md`, Fri 01 Jan 2027, 05:54). Drafted on Fri 01 Jan 2027 from 05:59 (`TZ=America/New_York date`); brought up to date by S2 from 13:23 (`work-packages/briefs/wp35-s2-brief.txt`; `WP35-decisions.md`, 13:17), and by S3 from 17:02, after the acceptance review's G-1 (`work-packages/briefs/wp35-s3-brief.txt`; `work-packages/WP35-review.md`).
+- **What it joins:** the twenty-six merged fragments: [C1], [C2], [C3a], [C3b], [C4a], [C4b], [C5], [C6] and [M7d], then the harness chain [C7], [C7b], [C7c], [C7d], [C7e], [C7f], [C7g] and [C7h], the worker on the other four games, [C8] and [C8b], and the crash fixes and the stamp bound of gate pm15-24, [C8c], [C8d], [C8e], [C8f], [C8i], [C8j] and [C8k].
 - **The runs** stay pasted whole in the fragments, each with its exit status. Each row links the fragment's run section, so D-3's "each run's output pasted whole" is met by the fragments (the default of 05:54). No run was made for this page.
 
-Each row is one clause the runs exercise, or one aspect of a clause where the fragments split it. A status is one of: **passes**; **differs**, with the finding (F-1 to F-15) or the known `spec/` gap and its phase 4 input; **cannot run**, with the reason; **stand-in**, where the engine runs it on a mitigation's own application and the side-by-side with `spec/` cannot run. Where two fragments record a clause differently, the row shows both and names the evidence that decides it. The columns each fragment compares are in its head.
+Each row is one clause the runs exercise, or one aspect of a clause where the fragments split it. A status is one of: **passes**; **differs**, with the finding (F-1 to F-15) or the known `spec/` gap and its phase 4 input; **cannot run**, with the reason; **stand-in**, where the engine runs it on a mitigation's own application and the side-by-side with `spec/` cannot run; **known difference**, where the harness's copy of a game carries a fix, on a recorded call, that the contract example awaits at phase 4, so the base on the example differs on that input alone, its side read, not run, where it does not return (C8j's bad stamp; the ACE's call of 14:55). Where two fragments record a clause differently, the row shows both and names the evidence that decides it. The columns each fragment compares are in its head.
 
 ## The totals
 
-Counted over the 104 rows of the table below, which name 82 distinct clauses:
+Counted over the 126 rows of the table below, which name 82 distinct clauses:
 
 | Status | Rows |
 |---|---|
-| passes (14 with a limit the row states: in part, one side only, or a column not compared) | 76 |
+| passes (14 with a limit the row states: in part, one side only, or a column not compared) | 97 |
 | differs | 9 |
+| known difference | 1 |
 | cannot run | 15 |
 | stand-in | 4 |
-| **Total** | **104** |
+| **Total** | **126** |
 
-The draft counted 90 rows: 60 pass, 11 differ. C7 to C8b turned three differing rows to passes (C-B4.4, C-B5.6, C-B5.7's log step) and added fourteen, thirteen passing and one differing (C-B5.16's reading at the reply, F-3). Of the 9 that differ, 5 are the known `spec/` gaps with the node conforming: F-4 in four (C-B3.8, C-B5.29, C-B5.33, C-P1.9) and M7d's listing gap in one (C-B5.3). The other 4 are F-7 in two (C-B2.6, C-B5.31 with C-P4.8; both pass on the clock item's stand-in), F-13's layer 2 in one (on WP33's worker; it passes on (g)), and F-3 in one (W-1, yielded). Of the 15 that cannot run, 6 are refused at assembly; 1 is a property of a coupling's signature and wiring that no outcome shows (C-K7.7); 5 rest on what `spec/` does not build (a fusion, a start action, an answer as a signal, a spent identity scoped by actor, several rules on one action); and 3 on what the harness has no step for (a signal, in two rows, and a chain check read by a call).
+The draft counted 90 rows: 60 pass, 11 differ. C7 to C8b turned three differing rows to passes (C-B4.4, C-B5.6, C-B5.7's log step) and added fourteen, thirteen passing and one differing (C-B5.16's reading at the reply, F-3). Of the 9 that differ, 5 are the known `spec/` gaps with the node conforming: F-4 in four (C-B3.8, C-B5.29, C-B5.33, C-P1.9) and M7d's listing gap in one (C-B5.3). The other 4 are F-7 in two (C-B2.6, C-B5.31 with C-P4.8; both pass on the clock item's stand-in), F-13's layer 2 in one (on WP33's worker; it passes on (g)), and F-3 in one (W-1, yielded). Of the 15 that cannot run, 6 are refused at assembly; 1 is a property of a coupling's signature and wiring that no outcome shows (C-K7.7); 5 rest on what `spec/` does not build (a fusion, a start action, an answer as a signal, a spent identity scoped by actor, several rules on one action); and 3 on what the harness has no step for (a signal, in two rows, and a chain check read by a call). C8c to C8k added 22 rows, one for each row of their fragments but C8e's xfail row, which C8f's row supersedes: 21 pass and 1 is the known difference, C-P1.9's bad stamp against the base (O-21). They name no new clause.
 
 The 9 rows that differ, by clause and finding:
 
@@ -32,6 +33,8 @@ The 9 rows that differ, by clause and finding:
 - C-B5.33 (after refusals at entry): F-4, the known `spec/` gap
 - C-P1.9 (the move's time): F-4, the known `spec/` gap
 
+The 1 known difference is C-P1.9, C-B2.5 (the bad stamp against the base): O-21's pick (b), built in the harness's copy of stock gauging by C8j, the contract example's copy a phase 4 input.
+
 ## The rows
 
 | Clause | What the calls show | Reached by | Status |
@@ -39,12 +42,16 @@ The 9 rows that differ, by clause and finding:
 | C-B1.3, C-B1.10 | a gauge that gives no answer by the proposer's bound (three tries) is attached with a token of none and read as no record: each survey refused *cannot be determined* on `sighted`, as the base with no gauge record; the replay the same, the tokens rebuilt | [C8] `stock_gauging.unrecorded silent` 2, 3 | **passes** |
 | C-B1.4 (the cursor) | FinalizeBlock reads from the attachment only the records whose token moved since the committed cursor, and holds the rest from the state of play: 24 read and 16 held, the replay the same | [C8] `stock_gauging.readings` 2, 3; [C8b] the hold alone, by a test that fails without it | **passes**: C8's test passed with the hold taken out; C8b's test is the evidence for the hold |
 | C-B1.4 (a read made again) | a read given no answer is made again within the round: four first tries unanswered, each answered on the next, the lines the base's | [C8] `stock_gauging.unrecorded again` | **passes** |
+| C-B1.4 (an attachment's keys) | an attachment whose keys are not strings is rejected at ProcessProposal, where FinalizeBlock's sort raised (O-18) | [C8d] `[O-18]` | **passes** |
 | C-B1.12 | a gauge's reading enters only through the observation update, with its time | [C1] `fishery.fixed` 2, 4 to 9; [C3a] `stock_gauging.readings` 3, 7, 11, `stock_gauging.unrecorded` | **passes** |
 | C-B1.15 | the actuation carries its fields, and the write its values as the engine computed them at the request's n: the harvest carried to its own time, the check after it 77.59 as the base's, each later check and survey the base's; the replay the same | [C8] `stock_gauging.readings` 6, 7, 10, 11; [C8b] 5 to 7, 9 to 11 | **passes** since C8b (option (a), no clause's text changed; `WP35-decisions.md`, 11:46, 12:37). C8 recorded differs: the worker computed the values at time 0 (54.20), a gap closed in C8b |
+| C-B1.15, C-B5.34 (write values no float holds) | a gauge of `10**400` gives write values of none, not OverflowError | [C8e] `test_write_values_that_overflow_are_carried_as_none` | **passes** |
 | C-B1.16 | a reading reported unasked is a signal that clears at its own index | [C3a] none | **cannot run**: the harness has no signal step; M4's proof runs signals (`../../../mitigations/readings.md`, section 5) |
 | C-B2.1 | the measure's value on each assessment | [C2] `review_desk.desk` 5, 13 | **passes** |
 | C-B2.4 | a measure that gives none, or a negative one, is malformed measure output | [C2] `review_desk.desk` 1; [C4a] `potentials.estimates` 6 | **passes** |
 | C-B2.5 | malformed output, a code failure and cannot be determined told apart on one oracle | [C4a] `potentials.estimates` 6 to 8 | **passes** |
+| C-B2.5 (an oracle that raises) | on the clock application, a survey whose depth is text, and a warm ask of `10**400`, are finalized as a code failure, where PrepareProposal raised (O-28) | [C8i] `test_an_oracle_that_raises_is_a_code_failure_not_a_crash` | **passes** |
+| C-B2.5, C-K7.5 (an oracle not reached) | an oracle that raises ConnectionError, on the clock application: the survey is cannot be determined, not a code failure | [C8i] `test_an_oracle_not_reached_cannot_say_not_a_code_failure` | **passes** |
 | C-B2.6 (in the resolution) | a measure that times out is cannot be determined; a job answered within its bound, or reaching it, in `spec/`'s form | [C4a] `potentials.estimates` 8; [C5] `harbour.jobs` 3 to 6, `harbour.counted` 8, `harbour.bound` 5 | **passes** on the first run, in both of C5's forms; C4a plays no bound on a call's wait |
 | C-B2.6 (the replay) | as it stands the replay asks the oracle again, 3 times in `jobs`, and the results differ while the app hash does not; on the clock item it asks 0 times | [C5] `harbour.jobs`, `harbour.counted`, their replays; [C7] `c5.py harbour.jobs` | **differs**: F-7 as it stands; passes on the clock item's stand-in (M5's option (c)). Since C7 the app hash sees the differing results, so the handshake halts the replay after 2 asks |
 | C-B3.5 | an event's id and hash come from its content; every entry's hash on the node is the base's | [C3b] `tender.bids` 2 to 12, `tender.tie` 2, 3, 5 | **passes** |
@@ -63,9 +70,16 @@ The 9 rows that differ, by clause and finding:
 | C-B5.2 (a forged or untagged submission) | a direct submission past entry with a claimed actor and roles and a tag not made under the run's key, the same with no tag, and WP33's form carrying its credential: each refused at CheckTx, code 5; ProcessProposal rejects a block holding one and PrepareProposal leaves one out, on the carrier and on C5's and C6's worker applications | [C7b] `test_c7b.py`, through the node | **passes** |
 | C-B5.2 (a resent tag) | a committed call sent again is refused at CheckTx, `resent`, also after a keyless restart in a new process; once its nonce is pruned, `expired`; a block holding a resend, or one nonce twice, is rejected | [C7c]; [C7d]; [C7f] the carrier; [C7g] C5's application | **passes**; under C5's application the pruned resend follows from the clock item's rising instant and is not tested (C7g) |
 | C-B5.2 (the tag's domain) | a request tagged by entry and sent again as a refusal record is refused at CheckTx, its nonce not spent; another proposer's block holding an unhashable nonce or junk bytes is rejected, where it raised before; M7a's entry gate tags in the same form | [C7e] `test_c7c.py`, `test_c6.py`, `c6.py entry gating.entry` | **passes** |
+| C-B5.2 (an instant not an int) | a tagged request whose `until` is text, none or a list is left out of the proposal as forged, and one whose `until` is a bool as past, where `_past` raised (O-12; M1's trigger 1, `profile.md` 2.5) | [C8c] `test_c8c.py` | **passes** |
+| C-B5.2, C-B5.29 (a signed request's actor and roles) | a signed request whose roles are not a list, or with no actor or no roles, is forged, where FinalizeBlock raised (O-23, O-24) | [C8f] `[O-23 roles]`, `[O-24 actor gone]`, `[O-24 roles gone]` | **passes** |
+| C-B5.2 (the actor carried) | a signed request whose actor is not text is forged on `Worked`, where PrepareProposal's copy raised (O-25) | [C8f] `[O-25 actor]` | **passes** |
+| C-B5.2 (the roles carried) | roles that are not text (`[[1]]`) are forged on the tender, where FinalizeBlock raised (O-23) | [C8f] `[O-23 roles of text]` | **passes** |
 | C-B5.3 | the listing for an actor's roles, calling no oracle but a coupled guard's coupling | [M7d] every listing; [C2] none | **differs**: the known `spec/` gap, 5 of 37 rows (`spec/` calls the measure's oracle; phase 4 input, M7d's listing gap). The node conforms, and M7d records passes. C2 recorded cannot run (no ABCI `Query`); M7d, built later on C2's option (a), reaches it |
 | C-B5.4 | a row gives what the act then gives on the same state | [M7d] `dock_gate`, `review_desk` | **passes** |
 | C-B5.6 | CheckTx's refusal names the check (codespace and log `intake`), the kinds and the declared names, never a value, as `spec/`'s verdict does | [C6] `gating.entry` 4, 5; [C7] the same, `tender.bids` 13, 14 | **passes** since C7, the later evidence; C6 recorded differs, the kind only (F-15) |
+| C-B5.6 (a request's case a plain value), C-B5.29 | a request whose case is an object is left out at PrepareProposal and rejected at ProcessProposal; at CheckTx it is intake's, code 2, its record held; before, harbour's game code raised at FinalizeBlock (O-26) | [C8f] `[O-26 case]` | **passes** |
+| C-B5.6 (a receipt's case a plain value), C-B5.29 | on `C5App`, a receipt whose case is `[1]`, then a request: refused at CheckTx (code 1), left out at PrepareProposal, rejected at ProcessProposal; before, the base's `settle` raised at FinalizeBlock (O-29) | [C8k] `[O-29 receipt's case]` | **passes** |
+| C-B5.6, C-B5.29 (a receipt's case, on the clock) | the same on the clock application, with a case of `{"a": 1}`, which was proposed before | [C8k] `[O-29 on the clock]` | **passes** |
 | C-B5.7 (the case held) | a request for a case not held passes entry and is refused at its index, which it keeps | [C2] `review_desk.desk` 20; [C3a] `route_choice.rules` 6; [C6] `gating.index` 9, `gating.entry` 6 | **passes** |
 | C-B5.7 (the log step at a receipt) | a write that settles at its receipt writes its entries there: through the worker 2 entries, the carried path's | [C6] `gating.worker`; [C7] `worker gating.worker` | **passes** since C7, the later evidence; C6 recorded differs, no entry (F-14) |
 | C-B5.8 | the role check and the state check each refuse with their own type | [C2] `review_desk.desk` 4 to 18; [C6] `gating.index` 5, 12 | **passes** |
@@ -88,12 +102,20 @@ The 9 rows that differ, by clause and finding:
 | C-B5.29 (no index) | a request refused at entry takes no index: intake's form at CheckTx and, since C7b, a failed identification at entry; since C7c the node links its record (C-B3.8). `spec/` gives it an n | [C3b] `tender.bids` 13, 14, `route_choice_entry.refused` 2, 3, `stock_gauging_entry.refused` 2, 3; [C6] `gating.entry` 2 to 7; [C7b] `gating.index` 6, 7, `tender.bids` 5, `dock_gate.calls` 0, `review_desk.desk` 20, `harbour.cases` 8; [C7c]; [C8] `dock_gate.calls`, `review_desk.desk` 21; [C2] `dock_gate.calls` 1, `review_desk.desk` 21 | **differs**: F-4, the known `spec/` gap; the node conforms, and since C7c exactly those lines give exit 0. C2's path recorded cannot run, since WP33's CheckTx checked intake's form alone; C3b's entry driver and C6's entry path reach it |
 | C-B5.29 (entry adds no refusal type) | an item past its instant is refused at CheckTx, rejected at ProcessProposal, left out by PrepareProposal and passed over at FinalizeBlock, code 5, `expired`, with no record and no index, on the carrier and on C5's application | [C7d]; [C7f]; [C7g]; [C7h] | **passes**: C7h closes the proposal side that C7d, C7f and C7g left open, the later evidence |
 | C-B5.29 (a refusal record is not lost) | a held record past its window is tagged again and linked once, across a restart too; a record whose source instant is a string commits; a record a field short or long is refused at CheckTx | [C7e] `test_c7c.py`; [C7h] `test_c7g.py` | **passes** |
+| C-B5.29, C-B3.8 (the record's form) | a refusal record naming NaN, signed under the key, is forged, where ProcessProposal accepted it and `_link` raised (O-6) | [C8d] `[O-6]` | **passes** |
+| C-B5.29 (an outside change checked at entry) | an outside change whose value is not `{case: {fact: value}}` is refused at CheckTx (code 1) and rejected at ProcessProposal, where FinalizeBlock raised (O-20) | [C8d] `[O-20]` | **passes** |
+| C-B5.29 (a receipt checked at entry) | a receipt whose `says` is a list is refused at CheckTx (code 1), left out and rejected, where WP33's decode raised (O-22) | [C8f] `[O-22 says]` | **passes** |
+| C-B5.29 (the rig's file) | rig-file lines that are not objects, and one with no nonce, are not held, and PrepareProposal and FinalizeBlock run past them, where `carrying` raised (O-27) | [C8f] `test_held_lines_not_records_are_left_out_not_raised_on` | **passes** |
+| C-B5.29 (the rig's file in the property test) | the carrier on a rig file holding two lines that are not records and one refusal record: no raise, the record carried in each block | [C8k] `test_every_malformed_item_is_refused_or_dropped_never_raised` | **passes** |
+| C-B5.29, C-B5.6 (the class of malformed input) | one property test over every decode path, seed 35, 500 cases, each on a fresh application: C8e found five crashes (O-22 to O-26) and marked it xfail, strict; with C8f's fixes it passes with no marker | [C8e], [C8f] `test_every_malformed_item_is_refused_or_dropped_never_raised` | **passes** since C8f, the later evidence; C8e recorded xfail |
+| C-B5.29, C-B5.6, C-B2.5 (the class, widened) | the same test with game code and the oracle path run (a survey, receipts naming a case, route choice's and stock gauging's requests, `Worked` on stock gauging, games opened first, random clock answers, a 5 s alarm per case): no raise and no halt | [C8i] the same test | **passes** |
 | C-B5.31, C-P4.8 (V1) | under a count of 3, a batch holding a job at its bound | [C5] `harbour.bound` 4, 5 | **differs**: F-7 as it stands, the batch never committed; passes on the clock item's stand-in, closing at the survey |
 | C-B5.33 (n) | n counts the resolutions; the sequence index is on the node's side only | [C1]; [C2]; [C3a]; [C5] all four sequences | **passes** for n |
 | C-B5.33 (after refusals at entry) | the next resolution is n 3 on the base and n 1 on the node | [C3b] `route_choice_entry.refused` 4, `stock_gauging_entry.refused` 4; [C7c] the same | **differs**: F-4, the known `spec/` gap; since C7c the contract base's row (the base without the calls refused at entry), exit 0 |
 | C-B5.34 (a receipt naming no move) | it changes nothing and is recorded; through the worker, since C8b, with the game's dock log entry as the base's | [C1] `fishery.fixed` 8; [C2] `dock_gate.calls` 6; [C8], [C8b] `dock_gate.calls` 6, 7 | **passes**; C2 and C8b compare the record, C1 does not. C8 recorded differs, no log entry through the worker, a gap closed in C8b |
 | C-B5.34, C-B1.14, C-B5.16 (no canonical key; values that cannot be determined) | a stray receipt keyed NaN is recorded as its event alone, not a crash; a harvest whose stamp reading has no answer carries its values as none, the worker sends no receipt, and the move stays queued with its status unknown for the run, since C-B5.16 sets no timeout (`WP35-decisions.md`, 12:46) | [C8b] `test_a_stray_receipt_with_no_canonical_key_is_recorded_not_a_crash`, `test_write_values_that_cannot_be_determined_are_carried_as_none_not_a_crash` | **passes**, the node side only: `spec/`'s emulated base raises KeyError on the silent stamp (O-17; `../../../mitigations/README.md`, section 8) |
 | C-B5.34 (a request's reading, on (g)) | each reading was made for its request's index: 9 of 9, 20 of 20, 6 of 6, 14 of 14, 3 of 3 and 3 of 3 | [C8] all six runs; [C8b] the same | **passes** |
+| C-B5.34 (an attachment before its request) | an attachment with another item between it and its request is rejected, where M7f's check raised AttributeError in ProcessProposal (O-19) | [C8d] the `unreachable` and `regrowth` cases | **passes** |
 | C-B5.34 (a reading at its own index) | a reading taken in at its own index through the observation update | [C3a] none | **cannot run**: no signal step in the harness |
 | C-B5.34, C-B5.36, C-B5.37 (an execute's answer) | the answer as a signal at its own index, held under the move's identity for its span | [C5] none | **cannot run**: `spec/` takes the answer in the resolution and holds none as a signal |
 | C-B5.35 | the second move judged again against the state the first left, under each switch, and under the null | [C4b] `fourth_run.py`: `batch`, `batch_both`, `batch_settle_off`, `null` | **stand-in**: passes on M6's application (H15); the side-by-side with `spec/` cannot run (G-N2) |
@@ -119,6 +141,9 @@ The 9 rows that differ, by clause and finding:
 | C-P1.9 (the three updates) | the move, forecast and observation updates carry and correct the level | [C3a] `stock_gauging.readings` 3 to 14, `stock_gauging.unrecorded` 2, 3 | **passes** |
 | C-P1.9 (a declared fusion) | several sensors of a variable, fused as the world model declares | [C3a] none | **cannot run**: no form in `spec/` (F-5) |
 | C-P1.9 (the move's time) | after two refusals at entry the harvest's level differs, 69.93 against 46.00 | [C3b] `stock_gauging_entry.refused` 4; [C7c] the same | **differs**: F-4, the known `spec/` gap, in a fact as well as in n; since C7c the contract base's row, the level 46.00 that `refusals.md`, section 8, reads as the contract's, exit 0 |
+| C-P1.9, C-B2.5 (a stamp outside the run) | in the harness's copy of stock gauging, a client's `record` with stamp `-10**12` then a harvest, and a second validator's attachment with stamp `-10**400` or `10**400` then a harvest: each harvest refused as a code failure, FinalizeBlock returning at once; before, no return by a 5 s timeout, or the stamp after the index admitted (O-21's pick (b)) | [C8j] `[before]`, `[after]` | **passes** |
+| C-P1.9 (an honest stamp) | a stamp of 0 is carried as before: the client's harvest applied at 63.48, the second validator's queued under (g); the stock gauging sequences give the base's lines | [C8j] `[honest]`; [C8], [C8b] | **passes** |
+| C-P1.9, C-B2.5 (the bad stamp against the base) | the base on `spec/`, with the contract example's copy of stock gauging, carries once per resolution from a bad stamp and stalls (linear in the stamp; `-10**400` never returns), where the harness's copy refuses it as a code failure; read from the example's `carried` and its two callers, not run, since it does not return | [C8j] | **known difference**: O-21's pick (b), applied in the harness's copy on the ACE's call of 14:55; the contract example's copy is a phase 4 input (`../../../mitigations/README.md`, section 7) |
 | C-P1.10 | each level read from the record of its kind | [C3a] `stock_gauging.readings` 3 to 14 | **passes** |
 | C-P1.11 | a forecast overwrites no fact | [C3a] `stock_gauging.readings` 5 to 11 | **passes** |
 | C-P1.12 | the base holds no uncertainty; the variance is the game's fact | [C3a] `stock_gauging.readings` 4 to 12 | **passes** |
@@ -165,7 +190,7 @@ The 9 rows that differ, by clause and finding:
 
 ## R-3: every clause exists
 
-Each of the 82 clause ids in the table was checked against the ids written in `notes/mission-2/architecture/contracts/` (`README.md`, `adapter.md`, `bindings.md`, `couplings.md`, `parts.md`) by a script, first on Fri 01 Jan 2027 at 06:01 (77 of 77) and again after S2's rows at 13:25: 82 found, 0 missing (the trace gives the command). Each status cites a fragment's pasted runs, through the row's link, or a reason.
+Each of the 82 clause ids in the table was checked against the ids written in `notes/mission-2/architecture/contracts/` (`README.md`, `adapter.md`, `bindings.md`, `couplings.md`, `parts.md`) by a script, first on Fri 01 Jan 2027 at 06:01 (77 of 77) again after S2's rows at 13:25, and after S3's at 17:03: 82 found, 0 missing, over 126 rows (the trace gives the command). Each status cites a fragment's pasted runs, through the row's link, or a reason.
 
 ## The later fragments
 
@@ -177,6 +202,8 @@ What each fragment from C7 on brought to the rows above; their runs and tests ar
 - **C7d, C7f, C7g, C7h:** the custodian's expiry window (M1's trigger 1), on the carrier and on C5's application, frozen at C7h (`WP35-decisions.md`, 09:24).
 - **C7e:** the tag's domain, the item's kind bound in; the malformed-item crashes fixed (O-1).
 - **C8, C8b:** the worker on the four other games, replayed on (g); the cursor, the read made again and the cannot say path; the stray receipt's entry and the write's values (option (a)), two gaps closed in C8b.
+- **C8c, C8d, C8f, C8i, C8k:** the crashes where a rejection belongs, fixed under the ACE's call of 09:55 (O-6, O-12, O-18 to O-20, O-22 to O-29), each by a test that failed first; **C8e:** `_valued`'s overflow and one property test over every decode path, widened by C8i and C8k.
+- **C8j:** O-21's pick (b) in the harness's copy of stock gauging, and the one known difference against the base.
 
 [C1]: matrix-c1.md#the-run
 [C2]: matrix-c2.md#the-runs-pasted-whole-each-with-its-exit-status
@@ -197,3 +224,10 @@ What each fragment from C7 on brought to the rows above; their runs and tests ar
 [C7h]: matrix-c7h.md#the-runs-pasted
 [C8]: matrix-c8.md#the-runs-pasted-whole
 [C8b]: matrix-c8b.md#the-runs-pasted-whole
+[C8c]: matrix-c8c.md
+[C8d]: matrix-c8d.md
+[C8e]: matrix-c8e.md
+[C8f]: matrix-c8f.md
+[C8i]: matrix-c8i.md
+[C8j]: matrix-c8j.md
+[C8k]: matrix-c8k.md

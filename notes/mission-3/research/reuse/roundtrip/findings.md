@@ -1,6 +1,6 @@
 # The round trip's findings, for the chief engineer's review
 
-Each finding names what differs and the smallest change proposed; none edits a contract (WP33, default 9). They go to his review in one list (MISSION-3 R-15). F-1 to F-4 are the comparison's (U2, U4), F-5 to F-8 the gaps' (U5), F-9 to F-11 the actuator worker's (U5b, `worker.md`), F-12 the latency's at a shortened block wait (U6), and F-13 to F-15 the coverage's (WP35-C6, `coverage/matrix-c6.md`).
+Each finding names what differs and the smallest change proposed; none edits a contract (WP33, default 9). They go to his review in one list (MISSION-3 R-15). F-1 to F-4 are the comparison's (U2, U4), F-5 to F-8 the gaps' (U5), F-9 to F-11 the actuator worker's (U5b, `worker.md`), F-12 the latency's at a shortened block wait (U6), F-13 to F-15 the coverage's (WP35-C6, `coverage/matrix-c6.md`), and F-16 and F-17 the worker's on the other four games (WP35-C8, `coverage/matrix-c8.md`), both closed in C8b before their gate and numbered after the acceptance review (WP35-S3).
 
 | Finding | Clause | Smallest change |
 |---|---|---|
@@ -19,6 +19,8 @@ Each finding names what differs and the smallest change proposed; none edits a c
 | F-13, replay through the worker | C-B5.16; C-P4.6, C-B5.35 | on the working default (g), WP35-M7e and M7f: each reading attached to its request's item in `PrepareProposal` and read in `FinalizeBlock`, with the cursor in the game's state and the system of record out of the app hash (G-Y2); (e) is the alternative, with text for him (the packet's V13) |
 | F-14, a settled write's ledger entry | C-B5.7, C-B5.27, C-B3.2 | raise, at the receipt's index, the events the move's final state adds (WP35-M7c, `../../mitigations/entries.md`, section 3); `spec/`'s `settle` has the same hole |
 | F-15, CheckTx's refusal log | C-B5.6 | codespace `intake`, the kind's code, and a log naming the check, kinds and names (WP35-M7c, `entries.md`, section 4); WP33's `check_tx` gains it |
+| F-16, a stray receipt's log entry through the worker | C-B5.34, C-B3.2 | the game's ledger rule run on the unmatched receipt at its index, the entry handed to the pipeline; built in WP35-C8b |
+| F-17, a write's values computed at time 0 | C-B1.15, C-B5.25 | the actuation carries the declared values the engine computed at the sending index (option (a)); no clause's text changes; built in WP35-C8b |
 
 ## F-1. Recent CometBFT releases ship no binaries (bears on A1, the adoption's cost)
 
@@ -97,6 +99,8 @@ Each finding names what differs and the smallest change proposed; none edits a c
 
 **Smallest change proposed.** C-B5.14 places the position half at the sending, in the engine, where the position is the one the checks read (one request per block). It places the token half at the system of record. A position moved by a later move while the first is queued is then for the game to guard, through the status (C-B5.16).
 
+**Proof: none run, and why.** WP35-M2's plan names WK-1 for it (`../../mitigations/worker.md`, section 7): two writes on one case, the second sent before the first's receipt. WK-1 tests the position half at the sending, and that placement is contract text awaiting him (P-2 and P-4, `../../mitigations/README.md`, section 4), so the harness does not build it and WK-1 has nothing to run against. It is phase 4's proof, with WK-2 to WK-4, once he has ruled on the text (WP35-S3, on the acceptance review's G-5).
+
 ## F-10. `spec/` keys a move with no identity by n, where C-B1.15 keys it by its sequence index (C-B1.15)
 
 **What differs.** C-B1.15 says a move with no identity is keyed by its sequence index, which takes the place of the sending resolution's index. `spec/` keys the queued move by the resolution's index n (`key_of` in `spec/functional/base.py`). The two differ once a receipt has taken an index, as the worker's first receipt does after call 1. The event carries the clause's key, and the application maps it back to `spec/`'s key when the receipt arrives, so no outcome differs.
@@ -142,3 +146,15 @@ Each finding names what differs and the smallest change proposed; none edits a c
 **What differs.** WP33's `check_tx` logs only the kind (`undeclared action`, `malformed draft`); `spec/`'s verdict names the check and the declared names (`frob`, `bid bo`).
 
 **Smallest change proposed.** WP35-M7c's pick (`../../mitigations/entries.md`, section 4): codespace `intake`, the kind's code as today, and the log as JSON with the check, kinds and names, as the Cosmos SDK uses ABCI's own fields. WP33's `check_tx` gains the two lines in the harness unit after gate pm15-11.
+
+## F-16. A receipt that names no queued move writes no log entry through the worker (C-B5.34; C-B3.2)
+
+**What differs.** WP35-C8 ran the dock gate through the worker (`coverage/matrix-c8.md`, its findings). The receipts `+done(m9)` (no such move) and `+done(m1)` (already applied) settle nothing and raise an `unmatched_receipt` event on their own results, but no dock log entry follows. The base carries each in the next request's resolution, and the game's rule on unmatched receipts writes it to the dock log (`logged`). It is F-14's sibling: M7c's entries run the ledger rule for a settled move, not for a stray receipt.
+
+**Smallest change proposed.** The settle step runs the game's ledger rule on the unmatched receipt's report at its index and hands the entry to the pipeline, as M7c's entries do for a settled move. No contract changes. **Pick and unit:** that change, a harness defect, built in WP35-C8b (`coverage/matrix-c8b.md`); the matrix's C-B5.34 row passes since.
+
+## F-17. The worker computes a write's values at time 0 (C-B1.15; C-B5.25)
+
+**What differs.** Through the worker, stock gauging's `harvest 6` settles applied with the level written as the haul taken from the recorded level, stamp 0, so the check after it forecasts 54.20. The base carries the harvest to its own time (n 4) first, then takes the haul, and the check gives 77.59. WP33's worker acts with `spec/`'s actuator on an empty state of play, and the actuation carries the action and its parameters, not the values.
+
+**Smallest change proposed.** Traded in C8's fragment in the design record's form: (a) the actuation carries the declared values the engine computed at the sending index, and the system of record writes them under the tokens; (b) it carries the move's time, and the worker computes the values from its own state; (c) the worker takes only games whose writes depend on their parameters alone. **Pick and unit:** (a), on the ACE's call of 11:22, its condition (no clause's text changes) met at C8's review, 11:46 (`work-packages/WP35-decisions.md`); built in WP35-C8b. The values ride in the conditional write's value (`bindings.md`, Interface), beside C-B1.15's fields, so no clause's text changes; the matrix's C-B1.15 row passes since.

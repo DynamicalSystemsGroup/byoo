@@ -1,20 +1,21 @@
 # The mitigations: the summary for his review (WP35, D-6)
 
-The summary of WP35's coverage and of the mitigation for each named gap (`work-packages/WP35-scope-of-work.md`, D-6, G4; R-5, R-7 to R-9). A documents-only draft of unit S (`work-packages/briefs/wp35-s-brief.txt`; `WP35-decisions.md`, Fri 01 Jan 2027, 05:54), written on Fri 01 Jan 2027 from 06:01 (`TZ=America/New_York date`), and brought up to C7 to C8b by S2 from 13:23 (`work-packages/briefs/wp35-s2-brief.txt`). Each line cites its source; the evidence is in the pages and the matrix's fragments. No contract is edited (R-8). The trace is `work-packages/WP35-S-trace.md`.
+The summary of WP35's coverage and of the mitigation for each named gap (`work-packages/WP35-scope-of-work.md`, D-6, G4; R-5, R-7 to R-9). Drafted by unit S, documents only (`work-packages/briefs/wp35-s-brief.txt`; `WP35-decisions.md`, Fri 01 Jan 2027, 05:54), on Fri 01 Jan 2027 from 06:01 (`TZ=America/New_York date`); brought up to C8b by S2 from 13:23 (`work-packages/briefs/wp35-s2-brief.txt`), and up to C8k, the last unit, by S3 from 17:02, on the acceptance review's G-2 (`work-packages/briefs/wp35-s3-brief.txt`; `work-packages/WP35-review.md`). Each line cites its source; the evidence is in the pages and the matrix's fragments. No contract is edited (R-8). The trace is `work-packages/WP35-S-trace.md`.
 
 ## 1. The matrix's totals
 
-From `../reuse/roundtrip/coverage/matrix.md`, which joins the nineteen merged fragments: **104 rows over 82 clauses: 76 pass, 9 differ, 15 cannot run, 4 stand-in.** The draft's 90 rows (60 pass, 11 differ) gained C7 to C8b's.
+From `../reuse/roundtrip/coverage/matrix.md`, which joins the twenty-six merged fragments: **126 rows over 82 clauses: 97 pass, 9 differ, 1 known difference, 15 cannot run, 4 stand-in.** The draft's 90 rows (60 pass, 11 differ) gained C7 to C8b's, then C8c to C8k's 22 (21 pass, 1 known difference).
 
 - **Differ:** 5 are the known `spec/` gaps, the node conforming: F-4 in four, M7d's listing gap in one (C-B5.3). F-7 in two (both pass on the clock item's stand-in); F-13's layer 2 in one, on WP33's worker as it stands (it passes on (g)); F-3 in one, the reading at the reply (W-1, yielded).
-- **Closed since the draft:** F-6 (C7c), F-14 and F-15 (C7), G-C2 (C7, corrected by C7b), and C8's two gaps (C8b).
+- **Closed since the draft:** F-6 (C7c), F-14 and F-15 (C7), G-C2 (C7, corrected by C7b), C8's two gaps, F-16 and F-17 (C8b), the crashes where a rejection belongs, O-6, O-12 and O-18 to O-29 (C8c to C8k), and O-21's halt in the harness (C8j).
+- **Known difference:** C8j's bad stamp against the base (O-21): the harness's copy of stock gauging refuses it, the contract example's copy stalls; section 7's item 19 ends it.
 - **Cannot run:** 6 refused at assembly, 1 a property no outcome shows, 5 on what `spec/` does not build, 3 on what the harness has no step for.
 - **Stand-in:** the fourth form and the batch's state, on M6's application (C-P3.5, C-K4.7, C-B5.35, C-P4.13).
 - **R-2:** no hole: C8 runs the actuator worker on the dock gate, the review desk, route choice and stock gauging, each replayed on (g). **R-3:** 82 of 82 clause ids exist in the contracts.
 
 ## 2. The named gaps, one line each (R-5)
 
-Seventeen: F-1 to F-15 (`../reuse/roundtrip/findings.md`) and the packet's L-4 and L-5 (`../../design/whole-design-review.md`, section 1); L-6, L-7 and N-3 are F-6, F-7 and F-8. A section sign names the page's section.
+Seventeen: F-1 to F-15 (`../reuse/roundtrip/findings.md`) and the packet's L-4 and L-5 (`../../design/whole-design-review.md`, section 1); L-6, L-7 and N-3 are F-6, F-7 and F-8. F-16 and F-17, C8's two differences, were traded in `matrix-c8.md` and closed in C8b before their gate; their rows are in section 3. A section sign names the page's section.
 
 | Gap | Page | The pick | Cost | Proof, and its result | On the engine |
 |---|---|---|---|---|---|
@@ -26,7 +27,7 @@ Seventeen: F-1 to F-15 (`../reuse/roundtrip/findings.md`) and the packet's L-4 a
 | F-6, L-6's lost link | `refusals.md` §4 | as F-4, (b) | as F-4 (§3) | the same tests' two restart sequences: the blocks alone rebuild the head; a restart before any block keeps the refusal | proved on M3's application, and on the carrier since C7c: the record linked in the chain of no case and rebuilt by a replay, closing C7b's differs (the matrix's C-B3.8 row, now F-4's known gap alone) |
 | F-7, L-7's block time | `time.md` §4 | (c) the proposer's clock item, with a wake; no contract text | about a hundred lines and a wake; a round's delay on every close; an empty block each round a batch is held (§3) | none of the page's own (research and design; T-1 to T-9 planned, §5). C5's reruns on the clock item's stand-in: `harbour.bound` 5 calls, 0 differ; the replay asks the oracle 0 times, results and app hash the same (`matrix-c5.md`) | stand-in; as it stands the matrix's C-B2.6 and C-B5.31 rows differ, and since C7 the handshake halts a replay whose answers differ |
 | F-8, N-3's re-judgment | `fourth-form.md` §4 | (a) judged again in `FinalizeBlock`, in block order | a waiting set; the re-estimate recorded in the block; a receipt round trip per waiting move; a phase 4 build (§3, §4) | `proofs/fourth_test.py`, 6 passed (03:29); C4b's six `fourth_run.py` runs, every line the same on the node as in process | stand-in on M6's application; `spec/` builds no fourth form (G-N2, a phase 4 input); G-N1 is H15; text: §4 (4) |
-| F-9, the stale test's position half | `worker.md` §3 | (a) the position half at the sending, the token half at the system of record (texts P-2, P-4) | none; the window is the game's, through the status guard (§3.2) | none run: WK-1 is in the plan for C6 (§7), not among C6's runs | the fixed sequence never moves a position while a write is queued (`findings.md`, F-9); text: §4 (2) P-2 and P-4 |
+| F-9, the stale test's position half | `worker.md` §3 | (a) the position half at the sending, the token half at the system of record (texts P-2, P-4) | none; the window is the game's, through the status guard (§3.2) | none run: WK-1 tests the position half at the sending, which is contract text awaiting him (P-2, P-4), so the harness does not build it; WK-1 to WK-5 are phase 4's proof plan (§7) | the fixed sequence never moves a position while a write is queued (`findings.md`, F-9); text: §4 (2) P-2 and P-4 |
 | F-10, the key of a move with no identity | `worker.md` §4 | (a) the application maps the key to `spec/`'s now; (b) `spec/` keys by sequence index at phase 4; no text | a map per unsettled move; a `spec/` change at phase 4 (§4) | the run of 03:13 shows the receipts' keys (8, 10, 14) as sequence indices | the application maps it; no outcome differs (`findings.md`, F-10) |
 | F-11, a lone receipt's block | `worker.md` §5 | (d) a lone receipt closes its own batch (text P-3); if he keeps the clause, (c) | contract text; (c) a few lines, the open batch in the app hash (§5.2) | (c): `proofs/worker_batch_test.py`, 6 passed (03:12); run of 03:13, 10 calls, 0 differ, no empty block while a receipt waits | U5b's application is (a), a block of its own; (c) proved on M2's application; text: §4 (2) P-3 |
 | F-12, the block wait | `profile.md` §4 | (c) `timeout_commit` set per rig from its batch rule, 10 ms under the null; F-12's pick refined, not flipped; wording for PC1's second point, the ACE's default and no contract | one wait to set per rig; an empty block each round a batch is held (§4) | WP33-U6's runs at 1 s, 0 s and 10 ms; M1's held batch: 0.8 empty blocks a second at 1 s, 13.8 at 10 ms | the round trip runs at 1 s; 10 ms is the profile's provisional default (`findings.md`, F-12) |
@@ -38,7 +39,7 @@ Seventeen: F-1 to F-15 (`../reuse/roundtrip/findings.md`) and the packet's L-4 a
 
 ## 3. Gaps found in the pages and traded there (R-9; the standing rule of 02:22)
 
-Twenty-three, each traded where it was found; the last three were found and closed in the coverage units. None awaits a unit of its own.
+Twenty-six, each traded where it was found. C7e's tag domain, F-16 and F-17 were found and closed in the coverage units; the last three were found by C8e and C8g and traded in C8f, C8g and C8h. None awaits a unit of its own.
 
 | Gap | Where | The pick | Note |
 |---|---|---|---|
@@ -63,8 +64,11 @@ Twenty-three, each traded where it was found; the last three were found and clos
 | The listing does not reach the node | `matrix-c2.md`; `matrix-m7d.md` | (a) a query through `abci_query`, built by M7d | the matrix's M7d rows |
 | `spec/`'s listing calls the measure's oracle | `matrix-m7d.md` | (a) a `spec/` change, no change of meaning | a phase 4 input |
 | Entry's tag covered an item's value, not its kind | `matrix-c7e.md`, from an automated security review (`WP35-decisions.md`, 08:50) | the kind bound into the tag; a record's fields and types checked | closed in C7e |
-| The stray receipt writes no log entry through the worker | `matrix-c8.md` | a harness defect: the game's ledger rule run on the unmatched receipt at its index | closed in C8b; the matrix's C-B5.34 row |
-| The worker computes a write's values at time 0 | `matrix-c8.md` | (a) the actuation carries the values the engine computed (`WP35-decisions.md`, 11:22) | closed in C8b; the matrix's C-B1.15 row |
+| F-16, a stray receipt writes no log entry through the worker | `matrix-c8.md` | a harness defect: the game's ledger rule run on the unmatched receipt at its index | closed in C8b; the matrix's C-B5.34 row |
+| F-17, the worker computes a write's values at time 0 | `matrix-c8.md` | (a) the actuation carries the values the engine computed (`WP35-decisions.md`, 11:22) | closed in C8b; the matrix's C-B1.15 row |
+| The base's call into a game's code is unbounded (C8e, through O-21's loop) | `c8g-game-call-bound.md` | a deterministic step bound per call, set by the custodian, shortened by the game, exhaustion reading cannot be determined; the meter physical, with no default (`WP35-decisions.md`, 14:37 and 14:46) | text C-B5.38, section 4 (7); the meter, section 7's item 17 |
+| A coupling's answer read in `FinalizeBlock`, where C-K7.5's timeout is a wall-clock verdict (C8g) | `c8h-coupling-answer.md` | A: the proposer calls each coupling in `PrepareProposal` under C-B2.6's bound and records the answer in the block; `FinalizeBlock` and every replay read the record | no change of meaning; an optional C-B2.6 sentence, section 4 (8); the build, section 7's item 18 |
+| O-21, a stamp far below the index stalls `FinalizeBlock` (C8e; a client reaches it) | `work-packages/WP35-findings.md`, O-21 | (b) the game's update bounds its own span, a stamp outside 0 to n a code failure | built in the harness's copy by C8j (`WP35-decisions.md`, 14:55); the example's copy, section 7's item 19 |
 
 ## 4. Proposed contract text, for his review (R-15)
 
@@ -110,7 +114,19 @@ Quoted exactly from the pages; none is merged. Each item is **for his review (R-
 >
 > - **C-B1.5.** In place of "It enters the state of play beside the index of the resolution that read it" read "It enters the state of play beside the index of the signal that carried it". Its test lines stand.
 
-**(7)** **From C7 to C8b, none.** C8b's option (a) rides in the conditional write's value (`bindings.md`, Interface), and C-B1.15's text stands: no clause's meaning moved (`WP35-decisions.md`, 11:46 and 12:37; `matrix-c8b.md`). C7d names a game's shortening of entry's window as new text, shaped like C-P4.12's span, which would be his (R-15), and drafts none (`matrix-c7d.md`, notes). The tag (C7b, C7c, C7e) and the expiry chain (C7d to C7h) build what M7a's and M1's pages designed, and propose no text.
+**(7)** **C-B5.38, for the base's unbounded call into a game's code** (C8g; `c8g-game-call-bound.md`, The contract change, for him; `WP35-decisions.md`, 14:37 and 14:46). **Proposed; carried by WP39** (WP39-C4, not yet merged). In `adapter.md` after C-B5.37:
+
+> **C-B5.38** *Machinery.* Each call the base makes into a game's own code (a move's update, the forecast, the observation update and a fusion (C-P1.9), a condition a guard names (C-P2.5), a metric's conditioning function (C-P3.1), and the potential where the game declares one (C-P3.8)) is bounded by a number of steps, counted by a meter the game's image fixes, so that the same call on the same inputs counts the same on every run, in every process and on every validator, and never by a clock. The custodian provisions the bound when the rig is built, and a game may declare a shorter one, never a longer one, refused at assembly as a conformance finding naming the bound. A call that reaches its bound ends there and reads as cannot be determined, with the bound as its reason: a guard on that condition refuses a MUST and warns on a SHOULD (C-P2.5); the facts a move's update writes are unknown in the posterior, as an empty update's are (C-P2.6); an observation update or a fusion that reaches it leaves the facts it writes unknown, the reading still held apart (C-B5.34); a forecast, a conditioning function or the potential that reaches it gives the estimate cannot be determined (C-B5.10). It is never a code failure, which stays a raised fault (C-B2.5). Work the count does not reach is stopped, if at all, by stopping the rig, never by a verdict. A call into an oracle or a coupling is bounded by C-B2.6, not here.
+
+> With it, C-B5's Refusals name C-B5.38 beside C-B5.9 at the state check's first stage and beside C-B5.10 at the estimate, and their last sentence reads: "At assembly: a conformance finding naming the bound, for a game's bound on an oracle's call, an execute's job, a held request's wait or a call into its own code longer than the custodian's (C-B2.6, C-P4.11, C-B5.35, C-B5.38)."
+
+Its Trace and its Test form are on the page. The meter is physical and has no default (section 7's item 17).
+
+**(8)** **Optional: a C-B2.6 sentence, for C8h** (`c8h-coupling-answer.md`, The contract change, for him). C8h's pick changes no meaning. If he wants the text to say that C-B2.6's bound covers a coupling's call, the addendum item with C-B5.38 may carry a clarification that changes no meaning:
+
+> in C-B2.6, "That bound applies where a call awaits an answer, an estimate's or a coupling's (C-K7.5), and not to an execute's taking of a job (C-B5.37)"; test form: "A coupling stub that answers after the bound, and one that never answers, under a guard: cannot be determined at the bound, the late answer discarded (C-K7.5)."
+
+**(9)** **Otherwise, from C7 to C8k, none.** C8b's option (a) rides in the conditional write's value (`bindings.md`, Interface), and C-B1.15's text stands: no clause's meaning moved (`WP35-decisions.md`, 11:46 and 12:37; `matrix-c8b.md`). C7d names a game's shortening of entry's window as new text, shaped like C-P4.12's span, which would be his (R-15), and drafts none (`matrix-c7d.md`, notes). The tag (C7b, C7c, C7e) and the expiry chain (C7d to C7h) build what M7a's and M1's pages designed, and propose no text. C8c to C8k fix the harness, and C8j's span bound is the harness's copy of a game, not a contract (O-21).
 
 ## 5. Readings for his sight, with no text
 
@@ -132,16 +148,35 @@ F-13, what a request's observation reads when a restart replays the blocks (the 
 
 ## 7. The phase 4 inputs
 
-Four, each `spec/` lagging accepted contract text, so each is his, since a change to `spec/` is (the packet, section 4):
+**Nineteen, in one list;** this is the count WP35's records use. Each is phase 4's to build, fix or trade, and none is built here. The builds that section 2's picks leave to phase 4 are in that table and are not counted again.
+
+*`spec/` lagging accepted contract text, four, each his, since a change to `spec/` is (the packet, section 4):*
 
 1. **G-N2**: `spec/` builds no fourth form, no batch's state (C-P4.13) and no actuation with its waiting set and switches (C-B5.35) (`fourth-form.md` §4, §7).
 2. **C-K4.3**: `spec/`'s `Action.rule` holds one rule where the contract allows several on one action (`WP35-decisions.md`, 04:23; `matrix-C4b.md`).
 3. **M7d's listing gap**: `spec/`'s listing calls the measure's oracle for the assessment row, and for any rule-bound write whose values are not its parameters, against C-B5.3; the pick names the metric's evaluation as not evaluated (`matrix-m7d.md`; `WP35-decisions.md`, 04:41).
 4. **F-4**: `spec/` gives a request refused at entry an index, where C-B5.29 gives none; the split of entry from resolution is also a precondition of the comparison for any game whose update reads the move's time (`refusals.md` §8; `WP35-decisions.md`, 05:45).
 
+*Base defects, six, set out in section 8:* 5. `settle` on a queued assessment (O-9); 6. the emulated base on a silent stamp (O-17); 7. a positions-only move settled by an invented receipt; 8. the stale test on the position in test support only; 9. `settle`'s missing ledger entry at a receipt (F-14's `spec/` half); 10. `key_of` keying a move with no identity by n (F-10).
+
+*The engine's, from the observations' trade, six* (`work-packages/WP35-findings.md`; its other two phase 4 picks, O-9 and O-17, are items 5 and 6):
+
+11. **O-4**: intake checks a held record's tag before it tags it again.
+12. **O-5**: an engine that reloads without a replay drops held records whose nonce its state holds.
+13. **O-8**: `ProcessProposal` applies intake's form check to another proposer's block.
+14. **O-10**: `ProcessProposal` recomputes the attachment's `changed` from the records' tokens and the committed cursor.
+15. **O-13**: `ProcessProposal` checks each attached value against the world model's declared type. Items 13 to 15 are one design point for several validators.
+16. **O-11**: the proposer's read budget is a time under `timeout_propose`, set with the adapters it binds.
+
+*Found by the last coverage units, three:*
+
+17. **C8g's meter** (`c8g-game-call-bound.md`, What phase 4 would build): C-B5.38's step bound needs a meter, which has no default and is phase 4's trade (`WP35-decisions.md`, 14:46). An adopted sandbox (F) leads, 4.25 to 4.05, and its binary needs his allowance (R-15); B's standard-library count re-enters only if it counts the same fresh and warm.
+18. **C8h's build** (`c8h-coupling-answer.md`, What phase 4 would build): the proposer's record of each coupling's answer in `PrepareProposal`, the call off the application's thread under C-B2.6's bound, the block's budget under `timeout_propose`, `ProcessProposal`'s check, and its proof sequences.
+19. **O-21's contract-example copy**: `tests/contract_examples/stock_gauging.py` bounds its own span, as the harness's copy does since C8j, which ends the matrix's one known difference (`WP35-findings.md`, O-21; `matrix-c8j.md`).
+
 ## 8. Base defects for phase 4
 
-Faults in `spec/` met on the round trip, each a `spec/` fix at phase 4 that he sees (`WP35-decisions.md`, 12:38); none is built here.
+Faults in `spec/` met on the round trip, each a `spec/` fix at phase 4 that he sees (`WP35-decisions.md`, 12:38); none is built here. They are section 7's items 5 to 10, in this order.
 
 1. **`settle` on a queued assessment** (O-9; C8, `WP35-decisions.md`, 11:20). `spec/`'s `settle` raises KeyError for a queued assessment: its receipt names the case of none, and it reads that case's position, which the held state never has. Every assessment through the worker is queued and meets it; C8's harness gives it a position of none for the call.
 2. **The emulated base on a silent stamp** (O-17; C8b's D2, `matrix-c8b.md`; the ACE's row of 12:38, and its correction of 12:46, which withdraws 12:38's clause on expiry). Stock gauging's `tracked` guard does not cover `stamp`, which the harvest update reads, and the emulated base's actuator raises KeyError on a silent stamp. The engine carries the values as none and the move stays queued with its status unknown for the run, since C-B5.16 sets no timeout, so there is no base line to match.
@@ -150,12 +185,12 @@ Faults in `spec/` met on the round trip, each a `spec/` fix at phase 4 that he s
 5. **`settle` writes no ledger entry at a receipt** (F-14's `spec/` half; `../reuse/roundtrip/findings.md`, F-14; `WP28-decisions.md`, 13:22 and 13:26), against C-B5.7. The engine's side was fixed by C7.
 6. **`key_of` keys a move with no identity by n** (F-10; `findings.md`, F-10; `WP28-decisions.md`, 13:22 and 13:26), where C-B1.15 keys it by its sequence index; no outcome differs.
 
-Items 3 and 4 come with G5b's pick (a) and its proposed text for his sight, merged in gate pm15-22 (13:33; `notes/mission-3/design/proposals/bare-game-actuator.md`). The observations picked as phase 4 inputs for the engine, not for `spec/`, are in `work-packages/WP35-findings.md`'s trade.
+Items 3 and 4 come with G5b's pick (a) and its proposed text for his sight, merged in gate pm15-22 (13:33; `notes/mission-3/design/proposals/bare-game-actuator.md`). The observations picked as phase 4 inputs for the engine, not for `spec/`, are section 7's items 11 to 16.
 
 ## 9. Hand-overs to WP36 (R-9)
 
-None. By the default of `WP35-decisions.md`, 05:54, the draft was not "S begins" for R-9: the list of gaps closes when S formally begins, after the coverage gate, so C8's two gaps were mitigated in WP35, in C8b. WP36-E1's draft carries items that follow WP35's working defaults (`WP35-decisions.md`, 05:18 and 05:29); they are constraints, not gaps handed over.
+None. By the default of `WP35-decisions.md`, 05:54, the draft was not "S begins" for R-9: the list of gaps closes when S formally begins, after the coverage gate, so C8's two gaps, F-16 and F-17, were mitigated in WP35, in C8b, and the three found by C8e and C8g (section 3's last rows) were traded in C8f, C8g and C8h, O-21's pick built in C8j. WP36-E1's draft carries items that follow WP35's working defaults (`WP35-decisions.md`, 05:18 and 05:29); they are constraints, not gaps handed over.
 
 ## 10. Still to come
 
-The coverage gate follows this unit (`WP35-decisions.md`, 13:15). The observations O-2 to O-20 are traded in `work-packages/WP35-findings.md`; those picked as fixes are units the PM cuts (C8c, C8d).
+Nothing from the units. The coverage gate merged at 16:29 (gate pm15-24, `WP35-decisions.md`), and every observation from O-2 to O-29 has its pick in `work-packages/WP35-findings.md`, each fix built in a named unit. The acceptance review (`work-packages/WP35-review.md`) recommends acceptance with fixes, which S3 makes; its delta review and the ACE's acceptance follow.
