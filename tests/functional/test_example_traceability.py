@@ -242,8 +242,8 @@ def test_inform_only_rules_never_refuse_a_rising_estimate():
 @pytest.mark.parametrize(
     ("form", "why"),
     [
-        ("elementwize", r"C-K4\.3: the rule form 'elementwize' is outside the three"),
-        ("fourth", r"C-K4\.3: the rule form 'fourth' is outside the three"),
+        ("elementwize", r"C-K4\.3: the rule form 'elementwize' is not built"),
+        ("fourth", r"C-K4\.3: the rule form 'fourth' is not built"),
         ("directional", r"the rule form 'directional' is not supported"),
     ],
 )
