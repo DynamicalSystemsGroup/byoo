@@ -124,7 +124,7 @@ class C5App(Carrier):
         first = self.carrying(request.txs)  # M3's records, after the clock item (WP35-C7c)
         request = self.tagged_only(request)  # propose only tagged requests (WP35-C7b)
         txs = self._batch(list(request.txs), lambda tx: self._answer(fa.decode(tx)[1], tx))
-        if not (self.clock and txs):
+        if not (self.clock and (txs or first)):  # a block of records alone has its clock item
             return abci.ResponsePrepareProposal(txs=[*first, *txs])
         held = {digest(tx): self.asked[digest(tx)] for tx in txs if digest(tx) in self.asked}
         at = max(self.source(), self.last + 0.001)

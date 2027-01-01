@@ -6,12 +6,15 @@ import sys
 from pathlib import Path
 
 import actors
+import c5
 import c6
 import carrier
 import compare
 import drive
 import drive_entry
 from node import configure
+from sequences import harbour
+from tendermint.abci import types_pb2 as abci
 
 COVERAGE = Path(__file__).resolve().parents[1]
 CHILD = """
@@ -20,6 +23,8 @@ sys.path[:0] = sys.argv[1:3]
 from pathlib import Path
 import carrier, compare, drive
 from node import configure
+from sequences import harbour
+from tendermint.abci import types_pb2 as abci
 carrier.KEY = None  # this process holds no key: a replay needs none
 app = carrier.Carrier(drive.load(sys.argv[3])[0])
 home = configure.Home(Path(sys.argv[4]), *map(int, sys.argv[5:8]))
@@ -103,3 +108,13 @@ def test_the_contract_base_tags_an_entry_line_only_with_its_record_and_masks_not
     o, *at = rows[9]
     rows[9] = (o[:3] + [o[3] + 1, o[4]], *at)  # one altered line: it alone counts (R-1)
     assert carrier.report(labels, base, rows, again)[0][-1].endswith("(8 the known spec/ gap, F-4)")
+
+
+def test_a_block_of_records_alone_on_the_clock_item_is_proposed_and_accepted():
+    game, steps = drive.load("harbour.cases")
+    app = c5.C5App(game, clock=True, oracle=harbour.Oracle())
+    record = next(t[-1] for g in c5.calls(game, steps) for _, t in g if carrier.refusal(t[-1]))
+    txs = app.prepare_proposal(abci.RequestPrepareProposal(txs=[record], max_tx_bytes=1 << 20)).txs
+    assert [carrier.item(t)[0] for t in txs] == [None, "refusal"]  # the clock item, then the record
+    status = app.process_proposal(abci.RequestProcessProposal(txs=txs)).status
+    assert status == abci.ResponseProcessProposal.ACCEPT
