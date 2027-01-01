@@ -13,7 +13,7 @@ What it builds, in `synthesis.md`'s drop-in form:
 
 Both sides run `spec/`'s rules, one inform-only rule per action. E1b's rules refuse both picks by their own design, on WP36-E2's estimate (on `spec/`'s, G1 refuses the restocks and admits the band's hauls with their warning): `recovery` refuses a restock that leaves `depletion` unchanged (the pause's, with every stock above the floor), and `stock_guard` refuses every haul that raises it, so the band's hauls. F1b, on E1b's rules with E2, restocks a depleted case (stock below 19) and sets the band's edge above the floor (for example 25), so that a band lies between the warning and `stock_guard`'s refusal.
 
-The harness's listing line shows a row's warning in place of its refusals (`queries.cell`), so the run prints each harvest row of the listing in full after it.
+The run also prints each harvest row of the listing in full after it, with every reason (`queries.cell` now shows the verdict, then the warnings: WP37-H1).
 
 | Need (`synthesis.md` section 5) | Status | Named test, or what it waits on |
 |---|---|---|
@@ -36,7 +36,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     --with websockets==17.4 pytest notes/mission-3/response-paths/fishery/tests/test_path_b.py -v
 ```
 
-The run of Fri 01 Jan 2027, 18:06:10 to 18:06:44, pasted whole, with its exit status:
+The run of Fri 01 Jan 2027, 18:26:46 to 18:27:20 (re-run at gate pm15-30 after H1), pasted whole, with its exit status:
 
 ```text
 sequence pause (N5, stress 7 and 8), spec/'s rules on both sides
@@ -54,11 +54,11 @@ tok-skipper-2 shoal harvest 1       | refused   running      -         8 reduced
 shoal restock 2                     | admitted  -            applied   9     25 | admitted  -            applied   9     25 | same    block 12 seq 9
 tok-scientist cove survey           | admitted  -            applied  10      - | admitted  -            applied  10      - | same    block 13 seq 10
 list tok-skipper-1                  | actor https://authority.test#skipper-1 n 11               | actor https://authority.test#skipper-1 n 11               | same    block 13
-  harvest bay                       | harvest          bay warned above_band        -           | harvest          bay warned above_band, not evaluated -           | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  harvest bay                       | harvest          bay refused under_quota/running, warned above_band -           | harvest          bay refused under_quota/running, warned above_band, not evaluated -           | DIFFERS known spec/ gap (C-B5.3; node conforms)
   restock bay                       | restock          bay refused room_to_grow     -           | restock          bay refused room_to_grow, not evaluated -           | DIFFERS known spec/ gap (C-B5.3; node conforms)
-  harvest cove                      | harvest          cove warned above_band        -           | harvest          cove warned above_band, not evaluated -           | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  harvest cove                      | harvest          cove refused under_quota/running, warned above_band -           | harvest          cove refused under_quota/running, warned above_band, not evaluated -           | DIFFERS known spec/ gap (C-B5.3; node conforms)
   restock cove                      | restock          cove refused room_to_grow     -           | restock          cove refused room_to_grow, not evaluated -           | DIFFERS known spec/ gap (C-B5.3; node conforms)
-  harvest shoal                     | harvest          shoal warned above_band        -           | harvest          shoal warned above_band, not evaluated -           | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  harvest shoal                     | harvest          shoal refused under_quota/running, warned above_band -           | harvest          shoal refused under_quota/running, warned above_band, not evaluated -           | DIFFERS known spec/ gap (C-B5.3; node conforms)
   restock shoal                     | restock          shoal refused room_to_grow     -           | restock          shoal refused room_to_grow, not evaluated -           | DIFFERS known spec/ gap (C-B5.3; node conforms)
 tok-scientist survey outside=None   | admitted  -            applied  11      - | admitted  -            applied  11      - | same    block 15 seq 11
 tok-skipper-1 harvest 2             | refused   running      -        12     38 | refused   running      -        12     38 | same    block 16 seq 12
