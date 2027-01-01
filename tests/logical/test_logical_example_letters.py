@@ -9,6 +9,7 @@ rule forms and weights, grants (a bad game, a stage-free grant), assessment, out
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
@@ -192,6 +193,31 @@ def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution
     old, ob, new, nb = pair(variant)
     drive(ob, nb, SCRIPTS[script])
     agree(old, new)
+
+
+# nested 65 deep, past the bound of a value Log hashes; a list that holds itself
+PAST, CYCLE = 0, []
+for _ in range(65):
+    PAST = [PAST]
+CYCLE.append(CYCLE)
+# a mapping whose entries cannot be read
+RAISING = type(
+    "Raising",
+    (Mapping,),
+    {"__getitem__": lambda s, k: 1 / 0, "__iter__": lambda s: iter("k"), "__len__": lambda s: 1},
+)
+
+
+@pytest.mark.parametrize("value", [object(), float("nan"), float("inf"), PAST, CYCLE, RAISING()])
+def test_a_draft_that_log_cannot_hash_is_a_malformed_draft_on_both_bindings(value):
+    """Log hashes the written move, so intake refuses a draft it cannot hash rather than let it raise."""
+    old, ob, new, nb = pair()
+    x = drive(ob, nb, TO_SIGNING[:2])
+    write = ask("dov", "write", "c1", {"draft": value})
+    vx, vy = (Evaluator(b, **e).resolve(x, write)[1] for b, e in ((ob, BASE_OLD), (nb, BASE)))
+    same(vx, vy, "write")
+    agree(old, new)
+    assert vx["decide.decision"].refusals == (("intake", ("malformed draft",), ("write",)),)
 
 
 @pytest.mark.parametrize("name", SHOCKS)

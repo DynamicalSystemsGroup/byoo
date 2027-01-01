@@ -496,9 +496,11 @@ def actuation_state(has_change: bool, unreachable: bool, stale: bool) -> str:
     return settled(has_change, event)
 
 
-def earlier(held: HeldState, draft: Act) -> dict | None:
-    """Intake's verdict on a draft of the wrong form (C-B5.6) or a repeat (C-B5.26), none otherwise."""
-    a, key, odd = draft.action, (draft.case, draft.identity), not isinstance(draft.params, Mapping)
+def earlier(held: HeldState, draft: Act, logs: bool = False) -> dict | None:
+    """Intake's verdict on a draft of the wrong form (C-B5.6) or a repeat (C-B5.26), none otherwise. In a game
+    that ``logs`` its moves, a ledger's, parameters Log cannot hash (:func:`loggable`) are of the wrong form."""
+    a, key, p = draft.action, (draft.case, draft.identity), draft.params
+    odd = not keyed(p) or (logs and not loggable(p))
     if odd or not isinstance(a, str) or not all(isinstance(v, str | None) for v in key):
         names = (a,) if isinstance(a, str) else ()  # a value that is not text is never named
         return {"move": None, "verdict": Ruling("refused", ("malformed draft",), names)}
@@ -751,6 +753,33 @@ def canonical(v: object) -> object:
 
 def _dump(v: object) -> str:
     return json.dumps(v, separators=(",", ":"), allow_nan=False)
+
+
+def keyed(p: object) -> bool:
+    """Whether ``p`` is a mapping whose every key is text; one whose keys cannot be walked is not."""
+    try:
+        return isinstance(p, Mapping) and all(isinstance(k, str) for k in p)
+    except Exception:  # noqa: BLE001  a mapping's own iteration may raise anything
+        return False
+
+
+def loggable(v: object) -> bool:
+    """Whether Log can hash ``v``: nested at most 64 deep, a fixed bound and never the interpreter's recursion limit,
+    with a canonical form and every number in it finite. A value whose walk raises anything cannot be hashed."""
+
+    def within(v: object, n: int) -> bool:
+        if is_dataclass(v) and not isinstance(v, type):
+            v = [getattr(v, f.name) for f in fields(v)]
+        elif isinstance(v, Mapping):
+            v = [*v.keys(), *v.values()]
+        if not isinstance(v, list | tuple | set | frozenset):
+            return True
+        return n > 0 and all(within(x, n - 1) for x in v)
+
+    try:  # Log's own serialisation, so the two cannot drift
+        return within(v, 64) and bool(_dump(canonical(v)))
+    except Exception:  # noqa: BLE001  a value's own mapping or fields may raise anything
+        return False
 
 
 COVERED: dict[int, tuple[str, ...]] = {
