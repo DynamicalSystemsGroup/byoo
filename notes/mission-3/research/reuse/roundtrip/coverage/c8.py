@@ -110,6 +110,9 @@ class Worked(rg.Proposed):
                 if kind == "attached":
                     v["at"], {(c, n): (x, t) for c, n, x, t in v["records"]}
                     {*map(tuple, v["changed"])}
+                    ok = ok and all(type(s) is str for r in v["records"] for s in r[:2])  # O-18
+            pairs = itertools.pairwise(rg.decode(t)[0] for t in txs[k:])  # O-19: attached before
+            ok = ok and all(a == "attached" for a, b in pairs if b == "request")
             if ok:
                 return super().process_proposal(abci.RequestProcessProposal(txs=txs[k:]))
         except (ValueError, KeyError, TypeError):  # no form: rejected, not a crash

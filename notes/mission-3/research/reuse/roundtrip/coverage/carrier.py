@@ -79,6 +79,7 @@ def attested(key, kind, request):
         key is None
         or "credential" in request
         or (kind == "refusal" and {k: type(v) for k, v in request.items()} not in RECORDS)
+        or (kind == "refusal" and {*map(type, request["kinds"] + request["names"])} - {str})  # O-6
         or not all(isinstance(request.get(k), str) for k in ("tag", "nonce"))
         or not isinstance(request.get("until"), int)
     ):

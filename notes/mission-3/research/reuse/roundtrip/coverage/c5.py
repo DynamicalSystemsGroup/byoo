@@ -141,13 +141,23 @@ class C5App(Carrier):
             ok = ok and type(value.get("answers")) is dict
             answers = value.get("answers", {}) if ok else {}
             now = round(value["at"] * 1e9) if ok else now  # the clock item's instant, s to ns
-        if (txs := self.peeled(txs, now)) is None:  # items first and every one tagged (WP35-C7c)
+        if (txs := self.peeled(txs, now)) is None or any(map(self._formless, txs)):  # C7c, O-20
             return abci.ResponseProcessProposal(status=abci.ResponseProcessProposal.REJECT)
         asked = [digest(t) in answers for t in txs if self._execute(fa.decode(t)[1])]
         ok = ok and (all(asked) or not self.clock)
         ok = ok and self._batch(txs, lambda tx: answers.get(digest(tx), False)) == txs
         accept = abci.ResponseProcessProposal.ACCEPT if ok else abci.ResponseProcessProposal.REJECT
         return abci.ResponseProcessProposal(status=accept)
+
+    @staticmethod
+    def _formless(tx):  # an outside change not of the form ``{case: {fact: value}}`` (O-20)
+        kind, value = carrier.item(tx)
+        return kind == "outside" and not all(isinstance(f, dict) for f in value.values())
+
+    def check_tx(self, request):
+        if self._formless(request.tx):  # code 1: no known form, as WP33's
+            return abci.ResponseCheckTx(code=1, log="no transaction of the form 'outside'")
+        return super().check_tx(request)
 
     def _decode(self, tx):
         try:
