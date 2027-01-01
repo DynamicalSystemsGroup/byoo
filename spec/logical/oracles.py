@@ -219,8 +219,8 @@ def _unfit(d: GameDeclaration, positions: Mapping, c: object) -> tuple[str, str]
         isinstance(v, str | None) for v in (c.case, c.identity)
     ):
         return ("malformed draft", "candidate")  # a value that is not text is never named (LR-6)
-    if not ex.keyed(c.params):
-        return ("malformed draft", c.action)
+    if not ex.keyed(c.params) or (d.ledger is not None and not ex.loggable(c.params)):
+        return ("malformed draft", c.action)  # as intake, where the game logs its moves
     if c.action == A_Y:
         return ("not a write action", A_Y)  # x-tilde is defined off a_y (spec 2.3)
     if (a := d.action(c.action)) is None:

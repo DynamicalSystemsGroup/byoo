@@ -9,6 +9,7 @@ rule forms and weights, grants (a bad game, a stage-free grant), assessment, out
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
@@ -199,9 +200,15 @@ PAST, CYCLE = 0, []
 for _ in range(65):
     PAST = [PAST]
 CYCLE.append(CYCLE)
+# a mapping whose entries cannot be read
+RAISING = type(
+    "Raising",
+    (Mapping,),
+    {"__getitem__": lambda s, k: 1 / 0, "__iter__": lambda s: iter("k"), "__len__": lambda s: 1},
+)
 
 
-@pytest.mark.parametrize("value", [object(), float("nan"), float("inf"), PAST, CYCLE])
+@pytest.mark.parametrize("value", [object(), float("nan"), float("inf"), PAST, CYCLE, RAISING()])
 def test_a_draft_that_log_cannot_hash_is_a_malformed_draft_on_both_bindings(value):
     """Log hashes the written move, so intake refuses a draft it cannot hash rather than let it raise."""
     old, ob, new, nb = pair()

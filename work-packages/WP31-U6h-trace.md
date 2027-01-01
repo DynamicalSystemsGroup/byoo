@@ -6,8 +6,8 @@ Size: 111 added hand lines in `spec/` and `tests/` (spec 46, tests 65). That is 
 
 | Item | Clause | Change | Where | Test |
 |---|---|---|---|---|
-| 1 | C-B5.6, C-B5.29 | `loggable(v)`: whether Log can hash a value. It checks the fixed nesting bound of 64 (a revisable default), then runs `canonical` and `_dump`. Every walk runs inside one `try` over TypeError, ValueError and RecursionError. Traceability's `_within` and `_logged` are gone, and its four other uses call the base's check | `spec/functional/base.py` (`loggable`, after `_dump`); `spec/functional/examples/traceability.py` | `tests/logical/test_logical_example_traceability.py`: the bound test now calls `loggable`, and the traceability rows stay green |
-| 2 | C-B5.6, C-B5.29, C-B3.4 | `earlier(held, draft, logs=False)`: in a game that logs its moves, a draft whose parameters Log cannot hash has the wrong form. Callers: the logical `components.intake` passes `logs=d.ledger is not None`; the functional letters, traceability and sensing intakes pass `logs=True`. The logical traceability's `valid=_logged` is dropped, since the base covers it. Games with no ledger are unchanged | `spec/functional/base.py` (`earlier`); `spec/logical/components.py` (`intake`); `spec/functional/examples/{letters,traceability,sensing}.py`; `spec/logical/examples/traceability.py` | the item 3 rows |
+| 1 | C-B5.6, C-B5.29 | `loggable(v)`: whether Log can hash a value. It checks the fixed nesting bound of 64 (a revisable default), then runs `canonical` and `_dump`. Every walk runs inside one `try` that catches any exception (review round 1, F1). Traceability's `_within` and `_logged` are gone, and its four other uses call the base's check | `spec/functional/base.py` (`loggable`, after `_dump`); `spec/functional/examples/traceability.py` | `tests/logical/test_logical_example_traceability.py`: the bound test now calls `loggable`, and the traceability rows stay green |
+| 2 | C-B5.6, C-B5.29, C-B3.4 | `earlier(held, draft, logs=False)`: in a game that logs its moves, a draft whose parameters Log cannot hash has the wrong form. Callers: the logical `components.intake` passes `logs=d.ledger is not None`; the functional letters, traceability and sensing intakes pass `logs=True`. The logical traceability's `valid=_logged` is dropped, since the base covers it at intake and, from review round 1 (F2), at the candidate check. Games with no ledger are unchanged | `spec/functional/base.py` (`earlier`); `spec/logical/components.py` (`intake`); `spec/functional/examples/{letters,traceability,sensing}.py`; `spec/logical/examples/traceability.py` | the item 3 rows |
 | 3 | as 2 | red rows, port for port | — | `tests/logical/test_logical_example_letters.py`: a letters `write` of object(), NaN, inf, a value 65 deep and a cyclic list is a malformed draft in both layers, with the same values on every port and the same stores. `tests/logical/test_logical_draft_form.py`: tank `open_valve` with an outflow of inf, and `start` with a deadline 3000 deep, are malformed drafts at intake |
 | 5 | C-B5.6 | `keyed(p)`: whether the parameters are a mapping whose keys are all text. A walk of its keys that raises counts as not keyed. `earlier` refuses parameters that are not keyed, and so does `_unfit` for a candidate | `spec/functional/base.py` (`keyed`, `earlier`); `spec/logical/oracles.py` (`_unfit`) | `test_logical_draft_form.py`: a `Mapping` whose one key is `['k']` is a malformed draft at every intake of both layers and at the candidate check |
 | 6 | C-B5.6 | `_unfit` refuses a candidate whose identity is neither text nor none, in the same check as its action and case | `spec/logical/oracles.py` (`_unfit`) | `test_logical_draft_form.py`: a candidate whose identity is object() |
@@ -26,7 +26,7 @@ Green: 423 passed in those files. The targeted tests gave 1212 passed: every fun
 
 The brief placed the check in each intake's parameter branch. It sits in the base's `earlier` instead, for two reasons. First, the intake branch would have added two lines to `spec/logical/components.py` and moved about twelve anchors in five examples records: those into `role_check`, `state_check`, `metric_evaluation` and `advance`. Second, one check in one place runs in one order in both layers.
 
-That brings one ordering change. In a game with a ledger, the form check, Log's hash included, now runs before the undeclared-action and parameter-name checks. An undeclared action with parameters Log cannot hash is therefore a malformed draft, not an undeclared action. The change is the same in both layers.
+That brings one ordering change. In a game with a ledger, the form check, Log's hash included, now runs before the undeclared-action and parameter-name checks, and, in every game, so does the check on parameters whose keys are not all text. An undeclared action with parameters Log cannot hash is therefore a malformed draft, not an undeclared action. The change is the same in both layers.
 
 ## Anchors moved
 
@@ -65,6 +65,18 @@ An intake comparison across the six paired games found a port disagreement, fixe
 | The check sits in `earlier`, with `logs=` | See the section above: the anchors, and one check in one order in both layers |
 | `keyed` is public in the base | Both `earlier` and the candidate check use it, so the two cannot drift |
 | A walk of the keys that raises counts as not keyed (`except Exception`) | A mapping's own iteration may raise anything. The rule is the one `_order` already follows in traceability |
-| The logical traceability's `valid=_logged` is dropped | The base refuses the same drafts for every game with a ledger, so a second check would say nothing new |
+| The logical traceability's `valid=_logged` is dropped | The base refuses the same drafts for every game with a ledger: at intake, and, from review round 1 (F2), at the candidate check in `_unfit`. So a second check would say nothing new |
+
+## Review round 1
+
+Review of `1108c2325`: pass with fixes, two of them blocking. Fixed in one commit, finished Thu 31 Dec 2026 at 20:26. 13 added hand lines in this round (spec 4, tests 9).
+
+| Finding | Fix | Test |
+|---|---|---|
+| F1 (blocking): `loggable` caught only TypeError, ValueError and RecursionError. A mapping whose `__getitem__` raised anything else (KeyError, ZeroDivisionError) still raised out of resolve in every game with a ledger | `loggable` catches any exception (`except Exception`, with the reason), as `keyed` does. `base.py`'s line count is unchanged, so no anchor moves | `test_a_draft_that_log_cannot_hash_is_a_malformed_draft_on_both_bindings`: a new row, a mapping whose `__getitem__` raises, is a malformed draft in both layers. Red: `ZeroDivisionError` out of resolve |
+| F2 (blocking, a regression from dropping `valid=_logged`): the candidate check no longer refused a candidate Log cannot hash in traceability; `Act("record", "c1", {"evidence": nan})` was admitted | `_unfit` refuses a candidate whose parameters are not keyed, or, in a game with a ledger, not loggable, so the candidate check matches intake | `test_a_candidate_log_cannot_hash_in_a_game_that_logs_its_moves_is_a_malformed_draft`. Red: `None`, not `("malformed draft", "record")` |
+| F3: the ordering note left out the keys check | The note now says that, in every game, a check on parameters whose keys are not all text also runs before the name checks | — |
+
+Red: 2 of 252 failed in the two touched test files. Green: 252 passed. The targeted tests gave 1374 passed and 14 xfailed: every functional, logical and physical example test, the contract example tests, the draft-form test, `test_logical_components.py`, `test_logical_fa1_expected_metric.py`, `test_logical_placement.py`, `test_examples_anchors.py`, the vocabulary tests, `test_unique_test_basenames.py` and `test_functional_base.py`. `ruff format --check` and `ruff check` are clean.
 
 No private source opened.
