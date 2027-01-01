@@ -56,3 +56,9 @@ def test_a_truncated_message_is_an_error():
 def test_an_overlong_length_is_an_error():
     with pytest.raises(ValueError):
         _read_all(b"\xff" * 11, abci.Request)
+
+
+def test_a_length_above_the_tag_s_limit_is_refused_before_the_body():
+    assert framing.MAX_MESSAGE == 2**31 - 1  # math.MaxInt32, abci/types/messages.go at v0.38.17
+    with pytest.raises(ValueError):
+        _read_all(framing.uvarint(10**12) + b"abc", abci.Request)

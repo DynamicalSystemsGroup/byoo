@@ -6,6 +6,7 @@ describes it. It does not apply to the gRPC transport.
 """
 
 MAX_PREFIX = 10  # an unsigned 64-bit varint takes at most ten bytes
+MAX_MESSAGE = 2**31 - 1  # maxMsgSize, math.MaxInt32, in abci/types/messages.go at v0.38.17
 
 
 def uvarint(n):
@@ -34,7 +35,7 @@ async def read_message(reader, kind):
     asyncio.IncompleteReadError
         If the stream ends inside a message.
     ValueError
-        If the length prefix is longer than ten bytes.
+        If the length prefix is longer than ten bytes, or the length above ``MAX_MESSAGE``.
     """
     length, shift = 0, 0
     for i in range(MAX_PREFIX):
@@ -43,6 +44,8 @@ async def read_message(reader, kind):
             return None
         length |= (byte[0] & 0x7F) << shift
         if byte[0] < 0x80:
+            if length > MAX_MESSAGE:
+                raise ValueError(f"a message of {length} bytes, above {MAX_MESSAGE}")
             return kind.FromString(await reader.readexactly(length))
         shift += 7
     raise ValueError("a length prefix longer than ten bytes")
