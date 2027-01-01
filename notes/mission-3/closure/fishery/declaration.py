@@ -11,7 +11,10 @@ actors, in ``spec/``'s declaration forms. What those forms cannot hold is held b
   and the fourth form is not built (C-P3.5, C-K4.3). Each write's ``Action.rule`` is the universal inform-only rule, so
   ``spec/`` computes the estimate it serves; the application E1b builds judges every bound rule on it;
 - the estimate of a move whose writes come from its move update (:func:`after`): ``spec/``'s as-if belief takes only
-  the parameter-declared values, so it gives such a move no change (gap E1a-G1).
+  the parameter-declared values, so it gives such a move no change (gap E1a-G1, C-K3.6).
+
+`spec/` also assembles a condition over an undeclared kind, a role or nothing, a metric over an undeclared kind, two
+metrics of one name and a weighting of the wrong length (gap E1a-G2): the declaration meets those clauses unchecked.
 
 Nothing here runs a node: E1b applies the declaration through it.
 """
@@ -194,7 +197,6 @@ def extended() -> GameDeclaration:
             Condition("under_quota", f.under_quota, f.K_PHI["under_quota"], posterior=True),
             Condition("stock_sighted", f.stock_sighted, gauges),
             Condition("room_to_grow", room_to_grow, gauges, posterior=True),
-            Condition("stock_recovers", f.stock_recovers, gauges, forecast={"stock"}, over=1),
         ),
         roles=Roles(MU, GRANTS),
         metric=Metrics(
@@ -221,8 +223,10 @@ def roles_of(who: Who) -> set[str]:
 
 def check_rules(decl, rules=None, universal=None, entries=None) -> None:
     """C-P3.5 and C-K4.3 at assembly: each rule over the declared metrics, each binding to declared names."""
-    rules, universal = rules or RULES, universal or UNIVERSAL
-    entries, k = entries or ENTRIES, len(decl.metric.metrics)
+    rules = RULES if rules is None else rules
+    universal = UNIVERSAL if universal is None else universal
+    entries = ENTRIES if entries is None else entries
+    k = len(decl.metric.metrics)
     for name, r in rules.items():
         if r.nu and len(r.nu) != k:
             raise ValueError(f"the rule {name!r} names an absent metric")

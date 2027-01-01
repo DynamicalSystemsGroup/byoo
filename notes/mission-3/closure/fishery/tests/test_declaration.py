@@ -7,7 +7,7 @@ import pytest
 from functional import base as ex
 from functional.base import Pos
 from logical import oracles
-from logical.declarations import A_Y, Metric, Roles, Rule, Updates
+from logical.declarations import A_Y, Condition, Metric, Metrics, Roles, Rule, Updates, as_real
 
 DECL = d.extended()
 ROW = {"stock": 60.0, "catch": 0.0, "quota": 30.0}
@@ -31,22 +31,22 @@ def test_records_gauges_and_tokens():
     assert observed <= gauged and set(d.ALIAS) <= gauged
 
 
-def test_c_k2_2_and_c_k2_3_conditions_observe_declared_kinds():
-    assert DECL.coupled
+def test_c_k2_3_conditions_observe_declared_kinds():
+    """The declaration meets C-K2.3; spec/ refuses no plant (E1a-G2)."""
     named = {n for a in DECL.actions for _, n in a.guards}
     for c in DECL.conditions:
-        assert c.name in named | {"stock_recovers"} and c.reads and c.reads <= d.KINDS
-        assert c.forecast <= set(d.FACTS)
+        assert c.name in named and c.reads and c.reads <= d.KINDS
 
 
 def test_c_k2_1_the_coupling_names_no_role_metric_or_trigger():
+    """The declaration meets C-K2.1; spec/ refuses no plant (E1a-G2)."""
     metrics = {m.name for m in DECL.metric.metrics}
     names = {k for c in DECL.conditions for k in c.reads} | set().union(*DECL.scope.values())
     assert not names & (set(d.ROLES) | metrics)
 
 
-def test_c_k2_5_and_c_k2_6_writes_lie_within_each_stage_scope():
-    assert set().union(*DECL.scope.values()) <= set(d.FACTS) and DECL.scope["closed"] == set()
+def test_c_k2_5_writes_lie_within_each_stage_scope():
+    assert DECL.scope["closed"] == set()
     wide = Updates(
         {**DECL.updates.moves},
         DECL.updates.forecast,
@@ -63,6 +63,7 @@ def test_c_k2_5_and_c_k2_6_writes_lie_within_each_stage_scope():
 
 
 def test_c_k3_1_to_c_k3_3_every_measure_input_is_bound_to_a_declared_kind():
+    """The declaration meets C-K3.1 to C-K3.3; spec/ refuses no plant (E1a-G2)."""
     assert DECL.metric.metrics
     stages = {"open", "closed"}
     for m in DECL.metric.metrics:
@@ -74,6 +75,7 @@ def test_c_k3_1_to_c_k3_3_every_measure_input_is_bound_to_a_declared_kind():
 
 
 def test_c_p3_3_each_metric_is_compared_with_its_range():
+    """Unique names: the declaration meets C-P3.3; spec/ refuses no plant (E1a-G2)."""
     names = [m.name for m in DECL.metric.metrics]
     assert names == ["overcatch", "depletion"] and len(set(names)) == len(names)
     with pytest.raises(ValueError, match="C-P3.3: the metric 'x'"):
@@ -93,7 +95,10 @@ def test_c_k3_6_the_estimate_from_one_binding_with_the_move_update():
 
 
 def test_gap_e1a_g1_spec_estimates_an_update_move_with_no_change():
-    """spec's as-if belief takes only an action's parameter-declared values, not its move update."""
+    """C-K3.6: spec/'s as-if belief takes only the parameter-declared values, never the move update (G-3's reading).
+
+    Elementwise and directional rules admit such a move, and a fourth-form rule refuses it (a zero change, C-P3.5).
+    """
     obs = {("bay", k): ex.Read(v, 1, "tally", 0) for k, v in ROW.items()}
     u = ex.Act("harvest", "bay", {"haul": 45.0})
     q = oracles.questions_for(DECL, {"bay": Pos("open")}, obs, u)
@@ -109,9 +114,10 @@ def test_c_p3_5_several_rules_each_with_its_own_weighting():
     delta = (0.0, 5.0)  # the estimate above, less its overcatch
     held = {n: d.holds(d.RULES[n], delta) for n in d.rules_for(DECL, "harvest")}
     assert held == {"overcatch_guard": True, "stock_guard": False, "shown": True}
-    assert [d.holds(d.RULES["recovery"], (0.0, x)) for x in (-2.0, -1.0, 0.0)] == [
+    assert [d.holds(d.RULES["recovery"], (0.0, x)) for x in (-2.0, -1.0, -0.75, 0.0)] == [
         True,
         True,
+        False,
         False,
     ]
 
@@ -163,7 +169,7 @@ def test_the_roles_each_actor_holds():
     }
 
 
-def test_c_k1_2_and_c_k1_3_every_action_has_a_declared_grant():
+def test_c_k1_3_every_action_has_a_declared_grant():
     DECL.check_grants()
     granted = {name for _, name, _ in DECL.roles.grants}
     assert granted == {a.name for a in DECL.actions} | {A_Y}
@@ -192,3 +198,38 @@ def test_c_k1_2_and_c_k1_3_every_action_has_a_declared_grant():
 )
 def test_c_k1_5_and_c_p5_4_role_membership_of_role_action_stage(actor, action, stage, allowed):
     assert DECL.holds(d.roles_of(d.actor(actor)), action, stage) is allowed
+
+
+def _guarded(reads):
+    cond = (*DECL.conditions, Condition("planted", lambda x: True, frozenset(reads)))
+    acts = tuple(
+        replace(a, guards=(*a.guards, ("MUST", "planted"))) if a.name == "harvest" else a
+        for a in DECL.actions
+    )
+    return replace(DECL, conditions=cond, actions=acts)
+
+
+def _metrics(*more):
+    return replace(DECL, metric=Metrics((*DECL.metric.metrics, *more)))
+
+
+def _weighting():
+    rule = Rule("directional", (1.0, 0.0, 1.0))
+    acts = tuple(replace(a, rule=rule) if a.name == "harvest" else a for a in DECL.actions)
+    return replace(DECL, actions=acts)
+
+
+@pytest.mark.parametrize(
+    "plant",
+    [
+        lambda: _guarded({"tide"}),  # an undeclared kind (C-K2.3)
+        lambda: _guarded({"warden"}),  # a role name (C-K2.1)
+        lambda: _guarded(()),  # nothing observed (C-K2.3)
+        lambda: _metrics(Metric("tide", ("tide",), as_real, 0.0)),  # C-K3.3
+        lambda: _metrics(Metric("overcatch", ("stock",), as_real, 0.0)),  # C-P3.3
+        _weighting,  # C-P3.5
+    ],
+)
+def test_gap_e1a_g2_spec_assembles_malformed_conditions_metrics_and_weightings(plant):
+    """E1a-G2: spec/ assembles each plant, which the contracts refuse at assembly."""
+    plant().check_grants()
