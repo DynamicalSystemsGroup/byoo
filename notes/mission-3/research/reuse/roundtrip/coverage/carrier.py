@@ -79,6 +79,10 @@ def attested(key, kind, request):
         key is None
         or "credential" in request
         or (kind == "refusal" and {k: type(v) for k, v in request.items()} not in RECORDS)
+        or (kind == "refusal" and {*map(type, request["kinds"] + request["names"])} - {str})  # O-6
+        or (kind == "request" and type(request.get("actor")) is not str)  # C8f, O-23 to O-25
+        or (kind == "request" and type(request.get("roles")) is not list)
+        or (kind == "request" and {*map(type, request["roles"])} - {str})
         or not all(isinstance(request.get(k), str) for k in ("tag", "nonce"))
         or not isinstance(request.get("until"), int)
     ):
@@ -121,7 +125,7 @@ def item(tx):
     """A transaction's ``(kind, value)``: WP33's forms, a record or a wake; ``(None, None)`` else."""
     try:
         return fa.decode(tx)
-    except ValueError:
+    except (ValueError, TypeError):  # TypeError: an unhashable value where it reads one (C8f)
         try:
             (kind, value), *more = json.loads(tx).items()
         except (ValueError, AttributeError, UnicodeDecodeError):
@@ -301,7 +305,7 @@ class Carrier(GameApp):
         self.carried, self.key, self.seen, self.no_case = (None, []), key or KEY, {}, ""
         self.wal = wal or FILES / f"app-{secrets.token_hex(4)}.jsonl"
         lines = self.wal.read_text().splitlines() if self.wal.exists() else []
-        self.held = [json.loads(line) for line in lines]  # CheckTx's records, pending till carried
+        self.held = [r for r in map(json.loads, lines) if type(r) is dict]  # pending (O-27)
 
         def run():
             fresh = game.run()
@@ -359,12 +363,14 @@ class Carrier(GameApp):
         tagged = kind in ("request", "refusal")
         return tagged and not (attested(self.key, kind, value) and value["nonce"] not in self.seen)
 
-    def _forged_tx(self, tx):
-        return self.forged(*item(tx))
+    def _forged_tx(self, tx):  # a case not text or none: intake's at CheckTx, rejected in a block
+        kind, value = item(tx)
+        plain = kind != "request" or type(value.get("case")) in (str, type(None))  # C8f, O-26
+        return self.forged(kind, value) or not plain
 
     def check_tx(self, request):
         kind, value = item(request.tx)
-        if self._forged_tx(request.tx):
+        if self.forged(kind, value):
             nonce = value.get("nonce")  # a malformed item's may not be hashable (WP35-C7e)
             log = RESENT if isinstance(nonce, str) and nonce in self.seen else FORGED
             return abci.ResponseCheckTx(code=UNTAGGED, log=log)
@@ -372,7 +378,10 @@ class Carrier(GameApp):
             return abci.ResponseCheckTx(code=UNTAGGED, log=EXPIRED)
         if kind in ITEMS:
             return abci.ResponseCheckTx(code=0)
-        out = super().check_tx(request)
+        try:
+            out = super().check_tx(request)
+        except TypeError:  # no form WP33's decode reads: an unhashable value (C8f)
+            return abci.ResponseCheckTx(code=1, log="no transaction of a known form")
         if out.codespace == fa.CHECK and request.type == abci.CheckTxType.NEW:  # M3's Recorded
             r, at = json.loads(out.log), value.get("time")
             self.held.append(recorded(self.key, self.wal, r["check"], r["kinds"], r["names"], at))
@@ -384,9 +393,9 @@ class Carrier(GameApp):
         out, now = abci.RequestPrepareProposal(), now or request.time.ToNanoseconds()
         out.CopyFrom(request)
         del out.txs[:]
-        out.txs.extend(
-            self._once(t for t in request.txs if not (item(t)[0] in ITEMS or self._past(t, now)))
-        )
+        kept = [t for t in request.txs if item(t)[0] not in (*ITEMS, None)]  # a form (C8f)
+        kept = (t for t in kept if not self._forged_tx(t))
+        out.txs.extend(self._once(t for t in kept if not self._past(t, now)))  # tag first (C8c)
         return out
 
     def carrying(self, txs, now):
@@ -425,6 +434,9 @@ class Carrier(GameApp):
     def finalize_block(self, request):
         now = request.time.ToNanoseconds()  # the header's instant, ns (WP35-C7d)
         expired = abci.ExecTxResult(code=UNTAGGED, log=EXPIRED)  # passed over (WP35-C7f)
+        # `_past` is safe here: a committed block passed ProcessProposal's `peeled`, which rejects a
+        # forged item (an `until` not an int) before `_past` (WP35-C8c); a replay re-runs those blocks
+        # `in_process` skips ProcessProposal; its items came through CheckTx or PrepareProposal
         results = [expired if self._past(t, now) else self._finalize(*item(t)) for t in request.txs]
         return self.pruned(now, results)
 
@@ -443,7 +455,7 @@ class Carrier(GameApp):
             return abci.ExecTxResult()
         if kind == "refusal":  # linked: no longer held
             self.seen[value["nonce"]] = value["until"]
-            self.held = [r for r in self.held if r["nonce"] != value["nonce"]]
+            self.held = [r for r in self.held if r.get("nonce") != value["nonce"]]
             return self._link(value)
         if kind == "request":
             self.carry(value)
