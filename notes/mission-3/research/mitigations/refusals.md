@@ -82,11 +82,11 @@ Each source was read on Fri 01 Jan 2027, between 02:40 and 02:47.
 - *A restart before any block keeps the refusal.* With the wake down, refuse a request and stop the node before any block follows. Restart with a fresh application over the same file and send a harvest. The block carries the record first, then the harvest, and the head is the record's.
 - *The unit tests.* The record is written before the reply, with no credential, and a recheck writes none. A case not held passes entry; WP33's application refuses it at entry (G-R1). A record is proposed first and carried once; one out of place, or not held by the rig, is refused. The chain check names an altered record.
 
-The run of Fri 01 Jan 2027, 02:48, pasted whole:
+The run of Fri 01 Jan 2027, 03:09, pasted whole, after the restart test's fix (the trace, "The restart test under load"):
 
 ```text
 ......                                                                   [100%]
-6 passed in 11.73s
+6 passed in 11.16s
 ```
 
 Run, from the repository's root:
