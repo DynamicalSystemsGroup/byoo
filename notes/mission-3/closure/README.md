@@ -63,14 +63,14 @@ Where a default fixes what a row reads at the close (defaults 3 to 5 of the scop
 | C-K7 coupling slot | C-K7 | S7's | S7 | missing | E2 |
 | C-B1 domain adapter | C-B1 | `spec/`'s emulated adapter over its emulated world, in WP33's application and worker | no platform: the emulated binding stands in (default 3) | stand-in in part: the actuation with C-B1.15's fields and its receipt, acted on by the worker | RT-W; sensors and the platforms' adapters E3 |
 | C-B2 oracle | C-B2 | S10's | S10 | missing | E2; E3 |
-| C-B3 ledger and event schema | C-B3 | S5's and S11's | S5, S11 | missing | E4 |
+| C-B3 ledger and event schema | C-B3 | S5's and S11's | S5, S11; WP35-C7c (`coverage/matrix-c7c.md`, `tests/test_c7c.py`) | working in part: C-B3.8's chain of no case, where a refusal at entry is recorded as the game's ledger slot says, linked from the pipeline's own head, with the head in the app hash, through the node; the rest of the ledger, its schema and the logs missing | E4 |
 | C-B4 identity and role authority | C-B4 | S4's authority interface; today the fishery's authority verifies every credential | S4; WP35-C7b (`coverage/matrix-c7b.md`, `tests/test_c7b.py`) | working in part: credentials stop at entry and CheckTx refuses a request carrying one (C-B4.4), and the actor and roles reach the node under entry's tag, checked before commit, with a forged one refused through the node (C-B5.2). The authority is still the fishery's, verifying every credential; at the close a stand-in, an emulated authority that issues and checks role grants, since no credential may be used (`WP36-decisions.md`, 02:39) | E1 |
 | C-B5 adapter and action contract | C-B5 | S9's, S12's and S13's, over the engine | S9, S12, S13, the engine | working in part: C-B5.25's move states; C-B5.26's repeat; C-B5.27 and C-B5.34's receipts; C-B5.29's refusal at entry; C-B5.33's indices | RT-C; RT-W; RT-G (L-6); the operations and listing E1 and E5, C-B5.30's bound E3 |
 | Slack hookup | C-B1 | WP34's leading call once it exists (none yet); until then own code, the smallest adapter that meets C-B1, against an emulated Slack shaped by its documented calls | default 2; default 3; WP34 (`notes/mission-3/research/hookup-layer/README.md`, the method only) | missing; at the close stand-in for the platform, working for byoo's side (default 3) | E3 |
 | GitHub hookup | C-B1 | As Slack's, against an emulated GitHub | as Slack's | missing; at the close as Slack's | E3 |
 | Google Drive hookup | C-B1 | As Slack's, against an emulated Google Drive | as Slack's | missing; at the close as Slack's | E3 |
 
-Counts now, of 39 rows: working 2; working in part 9; stand-in in part 1; stand-in 1; missing 26. Of the missing, five read stand-in at the close by default (S13, PC3, and the three hookups' platform side); C-B4, working in part, reads stand-in at the close by the common brief's bound; and one by the ACE's call on C-K4.3 (several rules per action, E1).
+Counts now, of 39 rows: working 2; working in part 10; stand-in in part 1; stand-in 1; missing 25. Of the missing, five read stand-in at the close by default (S13, PC3, and the three hookups' platform side); C-B4, working in part, reads stand-in at the close by the common brief's bound; and one by the ACE's call on C-K4.3 (several rules per action, E1).
 
 ## The gaps the table shows now
 
