@@ -14,7 +14,7 @@
 
 **What is settled.** The functional, logical and physical architecture; every part's trade study; the response paths (section 3 of the 00:37 brief, unchanged); the engine as a slot with two fillings (his ruling of 12:13); the layered governance surface (his ruling of 11:55). The requirements trace (`requirements-trace.md`) shows 6 requirements shown by tests, 10 shown in part and 5 waiting on pieces later phases build (the adapter, the image, the docs site, the template game, the preconfigured games).
 
-**What he is asked.** Sixteen rulings in eight groups, in section 2: the engine text and four engine items (2.1); the simple game (2.2); three identity items and two optional clauses (2.3); the mission amendment's content (2.4); the glossary (2.5); and three carried items (2.6). Each has a recommendation, and an answer that takes it changes nothing. Only an answer that picks another option means rework, and only in the clauses it names.
+**What he is asked.** Sixteen rulings in six groups, in section 2: the engine text and four engine items (2.1); the simple game (2.2); three identity items and two optional clauses (2.3); the mission amendment's content (2.4); the glossary (2.5); and three carried items (2.6). Each has a recommendation, and an answer that takes it changes nothing. Only an answer that picks another option means rework, and only in the clauses it names.
 
 **What stays open after his read.** Phase 4 inputs and later items, in section 4. None blocks the design's acceptance.
 
@@ -43,20 +43,20 @@ Three wording points come with it, each with the ACE's default:
 | Item | What it is | Recommended | Other options |
 |---|---|---|---|
 | A3 | When the W-1 texts enter the contracts (C-B5.37, C-B5.14, C-B5.35) | With the design's acceptance, in one small text package he reviews, so the accepted design doesn't contradict its engine. Now limited to the CometBFT filling | With the adoption, in phase 4 |
-| H13 | A write's lone receipt: a receipt that arrives when no request is waiting | (a) today's text: it waits in the open batch until the next request. Proved in WP35, and no text | (b) it closes its own batch when nothing is declared; (c) the same, also under a declared rule |
+| H13 | A write's lone receipt: a receipt that arrives when no request is waiting | (a) today's text: it waits in the open batch until the next request. This departs from the 00:37 brief, which proposed P-3, option (b) or (c): under the engine-slot ruling the ACE prefers the option proved in WP35 that needs no text | (b) it closes its own batch when nothing is declared; (c) the same, also under a declared rule |
 | H15 | A flipped ruling of his: how rules that bound the change of potential combine for writes that settle later. His 31 Dec ruling was "batch only" | (b) the proposed change: a write waits for every earlier queued write on its case before it is judged, so a sequence of bounded moves stays bounded, as his ruling on composition asks. WP35's proof shows "batch only" lets two writes bounded at -1.0 each give -1.5, not -2.0 | (a) batch only, his ruling, standing |
 | H16 | The actor and roles kept with a queued move until it settles, so the ledger entry written at its receipt names who made it | (b) kept as the queued move's record, read by no check and no other call, until it settles. Read with 2.3 (c): the actor kept is the claim-free one | (a) nothing kept, and the settled entry names the base as its actor; (c) the actor alone, without the roles |
 
 ### 2.2 A game with nothing to act on: no actuator, no invented receipt
 
-A designer's first game should not need test support code. Today the base asks every rig for an actuator, so even a game that never touches the world borrows one. The trade (`proposals/bare-game-actuator.md`) picks: an actuator is required exactly where the game writes to something outside itself or reads its readings. Otherwise the base applies each move itself, once it passes the stale test on the case's position. It scored 4.65 and won 82% of random weightings. W-1 reaches only a move that sends a write, so this holds on either filling.
+A designer's first game should not need test support code. Today the base asks every rig for an actuator, so even a game that never touches the world borrows one. The trade (`proposals/bare-game-actuator.md`) picks: an actuator is required exactly where the game writes to something outside itself or reads its readings. Otherwise the base applies each move itself, once it passes the stale test on the case's position (the check that the facts a move relied on haven't changed since the player looked). An actuator is the hookup that carries a move's write to the outside system. It scored 4.65 and won 82% of random weightings. W-1 reaches only a move that sends a write, so this holds on either filling.
 
 It changes the meaning of three clauses: a new C-B1.17 (when an actuator is required); C-B5.16's second sentence (when a case's position may change); and a new transition in C-B5.25's table of a move's states. A game that writes outside without an actuator is refused at assembly, a second assembly refusal beside 2.1's. The last reaches every game: a move that sends nothing settles at once, not queued for a receipt that can never come. That also removes a defect: the base today settles such a move by inventing a receipt, which the contract forbids.
 
 - **Recommended:** approve the three clauses.
 - **Pros:** the simplest game needs nothing from test support; no invented receipts; the stale test moves into the base, where every game gets it.
 - **Cons:** a contract change reaching every game; one existing test flips, and the base change is about 40 lines (both phase 4 inputs, section 4).
-- **Other options:** D, one actuator per outside system, as sensors already work (4.40, the runner-up; it widens the actuator interface for a case no game has yet); B, the base ships a do-nothing actuator by default (3.25; keeps an actuator the game doesn't need); C, today's behaviour, documented (2.40).
+- **Other options:** D, one actuator per outside system, as sensors already work (4.40, the runner-up; it widens the actuator interface at three times A's lines, for a case no game has yet, as the trade says); B, the base ships a do-nothing actuator by default (3.25; keeps an actuator the game doesn't need); C, today's behaviour, documented (2.40).
 
 ### 2.3 Identity: how byoo handles identity without owning it
 
@@ -85,7 +85,7 @@ P wins the most random weightings (41%), so this is a three-way close call. **Re
 
 **Two optional clauses, each independent:**
 - *A record of what was verified at entry.* Today, evidence stays in the authority's log (4.40). A verification record (4.00) leads only if evidence weighs more than a third, which is his reading of R-9's "by whom and why". **Recommended: not now;** the authority's log serves, and the clause can be added if governance needs the evidence in the ledger.
-- *A signed request's wire check (C-B5.21).* Where a credential signs its request, the adapter for MCP (the protocol agents use to call tools) checks the signature against the call; a mismatch drops the credential. The scored picks don't need it. **Recommended: approve,** since it costs nothing where no credential signs and it serves the Trust over IP and public-key cases he raised.
+- *A signed request's wire check (C-B5.21).* Where a credential signs its request, the adapter for MCP (the protocol agents use to call tools) checks the signature against the call; a mismatch drops the credential. The scored picks don't need it. **The ACE recommends approving it,** his own reading rather than the trade's: the clause applies only where a credential signs its request, and it serves the public-key and Trust over IP cases he asked about when he commissioned the study (`MISSION-3-decisions.md`, 12:21). The other option is not now, as with the verification record.
 
 **For his information, no text needed:**
 - a broker (Keycloak, Dex) where one rig takes several providers, SAML or MCP over HTTP;
@@ -124,7 +124,7 @@ Low-level calls made under his mandate, each revisable, listed so he sees them a
   - readings and writes: H6, an add-only write carries the token of every record its check read; H11, a fused fact keeps its value after a drop until the next reading; H12, a call's actor and roles in its block are the call's own record;
   - measures: H4, every metric is non-negative, as C-B2.4 and C-P3.3 are written (the other option would bound only a potential);
   - V13, what an observation reads on replay: the reading carried on the request's item, within noise of readings as their own signals (4.30 against 4.25).
-- **Two of them carry a proposed clarifying sentence,** for him to strike if he disagrees: H9, no item bound in the contracts, so an oversize call is a transport failure (C-B5.6); H10, a fact takes the last reading's source (C-P1.9).
+- **Two of them come with a sentence offered as option (b), for him to adopt if he wants it:** H9, where today's record is no item bound in the contracts, so an oversize call is a transport failure, and (b) adds a bound to C-B5.6; H10, where today's record is that a fact takes the last reading's source, and (b) writes that into C-P1.9.
 - H13, H15 and H16 are not defaults: they stay his (2.1), since they arise on the base filling too for a queued write.
 - A reading that never answers leaves the move queued with an unknown status; the base sets no timeout, and a game that wants one writes a guard (C-B5.16).
 - A move that only changes its case's stage still passes the stale test before it settles.
@@ -163,5 +163,5 @@ The harness for the CometBFT filling had two further observations, accepted in W
 
 - **The figure and the layered surface:** section 1, from his markup and his 11:55 ruling, with Zargham and Nabben 2023's constitutional archetype.
 - **The engine as a slot:** his 12:13 ruling; the 00:37 brief's engine section is replaced by 2.1.
-- **Fewer choices:** about sixty numbered items became sixteen rulings in eight groups; items whose recommendation is today's text moved to the index.
+- **Fewer choices:** about sixty numbered items became sixteen rulings in six groups; items whose recommendation is today's text moved to the index.
 - **New since:** 2.2 (from the designer's page) and 2.3 (his identity question).
