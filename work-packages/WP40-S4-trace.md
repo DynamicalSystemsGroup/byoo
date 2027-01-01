@@ -60,3 +60,7 @@ PM15's unit S4a, after the fresh review found section 2.2 resting on two practit
 | *skill* kept only as the literature's word | Section 8 avoids *skill* on its own; the spike says "the literature's word" once and otherwise says qualification |
 
 **Checks**, at 17:51 after `git add`: the vocabulary check, "no listed word [...] (13 terms, 43 allowed hits)", exit 0; the hand grep of the listed words as whole words over both files, no hit; `ruff format --check`, "2 files already formatted"; `test_no_local_paths.py`, "2 passed".
+
+## Fix round 2 (PM15's delta review of S4a, A to J)
+
+Made at 17:58, each old string checked once first; bare *skill* and *control* were then reworded wherever they remained, so the S4a row above is corrected: the spike now says *qualification* throughout, and *skill* and *control* appear only in titles, in quoted text and as Ostrom's element *control*. Checks at 17:59 after `git add`: the vocabulary check, "no listed word [...] (13 terms, 43 allowed hits)", exit 0; the hand grep of the listed words and of *skill* and *control*, no hit outside those; `ruff format --check`, "2 files already formatted"; `test_no_local_paths.py`, "2 passed".
