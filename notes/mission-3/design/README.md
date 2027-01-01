@@ -216,6 +216,7 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 | WP28-decisions.md | Thu 31 Dec 2026, 01:59 | S4 and S9's findings sorted; it names S4 F2, already indexed as WP27's 20:09 and 20:14 rows, and adds S9 F1 and S9 F2 to the batch for his sitting; S4 F3 and S9 F4 are phase 4 inputs | the batch items not yet; the phase 4 inputs not for him |
 | WP31-decisions.md | Thu 31 Dec 2026, 09:17 | C-K7.5, marked for his explicit sight: a coupling's failure read as cannot be determined with a reason, a carve-out from C-B2.5's types | seen at 09:51, in his review of the text: C-K7.5 follows C-B2.5 (`work-packages/WP31-decisions.md`, 09:51), written by WP31-U7a and approved as written at 11:32 |
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 12:13 | The engine is a slot (his ruling); the clause text for C-P4's sequencing sentence, C-B5.23 and the W-1 clauses' reach is drafted for his sight in the fresh packet | the ruling seen (it is his); the clause text not yet |
+| WP28-decisions.md | Fri 01 Jan 2027, 12:14 | WP28's G-7: the slot's clause text (C-P4, C-B5.23, the W-1 clauses' reach) proposed for his sight | not yet: in the fresh packet |
 
 ### Physical choices
 
