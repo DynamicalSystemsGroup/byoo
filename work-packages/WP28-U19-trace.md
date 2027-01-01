@@ -25,7 +25,7 @@ With the two roots added, the check listed 14 hits in 8 files. One is byoo's own
 
 | File, line | Term | Handling |
 |---|---|---|
-| `notes/directions/glossary-complex-example.md:41` | socket | Reworded, the glossary's word: "It would exercise every socket without domain expertise" became "It would exercise every slot without domain expertise" |
+| `notes/directions/glossary-complex-example.md:41` | socket | Reworded, the glossary's word: "It would exercise every socket without domain expertise" became "It would exercise every slot and hookup without domain expertise" |
 | `notes/directions/glossary-complex-example.md:7, 10` | institution | Allow (2): the note names the word among those the fields read differently, and quotes it as a word; it is the problem the note describes |
 | `notes/mission-3/code-inventory.md:107` | socket | Allow (1): the Retired names column lists section 8's words found in the old code, in brackets, as data |
 | `notes/mission-3/design/requests/6-phase-3-findings.md:302` | guard's answer | Allow (1): quotes a docstring's retired wording, the defect the finding reports |
@@ -39,3 +39,5 @@ With the two roots added, the check listed 14 hits in 8 files. One is byoo's own
 Fri 01 Jan 2027, 02:54 (EST). The vocabulary step as `scripts/check.sh` runs it (`uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt`): exit 0, "no listed word in ... spec, tests, notes/mission-2/architecture/contracts, notes/mission-3, notes/directions (13 terms, 43 allowed hits)". `uv run --frozen pytest tests/test_check_vocabulary.py tests/scripts -q` (from 02:54): 1581 passed, 4 skipped. `ruff format --check` and `ruff check` on the touched Python files: clean. No design record changed, so `test_trade_studies` and `test_record_pointers` were not run.
 
 No private source opened.
+
+The PM's commit `0fee4bafc` added "and hookup" beside the slot, since the game the note describes also actuates and observes, which the glossary calls hookups.
