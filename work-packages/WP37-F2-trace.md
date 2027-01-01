@@ -18,6 +18,7 @@ No web source opened; no private source opened; no command run in a reference cl
 6. **"Exact at each resolution index"** is the result at each index of the first run against the replay's, beside E1b's results, ledger and app hash.
 7. **N8's drain guard is not built here.** It reads the `regime` kind, whose one build is F1's register sensor by the PM's default of 10:04, and F1 is in flight. A second build would be two of one component. This is flagged to the PM, who may rule otherwise.
 8. **N9's second game is not begun.** Its moves could run now, but it is a game of about the fishery's size and its proof is E4's chain, so it is built once, in F2b.
+9. **Fix round (Fri 01 Jan 2027, 18:01), the fresh review's fixes, about 13 lines.** The guard test asserts `set_quota`'s MUST guard; the grant test asserts the exact set of `set_quota` grants; `Holding.act` broadcasts a late receipt only for an answer, as the worker's run does; the README's N7 notes that the admitted `set_quota` makes no ledger entry (the candidate's base defect 3; a version on each event is E4's, C-B3.3). Run and tests re-run with the four pins and re-pasted.
 
 ## Size
 

@@ -7,6 +7,7 @@ WP37's D-4 for A2's needs and N10's custodian part (`../synthesis.md`, section 5
 - the worker under (g) holds the two landings, so the system of record takes them only after the warden's change. Each landing's conditional write carries the quota's token its check read, so each is answered mismatch and found stale (C-B1.2, C-B5.14, C-B5.27);
 - a value out of bounds is not admissible, and a skipper's `set_quota` is not permissible to the role;
 - the quota's record moves from token 1 to token 2, the versioned change, and the next landing reads the new quota of 8;
+- the admitted `set_quota` makes no ledger entry in the run: its three entries are the two refusals and h3's landing. This is the candidate's base defect 3, a write settled at its receipt writing no entry; a version named on each event is E4's (C-B3.3);
 - `spec/` settles a write in its call, so its base is given the same history in its own terms: each held landing's system of record is unreachable in the call, and its mismatch receipt comes before the next call. Every line is compared with it;
 - a fresh application given the node's stored blocks gives the result at every resolution index again, with the same ledger and app hash, and reads no sensor.
 
@@ -17,7 +18,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     --with websockets==17.4 pytest notes/mission-3/response-paths/fishery/f2/tests -v
 ```
 
-The `gauges` column shows the quota each call's case read. The run of Fri 01 Jan 2027, 17:52:24 to 17:52:41, pasted whole, with its exit status:
+The `gauges` column shows the quota each call's case read. The run of Fri 01 Jan 2027, 18:00:38 to 18:00:54, pasted whole, with its exit status:
 
 ```text
 sequence quota, option (g), the application's rule check, the landings held
@@ -36,15 +37,15 @@ tok-skipper-1 harvest 2 h3  | admitted  -            applied   6   8.00 | queued
   late receipt h2: mismatch, the move stale, block 10
   the bay's quota in the system of record: 8, token 2
 a fresh application given the node's stored blocks:
-  first run app hash c508e922a973fcf9, 7 results, 3 ledger entries, the last 0ab222caa7245cbb
-  replay    app hash c508e922a973fcf9, 7 results, 3 ledger entries, the last 0ab222caa7245cbb
+  first run app hash 7a9e1016f2cdc1bd, 7 results, 3 ledger entries, the last 0ab222caa7245cbb
+  replay    app hash 7a9e1016f2cdc1bd, 7 results, 3 ledger entries, the last 0ab222caa7245cbb
   results, ledger, app hash: same, same, same
   the result at each of 7 resolution indices: 0 differ
   sensor reads: first run 63, replay 0
 exit status 0
 ```
 
-The tests, the run of 17:52:41 to 17:52:58:
+The tests, the run of 18:00:54 to 18:01:11:
 
 ```text
 notes/mission-3/response-paths/fishery/f2/tests/test_f2_quota.py::test_c_k1_3_set_quota_is_granted_to_the_warden_alone_at_the_open_stage PASSED [ 20%]
@@ -52,7 +53,7 @@ notes/mission-3/response-paths/fishery/f2/tests/test_f2_quota.py::test_c_p2_5_th
 notes/mission-3/response-paths/fishery/f2/tests/test_f2_quota.py::test_n7_each_call_matches_the_base_line_by_line PASSED [ 60%]
 notes/mission-3/response-paths/fishery/f2/tests/test_f2_quota.py::test_n7_queued_landings_go_stale_when_the_quota_they_read_changes PASSED [ 80%]
 notes/mission-3/response-paths/fishery/f2/tests/test_f2_quota.py::test_n7_replay_is_exact_at_each_resolution_index PASSED [100%]
-============================== 5 passed in 16.14s ==============================
+============================== 5 passed in 15.80s ==============================
 ```
 
 **F2's other rows, not shown yet** (R-5: each names what it waits on; a later unit F2b runs them):

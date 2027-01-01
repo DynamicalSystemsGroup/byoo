@@ -136,12 +136,12 @@ class Holding(c8.GameWorker):
             return None
         says = super().act(fields)
         for held in self.waiting:
-            late = super().act(held)
-            got = self.broadcast(
-                json.dumps({"receipt": {"key": held["key"], "says": late}}).encode()
-            )
-            moved = json.loads(base64.b64decode(got["tx_result"]["data"]))["move"]
-            self.late[held["key"]] = (late, moved, int(got["height"]))
+            if late := super().act(held):  # as the worker's run, a receipt only for an answer
+                got = self.broadcast(
+                    json.dumps({"receipt": {"key": held["key"], "says": late}}).encode()
+                )
+                moved = json.loads(base64.b64decode(got["tx_result"]["data"]))["move"]
+                self.late[held["key"]] = (late, moved, int(got["height"]))
         self.waiting = []
         return says
 

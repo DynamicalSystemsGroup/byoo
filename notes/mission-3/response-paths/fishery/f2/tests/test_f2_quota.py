@@ -18,13 +18,16 @@ def season():
 
 def test_c_k1_3_set_quota_is_granted_to_the_warden_alone_at_the_open_stage():
     decl = q.Run().decl
-    assert ("warden", "set_quota", "open") in decl.roles.grants
-    assert not any(a == "set_quota" and r != "warden" for r, a, _ in decl.roles.grants)
+    assert {g for g in decl.roles.grants if g[1] == "set_quota"} == {
+        ("warden", "set_quota", "open")
+    }
     assert "quota" in decl.scope["open"]  # C-K2.7: the open stage's write scope names it
 
 
 def test_c_p2_5_the_bounds_are_a_must_guard_on_the_posterior():
-    guard = next(c for c in q.Run().decl.conditions if c.name == "quota_in_bounds")
+    decl = q.Run().decl
+    assert ("MUST", "quota_in_bounds") in decl.action("set_quota").guards
+    guard = next(c for c in decl.conditions if c.name == "quota_in_bounds")
     assert guard.posterior and guard.reads == frozenset({"quota"})
     lo, hi = q.BOUNDS
     for value, held in ((lo, True), (hi, True), (lo - 1, False), (hi + 1, False)):
