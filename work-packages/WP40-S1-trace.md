@@ -42,7 +42,7 @@ Started after the fix round's commit `4e5203ed1`, on PM15's brief for S1b (the A
 
 ### Read
 
-Twelve sources added as S34 to S45, each in the spike's section 1 with its link and the date read, and S12 widened to its sections 6.6 and 7.4. Read in full: Rennie 2022, "Machine politics" (S34); Rennie and Potts's 2024 WoW24 draft "Contribution Systems" (S35, the Digital Library of the Commons' open copy, downloaded and read as text); Nabben 2023 (S37). Read as pages or in part: S38, S39, S40 (abstract and sections 1–2), S41, S43 (sections 1–3.2), S45 (abstract, the section on deliberation and the conclusion). Abstract only: S36 (the Springer chapter, through IDEAS), S42, S44. PDFs were fetched with plain requests to public addresses and read as extracted text in the session's scratch folder; none is committed.
+Twelve sources added as S34 to S45, each in the spike's section 1 with its link and the date read, and S12 widened to its sections 6.6 and 7.4. Read in full: Rennie 2022, "Machine politics" (S34); Rennie and Potts's 2024 WoW24 draft "Contribution Systems" (S35, the Digital Library of the Commons' open copy, downloaded and read as text); Nabben 2023 (S37). Read as pages or in part: S38, S39, S40 (abstract and sections 1–3), S41, S43 (sections 1–3.2), S45 (abstract, the section on deliberation and the conclusion). Abstract only: S36 (the Springer chapter, through IDEAS), S42, S44. PDFs were fetched with plain requests to public addresses and read as extracted text in the session's scratch folder; none is committed.
 
 Sought and not read: S08's full text (HAL showed a bot check, not attempted); the 2025 OSF preprint on governance surfaces (OSF served only its script shell); SSRN 4754267, 5355271 and 4570035 (SSRN refuses; 5355271 could not be identified); a SAGE article "Value through contribution systems" (not found by two searches).
 
@@ -65,3 +65,8 @@ Run after `git add`, Fri Jan  1 17:51:36 EST 2027:
 - `uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt`: exit 0, `(13 terms, 43 allowed hits)`.
 - By hand, `grep -i -w` for every word of `scripts/vocabulary-prose-terms.txt` over the spike and this trace: no hit.
 - `git diff --cached --exit-code` over `spec`, `tests`, `MISSION-3.md`, `pyproject.toml`, `uv.lock` and the contracts: no change.
+
+## S1b delta fixes
+
+Fri Jan  1 17:58:36 EST 2027: PM15's delta-review fixes A to E applied (S40's extent, S12 §7.4 and §6.6 reworded to what they say, two stray spaces, the sketch's designer's marks and "maintainer", H7's source and time, S43's *Instance*).
+Checks after `git add`: ruff format --check, test_no_local_paths and the vocabulary check, results in the commit's report.
