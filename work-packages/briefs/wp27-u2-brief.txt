@@ -2,8 +2,8 @@ UNIT WP27-U2: 5.1 in the executable contracts: each entry carries its predecesso
 
 Agent: Python developer, model Sonnet. Writes executable specifications that read like their contract, test first, with the smallest change. Simple, not simpler.
 
-Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included; read "WP27" for "WP26" in its unit-id rule), then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP27-U2 (branch WP27-U2, cut from dev at the commit after 9a238bea).
+Read first, to the end: work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included; read "WP27" for "WP26" in its unit-id rule), then this brief.
+Worktree: ../byoo-wt/WP27-U2 (branch WP27-U2, cut from dev at the commit after 9a238bea).
 Read: work-packages/WP27-scope-of-work.md R-8, default 10, the map row 5.1; on dev: bindings.md C-B3 (C-B3.4, C-B3.5, C-B3.8, C-B3.9, the Interface's envelope, Version 0.5) and parts.md C-P4.4 (Version 0.3); spec/functional/base.py (`Envelope`, `entry`, `intact`, and whatever builds entries); spec/logical/declarations.py `LogRule` (unchanged); tests/contract_examples/tender.py and test_contract_tender.py (the seven Q7 pins); notes/mission-3/examples/README.md and tender.md (the Q7 and X6 rows).
 
 Parallel work: WP26-U4b is building now on `Belief`, `Condition`, `state_check` and listing.py; WP26-U7 on `Metric` and the example games. Do not edit those. Edit only the envelope, `entry`, the chain check, the place that supplies a predecessor's hash, the tender's fixture and pins, and their cells. Before you report, merge the current dev into your branch and resolve any conflict (the ACE's rule); say what you resolved. The persistence component's removal is WP27-U7a/U7b, later: do not remove it; if supplying the predecessor's hash needs it, use it as it is and say where.

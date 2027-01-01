@@ -527,7 +527,7 @@ mut "M8 a baseline row is not compared" 'counts["baseline ids"] = len(baseline)'
 #!/bin/bash
 # The derived-noun search over the 51 design files (the list is R0's design_files_now), at the checked-out head.
 cd "$1" || exit 1
-uv run --frozen python -B - <<'PY' > /private/tmp/claude-501/s/139381849355/scratchpad/l5/design-files.txt
+uv run --frozen python -B - <<'PY' > <scratchpad>/l5/design-files.txt
 import sys
 from pathlib import Path
 sys.path.insert(0, "tests/scripts")
@@ -537,8 +537,8 @@ now, lost = rl.design_files_now(doc, Path("."), rl.DESIGN_FILES)
 assert not lost, lost
 print("\n".join(now))
 PY
-wc -l < /private/tmp/claude-501/s/139381849355/scratchpad/l5/design-files.txt
-xargs git grep -n -i -E 'optimi[sz]|maximi[sz]|gamif|institutionali[sz]|autonomi[sz]|ontologi[sz]|cooperati[sz]' -- < /private/tmp/claude-501/s/139381849355/scratchpad/l5/design-files.txt
+wc -l < <scratchpad>/l5/design-files.txt
+xargs git grep -n -i -E 'optimi[sz]|maximi[sz]|gamif|institutionali[sz]|autonomi[sz]|ontologi[sz]|cooperati[sz]' -- < <scratchpad>/l5/design-files.txt
 echo "(exit $?: 1 means no hit)"
 ================== proofs.sh
 #!/bin/bash
@@ -1567,7 +1567,7 @@ same: notes
 same: work-packages/WP20-rename-list.md
 same: work-packages/WP20-package-check.md
 same: work-packages/WP20-glossary-proposals.md
-(the rows log of a replay from the base is in /private/tmp/claude-501/s/139381849355/scratchpad/l5/replay3/../rowedit.replay.log)
+(the rows log of a replay from the base is in <scratchpad>/l5/replay3/../rowedit.replay.log)
 
  14.7 THE COUNT OF THE ROUND
 git diff --numstat a899c4d1 HEAD (added, deleted, file):

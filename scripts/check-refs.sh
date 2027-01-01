@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Verify the read-only reference checkouts recorded in a references table
 # (default work-packages/references.md; an optional first argument names another).
-# For each table row (path in column 3, hash in column 6): HEAD equals the recorded
+# For each table row (path in column 3, hash in column 6; a relative path is read
+# against the repository root, an absolute one as it stands): HEAD equals the recorded
 # hash and git status --porcelain is empty. Exits non-zero on any failure.
 # The checkouts are read only: every git call uses --git-dir (and --work-tree),
 # never -C, and status runs with optional locks off so it never rewrites the index.
@@ -12,7 +13,8 @@ fail=0
 n=0
 while IFS='|' read -r _ name path _ _ hash _; do
   name="$(echo "$name" | xargs)"; path="$(echo "$path" | xargs)"; hash="$(echo "$hash" | xargs)"
-  [[ "$path" == /* && "$hash" =~ ^[0-9a-f]{40}$ ]] || continue
+  [[ ( "$path" == /* || "$path" == ./* || "$path" == ../* ) && "$hash" =~ ^[0-9a-f]{40}$ ]] || continue
+  case "$path" in /*) ;; *) path="$root/$path"; [ -d "$path" ] && path="$(cd "$path" && pwd)";; esac
   n=$((n + 1))
   if ! git --git-dir="$path/.git" rev-parse --git-dir >/dev/null 2>&1; then
     echo "FAIL $name: $path is not a git checkout"; fail=1; continue

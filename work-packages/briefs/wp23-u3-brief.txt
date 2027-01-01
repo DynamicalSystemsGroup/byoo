@@ -1,7 +1,7 @@
 UNIT WP23-U3: the files that name the old contracts path, sorted (D-6, D-7; G3, R-7).
 
 Agent: test engineer and records editor, model Sonnet. Exact about git and tables; keeps history intact; a verdict for every file, each with a reason a reader can check.
-Read first, to the end: work-packages/briefs/wp23-brief-common.txt, then this brief. Worktree: /Users/z/Documents/GitHub/byoo-wt/WP23-U3 (branch WP23-U3, cut from dev).
+Read first, to the end: work-packages/briefs/wp23-brief-common.txt, then this brief. Worktree: ../byoo-wt/WP23-U3 (branch WP23-U3, cut from dev).
 Blast zone: new work-packages/WP23-surface-citations.md; new tests/scripts/test_surface_path.py; the files that cite `contracts/surface.md` and get a 'reworded' or 'removed' verdict; work-packages/WP18-pruning-list.md (new rows, and its totals cell, only). Nothing else. The decisions files (`work-packages/*-decisions.md`) and tests/scripts/test_record_pointers.py (test data) are kept and not edited.
 
 1. THE CHECK FIRST, tests/scripts/test_surface_path.py: it reads the table of work-packages/WP23-surface-citations.md and `git grep -l 'contracts/surface\.md'` of the tree. It fails on: a tracked file naming the old path that has no row, or has a row whose verdict is not 'kept'; a 'kept' row whose file no longer names the old path (a stale row); a 'reworded' row whose file still names the old path or does not name `contracts/adapter.md`; a 'removed' row whose file is still tracked; a row without a reason; a verdict outside kept, reworded, removed. Planted cases on a small git repository built in tmp_path, red first; then the real test on this checkout.

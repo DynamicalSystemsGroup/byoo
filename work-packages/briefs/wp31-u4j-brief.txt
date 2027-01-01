@@ -1,4 +1,4 @@
-WP31-U4j brief (PM14). Worktree /Users/z/Documents/GitHub/byoo-wt/WP31-U4j, branch WP31-U4j, cut from dev at 501dd3746 (U4g and U4h merged). WP31-U4i runs in parallel and edits traceability's state check, the examples' oracle_calls and the metric skip for a misshapen input; stay out of those.
+WP31-U4j brief (PM14). Worktree ../byoo-wt/WP31-U4j, branch WP31-U4j, cut from dev at 501dd3746 (U4g and U4h merged). WP31-U4i runs in parallel and edits traceability's state check, the examples' oracle_calls and the metric skip for a misshapen input; stay out of those.
 
 Basis: the ACE's call (WP31-decisions, the row on U4g's review and inform only): C-K4.7 says that under inform only "the estimate is shown and never refuses". Today an estimate that cannot be determined refuses even under inform only (an unknown input after WP31-U4g, a malformed measure output, a code failure). That is a defect. Under inform only, an estimate that cannot be determined warns with its reason, and the binding's handler (C-B5.24) is asked, as a SHOULD guard that cannot be determined does. Any pin (test or example verdict) that refuses under inform only turns.
 

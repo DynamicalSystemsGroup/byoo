@@ -1,6 +1,6 @@
 WP30-U12b: THE GLOSSARY'S *bundle* AND *envelope*'s RETIRED USE (his sixth sitting, 15:47, 8.5), split from WP30-U12 because the glossary's own test pins its entries. Glossary writer.
 
-Worktree /Users/z/Documents/GitHub/byoo-wt/WP30-U12b, branch WP30-U12b, cut from WP30-U12 (145c39b54). Read wp30-sixth-sitting-common.txt and work-packages/WP30-U12-trace.md (the proposed rows) first.
+Worktree ../byoo-wt/WP30-U12b, branch WP30-U12b, cut from WP30-U12 (145c39b54). Read wp30-sixth-sitting-common.txt and work-packages/WP30-U12-trace.md (the proposed rows) first.
 
 - docs/vocabulary/glossary.md: section 5 gains *bundle* after *ledger* (byoo's sense: the fields the base puts around every ledger entry's payload, covered by its content hash; the ledger slot cannot alter it; gap: narrower); section 9 gains the row "envelope, for a ledger event's wrapper; `Envelope`" with its glossary word "bundle; *envelope* is kept for the acceptable range of play", in the section's own form. The glossary's head names the ruling of 15:47 if it lists the rulings it carries.
 - tests/scripts/test_glossary_rulings.py: this one file under tests/ may be edited here (it is not a path R-5 gates: spec, tests/contract_examples, scripts). Add "bundle" to section 5's snapshot and raise its expected count (95 to 96); add the envelope row to section 9's first-column list before `Measurement` (another test asserts the list ends with `Measurement` and `fitting`). Change nothing else in the test.

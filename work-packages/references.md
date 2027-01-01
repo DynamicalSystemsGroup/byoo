@@ -4,8 +4,8 @@ Read-only reference clones of the two test pairings, outside this repository. Th
 
 | Name | Path | Repository | Ref | Hash |
 |---|---|---|---|---|
-| scat-tools | /Users/z/Documents/GitHub/byoo-refs/scat-tools | github.com/DynamicalSystemsGroup/scat-tools (cloned from /Users/z/Documents/GitHub/scat-tools) | dev, ae1ba7d | ae1ba7defb2afe9e5aba1fcb3bcc5cda911e86a4 |
-| ant-rdf | /Users/z/Documents/GitHub/byoo-refs/ant-rdf | github.com/mzargham/ant-rdf (cloned from /Users/z/Documents/GitHub/ant-rdf) | upgrade/5-parity, head when cloned (20 Dec) | d71b34ea76413a44764623ee583852debfe4e067 |
+| scat-tools | ../byoo-refs/scat-tools | github.com/DynamicalSystemsGroup/scat-tools (cloned from ../scat-tools) | dev, ae1ba7d | ae1ba7defb2afe9e5aba1fcb3bcc5cda911e86a4 |
+| ant-rdf | ../byoo-refs/ant-rdf | github.com/mzargham/ant-rdf (cloned from ../ant-rdf) | upgrade/5-parity, head when cloned (20 Dec) | d71b34ea76413a44764623ee583852debfe4e067 |
 
 ## Verify
 
@@ -18,11 +18,11 @@ Exits 0 when, in each reference, `git status --porcelain` is empty and `HEAD` eq
 ## Recreate
 
 ```
-mkdir -p /Users/z/Documents/GitHub/byoo-refs && cd /Users/z/Documents/GitHub/byoo-refs
-git clone --no-hardlinks /Users/z/Documents/GitHub/scat-tools scat-tools
+mkdir -p ../byoo-refs && cd ../byoo-refs
+git clone --no-hardlinks ../scat-tools scat-tools
 git -C scat-tools checkout --detach ae1ba7defb2afe9e5aba1fcb3bcc5cda911e86a4
-git clone --no-hardlinks /Users/z/Documents/GitHub/ant-rdf ant-rdf
+git clone --no-hardlinks ../ant-rdf ant-rdf
 git -C ant-rdf checkout --detach d71b34ea76413a44764623ee583852debfe4e067
 ```
 
-Never run a write command in `/Users/z/Documents/GitHub/scat-tools` or `/Users/z/Documents/GitHub/ant-rdf`. To move a reference to a new commit, change the hash here and check out that commit in the clone.
+Never run a write command in `../scat-tools` or `../ant-rdf`. To move a reference to a new commit, change the hash here and check out that commit in the clone.

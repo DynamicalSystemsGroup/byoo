@@ -2,8 +2,8 @@ UNIT WP27-U4: the decision and the move as two state machines (4.4, R-5, default
 
 Agent: Python developer, model Sonnet. Test first; the transition table is the specification.
 
-Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included; read "WP27" for "WP26" in its unit-id rule), then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP27-U4 (branch WP27-U4, cut from dev after U4r merged). Scratch work only in a separate `git clone --local` under /private/tmp/claude-501/s/658110908725/scratchpad/u4/, never in the worktree.
+Read first, to the end: work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included; read "WP27" for "WP26" in its unit-id rule), then this brief.
+Worktree: ../byoo-wt/WP27-U4 (branch WP27-U4, cut from dev after U4r merged). Scratch work only in a separate `git clone --local` under <scratchpad>/u4/, never in the worktree.
 Read: WP27-scope-of-work.md R-5, defaults 4, 5, 6, the map's 4.4 row, the blast radius; on dev, adapter.md C-B5's Interface (the action text and the state-machine table, every row), C-B5.11, C-B5.14, C-B5.15, C-B5.16, C-B5.18, C-B5.25; bindings.md C-B1's receipt; spec/functional/base.py `MoveResult`, `Reply`, `HeldState`; spec/logical/components.py `advance` and the actuate path; the examples' actuators.
 
 Task:

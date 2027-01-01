@@ -1013,7 +1013,7 @@ elif "--write" in sys.argv:
 # Exit status 1 when any step fails or any file differs.
 set -u
 D="$(cd "$(dirname "$0")" && pwd)"
-W=${W:-/Users/z/Documents/GitHub/byoo-wt/WP20-G}
+W=${W:-../byoo-wt/WP20-G}
 BASE=${BASE:?the base commit: the dev head the unit was merged with}
 OUT=$1
 rc=0
@@ -1105,7 +1105,7 @@ print("mutated:", name)
 # (W is the worktree at the committed head; BASE the unit's base commit). The control (no mutation) must pass first.
 set -u
 D="$(cd "$(dirname "$0")" && pwd)"
-W=${W:-/Users/z/Documents/GitHub/byoo-wt/WP20-G}
+W=${W:-../byoo-wt/WP20-G}
 BASE=${BASE:?the base commit}
 WORK=$1
 PY="$W/.venv/bin/python"

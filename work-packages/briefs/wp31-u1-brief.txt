@@ -1,6 +1,6 @@
 WP31-U1: THE TEXT FOR HIS REVIEW (D-1, R-1, R-2, R-4's text, R-5, R-6; defaults 1 to 8). Start from work-packages/briefs/wp31-brief-common.txt.
 
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP31-U1, branch WP31-U1 (from origin/dev).
+Worktree: ../byoo-wt/WP31-U1, branch WP31-U1 (from origin/dev).
 
 DO, as one reviewable diff:
 1. 6.1 (c): C-K2.3 (couplings.md) and C-B5.9 (adapter.md) gain the check (a move whose posterior holds a value of the wrong shape for its kind of fact is refused as not admissible) and the reading (such an observation reads as cannot be determined with that reason), each naming the fact and the shape found; C-P1 (parts.md) says the world model leaves the check to the state check; a forbidden combination is a guard on the posterior (default 2). Invariants with trace and test form; Versions raised.

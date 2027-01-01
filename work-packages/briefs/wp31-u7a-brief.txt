@@ -1,6 +1,6 @@
 WP31-U7a: "FOLLOW C-B2.5": A COUPLING'S FAILURE AS ITS OWN TYPED REFUSAL (new contract text after his review; WP31-decisions and MISSION-3-decisions, 09:51). Start from work-packages/briefs/wp31-brief-common.txt. THE GATE holds: contract text and trace only; nothing under spec/, tests/ or scripts/. This text goes to him through the ACE before any spec/ change.
 
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP31-U7a, branch WP31-U7a (from origin/dev, which carries WP31's reviewed text at its merge).
+Worktree: ../byoo-wt/WP31-U7a, branch WP31-U7a (from origin/dev, which carries WP31's reviewed text at its merge).
 
 His ruling (read it at 09:51, cite it by time): a coupling's failure follows C-B2.5, so it is its own typed refusal, as an oracle's is; C-K7.2's one answer gains that outcome beside true, false and cannot be determined. The carve-out WP31's text made (failure read as cannot be determined with a reason) is withdrawn.
 

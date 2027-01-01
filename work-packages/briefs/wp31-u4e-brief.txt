@@ -1,6 +1,6 @@
 WP31-U4e: A MOVE'S UPDATE OVER AN UNKNOWN PRIOR (a defect found in WP31-U4c's review). Python developer.
 
-Worktree /Users/z/Documents/GitHub/byoo-wt/WP31-U4e, branch WP31-U4e, cut from WP31-U4c (1023b3149, in its gate). Read first: wp31-brief-common.txt (every line holds); the ACE's approval in work-packages/WP31-decisions.md (latest row); contract C-P2.6 (notes/mission-2/architecture/contracts/parts.md).
+Worktree ../byoo-wt/WP31-U4e, branch WP31-U4e, cut from WP31-U4c (1023b3149, in its gate). Read first: wp31-brief-common.txt (every line holds); the ACE's approval in work-packages/WP31-decisions.md (latest row); contract C-P2.6 (notes/mission-2/architecture/contracts/parts.md).
 
 The defect (spec/logical/components.py `_posterior`, about lines 259-293): a move's update receives the unknown mark (`UnknownFact`, formerly None) as a prior. Arithmetic on it raises a TypeError that escapes `state_check` (only KeyError is caught); a pass-through puts the mark in the posterior, where `Belief.after` (spec/functional/base.py ~158-170) hands it raw to the condition (allowed), or under a declared shape it is refused as "not admissible ... shape UnknownFact". C-P2.6 calls for cannot be determined.
 

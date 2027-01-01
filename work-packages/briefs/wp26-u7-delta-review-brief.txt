@@ -2,11 +2,11 @@ DELTA REVIEW WP26-U7 (fresh reviewer; you did not build it or review it before).
 
 Agent: reviewer, a test engineer. Model Sonnet. You run things.
 
-Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you), then wp26-u7-brief.txt and wp26-u7-review-brief.txt. The first review asked for, with the ACE's calls (WP26-decisions):
+Read first: work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you), then wp26-u7-brief.txt and wp26-u7-review-brief.txt. The first review asked for, with the ACE's calls (WP26-decisions):
 (1) ranges true to each metric: a metric computed exactly from the state keeps 0.0 with one comment per game or fixture saying so (game, letters, tuning, route choice, review desk, the fixtures in test_logical_components.py and test_logical_roles_metric_ledger.py, the fishery's overcatch); tank.py's `time short`, an estimate, a nonzero range whose comment says the value is the example's choice, not derived; tank pins that move updated;
 (2) fishery.py's docstring no longer says it has no range;
 (3) test_logical_metric_range.py: the potential test checks `potential` is not a field of `GameDeclaration` beside `phi` nonnegative, pinning C-P3.8; the vacuous `assert Metrics(...)` removed.
-Delta: `git -C /Users/z/Documents/GitHub/byoo-wt/WP26-U7 diff 8b57aacc..WP26-U7 -- spec tests notes` (the first round's change commit was 8b57aacc; the branch also merged dev twice). Read-only there; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/wp26-u7-delta/, deleted after.
+Delta: `git -C ../byoo-wt/WP26-U7 diff 8b57aacc..WP26-U7 -- spec tests notes` (the first round's change commit was 8b57aacc; the branch also merged dev twice). Read-only there; scratch under <scratchpad>/wp26-u7-delta/, deleted after.
 
 Check and paste each: `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; the four record tests (tests/scripts/test_examples_record.py, test_design_record.py, test_vocabulary_renames.py, tests/logical/test_logical_requirements_glossary.py); check_vocabulary with its own rc; ruff check and format --check; (1) to (3) each met or not; the tank: is `TOLERATED_MARGIN = T_REQUIRED / 10` named honestly (an example's choice), do the new `within` assertions fail if the range goes back to 0.0 (mutate in scratch); every `spec/...py:N` anchor in notes/mission-3/examples/*.md lands on the symbol its row names on the branch (script it: print each anchor's line); no unit id, section 8 word or AI attribution in `git log --format=%B dev..WP26-U7`.
 

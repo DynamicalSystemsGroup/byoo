@@ -3,7 +3,7 @@ UNIT WP25-U3: the design record closed (D-2, D-3 in full; R-1, R-2, R-4). It sta
 Agent: test engineer, model Sonnet. Turns on a check's last binding and makes the index agree with the requests, item by item, from their sources.
 
 Read first, to the end: work-packages/briefs/wp25-brief-common.txt, then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP25-U3 (branch WP25-U3, cut from dev after U1 and U2 merged).
+Worktree: ../byoo-wt/WP25-U3 (branch WP25-U3, cut from dev after U1 and U2 merged).
 Blast zone: notes/mission-3/design/README.md and tests/scripts/test_design_record.py; and, for one dated correction line each and nothing more, the F1 row of notes/mission-3/research/README.md and the F1 result of notes/mission-3/examples/README.md (the ACE's call, WP25-decisions.md, 11:38). The five requests are read-only (report any defect in them to the PM).
 
 1. THE LAST BINDING, test first.

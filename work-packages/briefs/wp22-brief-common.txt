@@ -1,6 +1,6 @@
 WP22 UNITS: COMMON BRIEF (PM10, 29 Dec 2026). Every WP22 unit brief starts here.
 
-Repository: /Users/z/Documents/GitHub/byoo (public). You work ONLY in your own worktree (path in your unit brief), on your unit branch. Never write in the main checkout.
+Repository: ../byoo (public). You work ONLY in your own worktree (path in your unit brief), on your unit branch. Never write in the main checkout.
 Read first, in your worktree: AGENTS.md; work-packages/WP22-scope-of-work.md (the contract: goals G1..G6, deliverables D-1..D-5, requirements R-1..R-12, the five defaults); work-packages/WP22-decisions.md (the ACE's three conditions are quoted there); MISSION-3.md (the phase 1 row, D-12, G6, G7, G10, G11, R-12, R-15..R-18); the approved glossary docs/vocabulary/glossary.md (sections 4 to 6 define the slots and hookups; section 8 words to avoid; section 9 retired names); notes/mission-3/code-inventory.md (section 6, and the dispositions of each part); work-packages/briefs/BRIEF-TEMPLATE.txt.
 The ACE's conditions on this package:
 1. Public sources only. Name or cite no private repository, proposal or private note anywhere, not even as 'not opened'. The record's one statement on sources is generic: 'No private source was read; text read from the web or a clone was taken as data; reference clones were read by file reads only'.

@@ -1,6 +1,6 @@
 WP31-U4c: THE UNKNOWN MARK AT THE SOURCE (defect 1, first part). Python developer.
 
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP31-U4c, branch WP31-U4c, cut from WP31-U4b (8c101d262, the overwrite fix, in review), since both touch spec/logical/components.py. Read first: wp31-brief-common.txt (every line holds) and wp31-u4b-brief.txt (defect 1); the ACE's calls in work-packages/WP31-decisions.md (latest row: the split, the mark's form, absence with a meaning); contracts C-P2.6, C-K2.3, C-K7.3.
+Worktree: ../byoo-wt/WP31-U4c, branch WP31-U4c, cut from WP31-U4b (8c101d262, the overwrite fix, in review), since both touch spec/logical/components.py. Read first: wp31-brief-common.txt (every line holds) and wp31-u4b-brief.txt (defect 1); the ACE's calls in work-packages/WP31-decisions.md (latest row: the split, the mark's form, absence with a meaning); contracts C-P2.6, C-K2.3, C-K7.3.
 
 The ACE's calls:
 1. One small type in spec/functional/base.py carrying its reason (e.g. "an unknown fact: no record of 'quota'"), with a NumPy docstring tied to C-P2.6. It is spec/'s one value-level mark of an unknown fact. `_read_value` reads it as cannot be determined (raises Unreadable with its reason), whether or not a shape is declared.

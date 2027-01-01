@@ -3,7 +3,7 @@ UNIT WP25-U0: the design record's check and the index (D-3, D-2; R-1, R-2, R-3 a
 Agent: test engineer, model Sonnet. Writes small, exact checks of a record's form, each failing loudly on the fault it names, and an index that two writers can fill without colliding.
 
 Read first, to the end: work-packages/briefs/wp25-brief-common.txt, then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP25-U0 (branch WP25-U0, cut from dev).
+Worktree: ../byoo-wt/WP25-U0 (branch WP25-U0, cut from dev).
 Model the check on tests/scripts/test_examples_record.py: read its helpers, copy what you need, and do not import from it.
 
 Blast zone: two new files, tests/scripts/test_design_record.py and notes/mission-3/design/README.md, and nothing else. U1 (requests 1 to 3) and U2 (requests 4 and 5) run after you, in parallel. Each writes only its own files under notes/mission-3/design/requests/, so neither should ever need to edit your files.

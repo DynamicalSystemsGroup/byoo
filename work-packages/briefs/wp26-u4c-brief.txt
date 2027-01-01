@@ -2,8 +2,8 @@ UNIT WP26-U4c: a listing row never raises on an action whose writes need the mov
 
 Agent: Python developer, model Sonnet. Test first; small.
 
-Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included), then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP26-U4c (branch WP26-U4c, cut from dev after WP26-U4b merged).
+Read first, to the end: work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included), then this brief.
+Worktree: ../byoo-wt/WP26-U4c (branch WP26-U4c, cut from dev after WP26-U4b merged).
 Read: adapter.md C-B5.4 (a row is computed by the same checks as the act; a row never reads as allowed where a stage did not run); spec/logical/declarations.py `_observation_variables`, `reads`, `wr_of`; spec/logical/components.py `state_check` (U4b's row form takes `wr` from `d.wr_of(a)`); spec/logical/listing.py.
 
 The defect (it predates U4b): the tender listing for a bidder at stage `open` raises `KeyError('amount')`. Repro: `listing.evaluate(Desk().evaluator().binding, {"world": {}, "held": HeldState({"c1": Pos("open")})}, "tok-ana")` (Desk from tests/contract_examples/tender.py). The raise is in `_observation_variables` (declarations.py, about line 573), which calls `action.written(params or {})` on a row with no parameters; the `wr_of` probe guards the same call elsewhere, this path does not.

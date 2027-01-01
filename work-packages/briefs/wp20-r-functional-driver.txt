@@ -1197,7 +1197,7 @@ if __name__ == "__main__":
 # compares the folder and the two tests with the worktree's. `diff -rq` must print nothing.
 set -eu
 D="$(cd "$(dirname "$0")" && pwd)"
-W=${W:-/Users/z/Documents/GitHub/byoo-wt/WP20-RF}
+W=${W:-../byoo-wt/WP20-RF}
 BASE=${BASE:-785919e4}
 OUT=$1
 rm -rf "$OUT"; mkdir -p "$OUT"

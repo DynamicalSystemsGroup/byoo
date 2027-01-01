@@ -1,6 +1,6 @@
 WP31-U5: 6.7 IN spec/ (D-3, R-4, defaults 3 and 4). Start from work-packages/briefs/wp31-brief-common.txt. His review of the text is recorded (09:51, and WP31-U7 approved as written; a SHOULD guard whose coupling fails warns, as written). The PM holds the merge: this unit gates together with WP31-U7's text, which its branch already carries.
 
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP31-U5, branch WP31-U5 (WP31-U7's head with origin/dev merged in). Known red at the start: tests/functional/test_functional_call_line.py::test_every_refusal_type_the_contracts_name_is_a_kind_of_the_line, because the contracts now name *malformed answer* and spec/functional/base.py::KINDS does not.
+Worktree: ../byoo-wt/WP31-U5, branch WP31-U5 (WP31-U7's head with origin/dev merged in). Known red at the start: tests/functional/test_functional_call_line.py::test_every_refusal_type_the_contracts_name_is_a_kind_of_the_line, because the contracts now name *malformed answer* and spec/functional/base.py::KINDS does not.
 
 The text: C-K7.1 to C-K7.8 (couplings.md, the coupling slot: facts in by declared name; one answer out, three-valued, an unknown fact never false; a declared schema for each fact and the answer; a typed failure, malformed answer or code failure, C-K7.5 following C-B2.5; one coupling's failure not stopping the others; no reach to an actuator; the six joins not instances of the slot), C-K2's Refusals, C-P2.5, C-B2.5, C-B5.9, and the contracts README's section 5 row *malformed answer*. 6.7 (c), a text form and revision comparison, is not in scope.
 

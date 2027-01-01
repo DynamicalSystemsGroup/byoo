@@ -1,5 +1,5 @@
 WP20-RL2 DRIVER RECORD (the builder of the second logical-records unit, the records unit R-logical-2)
-Unit: WP20-RL2, branch WP20-RL2 in /Users/z/Documents/GitHub/byoo-wt/WP20-RL2, cut from dev f886b8b3, merged with dev 3fe1b2d1 (RL-1 merged) at 7ead8e8f.
+Unit: WP20-RL2, branch WP20-RL2 in ../byoo-wt/WP20-RL2, cut from dev f886b8b3, merged with dev 3fe1b2d1 (RL-1 merged) at 7ead8e8f.
 Written Tue Dec 29 03:32:26 EST 2026 (TZ=America/New_York date); the fix round below written at the date given at its head.
 Scope (ACE call D11(a)): the prose of notes/mission-2/logical/{boundaries.md, FA-1.md, placement.md}; the strings of tests/logical/test_logical_records.py (:523) and tests/logical/test_logical_placement.py (:440, the table header the test skips); the quotations of these records in spec/physical/trace.py (:145 P-2 title, :199 flag 3, :229 flag 9) and the labels of tests/physical/test_physical_trace.py (:59-63, :66); the regenerated notes/mission-2/physical/trace.md (component-map.md did not change: `tier` and the anchor board.md#4-consistency-with-the-tier stay, D4); the rename list's rows of these files.
 Not this unit's: requirements.yaml/.md quotations (LR-17), board.md, crew-stations.md (RL-3); the glossary, README and the glossary test (RL-1, merged).
@@ -899,7 +899,7 @@ if __name__ == "__main__":
 # RL-1's lines: see the record). Exit status 1 when any step fails or any file differs.
 set -u
 D="$(cd "$(dirname "$0")" && pwd)"
-W=${W:-/Users/z/Documents/GitHub/byoo-wt/WP20-RL2}
+W=${W:-../byoo-wt/WP20-RL2}
 BASE=${BASE:-3fe1b2d1}
 OUT=$1
 rc=0
@@ -940,7 +940,7 @@ exit $rc
 #   bash mutate.sh CLONE BASECLONE      (CLONE: the replay's tree with the script applied; BASECLONE: the base's own tree)
 set -u
 D="$(cd "$(dirname "$0")" && pwd)"
-W=${W:-/Users/z/Documents/GitHub/byoo-wt/WP20-RL2}
+W=${W:-../byoo-wt/WP20-RL2}
 PY="$W/.venv/bin/python"
 C=$1; B=$2
 L=notes/mission-2/logical

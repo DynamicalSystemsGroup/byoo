@@ -6,6 +6,7 @@ These tests build temporary clones, so no real reference checkout is touched.
 
 import os
 import subprocess
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -107,3 +108,18 @@ def test_wrong_head_fails(tmp_path):
     r = _run(_table(tmp_path, [("ref1", c1, h1), ("ref2", c2, "0" * 40)]))
     assert r.returncode != 0
     assert "FAIL ref2: HEAD is" in r.stdout, r.stdout
+
+
+def test_relative_path_is_read_against_the_repository_root():
+    # A relative path in column 3 is read against the repository root, whatever the
+    # working directory; here the root's parent holds a sibling clone, as `../<name>`.
+    rel = os.path.relpath(ROOT.parent / "no-such-sibling-clone", ROOT)
+    assert not rel.startswith("/")
+    with tempfile.TemporaryDirectory() as d:
+        table = Path(d) / "references.md"
+        lines = ["| Name | Path | Remote | Branch | Hash |", "|---|---|---|---|---|"]
+        lines += [f"| a | {rel} | none | main | {'1' * 40} |"] * 2
+        table.write_text("\n".join(lines) + "\n")
+        r = _run(table)
+    assert r.returncode != 0
+    assert f"FAIL a: {ROOT / rel} is not a git checkout" in r.stdout, r.stdout

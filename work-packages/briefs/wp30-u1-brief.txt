@@ -1,6 +1,6 @@
 WP30-U1: THE SPIKE (D-1, R-1, G1; default 1, default 7). Start from work-packages/briefs/wp30-brief-common.txt.
 
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP30-U1, branch WP30-U1 (from origin/dev).
+Worktree: ../byoo-wt/WP30-U1, branch WP30-U1 (from origin/dev).
 
 Goal: learn from a working sketch what the sequencing machinery needs from the ledger slot's declaration.
 

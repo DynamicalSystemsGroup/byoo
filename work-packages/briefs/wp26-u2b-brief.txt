@@ -2,8 +2,8 @@ UNIT WP26-U2b: the functional examples' grant lookups read 1.4's grant forms as 
 
 Agent: Python developer, model Sonnet. Writes executable specifications that read like their contract, test first, with the smallest change. Simple, not simpler.
 
-Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt, then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP26-U2b (branch WP26-U2b, cut from dev after U2 merged at c0d2288f).
+Read first, to the end: work-packages/briefs/wp26-brief-common.txt, then this brief.
+Worktree: ../byoo-wt/WP26-U2b (branch WP26-U2b, cut from dev after U2 merged at c0d2288f).
 Read: spec/logical/declarations.py `Roles.allows` (the reading to match: a grant (role, action, stage); role "*" holds for every declared role, never for an actor holding none; stage "*" at every stage; stage None is no case yet); couplings.md C-K1.3 to C-K1.5 and parts.md C-P5.3 on dev; the five lookups that iterate only the actor's roles and miss a "*" role: spec/functional/examples/game.py (about line 161), letters.py (228), traceability.py (258), eligibility.py (235), sensing.py (145); the comparing tests tests/logical/test_logical_example_game.py (VARIANTS), and those for letters and traceability.
 
 Task:

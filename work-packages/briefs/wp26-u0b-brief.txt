@@ -2,8 +2,8 @@ UNIT WP26-U0b: the design record shows the second sitting ruled (R-9's record; t
 
 Agent: careful editor, model Sonnet. Changes cells of a record exactly as its rules say, and nothing else.
 
-Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt, then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP26-U0b (branch WP26-U0b, cut from dev).
+Read first, to the end: work-packages/briefs/wp26-brief-common.txt, then this brief.
+Worktree: ../byoo-wt/WP26-U0b (branch WP26-U0b, cut from dev).
 Read: work-packages/MISSION-3-decisions.md rows of Wed 30 Dec 2026 at 14:03, 14:17, 14:30 and 14:35 (his rulings of the second sitting); notes/mission-3/design/README.md; tests/scripts/test_design_record.py (what it requires of a ruling cell, a status, the sittings paragraph).
 
 Blast zone: notes/mission-3/design/README.md only. No request file: requests 2 to 5 were sent at e2bc5b4d and are not edited, not even by a Ruled row.

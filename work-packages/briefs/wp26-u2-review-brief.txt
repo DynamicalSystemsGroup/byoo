@@ -2,7 +2,7 @@ REVIEW WP26-U2 (fresh reviewer; you did not build it).
 
 Agent: reviewer, a test engineer who breaks executable specifications for a living. Model Sonnet. You run things; reading is not a review.
 
-Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt and /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-u2-brief.txt (the unit's contract), then the diff: `git -C /Users/z/Documents/GitHub/byoo-wt/WP26-U2 diff dev...WP26-U2`. Contract text on dev: couplings.md C-K1, parts.md C-P5, adapter.md C-B5.8 (notes/mission-2/architecture/contracts/). Work in that worktree, read only: do not commit, edit tracked files or switch branches there. Do scratch work in a copy under /private/tmp/claude-501/s/658110908725/scratchpad/wp26-u2-review/ and delete it after.
+Read first: work-packages/briefs/wp26-brief-common.txt and work-packages/briefs/wp26-u2-brief.txt (the unit's contract), then the diff: `git -C ../byoo-wt/WP26-U2 diff dev...WP26-U2`. Contract text on dev: couplings.md C-K1, parts.md C-P5, adapter.md C-B5.8 (notes/mission-2/architecture/contracts/). Work in that worktree, read only: do not commit, edit tracked files or switch branches there. Do scratch work in a copy under <scratchpad>/wp26-u2-review/ and delete it after.
 
 Check, and paste the output of each run:
 1. In the worktree: `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`, `uv run --frozen pytest -q tests/scripts/test_examples_record.py tests/scripts/test_design_record.py tests/scripts/test_vocabulary_renames.py`, `uv run --frozen ruff check .`, `uv run --frozen ruff format --check .`.

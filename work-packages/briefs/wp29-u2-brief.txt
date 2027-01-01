@@ -2,8 +2,8 @@ UNIT WP29-U2: the playbook as an executable contract (D-2, D-3; R-3, R-4, R-6; C
 
 Agent: Python developer, model Sonnet. Test first.
 
-Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included; read "WP29" for "WP26" in its unit-id rule), then work-packages/WP29-scope-of-work.md (R-3 to R-6, D-2, D-3, defaults 1 to 5, the non-goals and the write list), then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP29-U2 (branch WP29-U2, cut from dev).
+Read first, to the end: work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included; read "WP29" for "WP26" in its unit-id rule), then work-packages/WP29-scope-of-work.md (R-3 to R-6, D-2, D-3, defaults 1 to 5, the non-goals and the write list), then this brief.
+Worktree: ../byoo-wt/WP29-U2 (branch WP29-U2, cut from dev).
 Read on dev: parts.md C-P6 (every clause and its test form); adapter.md C-B5.3 (the listing returns, with each row, the plays whose address the row meets; the action's own guidance stays separate); spec/logical/declarations.py (`GameDeclaration`, `Roles`, the conformance refusals at assembly and their form), components.py (`Row`), listing.py; tests/contract_examples/review_desk.py (`GUIDANCE`) and test_contract_review_desk.py (`test_q9_...`).
 
 Task:

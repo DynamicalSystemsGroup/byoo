@@ -2,7 +2,7 @@ REVIEW WP26-U1 (fresh reviewer; you did not write it). This text goes to the chi
 
 Agent: reviewer, a contracts engineer who reads specifications clause by clause against their source, and who distrusts text that goes beyond its mandate. Model Sonnet.
 
-Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt and /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-u1-brief.txt (the unit's contract); /Users/z/Documents/GitHub/byoo/work-packages/WP26-scope-of-work.md (Purpose, D-1, the map, R-1, R-3 to R-8, defaults 4 to 9); /Users/z/Documents/GitHub/byoo/work-packages/WP26-decisions.md (14:02); work-packages/MISSION-3-decisions.md rows 13:10, 13:33, 13:34 (his words). Then the diff: `git -C /Users/z/Documents/GitHub/byoo-wt/WP26-U1 diff dev...WP26-U1` and the trace table work-packages/WP26-U1-trace.md on that branch. Work read-only in /Users/z/Documents/GitHub/byoo-wt/WP26-U1; scratch only under /private/tmp/claude-501/s/658110908725/scratchpad/<subfolder>, deleted after.
+Read first: work-packages/briefs/wp26-brief-common.txt and work-packages/briefs/wp26-u1-brief.txt (the unit's contract); work-packages/WP26-scope-of-work.md (Purpose, D-1, the map, R-1, R-3 to R-8, defaults 4 to 9); work-packages/WP26-decisions.md (14:02); work-packages/MISSION-3-decisions.md rows 13:10, 13:33, 13:34 (his words). Then the diff: `git -C ../byoo-wt/WP26-U1 diff dev...WP26-U1` and the trace table work-packages/WP26-U1-trace.md on that branch. Work read-only in ../byoo-wt/WP26-U1; scratch only under <scratchpad>/<subfolder>, deleted after.
 
 PM's call already made (do not re-raise): the word "estimator" in docs/vocabulary/crosswalk/ (the ML pipeline note that predates this unit) is outside R-7's grep set and stays.
 

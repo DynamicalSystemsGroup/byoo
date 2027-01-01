@@ -1,4 +1,4 @@
-WP31-U4m brief (PM14). Worktree /Users/z/Documents/GitHub/byoo-wt/WP31-U4m, branch WP31-U4m, cut from WP31-U4l (5fcc0b112, reviewed; U4k part one 4f5bba472 beneath it, in review). Read work-packages/WP31-U4k-trace.md and WP31-U4l-trace.md (on this branch) first.
+WP31-U4m brief (PM14). Worktree ../byoo-wt/WP31-U4m, branch WP31-U4m, cut from WP31-U4l (5fcc0b112, reviewed; U4k part one 4f5bba472 beneath it, in review). Read work-packages/WP31-U4k-trace.md and WP31-U4l-trace.md (on this branch) first.
 
 Basis: the defects mandate; WP31-decisions rows from 16:04 on (the mark; a rerun never under-reports, a preferred default). U4l's fresh review found, in spec/functional/examples/traceability.py `changed` (about line 159), a crash that predates U4l:
 - requirements of another shape (an outside change writing ["R1"] or "x") raise AttributeError in Log's rerun and in the functional `outdated` guard (attest after TO_ATTEST with requirements ["R1"] raises at line 159 in the functional layer);

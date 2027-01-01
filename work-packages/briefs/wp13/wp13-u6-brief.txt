@@ -2,7 +2,7 @@ UNIT WP13-U6: the cut proposal, D-2's index and Mission 2's terms (WP13 D-5, D-6
 Agent:      a systems engineer who prepares decisions for a chief engineer: options laid out with honest costs, a
             proposal set apart from them, and an index a reader can navigate from. Stance: the decision is his (OD1);
             you propose, never decide; every cost is counted from the records, not guessed. Model Sonnet.
-Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt first; it binds you.
+Common:     read <scratchpad>/wp13-brief-common.txt first; it binds you.
 Task:       Write three files under notes/mission-2/architecture/:
             1. mvp-cut.md (WP13 D-5, G5, R-10; OD1 resolved (a), WP13-decisions.md 02:44): the minimum-viable-product
                cut proposed for the chief engineer's decision at the architecture review (M5). Its three parts, each
@@ -35,7 +35,7 @@ Read:       the common brief's list; every file under notes/mission-2/architectu
             (summary and the M3 baseline); RS1, RS2, RS4 where costs depend on them; glossary.yaml (to avoid
             clashing senses, not to edit).
 Blast zone: notes/mission-2/architecture/{mvp-cut,README,terms}.md only; branch WP13-U6; worktree
-            /Users/z/Documents/GitHub/byoo-wt/WP13-U6.
+            ../byoo-wt/WP13-U6.
 Acceptance: (WP13 R-10) mvp-cut.md: three parts, each with at least two options, each option with its costs (units;
             core lines and dependencies; requirements and goals affected) and what it leaves out; the proposal under
             its own heading. (WP13 R-1) README.md's table has a row for every clause of the D-2 row and each row's

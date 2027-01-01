@@ -2,8 +2,8 @@ UNIT WP26-U5: the estimator test (D-4, R-7, default 11). The capability his clar
 
 Agent: Python developer with some estimation background, model Sonnet. Test first.
 
-Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included), then work-packages/WP26-scope-of-work.md (G3, R-7, D-4, default 11, the non-goals), then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP26-U5 (branch WP26-U5, cut from dev).
+Read first, to the end: work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included), then work-packages/WP26-scope-of-work.md (G3, R-7, D-4, default 11, the non-goals), then this brief.
+Worktree: ../byoo-wt/WP26-U5 (branch WP26-U5, cut from dev).
 Read on dev: parts.md C-P1.9 to C-P1.12 and C-P2.6 (the three updates; a guard reads the prior, the parameters and the posterior); spec/logical/declarations.py `Updates`, `Action.update`, `Condition.forecast`/`over`/`posterior`, `GameDeclaration.writes`; spec/functional/base.py `Change`, `Belief`; tests/contract_examples/fishery.py and its test (how the three updates are declared and played, and how forecasts reach `reads["forecasts"]` and observations a `Report`).
 
 Task (R-7 exactly):

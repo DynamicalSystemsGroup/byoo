@@ -1,6 +1,6 @@
 WP31-U7b: 7.1 RULED: THE FOURTH FORM, SEVERAL RULES PER ACTION, UNIVERSAL OR CONTEXTUAL (new contract text after his ruling; MISSION-3-decisions and WP31-decisions, 09:51). Start from work-packages/briefs/wp31-brief-common.txt. THE GATE holds: contract text and trace only; nothing under spec/, tests/ or scripts/. This goes to him through the ACE before any spec/ change.
 
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP31-U7b, branch WP31-U7b (from origin/dev, which carries request 7 (notes/mission-3/design/requests/7-potentials.md), the potentials check (notes/mission-3/design/potentials-check.md, gaps P1 and P2) and WP31's reviewed text).
+Worktree: ../byoo-wt/WP31-U7b, branch WP31-U7b (from origin/dev, which carries request 7 (notes/mission-3/design/requests/7-potentials.md), the potentials check (notes/mission-3/design/potentials-check.md, gaps P1 and P2) and WP31's reviewed text).
 
 The ruling, as the ACE reads it at 09:51 (read his words there; quote him nowhere): option (d) of request 7: (i) a fourth form, a weighted change at most minus a declared coefficient times a declared scale, so a change of zero is refused; (ii) several rules per action, each with its own weighting, a move admitted only if every one holds. And his addition: a rule is bound either universally (it applies to every action of the game) or contextually (only to the actions, and so the moves, it is bound to); both must be declarable.
 

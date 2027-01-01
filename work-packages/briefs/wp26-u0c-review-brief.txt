@@ -2,7 +2,7 @@ REVIEW WP26-U0c (fresh reviewer; you did not build it).
 
 Agent: reviewer, a test engineer who breaks checks for a living. Model Sonnet. You run things; reading is not a review.
 
-Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you) and /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-u0c-brief.txt (the unit's contract). Diff: `git -C /Users/z/Documents/GitHub/byoo-wt/WP26-U0c diff dev...WP26-U0c`. Read-only there; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/wp26-u0c-review/, deleted after.
+Read first: work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you) and work-packages/briefs/wp26-u0c-brief.txt (the unit's contract). Diff: `git -C ../byoo-wt/WP26-U0c diff dev...WP26-U0c`. Read-only there; scratch under <scratchpad>/wp26-u0c-review/, deleted after.
 
 The builder reports: a new tests/scripts/test_examples_anchors.py reads every `` `spec/x.py:N` (`Symbol`) `` anchor in README.md and the five entries (tables and prose) by `ast`, requires N (or both ends of N-M) inside the symbol's span, decorators included, `Class.method` supported, bare files left alone; test_examples_record.py's `path_problems` strips the symbol suffix; the README's form sentence; every anchor given its symbol; two stale anchors fixed (Q6's `declarations.py:202` was `Roles.allows`, now `:95` `Rule`; `base.py:105-96`, a malformed range, now `:105` `Belief`); 13 planted cases.
 

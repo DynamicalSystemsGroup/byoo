@@ -7,7 +7,7 @@ Method:     follow ~/.claude/skills/work-acceptance/SKILL.md (read ~/.claude/ski
             is with a reason, fix before acceptance, follow-up) and stop; the PM takes the report to the ACE, who
             accepts under the chief engineer's mandate. Model the report on work-packages/WP12-review.md.
 Rules:      AGENTS.md binds you. Read-only everywhere except the one file you write. Never open
-            /Users/z/Documents/GitHub/dsg-ant-private ("none opened"). CLONES (ACE, 26 Dec): any clone outside byoo is
+            ../dsg-ant-private ("none opened"). CLONES (ACE, 26 Dec): any clone outside byoo is
             read by absolute path with the Read tool or with `git --git-dir=<clone>/.git show`; never cd into it or run
             a command with it as the working directory. Record times from `TZ=America/New_York date`. No AI attribution.
             Never `git commit --amend`.
@@ -28,7 +28,7 @@ Check:      every deliverable D-1 to D-6 at its path; every requirement R-1 to R
             gives you, and confirm the last dev run's conclusion with `gh run list --branch dev`); each non-goal (no
             change under src/, packages/, tests/, docs/, scripts/, pyproject.toml, uv.lock, glossary.yaml, MISSION-2.md
             or the D-1 records by WP13's units); every Carried-into-WP13 row and Lesson.
-Write:      work-packages/WP13-review.md only, in the worktree /Users/z/Documents/GitHub/byoo-wt/WP13-review (branch
+Write:      work-packages/WP13-review.md only, in the worktree ../byoo-wt/WP13-review (branch
             WP13-review, cut from dev at the HEAD under review): commit it ("WP13: acceptance review") and do not push
             (the PM merges it). Do not touch any other file, and do not touch the shared checkout.
 Reply:      the commit hash, the recommendation in one line, the gap list with proposed dispositions, "none opened".

@@ -1,6 +1,6 @@
 WP31-U2: THE POTENTIALS CHECK (D-2, R-7, G2; default 5). Start from work-packages/briefs/wp31-brief-common.txt.
 
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP31-U2, branch WP31-U2 (from origin/dev).
+Worktree: ../byoo-wt/WP31-U2, branch WP31-U2 (from origin/dev).
 
 Question: can today's contracts and spec/ express and enforce an admissibility rule on a move's expected change in potential, for a game with one or more configured potentials? Two rules: (i) admit only if the expected change is nonpositive; (ii) admit only if it is strictly negative with a coefficient (for example the weighted change is at most minus a declared positive coefficient times a declared scale, or strictly below zero; state the form you test and why). Read C-P3 (C-P3.5 the improvement rule) in notes/mission-2/architecture/contracts/parts.md, C-K4, C-B5.8 to C-B5.10, and spec/logical/oracles.py (rule_holds, rule_verdict), spec/logical/declarations.py (Rule, Action.rule) and how the example games declare metrics and rules.
 

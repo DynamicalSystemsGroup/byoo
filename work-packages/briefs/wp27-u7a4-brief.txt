@@ -16,7 +16,7 @@ Then the R-9 grep (as tests/scripts/test_no_persistence_component.py runs it) st
 
 Radius: exactly the files above (the ACE's exception, for U7a-4 only). Nothing in spec/ or tests/.
 
-Worktree /Users/z/Documents/GitHub/byoo-wt/WP27-U7a4, branch WP27-U7a4, from origin/dev after U7a-3 merges. Before reporting: merge current dev; `git diff origin/dev HEAD` (two dots), accounting for every removed line.
+Worktree ../byoo-wt/WP27-U7a4, branch WP27-U7a4, from origin/dev after U7a-3 merges. Before reporting: merge current dev; `git diff origin/dev HEAD` (two dots), accounting for every removed line.
 
 Report: each file and what changed, each passage left as history and why; `uv run --frozen pytest -q tests/scripts` (background, wait on its notification); ruff format --check; check_vocabulary alone then `echo rc=$?` on its own line; head hash. Commit on the branch, no push.
 

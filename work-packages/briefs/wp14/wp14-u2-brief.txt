@@ -2,7 +2,7 @@ UNIT WP14-U2: the six coupling contracts and the class-level matrix (WP14 D-3)
 
 Agent: an interface architect who writes contracts that tests are written against. You state what crosses a boundary, what must always hold, and what is refused, with nothing physical in it. Stance: every invariant earns its place by a trace and a test form; small over complete. Model: Sonnet.
 
-Common: read /private/tmp/claude-501/s/089623000414/scratchpad/wp14-brief-common.txt first. It binds you. Then read U1's conventions, notes/mission-2/architecture/contracts/README.md, in your tree; its contract form, ids, version rule and refusal types bind you. Also read parts.md (C-P1 to C-P5), which you cite and do not change.
+Common: read <scratchpad>/wp14-brief-common.txt first. It binds you. Then read U1's conventions, notes/mission-2/architecture/contracts/README.md, in your tree; its contract form, ids, version rule and refusal types bind you. Also read parts.md (C-P1 to C-P5), which you cite and do not change.
 
 TASK: write notes/mission-2/architecture/contracts/couplings.md (WP14 D-3; G1).
 - C-K1 to C-K6, the six coupling policies, with the ids and order that README.md section 1 fixes. Each contract takes the README's form: interface; invariants, numbered (C-K2.3), each with its trace and test form; version 0.1; rests on; refusals.
@@ -14,7 +14,7 @@ Aim at about 30 to 60 lines per contract, plus the matrix; about 600 lines or fe
 
 READ: the common brief's list, especially coupling-analysis.md (whole), functional.md 2.2, logical.md 1.3, terms.md, and trade-studies/blocks-and-metrics.md and role-policy-authority.md where they bear (rec 1, rec 7).
 
-BLAST ZONE: notes/mission-2/architecture/contracts/couplings.md only. Branch WP14-U2; worktree /Users/z/Documents/GitHub/byoo-wt/WP14-U2 (from U1's reviewed commit 7ec3938e; U1 is not yet on dev, so run the diff check against 7ec3938e: `git diff --stat 7ec3938e...HEAD`).
+BLAST ZONE: notes/mission-2/architecture/contracts/couplings.md only. Branch WP14-U2; worktree ../byoo-wt/WP14-U2 (from U1's reviewed commit 7ec3938e; U1 is not yet on dev, so run the diff check against 7ec3938e: `git diff --stat 7ec3938e...HEAD`).
 
 ACCEPTANCE (paste each output):
 - (WP14 R-2) for f in Interface Invariants Version 'Rests on' Refusals; do printf "$f "; grep -cE "^\*\*$f" notes/mission-2/architecture/contracts/couplings.md; done   (each 6)

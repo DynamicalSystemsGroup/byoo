@@ -10,6 +10,6 @@ Red first: a planted case per affected example where it bites (an action with no
 
 Radius: the four example files, their tests and the fa1 invariants test; anchors in notes/mission-3/examples/*.md re-pinned by line text if they shift (tests/scripts/test_examples_anchors.py). Nothing else.
 
-Worktree /Users/z/Documents/GitHub/byoo-wt/WP27-U4b, branch WP27-U4b from origin/dev after U4's merge. Before reporting: merge the current dev; `git diff origin/dev HEAD` (two dots) and account for every removed line.
+Worktree ../byoo-wt/WP27-U4b, branch WP27-U4b from origin/dev after U4's merge. Before reporting: merge the current dev; `git diff origin/dev HEAD` (two dots) and account for every removed line.
 
 Report: the red and green runs, the mutation, battery counts (`uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`), tests/scripts in full (background, wait on its notification), check_vocabulary alone then `echo rc=$?` on its own line, ruff check and format --check, anchors, hand lines, head hash. Commit on the branch, no push.

@@ -1,6 +1,6 @@
-WP31-U4l brief (PM14). Worktree /Users/z/Documents/GitHub/byoo-wt/WP31-U4l, branch WP31-U4l, cut from WP31-U4k part one (4f5bba472, in review). The rest of wp31-u4k-brief.txt: read it and work-packages/WP31-U4k-trace.md (on branch WP31-U4k) first.
+WP31-U4l brief (PM14). Worktree ../byoo-wt/WP31-U4l, branch WP31-U4l, cut from WP31-U4k part one (4f5bba472, in review). The rest of wp31-u4k-brief.txt: read it and work-packages/WP31-U4k-trace.md (on branch WP31-U4k) first.
 
-1. K1 part two: apply /private/tmp/claude-501/s/150571196949/scratchpad/u4k-k1-part-b.patch (eligibility and letters call their measures through `measured`; each _cond reads a code failure; letters' _cond reads the mark; K6's docstring), with tests in both layers compared port for port for a raising measure in eligibility and letters.
+1. K1 part two: apply <scratchpad>/u4k-k1-part-b.patch (eligibility and letters call their measures through `measured`; each _cond reads a code failure; letters' _cond reads the mark; K6's docstring), with tests in both layers compared port for port for a raising measure in eligibility and letters.
 2. K2, Log's rerun on misshapen stored evidence: the rerun never under-reports a change (the ACE's fixed requirement). The writer of U4k proposed `changed` listing every requirement as possibly changed when evidence is not a Mapping (one line, shared by both layers), since the Log payload is a tuple of ids with no place for cannot be determined. Take that, or a better reading that never under-reports, and trace the reason and which path each caller takes. Test: the stored-evidence comparison with x0 ("c1","evidence"): (None, 1) and script [(a_y, MOVED), a_y] in both layers.
 3. K3, K4, K5, K7, K8 as in wp31-u4k-brief.txt (K6 is in the patch).
 

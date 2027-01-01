@@ -1,4 +1,4 @@
-WP31-U4k brief (PM14). Worktree /Users/z/Documents/GitHub/byoo-wt/WP31-U4k, branch WP31-U4k, cut from dev at 0476d6c43 (U4i and U4j merged).
+WP31-U4k brief (PM14). Worktree ../byoo-wt/WP31-U4k, branch WP31-U4k, cut from dev at 0476d6c43 (U4i and U4j merged).
 
 Basis: fix-forward items from the WP31-U4i and U4j reviews, under the defects mandate, with the ACE's calls in WP31-decisions (16:04 (2), 16:28 inform only, and his row on U4k).
 
@@ -19,6 +19,6 @@ K7. spec/functional/base.py Ruling docstring (about lines 42-47), the same six l
     identify's verdict: the actor it verified.
 K8. spec/logical/components.py board docstring, handler parameter (about lines 786-787): replace "where under an inform-only rule the metric's name stands in the guard's place" with "which under an inform-only rule asks it of an estimate with no value, the metric's name in the guard's place".
 
-Held saved patches from U4i's writer may help: /private/tmp/claude-501/s/150571196949/scratchpad/u4i-held-h1.txt (K4) and u4i-held.patch (H2, H3; its F4 part is already done by U4j, skip it).
+Held saved patches from U4i's writer may help: <scratchpad>/u4i-held-h1.txt (K4) and u4i-held.patch (H2, H3; its F4 part is already done by U4j, skip it).
 
 Tests first, red on dev. A trace file work-packages/WP31-U4k-trace.md. Targeted tests only plus tests/scripts/test_examples_anchors.py; never the full suite. No package or unit ids on spec/ or tests/ lines; glossary words only. Rules: no AI attribution; record times from TZ=America/New_York date; no amend, reset or stash; stage named files; commit only in the worktree; do not push. Report hashes, diff stat, red and green lines, judgement calls.

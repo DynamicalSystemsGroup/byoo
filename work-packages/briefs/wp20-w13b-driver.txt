@@ -146,8 +146,8 @@ FILES (verbatim)
      (and the 41 test-name lines listed in section 2)
 ================== run_renamer.sh
 #!/bin/bash
-cd /Users/z/Documents/GitHub/byoo-wt/WP20-W13b
-S=/private/tmp/claude-501/s/139381849355/scratchpad/w13b
+cd ../byoo-wt/WP20-W13b
+S=<scratchpad>/w13b
 eval "uv run --frozen python scripts/rename_identifiers.py $(bash $S/margs.sh $S/maps.txt) --allow-collision tests/logical/test_logical_binding.py:move --allow-collision tests/logical/test_logical_components.py:move --allow-collision tests/physical/test_phys_contract_operators.py:permissible $*"
 ================== rules.py (the rule file)
 """The rule table of the unit that renames `permit` and `proposal`: strings, docstrings and comments by sense.
@@ -318,7 +318,7 @@ import json
 import re
 from pathlib import Path
 
-S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w13b")
+S = Path("<scratchpad>/w13b")
 ROOT = Path("notes/mission-2")
 names = json.loads((S / "testnames.json").read_text())
 names.pop("test_d8_proposals_are_raised_by_a_decision_record", None)  # kept: the D-8 proposals of the records
@@ -387,7 +387,7 @@ uv run --frozen python spec/functional/requirements.py --check && uv run --froze
 import sys
 from pathlib import Path
 
-S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w13b")
+S = Path("<scratchpad>/w13b")
 p = Path("work-packages/WP20-rename-list.md")
 lines = p.read_text(encoding="utf-8").split("\n")
 start = lines.index("## Test ids")
@@ -633,7 +633,7 @@ import re
 import sys
 from pathlib import Path
 
-S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w13b")
+S = Path("<scratchpad>/w13b")
 names = {}
 for l in Path(sys.argv[1]).read_text().splitlines():
     m = re.match(r"^    (test_\w+) -> (test_\w+) x\d+$", l)
@@ -644,8 +644,8 @@ print(len(names), "test names")
 ================== replay.sh (verbatim; the fix round's version)
 #!/bin/bash
 # the whole unit from the commit before it: replay.sh DIR  (the fixed renamer of the worktree, the unit's scripts)
-S=/private/tmp/claude-501/s/139381849355/scratchpad/w13b
-W=/Users/z/Documents/GitHub/byoo-wt/WP20-W13b
+S=<scratchpad>/w13b
+W=../byoo-wt/WP20-W13b
 PY=$W/.venv/bin/python
 D=$1
 rm -rf $D && mkdir $D && (cd $W && git archive 69368e82 | tar -x -C $D) && cd $D && git init -q && git add -A >/dev/null && git -c user.name=x -c user.email=x@x commit -qm base

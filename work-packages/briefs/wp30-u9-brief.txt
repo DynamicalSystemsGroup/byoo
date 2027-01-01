@@ -1,6 +1,6 @@
 WP30-U9: THE DELTA REVIEW'S FIXES TO THE JOINED TEXT FOR 8.2 TO 8.6 (WP30-U56), AND THE ACE'S CALL ON AN EXECUTE'S ANSWER. Interface designer.
 
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP30-U9, branch WP30-U9, cut from WP30-U56 (c4bc483aa: WP30-U5 and WP30-U6 joined). Read first: wp30-brief-common.txt and wp30-fifth-sitting-common.txt (every line holds, the 60-line stop included); work-packages/WP30-decisions.md, rows from 12:58 on (the ACE's call on this unit is the latest row); WP30-U5-trace.md and WP30-U6-trace.md; the contracts README's form.
+Worktree: ../byoo-wt/WP30-U9, branch WP30-U9, cut from WP30-U56 (c4bc483aa: WP30-U5 and WP30-U6 joined). Read first: wp30-brief-common.txt and wp30-fifth-sitting-common.txt (every line holds, the 60-line stop included); work-packages/WP30-decisions.md, rows from 12:58 on (the ACE's call on this unit is the latest row); WP30-U5-trace.md and WP30-U6-trace.md; the contracts README's form.
 
 Step 0, before any text: merge origin/dev into WP30-U9 (`git merge --no-ff origin/dev`). Dev now holds WP31's approved text (C-K7; C-B5 0.10; C-P2 0.7; C-P3 0.3; C-B2 0.4; C-K2, C-K4). Sequence WP30's Versions after WP31's: C-B2's revision from WP30-U5 and U6 becomes 0.4 to 0.5 (Version 0.5), since 0.4 is WP31's; the others stand (C-B5 0.12 after 0.11, C-P4 0.5, C-P1 0.7, C-B1 0.7). Revision lines in ascending order; the design README's contracts table matches the files. Resolve conflicts by keeping both texts whole; the merge's lines do not count toward your 60. Commit the merge alone.
 

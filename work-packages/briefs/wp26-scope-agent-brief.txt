@@ -46,7 +46,7 @@ Boundaries:
 - WP23 is delivered. Its kept-row tests read the live tree, so any new use of deployment, measurement, fitting or trajectory in the ruled sense needs a kept row. Prefer the glossary's words and avoid the need.
 - WP25-F, which runs now, edits notes/mission-3/design/ and tests/scripts/test_design_record.py. Do not overlap it; WP26 sets each item's status to applied there only at its end.
 
-Write exactly one file, uncommitted, in the shared checkout /Users/z/Documents/GitHub/byoo (branch dev): work-packages/WP26-scope-of-work.md. Touch no other file. Use the house order: header table, Purpose, Reference commit, Goals, Non-goals, Deliverables, Requirements, Definition of good, Definition of good enough, Definition of done, Suggested units, Blast radius, Agent's defaults, Open decisions.
+Write exactly one file, uncommitted, in the shared checkout ../byoo (branch dev): work-packages/WP26-scope-of-work.md. Touch no other file. Use the house order: header table, Purpose, Reference commit, Goals, Non-goals, Deliverables, Requirements, Definition of good, Definition of good enough, Definition of done, Suggested units, Blast radius, Agent's defaults, Open decisions.
 - Status DRAFT, dated from `TZ=America/New_York date`. Supervisor mzargham. The approval record is the ACE's approval under the chief engineer's mandate, quoted with its time in work-packages/WP26-decisions.md (not yet written); the acceptance record goes in the same file.
 - About 100 to 140 lines. Every deliverable traces to a goal, and every requirement has a check. Good enough is concrete and countable.
 - Mark defaults *(default)* where they appear and list them once. Open decisions hold only a question that changes the problem; otherwise write "None. ...".

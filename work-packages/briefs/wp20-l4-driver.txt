@@ -162,7 +162,7 @@ tests/scripts/glossary_gaps.py:238:import scaffold_safety
 ======================================================================
 7. check.sh --full AT THE COMMITTED HEAD
 ======================================================================
-  Work commit 77a372ce, tree clean (git status --short: no line), `scripts/check.sh --full`, log /private/tmp/claude-501/s/139381849355/scratchpad/l4/check-full-A.log:
+  Work commit 77a372ce, tree clean (git status --short: no line), `scripts/check.sh --full`, log <scratchpad>/l4/check-full-A.log:
     collected 2906 items ... 2897 passed, 3 skipped, 6 xfailed in 224.80s (0:03:44)
     ==> lint   All checks passed!      ==> format   222 files already formatted      ==> lock  Resolved 18 packages      ==> attribution   (no output)
     ==> crosswalk   ==> vocabulary   ==> identifiers   identifiers: no retired name in spec, tests (23 terms, 36 allowed hits)
@@ -310,7 +310,7 @@ print(f"rows: 12 dropped ({hits} hits), 1 recounted (system 2 -> 3); the rows' h
 # The replay of unit L-4 from a fresh clone of dev WITH HISTORY (base 902f3d74, the commit the unit was cut from).
 #   bash replay.sh OUT          (this file's folder holds l4rows.py)
 # W is the unit's worktree: it supplies the clone's source and the hand-written files; the replay edits no file by hand.
-W=/Users/z/Documents/GitHub/byoo-wt/WP20-L4
+W=../byoo-wt/WP20-L4
 BASE=902f3d74
 Q2=5637f533c1948453c9b321489eddae00529d74fc
 R=$(cd "$(dirname "$0")" && pwd)
@@ -338,7 +338,7 @@ done
 #!/bin/bash
 # The mutations of unit L-4: each plants one fault in a scratch clone of the unit's head and shows which check goes red.
 #   bash mut.sh MUT          MUT is a scratch directory (a clone of W at its head, made here)
-W=/Users/z/Documents/GitHub/byoo-wt/WP20-L4
+W=../byoo-wt/WP20-L4
 M=$1
 rm -rf "$M" && git clone -q "$W" "$M" && cd "$M" || exit 1
 R() { uv run --frozen pytest -q -p no:cacheprovider "$@" 2>&1 | tail -${TAIL:-4}; }

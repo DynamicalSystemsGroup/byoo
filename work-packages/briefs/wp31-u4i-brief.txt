@@ -1,4 +1,4 @@
-WP31-U4i brief (PM14). Worktree /Users/z/Documents/GitHub/byoo-wt/WP31-U4i, branch WP31-U4i, cut from dev at 501dd3746 (U4g and U4h merged). WP31-U4j runs in parallel and edits the rule check under inform only (spec/logical/oracles.py rule holds, components decide, the functional examples' decide such as traceability.py around line 365); stay out of those functions.
+WP31-U4i brief (PM14). Worktree ../byoo-wt/WP31-U4i, branch WP31-U4i, cut from dev at 501dd3746 (U4g and U4h merged). WP31-U4j runs in parallel and edits the rule check under inform only (spec/logical/oracles.py rule holds, components decide, the functional examples' decide such as traceability.py around line 365); stay out of those functions.
 
 Basis: the ACE's calls folding WP31-U4d's review findings into U4h or U4i (WP31-decisions, the row after 16:19), the 11:33 (4) shape call, 15:48, and 16:04 (2). Fix-forward items from three reviews:
 

@@ -1,6 +1,6 @@
 WP30-U3a: THE ENGINE'S FUNCTIONAL DESIGN AND THE TRACE (D-3's functional section, R-3, R-4, G3, G4). Start from work-packages/briefs/wp30-brief-common.txt.
 
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP30-U3a, branch WP30-U3a (from origin/dev, which carries the spike, the three source files, the research README and 6.4's study).
+Worktree: ../byoo-wt/WP30-U3a, branch WP30-U3a (from origin/dev, which carries the spike, the three source files, the research README and 6.4's study).
 
 Inputs, merged on dev and reviewed; cite them, do not re-research:
 - notes/mission-3/research/sequencing/README.md (the comparison, the machinery and rules table, a finding per folded question, the open points); the spike (spike/README.md: the needs and questions); study-6-4.md and the ACE's call (b) on 6.4 (WP30-decisions.md, 09:19).

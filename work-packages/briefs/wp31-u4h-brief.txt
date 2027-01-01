@@ -1,4 +1,4 @@
-WP31-U4h brief (PM14). Worktree /Users/z/Documents/GitHub/byoo-wt/WP31-U4h, branch WP31-U4h, cut from dev at a0bc417bf (WP31-U4d and U4f merged). WP31-U4g (logical half, branch WP31-U4g, 862264b0a) is separate and in review; read its diff (`git diff b49bc9aca 862264b0a`) to match its behaviour, but do not merge it.
+WP31-U4h brief (PM14). Worktree ../byoo-wt/WP31-U4h, branch WP31-U4h, cut from dev at a0bc417bf (WP31-U4d and U4f merged). WP31-U4g (logical half, branch WP31-U4g, 862264b0a) is separate and in review; read its diff (`git diff b49bc9aca 862264b0a`) to match its behaviour, but do not merge it.
 
 Basis: WP31-decisions 16:04 (2) (a metric whose inputs include the unknown mark is not evaluated and reads as cannot be determined with the mark's reason), the ACE's approval of U4h, and his call folding WP31-U4d's review findings F1 to F4 into U4h if the total stays under 60, otherwise into WP31-U4i.
 

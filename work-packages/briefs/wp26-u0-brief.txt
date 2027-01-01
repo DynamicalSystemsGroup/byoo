@@ -3,7 +3,7 @@ UNIT WP26-U0: the design record reads each request as sent (R-9; D-5's check).
 Agent: test engineer, model Sonnet. Writes small, exact checks of a record's form, each failing loudly on the fault it names; prefers one clear reader over two half-readers.
 
 Read first, to the end: work-packages/briefs/wp26-brief-common.txt, then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP26-U0 (branch WP26-U0, cut from dev).
+Worktree: ../byoo-wt/WP26-U0 (branch WP26-U0, cut from dev).
 Read: tests/scripts/test_design_record.py in full (its readers, `contract_cell_problems`, `evidence_problems`, `cited_for`, `contract_agreement_problems`, `ruling_problems`, the planted root of `make_root`); notes/mission-3/design/README.md; how tests/scripts/test_pruning_list.py or rename_list_checks.py read a file at a commit (`git show <commit>:<path>`).
 
 Why: WP26 raises contract Versions (U1) and renames pinned tests (U2 to U4b). Today the check compares every request's and the index's `C-xx (Version n)` with the live contract and every Evidence test with the live tests, so those changes would turn it red, or push edits into requests that are records of what he was asked. R-9: a request is read at the commit at which it was sent.

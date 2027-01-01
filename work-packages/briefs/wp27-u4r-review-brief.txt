@@ -2,7 +2,7 @@ REVIEW WP27-U4r as a MECHANICAL change (fresh reviewer; you did not build it). T
 
 Agent: reviewer, a test engineer. Model Sonnet. You run things.
 
-Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you; read WP27 for WP26 in its unit-id rule) and /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp27-u4r-brief.txt (the unit). Diff: `git -C /Users/z/Documents/GitHub/byoo-wt/WP27-U4r diff dev...WP27-U4r` (head ba1dc70e; 45 files, +188/-180). Read-only there; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/u4r-review/, deleted after.
+Read first: work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you; read WP27 for WP26 in its unit-id rule) and work-packages/briefs/wp27-u4r-brief.txt (the unit). Diff: `git -C ../byoo-wt/WP27-U4r diff dev...WP27-U4r` (head ba1dc70e; 45 files, +188/-180). Read-only there; scratch under <scratchpad>/u4r-review/, deleted after.
 
 Check, pasting each:
 1. Equal counts: at dev (`git archive dev` into scratch) and at the head, `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`: passed, skipped, xfailed equal. Also the same set of test node ids (collect with `--collect-only -q` on both and diff): list every added, removed or renamed test and say why each.

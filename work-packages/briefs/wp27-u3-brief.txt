@@ -2,8 +2,8 @@ UNIT WP27-U3: 4.1 and 4.2 in the executable contracts: a reading carries its sou
 
 Agent: Python developer, model Sonnet. Writes executable specifications that read like their contract, test first, with the smallest change. Simple, not simpler.
 
-Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included; read "WP27" for "WP26" in its unit-id rule), then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP27-U3 (branch WP27-U3, cut from dev).
+Read first, to the end: work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included; read "WP27" for "WP26" in its unit-id rule), then this brief.
+Worktree: ../byoo-wt/WP27-U3 (branch WP27-U3, cut from dev).
 Read: work-packages/WP27-scope-of-work.md R-3, default 8, the map rows 4.1 and 4.2; on dev, bindings.md C-B1.5, C-B1.9, C-B1.12, C-B1.13 and their test forms (C-P3.3 for the form of the refusal: a ValueError naming the clause, as `Metric` does); spec/functional/base.py `Read`; spec/logical/binding.py (`bind`, `observation`, the claim check); the sensor in tests/support/world.py and any spec/physical sensor; the three F3 pins in tests/contract_examples/test_contract_fishery.py and fishery.py's gauges; the two F4 pins in test_contract_dock_gate.py; notes/mission-3/examples/README.md, fishery.md, dock_gate.md (the F3 and F4 rows).
 
 Parallel work: WP26-U4b (on `Belief`, `state_check`, listing.py, tests/support/world.py's `Actuator`, the fishery's quota pin) and WP26-U0c (the examples record's anchor form and a check in tests/scripts) are in flight; WP27-U2 (the envelope, `entry`, the chain) is at its gate. Do not edit those functions, classes or cells; edit `Read`, the sensor(s), `bind`/`observation` where a reading is made, the F3/F4 pins and their cells. Before your review and again before your gate, merge the current dev into your branch and resolve any conflict (the ACE's rule); say what you resolved. Once U0c lands, anchors take its form and its check.

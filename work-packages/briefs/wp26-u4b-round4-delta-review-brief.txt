@@ -2,7 +2,7 @@ DELTA REVIEW of WP26-U4b's round 4, its last (fresh reviewer; you did not write 
 
 Agent: reviewer, a test engineer. Model Sonnet. You run things. Short review.
 
-Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you). Worktree /Users/z/Documents/GitHub/byoo-wt/WP26-U4b, head adb4fbeb; read-only; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/u4b-r4/, deleted after. The round: `git show a4e99605` (the merge adb4fbeb brings only records from dev; confirm with `git diff a4e99605 adb4fbeb --stat`).
+Read first: work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you). Worktree ../byoo-wt/WP26-U4b, head adb4fbeb; read-only; scratch under <scratchpad>/u4b-r4/, deleted after. The round: `git show a4e99605` (the merge adb4fbeb brings only records from dev; confirm with `git diff a4e99605 adb4fbeb --stat`).
 
 The ACE froze U4b's list: after this review U4b gates. Report a finding as IN-ROUND only if this round introduced it (it is fixed in U4b); anything else as FORWARD (it goes to a new unit, U4c), and say which each is.
 
