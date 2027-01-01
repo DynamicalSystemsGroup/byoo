@@ -114,7 +114,7 @@ Weights and criteria as above. Cells changed from M7b's: (a) on criterion 3, 2 t
 | 1 (0.25) | at or below 0.0625, T and (f) |
 | 2 (0.15) | nowhere; at 1 all but (c) tie |
 | 3 (0.15) | below 0.1053, (e) |
-| 4 (0.10) | below 0.0526, (e); above 0.5, T and (f) |
+| 4 (0.10) | below 0.0526, (e); at or above 0.5, T and (f) |
 | 5 (0.10), 6 (0.10) | above 0.1429, (e) |
 | 7 (0.15) | above 0.3929, T and (f) |
 
@@ -124,7 +124,7 @@ Weights and criteria as above. Cells changed from M7b's: (a) on criterion 3, 2 t
 
 ### The recommendation (M7e)
 
-**(g), the reading carried on the request's item, with (f).** It adopts M5's shape, already designed for the estimate's answer and reused by M6, and event sourcing's rule (RP-4, RP-5): the log records the read the resolution made. It changes no contract's meaning, so nothing goes to him for this finding but a row for sight (section 8). The lead is thin: (e) is as good on the balance, better with several validators (criterion 5 above 0.1429) and in any engine, and it is proved (section 7). What would reopen it: several validators sharing a rig, or a sensor too slow for `timeout_propose`; then (e), with the text of section 6.
+**(g), the reading carried on the request's item, with (f).** It adopts M5's shape, already designed for the estimate's answer and reused by M6, and event sourcing's rule (RP-4, RP-5): the log records the read the resolution made. It changes no contract's meaning on section 6's reading of C-B5.34, so no text is proposed; the packet item shows (g) and (e) side by side, a default he may overturn (section 8). The lead is thin: (e) is as good on the balance, better with several validators (criterion 5 above 0.1429) and in any engine, and it is proved (section 7). What would reopen it: several validators sharing a rig, or a sensor too slow for `timeout_propose`; then (e), with the text of section 6.
 
 ## 4. The mitigation: the reading carried on the request's item (g)
 
@@ -182,7 +182,7 @@ Each hash is the one the first run gave with the world out of the hash (section 
 - **C-B1.5**, "beside the index of the resolution that read it": the reading enters at that resolution's index, with the sensor's own time.
 - **C-B1.3, C-B1.4**: the read is the adapter's observation as today; a "cannot say" is re-read in `PrepareProposal`, and the cursor moves with the committed block.
 
-One reading is for his sight, with no text: "at its own index" is read as "made for that index", up to a round earlier in time.
+One reading is for his sight, with no text: "at its own index" is read as "made for that index", up to a round earlier in time. C-B1.5 grounds it: the reading enters beside the resolution's index, "which is a different time", so an index is a position in the sequence, not an instant. This extends M5's reading from "taken in the resolution that asks" to a clause that names the index. The pick turns on it: read strictly, (g) needs C-B5.34 text as well, its criterion 3 falls to 4 (total 4.15), and (e) leads.
 
 **If he prefers (e)**, it needs text (R-15), L-1's shape, which he called no concern at 19:30:
 
@@ -251,6 +251,6 @@ Read, not edited: C-B5.34, C-B5.35, C-B1.5, C-B1.3, C-B1.4 ((g)'s reading, secti
 
 **What `spec/` must build at phase 4** (untouched now), for (g): (1) the resolution's observation reads an attached reading where the engine gives one, as the estimate reads an attached answer (M5's item); (2) the reading carries its records' tokens, and the conditional write carries them; (3) the fact keeps the reading's source instant; (4) the engine's application hashes the state of play and never the system of record (G-Y2). If he keeps today's reading, the worker path runs without replay, as the closure table's stand-in row has it.
 
-**The packet item** (its number the PM's). **No text for him**: a row for sight.
+**The packet item** (its number the PM's). **No text proposed; a default he may overturn**, shown with both options side by side and no lean (the ACE, 05:22).
 
-> **What a request's observation reads, under W-1.** Today's reading: each request's observation reads the sensors at its own index (C-B5.34, C-B5.35). Through the worker a replay from the blocks halts the node (WP35-C6, M7b). First, the app hash covered the system of record (G-Y2, a harness fault): `0f7ea7da...` against `094bebf9...`, halting at index 4 of 10. With that removed, a request that reads what the worker wrote departs: `close` admitted, then refused, halting at index 7 of 10 (the fishery: gauges 52.00 against 40.00, halting at index 13 of 18). The pick, (g), reads the sensors for that index in `PrepareProposal` and carries the reading on the request's item, as M5 carries the estimate's answer: no text changes, and "at its own index" reads as "made for that index", up to a round earlier. The runner-up, (e), readings as their own signals, needs text (section 6), L-1's shape, which he called no concern (`WP32-decisions.md`, 19:30); both games replayed to one app hash under it (`e86a55aa...`, `384302db...`). The finding belongs to engines that replay their inputs; WP32's ranking stands on L-1.
+> **What a request's observation reads, under W-1.** Today's reading: each request's observation reads the sensors at its own index (C-B5.34, C-B5.35). Through the worker a replay from the blocks halts the node (WP35-C6, M7b). First, the app hash covered the system of record (G-Y2, a harness fault): `0f7ea7da...` against `094bebf9...`, halting at index 4 of 10. With that removed, a request that reads what the worker wrote departs: `close` admitted, then refused, halting at index 7 of 10 (the fishery: gauges 52.00 against 40.00, halting at index 13 of 18). Two options, side by side, within noise of each other: (g) 4.30 and (e) 4.25; (e) leads in 44.0% of weight draws, (g) in 31.6%. (g) reads the sensors for that index in `PrepareProposal` and carries the reading on the request's item, as M5 carries the estimate's answer. It keeps the contract's text, on the reading of "at its own index" as "made for that index", up to a round earlier; read strictly, (g) needs C-B5.34 text as well, and (e) leads, 4.25 to 4.15. Its proof is M7f's. (e), readings as their own signals, needs text (section 6), L-1's shape, which he called no concern (`WP32-decisions.md`, 19:30); both games replayed to one app hash under it (`e86a55aa...`, `384302db...`). (g) is the working default until he rules. The finding belongs to engines that replay their inputs; WP32's ranking stands on L-1.
