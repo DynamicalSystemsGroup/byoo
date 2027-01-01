@@ -2,7 +2,7 @@
 
 U4's round trip acted on the emulated system of record inside `FinalizeBlock` (F-3), which the pattern the application follows forbids (`prior-art.md`, the closing pattern).
 This unit runs the fixed sequence with that actuation moved out: `FinalizeBlock` emits the actuation as an event, an actuator worker beside the node acts and returns the receipt as its own transaction, and the receipt settles the queued move.
-It exercises W-1, the late resolution he yielded (`WP32-decisions.md`, Thu 31 Dec 2026, 19:51). No contract is edited. U6 folds this page into `README.md` and `findings.md`.
+It exercises W-1, the late resolution he yielded (`WP32-decisions.md`, Thu 31 Dec 2026, 19:51). No contract is edited. `README.md` points here, and the findings are in `findings.md`.
 
 ## Method
 
@@ -70,26 +70,10 @@ exit status 0
 **W-1 as exercised.** Calls 1, 4, 5, 6 and 8 reply queued and reach the base's applied, applied, stale, applied and applied on their receipt's block, the next one. Calls 2 and 3 stay queued, as in the base: the worker finds the system of record unreachable and returns no receipt, and the sequence's own receipts for `h1` settle it later (deferred, then mismatch). Call 10, a repeat of `h1`, replies with the first move's settled state, stale.
 The order matters: `spec/` refuses the next harvest as not afforded while open_season is still queued. So each receipt has to settle before the next request's checks (C-B5.27), which the harness ensures by waiting on it.
 
-**For the README** (U6): the worker's run is its own command, above, with websockets 17.4 pinned; `run.sh` and `README.md` are U5's files and gain it at U6.
+`run.sh` runs this comparison after `compare.py`, with websockets 17.4 pinned (WP33-U6).
 
-## Findings (for `findings.md`, U6)
+## Findings
 
-### F-5. The stale test's position half is not the system of record's (C-B5.14)
-
-**What differs.** C-B5.14's test has two halves. The case's position must still hold, and so must each observation's token. A real system of record checks only the tokens, by the conditional write (C-B1.6). The position is byoo's own working state, which the worker does not hold. So the worker tests the tokens only: it acts on an empty state of play, with no position to compare. Under late resolution, a later move on the same case could move the position while the first is queued, and the system of record could not see it. The fixed sequence never does this, because each call waits for its receipt, so no outcome differs.
-
-**Smallest change proposed.** C-B5.14 places the position half at the sending, in the engine, where the position is the one the checks read (one request per block). It places the token half at the system of record. A position moved by a later move while the first is queued is then for the game to guard, through the status (C-B5.16).
-
-### F-6. `spec/` keys a move with no identity by n, where C-B1.15 keys it by its sequence index
-
-**What differs.** C-B1.15 says a move with no identity is keyed by its sequence index, which takes the place of the sending resolution's index. `spec/` keys the queued move by the resolution's index n (`key_of` in `spec/functional/base.py`). The two differ once a receipt has taken an index, as the worker's first receipt does after call 1. The event carries the clause's key, and the application maps it back to `spec/`'s key when the receipt arrives, so no outcome differs.
-
-**Smallest change proposed.** None to the design: the clause already says this, and `spec/`'s departure joins WP32's list of what `spec/` does not implement.
-
-### F-7. The receipt settles in a block of its own, where the null would batch it with the next request (C-B5.31)
-
-**What differs.** Under the null, C-B5.31 holds a lone receipt for the next request's batch. U4's proposal closes a block at the first request, so a block holding only the worker's receipt commits on its own, and the application takes the receipt in at its own index, as C-B5.34 says. The state the next request's checks read is the same either way, because the receipt settles before them (C-B5.27), and no outcome differs. Only a read between the two could tell them apart.
-
-**Smallest change proposed.** None to the design. If the clause is to hold exactly, the proposal would keep a lone signal in the mempool until a request arrives, at the cost of the worker's receipt waiting for the next call.
+The worker's three findings are F-9 (C-B5.14, the stale test's position half), F-10 (C-B1.15, the key of a move with no identity) and F-11 (C-B5.31, a lone receipt's own block), in `findings.md`.
 
 **A limit, not a finding.** The application's gauges still read the emulated world live in `FinalizeBlock`, as in U4. They do not enter as readings in their own transactions (the pattern's fourth part), which this unit does not exercise.
