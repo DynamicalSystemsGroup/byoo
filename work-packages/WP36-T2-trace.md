@@ -22,7 +22,8 @@ Unit T2 of WP36 (`work-packages/briefs/wp36-t2-brief.txt`, under `wp36-common.tx
 4. **One criteria set for the three gaps**, since they are stages of one path; weights 0.30, 0.20, 0.20, 0.15, 0.15.
 5. **No old table.** The gaps are new; no past trade scored them. Q4's seam, S6 and S9 stand; nothing is rescored (02:22 (2)).
 6. **Narrowed mid-unit (PM15's message, the ACE's row of 08:56).** The first draft also traded the respond stage (a response case, picked A at 4.70). It was cut before commit: respond, recover and learn stay mapped with their marks and "goes to WP37, the response-path sprint". G-3 became triage and escalation. The E item moved from E2 (playbooks) to E3 (hookups), since escalation actuates through one.
-7. **Two close calls, reported as such.** G-1 (B 4.35, A 4.25) and G-2 (C 4.20, A 4.10): in each the leader is A plus one increment, so A is shown either way.
+7. **Two close calls, reported as such.** G-1 (B 4.35, A 4.25) and G-2 (A 4.10, C 4.05, B 4.00). G-1's leader is A plus one increment, so A is shown either way; G-2's C is that increment, a meaning change, so it goes to him as section 6 item 2.
+8. **Fix round after fresh review (PM15's message).** G-2's C rescored on criterion 5 from 3 to 2, on the page's own scale, and the pick moved to A; the meaning change named plainly (section 5, section 6 item 2 and its report mark, section 7); the E item's waits on E4 stated; four accuracy fixes (C-B5.9, the assessment's actuation, adjudication, the ACE's call of 08:49); the distributions labelled with their draws and seed.
 
 ## The sweeps (scratch script, not kept)
 
@@ -35,13 +36,14 @@ G-1 {'A': '4.25', 'B': '4.35', 'C': '3.65', 'D': '2.50'} leader ['B']
   crit 4 exact crossings vs B [('A', 1.0), ('C', 0.5)]
   random weights {'A': '48.3%', 'B': '45.9%', 'C': '5.4%', 'D': '0.3%'}
   cell shifts {'A': '34.9%', 'B': '59.9%', 'C': '5.1%', 'D': '0.0%'}
-G-2 {'A': '4.10', 'B': '4.00', 'C': '4.20', 'D': '3.25'} leader ['C']
-  crit 1 exact crossings vs C [('A', 0.2222), ('B', 1.0), ('D', 0.641)]
-  crit 3 exact crossings vs C [('A', 0.2727), ('B', 1.0)]
-  crit 4 exact crossings vs C [('A', 0.1053), ('B', 0.0556)]
-  crit 5 exact crossings vs C [('A', 0.1905), ('B', 0.2273)]
-  random weights {'A': '43.0%', 'B': '9.8%', 'C': '45.7%', 'D': '1.5%'}
-  cell shifts {'A': '24.8%', 'B': '29.4%', 'C': '45.6%', 'D': '0.2%'}
+G-2 {'A': '4.10', 'B': '4.00', 'C': '4.05', 'D': '3.25'} leader ['A']   (rerun after the fix round, C's criterion 5 at 2)
+  crit 1 grid flips [(0.334, A -> C), (0.612, C -> D)]; exact A/C 0.3333, C/D 0.6111
+  crit 2 exact crossings vs A [('B', 0.1111), ('C', 1.0)]
+  crit 3 exact crossings vs A [('B', 0.1111), ('C', 0.1579)]   (the leader below 0.158 is C)
+  crit 4 exact crossings vs A [('B', 1.0), ('C', 0.1707), ('D', 0.5405)]
+  crit 5 exact crossings vs A [('B', 1.0), ('C', 0.1356)]
+  random weights {'A': '49.4%', 'B': '12.6%', 'C': '36.3%', 'D': '1.8%'}
+  cell shifts {'A': '31.0%', 'B': '35.7%', 'C': '33.0%', 'D': '0.3%'}
 G-3 {'A': '4.40', 'B': '4.80', 'C': '3.25', 'D': '2.50'} leader ['B']
   crit 1 exact crossings vs B [('A', 0.125), ('C', 1.0), ('D', 1.0)]
   crit 3 exact crossings vs B [('A', 0.4286)]
@@ -65,5 +67,7 @@ $ grep -rnoE 'v0\.[0-9]+\.[0-9]+' notes/mission-3/closure | grep -v 'v0\.38\.17'
 ```
 
 No Python was committed, so `ruff check` has nothing to read. Section 8 read by eye: the one hit for *system* is the proper name "Incident Command System".
+
+After the fix round (09:06) the same five checks gave the same output. *system of record*, on line 28 of the page, is the contracts' precise term.
 
 No private source opened.
