@@ -1109,3 +1109,14 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Load:** 55 at the time of the check, mostly from processes outside byoo (another project's test runs and system indexing), not mine; a warning only.
 - **Clean-up:** no processes of mine; no merged local branches; live worktrees gate-pm15-3 and WP33-U3. PM13 still reports live work and was left for him to archive.
 - **PM:** PM15 stays; started at 23:4x, no rotation point yet.
+
+### Step-back, Fri 01 Jan 2027, 03:13 (ACE)
+
+- **Last two hours:** 10 merge commits on dev's first-parent line, through gates pm15-3 to pm15-7: WP33-U3 (the bindings), U4 (the fishery through the real node, 10 calls with 0 differences), U5b (the actuator worker outside `FinalizeBlock`, 10 of 10), U5 (the profile, P-4, L-6, L-7, N-3) and U6 (latency: 0.14 s a request at a 10 ms block wait); WP34-U1 to U3 (hookup layer: the platforms' SDKs lead, KOI-net fifth); WP35-M5 (time); WP36-K1 (the closure table). CI green. No package accepted in the window.
+- **Scope added, all by his words tonight:** WP34 (02:0x), WP35 (02:08, 02:09), WP36 (02:21, the closure), and the standing rule on gaps and re-trades (02:22). The packet gained H6 to H9, and the amendment text waits for him.
+- **In flight:** gate pm15-8 (WP35-M1, M3, WP34-U3b) in CI; WP35-M2, M4 and M7a writing; WP35-C1, WP28-U19 and WP33-U7 (the harness race, at its root) queued for the next gate.
+- **Remaining:** up sharply by his scope, now falling. WP33 is near acceptance; WP34 needs U4; WP35 has coverage C2 to C6 and the remaining mitigations; WP36 has E1 to E5 and K2.
+- **Strategy:** holds. R-18: all new code is proof at phase 3 under his 02:21 reading; no contract, `spec/`, lock or `check.sh` change except the prose check's reach (U19, a check fix). The lean stack holds: bindings and the websocket library run by pinned `--with`.
+- **Method notes:** a flaky restart test was traced to its cause (the node not yet accepting connections), not retried away, and the same race is being fixed in WP33's harness. Two overruns were recorded (U3 at 790 lines, U5b at 590 against 340).
+- **Clean-up:** no processes of mine; no merged local branches; 11 worktrees, all live.
+- **PM:** PM15 has run since 23:4x with a long transcript. There is no quiet point while a gate and three writers are live. It rotates at the next quiet point, likely after WP33's acceptance; PM16's brief is drafted then from the board's handover.
