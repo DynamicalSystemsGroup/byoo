@@ -15,7 +15,7 @@ Made while the page was written, between the readings of 13:03 and 13:04.
 
 | Call | Reason |
 |---|---|
-| Federation (the brief's example) folded into M, as its light form | It is M with the mapping supplied by the broker's upstream id (T-3) rather than a table. Scored apart, it would tie M and split one decision in two |
+| Federation (the brief's example) folded into M, as its light form | One decision: federation where the broker passes on the upstream id, a mapping otherwise. Scored apart, federation would lead (4.60, with C6 at 2) and the pick would read the same; folded, M's cells are the blend, with C1, C2 and C4 at 4 for players no form can match |
 | Q, change at quiescence, added as an option | It is the custodian's natural procedure (WP37's drain), and it shows a point of C-B5.36: spent identities and held answers outlive the queue, so a drain alone does not protect a retry |
 | No contract text proposed | M is no change from the base's side. A, enforced by the base, would need text letting the base compare the binding's declared issuer and subject form; it is named under A's reopening, not proposed |
 | F6's widened case answered option by option | PM15's message asks for it; only M's federation form misses it |
@@ -27,3 +27,7 @@ Computed with `breakpoints` and `draws` from `tests/scripts/trade_study_checks.p
 ## Size
 
 The page 112 lines and this trace 29: 141 lines in all, under the brief's 200 and the stop at 600.
+
+## The review's fix round (PM15's fixes 1 to 4)
+
+The ledger does record the issuer: C-B3's bundle field *actor* is the issuer and subject, `<iss>#<sub>` in `spec/` (PD-7, `spec/physical/trace.py`), checked in the tree; the page now says what shows (a change of issuer) and what does not (the link from old actor to new; a change of the subject's value). M's C1, C2 and C4 fall from 5 to 4 for unmatched players: M 4.15, still first; the flip points and both draw sets were recomputed with `breakpoints` and `draws` at seed 4 and agree with the reviewer's, and the rows that changed are kept under Scores as the reading before the review. M's links are confirmed at the old authority, not by email alone, to stay within T1's proposed C-B4.3 text. `number_problems` and `form_problems` clean.
