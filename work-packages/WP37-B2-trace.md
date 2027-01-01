@@ -74,3 +74,4 @@ Run at Fri 01 Jan 2027, 09:48 and after, in the worktree; output in the report.
 ## Fix round (fresh review, PM15)
 
 Five fixes as PM15 listed them: N10 climbs to rung 2 with C-B5.18's proposed text; the agent fills no slot and C-P6.8 holds (C-P6.3, C-P6.7); N3's held move under the handler; the anchor is the custodian's, another holder A2's; the register sensor is a hookup through C-B1's interface, not a game slot. Totals and sweeps unchanged.
+- Fri 01 Jan 2027, 10:12, correction by the PM after WP37-S's review: the agent is declared in the game under amendment 6, and only its provisioning is the custodian's; C-B5.18's proposed text is corrected so that the early entry is the one exception to logging as the last step and what follows is logged after it; C-B5.14 is unchanged.
