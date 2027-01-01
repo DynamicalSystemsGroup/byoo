@@ -65,22 +65,10 @@ def shown(rows):
     each refusal's kinds and names), warnings, reasons, checks not evaluated, values, estimate and plays."""
     out = []
     for r in rows.rows:
-        v = r.verdict
-        verdict = (
-            [[list(k), list(n)] for _, k, n in v.refusals] if hasattr(v, "refusals") else "allowed"
-        )
-        estimate = None if r.estimate is None else [str(x) for x in r.estimate.l_hat]
-        out.append(
-            [
-                r.action,
-                r.case,
-                verdict,
-                [list(w) for w in r.warnings],
-                dict(v.reasons),
-                list(r.unevaluated),
-            ]
-            + [_value(dict(r.rel)), estimate, [p.text for p in r.plays]]
-        )
+        v, e, plays = r.verdict, r.estimate, [p.text for p in r.plays]
+        said = [[list(k), list(n)] for _, k, n in getattr(v, "refusals", ())] or "allowed"
+        out.append([r.action, r.case, said, r.warnings, dict(v.reasons), r.unevaluated])
+        out[-1] += [_value(dict(r.rel)), e and [str(x) for x in e.l_hat], plays]
     actor = rows.actor and rows.actor.subject
     return json.loads(json.dumps({"actor": actor, "n": rows.n, "rows": out}, default=str))
 
@@ -98,14 +86,12 @@ class ListingApp(actors.ActorApp):
 
         super().__init__(dataclasses.replace(game, run=run), close_at)
         (self.binding,) = kept
-        fills = {k: None for k in ("measure inputs", "metric evaluation", "rule check")}
-        self.lookup = (
-            SimpleNamespace(  # Filling and Declared refuse emptied slots; a view, not a replace
-                decl=self.binding.decl,
-                binds={**self.binding.binds, "oracle calls": lambda i: {"raw": None}},
-                filling=SimpleNamespace(fills={**self.binding.filling.fills, **fills}),
-            )
-        )
+        b, off = self.binding, dict.fromkeys(("measure inputs", "metric evaluation", "rule check"))
+        binds = {**b.binds, "oracle calls": lambda i: {"raw": None}}  # the oracle out of reach
+        fills = SimpleNamespace(
+            fills={**b.filling.fills, **off}
+        )  # a view: Filling refuses empty slots
+        self.lookup = SimpleNamespace(decl=b.decl, binds=binds, filling=fills)
         self.fixed, self.height, self.finalizing = self.run.x, 0, 0
 
     def finalize_block(self, request):
@@ -119,9 +105,8 @@ class ListingApp(actors.ActorApp):
     def query(self, request):
         if request.path != PATH:
             return abci.ResponseQuery(code=1, log=f"no query at {request.path!r}")
-        rows = conforming(
-            listing.evaluate(self.lookup, self.fixed, request.data.decode()), self.binding.decl
-        )
+        rows = listing.evaluate(self.lookup, self.fixed, request.data.decode())
+        rows = conforming(rows, self.binding.decl)
         return abci.ResponseQuery(value=json.dumps(shown(rows)).encode(), height=self.height)
 
 
@@ -136,19 +121,15 @@ def conforming(rows, decl):
         bound = a is not None and a.kind == "write" and a.rule and not a.values
         return (UNEVALUATED, "rule check") if bound else r.unevaluated
 
-    return dataclasses.replace(
-        rows, rows=tuple(dataclasses.replace(r, unevaluated=skipped(r)) for r in rows.rows)
-    )
+    kept = tuple(dataclasses.replace(r, unevaluated=skipped(r)) for r in rows.rows)
+    return dataclasses.replace(rows, rows=kept)
 
 
 def known(x, y):
     """Whether a differing row is the known gap: the node's names the measure unevaluated, and the two
     agree on the action, the case, the values and the plays."""
-    return (
-        bool(x and y)
-        and UNEVALUATED in y[5]
-        and [x[k] for k in (0, 1, 6, 8)] == [y[k] for k in (0, 1, 6, 8)]
-    )
+    same = bool(x and y) and all(x[k] == y[k] for k in (0, 1, 6, 8))
+    return same and UNEVALUATED in y[5]
 
 
 def through(steps, k):
@@ -180,10 +161,8 @@ def on_node(port, plan, points):
     for k, who in [*points, (len(plan), None)]:
         rows += compare.on_node(port, [txs for _, txs in plan[len(rows) : k]])
         if who is not None:
-            path = urllib.parse.quote(f'"{PATH}"')
-            got = compare.rpc(port, f"abci_query?path={path}&data=0x{who.encode().hex()}")[
-                "response"
-            ]
+            ask = f"abci_query?path={urllib.parse.quote(json.dumps(PATH))}&data=0x{who.encode().hex()}"
+            got = compare.rpc(port, ask)["response"]
             if got.get("code", 0):
                 raise RuntimeError(f"the listing refused: {got.get('log')}")
             listings.append((json.loads(base64.b64decode(got["value"])), int(got["height"])))

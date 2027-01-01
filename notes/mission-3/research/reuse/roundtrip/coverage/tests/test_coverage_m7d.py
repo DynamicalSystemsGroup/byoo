@@ -34,24 +34,20 @@ def on_app(name):
 @pytest.mark.parametrize("name", NAMES)
 def test_the_application_answers_each_listing_as_the_base_gives_it_at_that_point(name):
     game, steps, credential = queries.load(name)
-    calls, points = queries.split(steps)
-    _, rows, listings = on_app(name)
-    base, lists = (
-        queries.actors.on_base(game, calls, credential),
+    (calls, points), (_, rows, listings) = queries.split(steps), on_app(name)
+    lists, base = (
         queries.on_base(game, calls, points, credential),
+        queries.actors.on_base(game, calls, credential),
     )
     assert rows == base
-    gap = [[r for r in x["rows"] if r[0] == "a_y"] for x in (*lists, *listings)]
-    assert [[r for r in x["rows"] if r[0] != "a_y"] for x in listings] == [
-        [r for r in x["rows"] if r[0] != "a_y"] for x in lists
-    ]  # the assessment's row is the known spec/ gap (C-B5.3), apart below
+    apart = [[[r for r in x["rows"] if r[0] != "a_y"] for x in y] for y in (lists, listings)]
+    assert apart[0] == apart[1]  # the assessment's row is the known spec/ gap (C-B5.3), below
+    gap = sum(r[0] == "a_y" for x in listings for r in x["rows"])
     labels = [label for label, _ in queries.actors.calls(game, calls, credential)]
-    node = [(o, k + 2, k) for k, o in enumerate(rows)]
-    lines, status = queries.report(
-        game, labels, base, node, points, lists, [(x, 1) for x in listings]
-    )
+    node, heights = [(o, 2, 0) for o in rows], [(x, 1) for x in listings]
+    lines, status = queries.report(game, labels, base, node, points, lists, heights)
     odd = [line for line in lines if "DIFFERS" in line]
-    assert status == 0 and len(odd) == sum(map(len, gap)) // 2
+    assert status == 0 and len(odd) == gap
     assert all(line.startswith("  a_y") and queries.KNOWN in line for line in odd)
 
 

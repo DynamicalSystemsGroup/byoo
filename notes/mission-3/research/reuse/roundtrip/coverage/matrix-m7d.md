@@ -3,7 +3,7 @@
 - **Unit:** M7d, C2's gap "the listing does not reach the node" (C-B5.3, C-B5.37, C-P6). `queries.py` gives C2's `ActorApp` a `query` method answering the listing at the path `/listing` (the credential as its data) from the state the last `Commit` left, with that block's height. It runs `spec/`'s listing over a view of the binding with the oracle out of reach (the measure inputs, metric evaluation and rule check unfilled, the oracle calls a stub), so it conforms to C-B5.3, and a row the measure or an estimate would need names `metric evaluation` not evaluated, with the first stage's verdict (C-B5.4). The base stays `spec/`'s listing; the node's column is read over its RPC (`abci_query`), the base's from `spec/` on a fresh run through the calls before the listing. The sequences are `sequences/listings.py`: a step `("list", {"credential": c})` is a listing, any other a call.
 - **Sequences run:** `dock_gate` (3 calls, 4 listings), `review_desk` (3 calls, 8 listings), `plays` (the desk with five plays at a role, a stage, both and neither, two at one address; 1 call, 4 listings).
 - **Command:** `uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 python notes/mission-3/research/reuse/roundtrip/coverage/queries.py <sequence>`, once each.
-- **Run:** Fri 01 Jan 2027, 04:45:01 to 04:45:14 (the first run, 04:39, had the node call the oracle as `spec/` does; fixed on the review), on CometBFT v0.38.17 with one validator on 127.0.0.1.
+- **Run:** Fri 01 Jan 2027, 04:47:23 to 04:47:36 (the first run, 04:39, had the node call the oracle as `spec/` does; fixed on the review), on CometBFT v0.38.17 with one validator on 127.0.0.1.
 
 A listing prints a head (the actor and n, and the block whose state it read) and one line per row: the action, the case, the verdict (allowed, warned with the guard, or refused with the names) and the plays by their place in the playbook (P1 first). A row is compared whole: its verdict, warnings, reasons, checks not evaluated, values, estimate and the plays' texts. A row the node names not evaluated, agreeing with the base on the action, case, values and plays, prints as DIFFERS tagged "known spec/ gap (C-B5.3; node conforms)" and does not set the exit status; any other difference does.
 
@@ -30,7 +30,7 @@ C2 traded three options in `matrix-c2.md` (branch WP35-C2, `cb46ab1d0`) and reco
 
 | Option | Reaches the engine's path | Honest (R-1) | Cost | Evidence now |
 |---|---|---|---|---|
-| **(a) a `query` method on a `GameApp` subclass, read through `abci_query`** | yes: CometBFT's RPC, its query connection and the application's `Query` | yes: the node's column is the node's reply; the base is a separate run | C2's estimate about 40 lines; built in 38 (the class) and 241 with the driver | 3 runs, 16 listings, 37 rows, 5 differ, each the known `spec/` gap, exit 0; a row altered alone differs (R-1's test) |
+| **(a) a `query` method on a `GameApp` subclass, read through `abci_query`** | yes: CometBFT's RPC, its query connection and the application's `Query` | yes: the node's column is the node's reply; the base is a separate run | C2's estimate about 40 lines; built in 35 (the class) and 220 with the driver | 3 runs, 16 listings, 37 rows, 5 differ, each the known `spec/` gap, exit 0; a row altered alone differs (R-1's test) |
 | (b) the listing computed beside the node from the committed state | no | weaker: no engine path between the state and the answer | smaller | not built |
 | (c) left cannot run | no | n/a | none | superseded |
 

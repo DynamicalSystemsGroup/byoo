@@ -27,11 +27,11 @@ Unit M7d (PM15's brief `work-packages/briefs/wp35-m7d-brief.txt`): C2's gap, the
 - Through the node (Fri 01 Jan 2027, 04:39:22 to 04:39:35), pasted whole in `matrix-m7d.md`: `dock_gate` 3 calls, 0 differ, 4 listings of 6 rows, 0 differ; `review_desk` 3 calls, 0 differ, 8 listings of 20 rows, 0 differ; `plays` 1 call, 0 differ, 4 listings of 11 rows, 0 differ; each exit status 0. Nodes were started and stopped by `compare.started`, by their own PIDs.
 - The oracle count (04:39:40): one editor's listing of the desk calls `outstanding` once; a referee's, none.
 - The fix, test first: the new and changed tests (no oracle call from any actor's query; the editor's assessment row not evaluated with a first-stage verdict; the base's equality apart from the assessment's rows; the report's known-gap lines and exit 0; C-P6.7's verdict columns) failed 3 of 11 before the change, then passed; the coverage tests, 23 passed. The review's count script gives 0 oracle calls for each credential.
-- Through the node again (Fri 01 Jan 2027, 04:45:01 to 04:45:14), pasted whole in `matrix-m7d.md` in place of the first run: `dock_gate` 3 calls, 0 differ; 4 listings of 6 rows, 0 differ (0 the known spec/ gap); `review_desk` 3 calls, 0 differ; 8 listings of 20 rows, 4 differ (4 the known spec/ gap); `plays` 1 calls, 0 differ; 4 listings of 11 rows, 1 differ (1 the known spec/ gap); each exit status 0.
+- Through the node again (Fri 01 Jan 2027, 04:45:01 to 04:45:14, and after compacting the driver to stay under 600 lines, 04:47:23 to 04:47:36, the same output line for line; the last pasted whole in `matrix-m7d.md` in place of the first run): `dock_gate` 3 calls, 0 differ; 4 listings of 6 rows, 0 differ (0 the known spec/ gap); `review_desk` 3 calls, 0 differ; 8 listings of 20 rows, 4 differ (4 the known spec/ gap); `plays` 1 calls, 0 differ; 4 listings of 11 rows, 1 differ (1 the known spec/ gap); each exit status 0.
 
 ## Checks
 
-Run Fri 01 Jan 2027, 04:40, in the worktree, and again after the fix at 04:45 with the same results but for the coverage tests, 23 passed:
+Run Fri 01 Jan 2027, 04:40, in the worktree, and again after the fix at 04:47 with the same results but for the coverage tests, 23 passed:
 
 - `uv run --frozen ruff format --check notes/mission-3/research/reuse/roundtrip/coverage`: 17 files already formatted.
 - `uv run --frozen ruff check --no-force-exclude notes/mission-3/research/reuse/roundtrip/coverage`: All checks passed!
