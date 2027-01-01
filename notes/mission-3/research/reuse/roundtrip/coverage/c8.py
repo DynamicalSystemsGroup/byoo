@@ -14,6 +14,9 @@ refused at entry is judged against the contract base (``carrier.known``, F-4). `
 - **the bound** (C-B1.10, C-B1.3): the proposer's copy reads a record again where the system of record
   gives no answer (TimeoutError), up to ``TRIES`` reads; a record with no answer by then is attached
   with a token of none, which FinalizeBlock reads as no record: cannot be determined;
+- **C8b**: option (a), each actuation carrying the write values the engine computed at its index,
+  which ``GameWorker`` writes (``Given``); a stray receipt run through the game's ledger rule at its
+  index (C-B5.34); and the replay's system of record ``Unread``, whose read fails the run;
 - **C6's settle on any game**: a receipt on its move's case (C6 puts it on the game's one), an
   assessment's of no case, and the game's own pipeline (C6 writes to gating's).
 
@@ -41,12 +44,14 @@ sys.path[:0] = [str(HERE), str(HERE.parent), str(HERE.parents[2] / "mitigations"
 import actors
 import carrier
 import replay_g as rg
+from app import fishery_app as fa
 from app import worker
 from app.worker_app import ACTUATION
 from functional import base as ex
 from replay_g import abci, compare_worker, drive
 from support.world import EmulatedWorld
 
+ENTRIES = "ledger pipeline.entries"
 TRIES = 3
 """The proposer's bound: reads of one record in one round."""
 
@@ -73,6 +78,7 @@ class Worked(rg.Proposed):
     def __init__(self, game, system, adapter=None):
         super().__init__(game, system)
         self.adapter, self.kept, self.looked, self.none, self.again = adapter, {}, [], 0, 0
+        self.logged = []  # the entries of stray receipts since the last request
         w = self.run.world
         w.__class__, w.adapter, w.again = Bounded, adapter or system.record, 0
         if not hasattr(self.run, "pipeline"):  # C6's settle writes to gating's own alone
@@ -121,7 +127,21 @@ class Worked(rg.Proposed):
         return self.pruned(now, results)
 
     def _finalize(self, kind, value):
-        result = super()._finalize(kind, value)
+        w, n, game, logged = self.run.world, self.run.x["held"].n, self.game, self.logged
+        state = {k: got for k, got in w.attached.items() if got}  # the readings at the index
+        if kind == "request" and logged:  # the call's stray receipts' entries, on its line
+            self.game, self.logged = (
+                dataclasses.replace(
+                    game, reading=lambda v: game.reading({**v, ENTRIES: (*logged, *v[ENTRIES])})
+                ),
+                [],
+            )
+        try:
+            result = super()._finalize(kind, value)
+        finally:
+            self.game = game
+        if kind == "request" and w.asked is None:
+            self._valued(result, state, n)
         if kind == "attached":  # C-B1.4: only what moved since the committed cursor is read
             w, moved = self.run.world, {tuple(k) for k in value["changed"]}
             read = sorted(k for k, got in w.attached.items() if got and k in moved)
@@ -135,6 +155,17 @@ class Worked(rg.Proposed):
             self.none += sum(got is None for got in w.attached.values())
         return result
 
+    def _valued(self, result, state, n):
+        """Option (a) (WP35-C8b): each actuation carries the write values the engine computed at its
+        index, over the readings the attachment gave, in the conditional write's value."""
+        for e in result.events:  # the worker's: spec/'s own, of the type, carry no ask
+            if not (asked := {a.key: a.value for a in e.attributes}.get("asked")):
+                continue
+            asked = json.loads(asked)
+            facts = {k: v for (c, k), (v, _) in state.items() if c == asked["case"]}
+            values = self.run.decl.writes(asked["action"], asked["params"], facts, n)
+            e.attributes.append(abci.EventAttribute(key="values", value=json.dumps(values)))
+
     def _settle(self, value):
         """C6's, the receipt on its move's case where C6 puts it on the game's one (C5's lift)."""
         key, game = self.keys.get(str(value["key"]), value["key"]), self.game
@@ -144,7 +175,14 @@ class Worked(rg.Proposed):
         if bare:  # spec/'s settle reads the position of its case: a KeyError for none
             x["held"] = dataclasses.replace(x["held"], sigma={**x["held"].sigma, None: None})
         try:
-            return super()._settle(value)
+            result = super()._settle(value)
+            if hit is None and self.rules:  # C-B5.34: recorded by the game's rule (WP35-C8b)
+                r = ex.Receipt(self.game.case, key, *fa.SAYS[value["says"]])
+                events = ex.reported(ex.unmatched([r]), x["held"].n - 1)  # M7c's n
+                payloads = self.rules({"events": events, "positions": {}, "observation": {}})
+                if payloads["payloads"]:
+                    self.logged += self.run.pipeline(payloads)["entries"]
+            return result
         finally:
             self.game, sigma = game, x["held"].sigma
             x["held"] = dataclasses.replace(x["held"], sigma={k: sigma[k] for k in sigma if k})
@@ -165,6 +203,26 @@ class Worked(rg.Proposed):
         return hashlib.sha256(super().app_hash() + kept).digest()
 
 
+class Given:
+    """A declaration whose write values are those the actuation carries (option (a))."""
+
+    def __init__(self, decl, values):
+        self.decl, self.values = decl, values
+
+    def __getattr__(self, name):
+        return getattr(self.decl, name)
+
+    def writes(self, *_):
+        return dict(self.values)
+
+
+class Unread:
+    """The replay's system of record: a replay reads the blocks alone, so a read here fails it."""
+
+    def record(self, key):
+        raise AssertionError(f"the replay read the sensor for {key}")
+
+
 class GameWorker(worker.Worker):
     """WP33's worker on any game: the game's own actuator, outside changes on its case, its motion."""
 
@@ -173,9 +231,12 @@ class GameWorker(worker.Worker):
         self.actuator = copy.copy(game.run().ev.binding.binds["actuate"].__self__)
         self.actuator.world, self.case = source.world, game.case
         self.grow = getattr(source, "grow", self.grow)  # a still world moves by WP33's
+        self.declared = self.actuator.decl
 
     def act(self, fields):
         self.world.apply(self.change())
+        given = json.loads(fields.get("values", "null"))  # option (a): the engine's values
+        self.actuator.decl = self.declared if given is None else Given(self.declared, given)
         return super().act(fields)
 
     def change(self):
@@ -260,7 +321,7 @@ def proved(name, quiet=(), every=None):
     adapter = silent(source.world.record, quiet, every) if quiet else None
 
     def make():
-        made.append(Worked(game, source.world, adapter))
+        made.append(Worked(game, Unread() if made else source.world, None if made else adapter))
         return made[-1]
 
     def play(app, home):  # c6.acting's, with the game's worker
