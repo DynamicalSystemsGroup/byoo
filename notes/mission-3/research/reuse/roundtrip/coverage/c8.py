@@ -27,6 +27,7 @@ to each first try. Nothing of WP33's, C6's or M7f's is edited.
 """
 
 import base64
+import contextlib
 import copy
 import dataclasses
 import hashlib
@@ -163,7 +164,10 @@ class Worked(rg.Proposed):
                 continue
             asked = json.loads(asked)
             facts = {k: v for (c, k), (v, _) in state.items() if c == asked["case"]}
-            values = self.run.decl.writes(asked["action"], asked["params"], facts, n)
+            try:
+                values = self.run.decl.writes(asked["action"], asked["params"], facts, n)
+            except (KeyError, TypeError):  # a fact it reads has no record: cannot be determined
+                values = None
             e.attributes.append(abci.EventAttribute(key="values", value=json.dumps(values)))
 
     def _settle(self, value):
@@ -181,7 +185,8 @@ class Worked(rg.Proposed):
                 events = ex.reported(ex.unmatched([r]), x["held"].n - 1)  # M7c's n
                 payloads = self.rules({"events": events, "positions": {}, "observation": {}})
                 if payloads["payloads"]:
-                    self.logged += self.run.pipeline(payloads)["entries"]
+                    with contextlib.suppress(ValueError):  # a key of no canonical form (NaN):
+                        self.logged += self.run.pipeline(payloads)["entries"]  # its event alone
             return result
         finally:
             self.game, sigma = game, x["held"].sigma
@@ -234,6 +239,8 @@ class GameWorker(worker.Worker):
         self.declared = self.actuator.decl
 
     def act(self, fields):
+        if fields.get("values") == "null":  # values the engine could not determine: no receipt
+            return self.taken()  # its move left queued, status unknown (C-B5.16)
         self.world.apply(self.change())
         given = json.loads(fields.get("values", "null"))  # option (a): the engine's values
         self.actuator.decl = self.declared if given is None else Given(self.declared, given)

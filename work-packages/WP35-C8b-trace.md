@@ -13,27 +13,29 @@ The brief and its update; `matrix-c8.md` and `WP35-C8-trace.md`; `c8.py`; `mitig
 3. **The stray receipt.** At the receipt's index, `spec/`'s own path for a receipt naming no move (`unmatched`, then `reported`) feeds the game's ledger rules and the pipeline, with M7c's n (the last resolution's). Its line shows its call's entries, the receipts sent with it and its request's, as the base's line does; only dock gate has the rule.
 4. **The two test fixes, as the review gave them.** The hold test is a unit test (`test_c8b.py`); `Unread` is the replay's system of record in `proved`, so every node test and run now fails if a replay reads a sensor.
 5. **Size.** Code and tests 92 lines (`c8.py` 64+, 3−; `tests/test_c8b.py` 25+), in `2b932e382`; these records in a second commit.
+6. **The fresh review's round (D1, D2).** The reviewer's diffs, applied hunk by hunk, with one change: the worker's no-receipt branch returns `taken()`, not none, so its outside change is applied and its reachability spent, as for any call that sends no write. D2 carries the values as none (the PM's default, kept by the ACE at 12:38); `spec/`'s emulated base raises KeyError on the same input, so there is no base line to match. Asked to verify the stale path: on the rig no bound makes a move left queued with no receipt stale. Only a receipt settles a queued move (`_settle`, then `spec/`'s `settle`); C-B5.16 sets no timeout for a queued move; the carrier's expiry (`carrier._past`) covers request and refusal transactions before inclusion, and `pruned` drops spent nonces, neither a queued move.
 
 ## Runs
 
 - Tests first, 11:58:13: the stray-receipt test failed (`['in/-', 'in/-']`) and the values test failed (54.20 for 77.59); the hold test passed, the hold being C8's. The two fixes, with two slips on the way (a game with no ledger key; `spec/`'s own actuation events carrying no ask): 3 passed at 12:00:37 (42.59 s).
-- Seen to fail, files copied aside: the hold test with the hold taken out failed at 12:01:32; `test_c8.py`'s route choice case with FinalizeBlock reading the sensor failed at 12:01:34, the replay halting on "the replay read the sensor for ('a', 'route')". Both restored, checked by `diff`.
+- Seen to fail, files copied aside: the hold test with the hold taken out failed at 12:01:32; `test_c8.py`'s route choice case with FinalizeBlock reading the sensor failed at 12:01:34, the replay halting on "the replay read the sensor for ('a', 'route')". That mutation would also fail without `Unread`, on `same`; the one that shows `Unread` is needed is a replay that reads the sensor and discards the value, which was not run. Both restored, checked by `diff`.
 - The six sequences, 12:01:56 to 12:03:42, pasted whole in `matrix-c8b.md`. Summary lines: `dock_gate.calls` 10 calls, 1 differ (9 the known gap), 0 in decision, refusals, move and n (moved, from 3 and 7); `review_desk.desk` 21, 3 (1), 0; `route_choice.rules` 6, 0, 0; `stock_gauging.readings` 14, 6, 0 (moved, from 10); `stock_gauging.unrecorded` `silent` 3, 0, 0 and `again` 3, 0, 0. Every replay: results, ledger and app hash the same.
+- The review round: the two new tests failed first at 12:39:07 (ValueError, NaN not JSON compliant; KeyError 'variance') and passed at 12:39:17; D2's worker half failed at 12:40:10 with the early return taken out, and passed. The six sequences again, 12:43:43 to 12:45:28: every summary line as above.
 
 ## Checks
 
 With the four pins (`--with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 --with websockets==17.4`), paths from the repository's root; no CometBFT process of this unit was left running:
 
 ```text
-$ pytest -q notes/mission-3/research/reuse/roundtrip/coverage/tests      (12:04:35)
-115 passed in 193.27s (0:03:13)
+$ pytest -q notes/mission-3/research/reuse/roundtrip/coverage/tests      (12:04:35; the review round 12:40:20)
+115 passed in 193.27s (0:03:13); the review round: 117 passed in 195.59s (0:03:15)
 $ pytest -q notes/mission-3/research/reuse/roundtrip/tests               (12:07:49)
 60 passed in 51.30s
 $ pytest -q notes/mission-3/research/mitigations/proofs                  (12:08:42)
 52 passed in 288.86s (0:04:48)
 ```
 
-12:14:17, after staging:
+12:14:17, after staging, and again for the review round at 12:45:52:
 
 ```text
 $ uv run --frozen ruff format --check notes/mission-3/research/reuse/roundtrip/coverage work-packages/WP35-C8b-trace.md

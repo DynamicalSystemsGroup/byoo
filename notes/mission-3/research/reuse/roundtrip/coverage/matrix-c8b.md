@@ -1,6 +1,6 @@
 # Matrix fragment: WP35-C8b
 
-- **Unit:** C8b: C8's two findings closed, the stray receipt's log entry (C-B5.34) and option (a), the actuation carrying the values the engine computed (C-B1.15), approved by the ACE on the condition that no clause's text changes; and the fresh review's two test fixes to C8. The driver is C8's `c8.py`, grown by subclassing; the tests are `tests/test_c8b.py` (3 passed) beside `tests/test_c8.py` (11 passed).
+- **Unit:** C8b: C8's two findings closed, the stray receipt's log entry (C-B5.34) and option (a), the actuation carrying the values the engine computed (C-B1.15), approved by the ACE on the condition that no clause's text changes; and the fresh review's two test fixes to C8. The driver is C8's `c8.py`, grown by subclassing; the tests are `tests/test_c8b.py` (5 passed) beside `tests/test_c8.py` (11 passed).
 - **Sequences run:** C8's six, unchanged.
 - **Command:** as `matrix-c8.md`'s.
 - **Runs:** Fri 01 Jan 2027, 12:01:56 to 12:03:42, on CometBFT v0.38.17 with one validator on 127.0.0.1, each node started and stopped by its own PID (`compare.started`).
@@ -8,6 +8,8 @@
 **Option (a), and no clause's meaning moved.** At FinalizeBlock each actuation the worker acts on gains the values the engine computed at its index: the game's declared write values over the readings the attachment gave that request, at the request's n. The worker writes them under the tokens, as the conditional write's value (`bindings.md`, Interface), beside C-B1.15's fields, whose text stands. A write naming a variable the engine gives no value for (the dock gate's `confirmed`) is still supplied by the system of record, as the base's emulated actuator supplies it.
 
 **The stray receipt.** At its index, a receipt naming no queued move is run through the game's ledger rule as the base runs it (an unmatched receipt's report, `spec/`'s `unmatched` and `reported`), with M7c's n, the last resolution's; the entry is handed to the pipeline there. The line shows the entries of its call: the receipts sent with it, and its request's.
+
+**The fresh review's two crashes, fixed.** D1: a stray receipt keyed NaN or Infinity passed CheckTx and then raised in `canonical`, in PrepareProposal's copy and in FinalizeBlock; it is now recorded as its `unmatched_receipt` event alone, with no entry. D2: a harvest whose stamp record had no answer (a token of none) raised KeyError in `_valued` and halted the node; the write values are now carried as none, the worker sends no receipt (C-B1.14) and its reachability is spent, so the move stays queued with its status unknown (C-B5.16). D2's answer is the PM's default, kept by the ACE: `spec/`'s emulated base raises KeyError on the same input, so there is no base line to match. No bound then makes that move stale on the rig: only a receipt settles a queued move (`spec/`'s `settle`, through `_settle`), C-B5.16 sets no timeout for one, and the carrier's expiry (`carrier._past`, C7d to C7h) passes over only request and refusal transactions before inclusion.
 
 ## The summary lines that moved
 
@@ -22,9 +24,10 @@ Every run still gives 0 lines differing in decision, refusals, move and n, and r
 | C-B5.34 (the unmatched receipt) | a receipt naming no queued move changes nothing and is recorded: its event on its own result, and the game's dock log entry, so the lines read `in/- logged` as the base's; the replay the same | `dock_gate.calls` 6, 7 | passes |
 | C-B1.15 | the actuation carries its fields, and the write its values as the engine computed them: the harvest carried to its own time, the check after it 77.59 as the base's, and each later check and survey the base's; the replay the same | `stock_gauging.readings` 5 to 7, 9 to 11 | passes |
 | C-B1.4 | the hold alone: a record the attachment carries but `changed` does not name is read from the state of play (`kept`), not from the attachment; with the hold taken out (M7f's behaviour) the test fails | `test_a_record_not_moved_is_read_from_the_state_of_play_not_the_attachment` | passes |
-| C-B5.16, C-P4.6 | the replay's system of record is `Unread`, whose read fails the run: all six replays pass, and with FinalizeBlock made to read the sensor, the replay halts on "the replay read the sensor for ('a', 'route')" | all six runs (replay); `route_choice.rules` with the read put back | passes |
+| C-B5.16, C-P4.6 | the replay's system of record is `Unread`, whose read fails the run: all six replays pass, and with FinalizeBlock made to read the sensor, the replay halts on "the replay read the sensor for ('a', 'route')"; that mutation also fails without `Unread`, on `same`, and the one that shows `Unread` is needed, a replay that reads the sensor and discards the value, was not run | all six runs (replay); `route_choice.rules` with the read put back | passes |
+| C-B5.34 (no canonical key), C-B1.14, C-B5.16 | D1: a stray receipt keyed NaN is recorded as its event alone, not a crash; D2: write values that cannot be determined are carried as none, the worker sends no receipt and the move stays queued, with no base line (`spec/` raises) and no bound on the rig that makes it stale | `test_a_stray_receipt_with_no_canonical_key_is_recorded_not_a_crash`, `test_write_values_that_cannot_be_determined_are_carried_as_none_not_a_crash` | passes |
 
-**Counts:** 4 passes, 0 differs, 0 cannot run. With C8's rows: 8 passes, 2 differs (F-4 and F-3), 0 cannot run.
+**Counts:** 5 passes, 0 differs, 0 cannot run. With C8's rows: 9 passes, 2 differs (F-4 and F-3), 0 cannot run.
 
 ## The runs pasted whole
 
