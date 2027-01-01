@@ -251,7 +251,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP31-U6h | Python developer | WP31-U6h | merged | | base `loggable` and `keyed`; intake and the candidate check refuse what Log cannot hash and params not keyed; review, one delta round; merged with U6i (gate 4194 passed, CI green) |
 | WP31-U6i | Python developer | WP31-U6i | merged | U6h | the draft sweep, every game and rig, both layers and the candidate path; base `holds`; review, two delta rounds; merged `067ceff59` |
 | WP31-U6j | Python developer | WP31-U6j | merged | U6i | one boundary for every call into game-supplied code (`ex.supplied`); effect-free code at its check, code with effects never early, a raise a code failure (C-B2.5), derive the named exception; the sweep over every write action and slot; review, three delta rounds (the ACE 20:36 to 21:30); gate 4246 passed, CI green; merged `4cded0d87` |
-| WP31-U6b | records | — | active | U6j | WP31's records and closing check (brief `briefs/wp31-u6b-brief.txt`) |
+| WP31-U6b | records | — | merged | U6j | WP31's records and closing check; review, one records round verified from the diff; gate 4246 passed, CI green; merged |
+| WP31-review | PM | — | active | U6b | WP31's acceptance review for the ACE |
 | WP31-U6f | Python developer | WP31-U6f | merged | | a repeat returns the first move's state now (C-B5.26 with C-B5.25); the proof's trace agrees, TLC matched 23 lines; review, documents round verified; gate 4145 passed, CI green; merged `02dc399e1` |
 | WP31-U5 | Python developer | WP31-U5 | merged | U7 | 6.7 in spec/ (brief `briefs/wp31-u5-brief.txt`); reviews: PASS WITH FIXES, then two delta rounds, round 4 PASS; gate 3974 passed, CI green; merged with U7 `b4d0543ff` |
 | WP31-U7a | interface designer | WP31-U7 | merged | | combined in WP31-U7; approved by him as written; merged with U5 `b4d0543ff` |
