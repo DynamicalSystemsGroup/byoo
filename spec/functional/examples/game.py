@@ -124,6 +124,13 @@ MEASURES = (
 """The rig's measures ℓ_i, on each metric's inputs: the stages (β to σ) or the defects (β to ξ)."""
 
 
+def _cond(raw: tuple) -> tuple | ex.Ruling:
+    """cond_i, the identity on the counts; a measure that gave nothing to read is of its kind, with its reason (C-B5.10)."""
+    gone = {n: v for n, v in zip(METRICS, raw, strict=True) if ex.unmeasured(v)}
+    bad = [(ex.unmeasured(v), n) for n, v in gone.items()]
+    return ex.refused(bad, reasons={n: v.reason for n, v in gone.items()}) if bad else raw
+
+
 def _roles(claims: tuple[str, ...]) -> frozenset[str]:
     return frozenset().union(*(MU.get(c, frozenset()) for c in claims))
 
@@ -203,9 +210,14 @@ class WorkQueue:
         if i["raw"] is None:
             return {"estimate": None, "metrics": None}
         now, then, reads = i["raw"]  # cond_i is the identity on the measures' counts
+        now, then = _cond(now), then and _cond(then)
         if then is None:
+            if isinstance(now, ex.Ruling):
+                return {"estimate": None, "metrics": now}
             within = tuple(v <= e for v, e in zip(now, EPS, strict=True))
             return {"estimate": None, "metrics": ex.Assessment(now, within, reads)}
+        if isinstance(failed := now if isinstance(now, ex.Ruling) else then, ex.Ruling):
+            return {"estimate": failed, "metrics": None}
         delta = tuple(a - b for a, b in zip(then, now))
         return {"estimate": ex.Estimated(then, delta, reads), "metrics": None}
 
@@ -215,6 +227,8 @@ class WorkQueue:
             return {"verdict": ex.SKIPPED}
         if u.action not in self.nu:
             return {"verdict": ALLOWED}
+        if isinstance(est, ex.Ruling):  # a measure gave nothing to read: the estimate refuses
+            return {"verdict": est}
         if est is None:
             return {"verdict": ex.Ruling("not evaluated", ("the first stage refused the action",))}
         if sum(n * d for n, d in zip(self.nu[u.action], est.delta)) <= 0:
@@ -362,8 +376,8 @@ class Floor:
         if (q := i["questions"]) is None:
             return {"raw": None}
         here, asif, reads = q
-        then = None if asif is None else tuple(o(asif) for o in MEASURES)
-        return {"raw": (tuple(o(here) for o in MEASURES), then, reads)}
+        then = None if asif is None else tuple(ex.measured(o, asif) for o in MEASURES)
+        return {"raw": (tuple(ex.measured(o, here) for o in MEASURES), then, reads)}
 
     def actuate(self, i: Mapping) -> dict:
         """The systems of record: outside change, the stale test, then δ_{a,p} and the move result ans."""

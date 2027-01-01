@@ -26,7 +26,7 @@ Green: 423 passed in those files. The targeted tests gave 1212 passed: every fun
 
 The brief placed the check in each intake's parameter branch. It sits in the base's `earlier` instead, for two reasons. First, the intake branch would have added two lines to `spec/logical/components.py` and moved about twelve anchors in five examples records: those into `role_check`, `state_check`, `metric_evaluation` and `advance`. Second, one check in one place runs in one order in both layers.
 
-That brings one ordering change. In a game with a ledger, the form check, Log's hash included, now runs before the undeclared-action and parameter-name checks, and, in every game, so does the check on parameters whose keys are not all text. An undeclared action with parameters Log cannot hash is therefore a malformed draft, not an undeclared action. The change is the same in both layers.
+That brings one ordering change. In a game with a ledger, the form check, Log's hash included, now runs before the undeclared-action and parameter-name checks, and, in every game, so does the check on parameters whose keys are not all text or whose entries cannot be read. An undeclared action with parameters Log cannot hash is therefore a malformed draft, not an undeclared action. The change is the same in both layers.
 
 ## Anchors moved
 

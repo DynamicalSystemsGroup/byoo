@@ -756,9 +756,9 @@ def _dump(v: object) -> str:
 
 
 def keyed(p: object) -> bool:
-    """Whether ``p`` is a mapping whose every key is text; one whose keys cannot be walked is not."""
+    """Whether ``p`` is a mapping whose every key is text; one whose keys or entries cannot be read is not."""
     try:
-        return isinstance(p, Mapping) and all(isinstance(k, str) for k in p)
+        return isinstance(p, Mapping) and all(isinstance(k, str) for k, _ in p.items())
     except Exception:  # noqa: BLE001  a mapping's own iteration may raise anything
         return False
 
