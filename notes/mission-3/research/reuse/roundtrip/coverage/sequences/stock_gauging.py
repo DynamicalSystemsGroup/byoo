@@ -42,15 +42,24 @@ def carried(x, p, span):
     return x, p
 
 
+def spanned(stamp, n):
+    """The resolutions from ``stamp`` to ``n``. A stamp is a resolution of this run (``START``'s is 0,
+    each update stamps its own), so one before 0 or after ``n`` raises, a code failure (C-B2.5): the
+    carry is bounded by the run's resolutions, not by a stamp a request names (O-21, pick (b))."""
+    if not 0 <= stamp <= n:
+        raise ValueError(f"the stamp {stamp} falls outside the run's resolutions 0 to {n}")
+    return n - stamp
+
+
 def corrected(x, p, stamp, n, z):
     """The observation update: carried from ``stamp`` to the reading's resolution ``n``, then corrected."""
-    x, p = carried(x, p, n - stamp)
+    x, p = carried(x, p, spanned(stamp, n))
     gain = p / (p + GAUGE_VARIANCE)
     return {"level": x + gain * (z - x), "variance": (1 - gain) * p, "stamp": n}
 
 
 def harvested(state, params, time):
-    x, p = carried(state["level"], state["variance"], time - state["stamp"])
+    x, p = carried(state["level"], state["variance"], spanned(state["stamp"], time))
     return {"level": max(0.0, x - params["haul"]), "variance": p, "stamp": time}
 
 
