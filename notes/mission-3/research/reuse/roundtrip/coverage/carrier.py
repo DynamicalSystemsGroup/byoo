@@ -426,6 +426,7 @@ class Carrier(GameApp):
         expired = abci.ExecTxResult(code=UNTAGGED, log=EXPIRED)  # passed over (WP35-C7f)
         # `_past` is safe here: a committed block passed ProcessProposal's `peeled`, which rejects a
         # forged item (an `until` not an int) before `_past` (WP35-C8c); a replay re-runs those blocks
+        # `in_process` skips ProcessProposal; its items came through CheckTx or PrepareProposal
         results = [expired if self._past(t, now) else self._finalize(*item(t)) for t in request.txs]
         return self.pruned(now, results)
 
