@@ -9,7 +9,7 @@ An issue moves proposed, drafted, reviewed, sent, assessed; a post is posted. Th
 words: each is a parameter the base checks for shape and then keeps nowhere, since keeping it is the ledger's work
 (level 2). The send goes to a segment; nothing is sent anywhere, since sending is a hookup's work (level 2).
 
-Run from the repository's root: ``PYTHONPATH=spec:tests uv run python notes/mission-3/games/media_outlet/level1/media_outlet.py``.
+Run from the repository's root: ``PYTHONPATH=spec:tests uv run --frozen python notes/mission-3/games/media_outlet/level1/media_outlet.py``.
 """
 
 from collections.abc import Mapping
@@ -19,7 +19,7 @@ from functional.base import ALLOWED, Act, HeldState, Pos, Refusal, Shock, Who
 from functional.evaluate import Evaluator
 from logical.binding import bind
 from logical.components import BASE, Custodian
-from logical.declarations import Action, GameDeclaration
+from logical.declarations import Action, Condition, GameDeclaration
 from support.world import Actuator, EmulatedWorld
 
 PRINCIPLES = ("seek truth", "minimise harm", "act independently", "be accountable")
@@ -34,7 +34,8 @@ NEXT = {
     "assess": "assessed",
     "post": "posted",
 }
-CASES = ("i1", "i2", "p1", "p2")  # two issues and two posts, the designer's
+ISSUES, POSTS = ("i1", "i2"), ("p1", "p2")  # the designer's
+CASES = ISSUES + POSTS
 CARDS = {"tok-ed": Who("ed"), "tok-wri": Who("wri"), "tok-mar": Who("mar")}
 """The editor, the writer and the marketer: at level 1 any card may make any move (no roles)."""
 
@@ -63,6 +64,7 @@ def game() -> GameDeclaration:
             frozenset({"topic", "news_values"}),
             (None,),
             valid=said("topic", "news_values"),
+            guards=(("MUST", "an issue"),),
         ),
         Action("draft", at=("proposed",)),
         Action("review", frozenset({"judgement"}), ("drafted",), valid=judged),
@@ -73,11 +75,16 @@ def game() -> GameDeclaration:
             valid=lambda p: p.get("segment") in SEGMENTS,
         ),
         Action("assess", frozenset({"reply"}), ("sent",), valid=said("reply")),
-        Action("post", frozenset({"text"}), (None,), valid=said("text")),
+        Action(
+            "post", frozenset({"text"}), (None,), valid=said("text"), guards=(("MUST", "a post"),)
+        ),
     )
-    return GameDeclaration(
-        "media outlet", actions, moves_to, dict.fromkeys(NEXT.values(), frozenset())
+    kinds = (
+        Condition("an issue", lambda x: x.case in ISSUES, frozenset()),
+        Condition("a post", lambda x: x.case in POSTS, frozenset()),
     )
+    scope = dict.fromkeys(NEXT.values(), frozenset())
+    return GameDeclaration("media outlet", actions, moves_to, scope, kinds)
 
 
 def identify(request: dict) -> dict:
@@ -108,7 +115,8 @@ def rig():
             "receipt input": {"receipts": ()},
         }
         state, seen = resolve(state, {"request": request, **nothing_else})
-        d, at = seen["decide.decision"], state["held"].sigma.get(case)
+        d = seen["decide.decision"]
+        at = state["held"].sigma.get(case) if isinstance(case, str) else None
         said = f"refused ({d.refusals[0][1][0]})" if isinstance(d, Refusal) else "admitted"
         return f"{said}; {case} is {at.stage if at else 'not begun'}"
 

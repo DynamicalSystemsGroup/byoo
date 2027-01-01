@@ -1,6 +1,6 @@
 # The media outlet, level 1: the deploy record
 
-WP40-G3.1, default 17: the standard rig path as `docs/guides/simple-game.md` teaches it. The game's one file is copied into an empty folder outside the repository and run by one command. The file's own `rig()` binds it the way the guide binds its game: the base, the stand-in world, no change to byoo. Run on Fri 01 Jan 2027 at 18:36 (EST). `$BYOO` stands for the repository's root and `$SCRATCH` for the session's scratch folder; both were set in the shell beforehand and are not counted as commands.
+WP40-G3.1, default 17: the standard rig path as `docs/guides/simple-game.md` teaches it. The game's one file is copied into an empty folder outside the repository and run by one command. The file's own `rig()` binds it the way the guide binds its game: the base, the stand-in world, no change to byoo. Run again on Fri 01 Jan 2027 at 18:47 (EST), after the review's fixes. `$BYOO` stands for the repository's root and `$SCRATCH` for the session's scratch folder; both were set in the shell beforehand and are not counted as commands. The count presumes a byoo checkout and uv, installed as the README says; neither is counted.
 
 ## Commands typed, pasted
 
@@ -24,13 +24,13 @@ The folder was empty before the copy (`ls -A` printed nothing). Afterwards it he
 
 | File | Lines | How |
 |---|---|---|
-| `media_outlet.py` | 132 | copied whole from `level1/`, with `rig()` in it |
+| `media_outlet.py` | 140 | copied whole from `level1/`, with `rig()` in it |
 
 ## Totals, from an empty folder to a running game
 
 | Files | Lines | Commands |
 |---|---|---|
-| 1 | 132 | 3 (make the folder, copy the file, run it) |
+| 1 | 140 | 3 command lines (make the folder and check it is empty; copy the file; change into it and run it) |
 
 The game has no hookups, so nothing else needs writing or configuring: no credential, no sensor, no system of record.
 

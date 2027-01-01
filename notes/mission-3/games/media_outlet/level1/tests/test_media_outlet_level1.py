@@ -50,7 +50,7 @@ def test_an_issue_is_sent_only_once_reviewed():
     assert play("tok-ed", "send", "i1", segment="paid") == "refused (not afforded); i1 is drafted"
 
 
-def test_an_issue_is_sent_once_and_a_repeat_under_its_identity_actuates_nothing():
+def test_an_issue_is_sent_once_and_a_repeat_under_its_identity_resolves_once():
     play = m.rig()
     reviewed(play)
     first = play("tok-ed", "send", "i1", identity="i1-weekly", segment="paid")
@@ -74,6 +74,9 @@ def test_bad_inputs_are_refused_not_crashed():
         play("tok-nobody", "propose", "i2", topic="t", news_values="v"),
         play("tok-ed", "retract", "i1"),
         play("tok-ed", "draft", "no-such-case"),
+        play("tok-ed", "draft", ["i1"]),  # a case that is not text
+        play("tok-mar", "post", "i2", text="an issue is not a post"),
+        play("tok-ed", "propose", "p2", topic="t", news_values="v"),
     ]
     assert all(s.startswith("refused") for s in bad), bad
     assert play("tok-ed", "send", "i1", segment="everyone").startswith("refused")
