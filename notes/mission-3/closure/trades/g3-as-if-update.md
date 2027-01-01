@@ -58,19 +58,19 @@ Mission 2 traded nothing here. G-3 is a reading in a list of gaps, and no table 
 
 | Criterion | A | B | C | D |
 |---|---|---|---|---|
-| 1 | 2: Δ is zero for every update move (section 1) | 4: true where the system of record offers one | 2: no estimate for such a write | 4: exact when the world keeps to the declared update, the residual's existing "world model's dynamics" row |
+| 1 | 2: Δ is zero for every update move (section 1) | 5: the system of record's own answer, as in the old table | 2: no estimate for such a write | 4: exact when the world keeps to the declared update, the residual's existing "world model's dynamics" row |
 | 2 | 5 | 1 | 5 | 5: the update is pure over the state, the parameters and the time (C-P1.9), so it runs in process and in `FinalizeBlock` alike |
-| 3 | 1: the directional form admits every update move, and the fourth refuses every one | 4 | 2: harvest and restock lose their rules | 5: the table in section 1 |
+| 3 | 1: the directional form admits every update move, and the fourth refuses every one | 5 | 2: harvest and restock lose their rules | 5: the table in section 1 |
 | 4 | 3: the state check and the estimate hold two beliefs about one move | 1 | 4 | 5: it reuses `writes`, which actuation already uses |
 | 5 | 5 | 1 | 2 | 4: no clause's meaning changes, but it fills C-K3.6's silence, which Mission 2 read the other way (section 6) |
-| **Total** | **3.00** | **2.50** | **2.90** | **4.55** |
+| **Total** | **3.00** | **3.00** | **2.90** | **4.55** |
 
 ## 5. Robustness
 
 Method, as the design record's studies use it (`notes/mission-3/design/trade-studies/metrics.md`, Robustness): single-weight sweeps in steps of 0.001, the other weights rescaled in proportion; 20,000 random weightings, each `random.Random(4).expovariate(1.0)` per criterion, normalised; 20,000 draws shifting every cell by -1, 0 or +1, clipped to 1 to 5, at the base weights; a tie shares the draw. The script ran in scratch and is not kept.
 
 - **Old table.** A leads by 1.50. It flips to B only if criterion 1's weight rises above 0.721 or criterion 3's above 0.681. Random weights: A 97.5%, B 2.5%. Cell shifts: A 100%.
-- **New table.** D leads A by 1.55. D gives way only when criterion 5's weight rises above 0.667 (to A), or a single weight reaches 1.0 (a tie). Random weights: D 97.7%, A 2.3%. Cell shifts: D 100%.
+- **New table.** D leads A and B by 1.55. D gives way only when criterion 5's weight rises above 0.667 (to A), or criterion 1's above 0.726 (to B); criteria 2 and 3 tie it only at 1.0. Random weights: D 96.8%, A 2.3%, B 0.9%. Cell shifts: D 100%.
 
 ## 6. The pick, and the flip for the packet
 
@@ -78,10 +78,10 @@ Method, as the design record's studies use it (`notes/mission-3/design/trade-stu
 
 **This flips G-3's recorded reading**, so it goes to the packet. His ruling 1.1 took away G-3's premise for every action that names a move update. The old table is kept above as the record. Under D, the residual table's as-if row (`spec.md:913`) reads: "absent when the world keeps to the declared writes and move update". That row becomes one case of the row above it, the world model's dynamics.
 
-**Proposed text, for his review (R-15); not merged.** The contracts do not say what the as-if state holds, and Mission 2 filled that silence one way. This sentence fills it the other way. C-K3.6, after its first sentence: "**The state as if the action had been actuated holds the values its actuation would write: those its parameters declare, overwritten by its move update applied to the state of play (C-P1.9), with the case moved as the action moves it; where the update is not called over an unknown fact (C-P2.6), each fact it writes is unknown there too.**" Test form, added: "**An action whose writes come from its move update: the oracle receives the state with the update applied; a directional rule refuses a move whose update raises the weighted metrics, and a fourth-form rule admits one whose update lowers them past its bound.**"
+**Proposed text, for his review (R-15); not merged.** The contracts do not say what the as-if state holds, and Mission 2 filled that silence one way. This sentence fills it the other way. C-K3.6, after its first sentence: "**The state as if the action had been actuated holds the values its actuation would write: those its parameters declare, overwritten by its move update applied to the state of play (C-P1.9), with the case moved as the action moves it; where a fact its move update reads is unknown, the update is not called and each fact it writes is unknown (C-P2.6).**" Test form, added: "**An action whose writes come from its move update: the oracle receives the state with the update applied; a directional rule refuses a move whose update raises the weighted metrics, and a fourth-form rule admits one whose update lowers them past its bound.**"
 
 **For phase 4 (`spec/` untouched now).** `questions_for` builds the as-if values from `GameDeclaration.writes` over the case's prior state, at the move's time, as the posterior does. The comment at `game.py:204` and the two Mission 2 lines are superseded once he rules.
 
-**Past trades touched.** S3's criterion 4 (`metrics.md`) scored `estimate` and `rule_holds` 4 for their forms; the cell rests on an estimate D corrects. D is the reading that cell assumed, so no rescore is asked. WP35's M6 (`notes/mission-3/research/mitigations/fourth-form.md`) judges again on a re-estimate. Its proof works out the cut's change from the state inside its own application, as D would, and never goes through `spec/`'s estimate, so it is untouched. Its phase 4 item 1 needs D wherever a fourth-form rule binds an update move.
+**Past trades touched.** S3's criterion 4 is rescored (`metrics.md`): M1's cell of 4 gains a third ground for "not yet in `spec/`", that the as-if state ignores the move update (E1a-G1). M2's cell reads "the same", so the two fall together, and the totals' order, the sweeps and the recommendation are unchanged. Reported under 02:22 (2). WP35's M6 (`notes/mission-3/research/mitigations/fourth-form.md`) judges again on a re-estimate. Its proof works out the cut's change from the state inside its own application, as D would, and never goes through `spec/`'s estimate, so it is untouched. Its phase 4 item 1 needs D wherever a fourth-form rule binds an update move.
 
 Clauses read, not edited: C-K3.5, C-K3.6, C-P1.9, C-P2.6, C-P3.5, C-K4.7, C-B5.10, C-B5.35.

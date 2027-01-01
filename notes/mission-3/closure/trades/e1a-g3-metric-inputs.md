@@ -4,7 +4,7 @@ WP36's trade page for E1a-G3 (unit T1; `work-packages/WP36-scope-of-work.md`, D-
 
 ## 1. The gap and its evidence
 
-`GameDeclaration.records` (`spec/logical/declarations.py:739`) asks the sensors, on every held case, for each variable a metric reads. It gets a variable only if some sensor claims it (`spec/logical/binding.py:61`, `sensor_of`). The observation update (`bearing`, `declarations.py:804`) then runs over the readings actually taken. So a fact the update writes from other variables appears only on a case where those variables were read, and that happens when a guard on that case reads them.
+`GameDeclaration.records` (`spec/logical/declarations.py:739`) asks the sensors, on every held case, for each variable a metric reads. It gets a variable only if some sensor claims it (`spec/logical/binding.py:81`, `sensor_of`). The observation update (`bearing`, `declarations.py:804`) then runs over the readings actually taken. So a fact the update writes from other variables appears only on a case where those variables were read, and that happens when a guard on that case reads them.
 
 E1a's `depletion` reads `stock`. The fishery's gauges claim `stock_sonar` and `stock_trawl`, and its observation update, `gauged`, writes `stock` from either one. T1 resolved E1a's declaration (`256851e11`) in process, with no node: open the season, harvest 4 on the bay, then the assessment (trace, call 6).
 
@@ -15,7 +15,7 @@ E1a's `depletion` reads `stock`. The fishery's gauges claim `stock_sonar` and `s
 | call 2, the assessment | refused as malformed measure output, naming `depletion` | (0.0, 0.0), both within range |
 | where `stock` came from on call 1 | bay: trawl; cove and shoal: not read | bay: **trawl**; cove and shoal: census |
 
-With no census, the metric has a value only where a guard happened to run, and the assessment fails. With the census the metric is defined, but its source still depends on which guards ran. On the harvest's case, the update overwrote the census reading with the trawl's, because the guard asked for the gauges. That overwrite is F-5 (`notes/mission-3/research/reuse/roundtrip/findings.md`): the fishery's `gauged` lets either gauge's reading stand for the stock, where C-P1.9 says no sensor's reading takes another's place unless a fusion is declared.
+With no census, the metric has a value only where a guard happened to run, and the assessment fails. With the census the metric is defined, but its source still depends on which guards ran. On the harvest's case, the update overwrote the census reading with the trawl's, because the guard asked for the gauges. That overwrite is an instance of F-5's defect (`notes/mission-3/research/reuse/roundtrip/findings.md`): the fishery's `gauged` lets either gauge's reading stand for the stock, where C-P1.9 says no sensor's reading takes another's place unless a fusion is declared.
 
 **The design's intent.** A metric's inputs are bound to domain kinds (C-K3.3), and the base reads the state by these bindings (C-K3, "The base offers"). A reading enters the state of play only through the observation update (C-B1.12), and readings are fused only by a fusion the world model declares (C-P1.9). So a metric reads the fact as the state of play holds it, the same at every index whichever guards ran, and carrying its source and time (C-K3.7). No study makes a sensor per metric input a rule. S3 leaves the inputs to C-K3's binding to kinds, and neither S1 nor S8 mentions metrics. This is a gap where the spec lags its contract, not the design's intent, and it sits next to F-5.
 
