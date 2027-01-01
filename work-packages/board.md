@@ -1,27 +1,30 @@
 # Board
 State values: `todo`, `active`, `built` (written, reviewed or awaiting review or gate), `review`, `merged`, `accepted`, `absorbed`, `blocked`. One row per unit of work. Updated by the PM. The finished rows of the first and second missions were dropped by WP18 (the board was reset at Sun 27 Dec 2026, 18:39); `git log -p work-packages/board.md` has them, and `INDEX.md` has each package's status.
 
-## Handover from PM15 (kept current; last Fri 01 Jan 2027, 14:22; the rotation waits for his click)
+## Handover from PM15 (kept current; last Fri 01 Jan 2027, 16:58; the rotation waits for his click)
 
-**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-23. pm15-22 (`d38002ce9`): WP28-G5b (the bare game's actuator) and WP38-I1 to I4b (the identity cases and trades). pm15-23 (`d50b74d05`): WP38-I5, I5b, I5d, I5c and S (the stubs, the claims trade and the synthesis) and WP28-U20b (S9 re-read, the last of G-2).
+**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-24. pm15-24 (`7473342a0`): WP35-S, C8c to C8k, C8g, C8h and C8j, the coverage gate.
 
 **In flight:**
-- **WP35-C8e** (worktree `byoo-wt/WP35-C8d`, on C8d): `_valued`'s overflow fixed and one seeded property test over every decode path (the ACE's call to close the class); crashes it finds fixed or listed, C8f if over 60. One fresh review covers C8d and C8e.
-- **The coverage gate:** WP35-S2 (worktree `byoo-wt/WP35-S`, reviewed, dev merged in), C8c (reviewed) and C8d with C8e, with the coverage tests, proofs, `run.sh` and closure. Then WP35's review report and acceptance.
+- **Gate pm15-25** (`byoo-wt/gate-trees/gate-pm15-25`, tip `81308ce8f`): WP39-C3 (with C1 and C2) and WP39-G1, with one gate fix (*deployment* kept to the rename record's rows); checks rerunning, then CI.
+- **WP39-C4** (`byoo-wt/WP39-C4`, `5b98bdd08`): reviewed and fixed; C-B5.37's bare-game case and C-B1's Refusals line accepted by the ACE. Then unit R (`briefs/wp39-r-brief.txt`) on C4 after the gate, then a gate for C4 and R.
+- **WP36-E1b** (`byoo-wt/WP36-E1b`, `21fd3fbfd`): in fresh review. After it: the harness fix for `c8.Worked.copy` (a unit of its own), and E1c for E1's gaps 3 to 5.
+- **WP35-S3** (`byoo-wt/WP35-S3`, from WP35-R): the review's records fixes; then a delta review and the ACE's acceptance. O-1 (`candidate.md` section 4) is with the ACE.
 
 **Packages:**
-- **WP33 and WP34:** accepted at 04:11. The private-name question is with him (the ACE's call (c)).
-- **WP35:** everything to C8b merged; S2, C8c and C8d built and reviewed or in review. O-2 to O-20 traded: fix 5 (O-6, O-12, O-18 to O-20, in C8c and C8d), phase 4 input 8, accept 6; 12 distinct phase 4 inputs, sent to the ACE.
-- **WP36:** K1, E1a, T1 and T2 merged; E1b after the coverage gate, then E2 to E5 and K2.
-- **WP37:** A1, B1, A2, B2 and S merged; F1 and F2 after the coverage gate and E1b.
-- **WP38:** delivered, for the ACE's acceptance (`WP38-review.md`, recommending acceptance with G-1 to G-3). Eleven picks, eight needing no text; four moved on review; four base departures for phase 4 (synthesis section 4).
-- **WP28:** the packet, built by the ACE after WP38-S; G-1 and G-4 at the final head after his review.
+- **WP33, WP34 and WP38:** accepted.
+- **WP35:** all merged; review (`WP35-review.md` on WP35-R) recommends acceptance with fixes, in S3.
+- **WP36:** K1, E1a, T1 and T2 merged; E1b in review; then the harness fix, E1c, E2 to E5 and K2.
+- **WP37:** documents merged; F1 starts when E1b merges (the ACE kept the scope's order), F2 after.
+- **WP39:** contract text for the chief engineer's rulings; C1 to C3 and G1 at the gate, C4 reviewed, R next.
+- **WP40:** new (MISSION-3-decisions and WP39-decisions rows from 16:40 on): four designer games (guild, supply chain, media outlet, professional services firm) with the fishery, each a research spike first (public sources only, each claim linked), then declarations, moves played and a friction log; the firm and the guild as opposite shapes of allocation. Scope drafted after gate pm15-25 merges, for the ACE.
+- **WP28:** the packet; G-1 and G-4 at the final head.
 
 **Standing calls to carry (in every brief):** MISSION-3-decisions 02:22 (gaps traded, never deferred; past trades reopened on evidence with the old table kept and any flip shown; a contract-meaning re-trade or a new binary is his, R-15); the ACE's 09:24 review bound and his 09:55 crash rule (a crash where a rejection belongs is fixed, whoever can reach it); his 12:13 engine-slot ruling; "stop at 60 changed lines and report; the rest goes in a new unit".
 
 **For future scopes (the ACE, at WP38's acceptance):** an untouched check exempts the design record's index (the design README's study paragraphs and sight table), which gates update.
 
-**Gate method as run:** worktree under `byoo-wt/gate-trees/`; `--no-ff` merges; `scripts/check.sh --full` to a file; records tests; for code gates the coverage tests (four pins), proofs, `run.sh` and closure (`<scratchpad>/gate21.sh`); merge dev into the gate; CI on `ci/gate-pm15-N`; merge into dev; record; clean up.
+**Gate method as run:** worktree under `byoo-wt/gate-trees/`; `--no-ff` merges; `scripts/check.sh --full` to a file; records tests; for code gates the coverage tests (four pins), proofs, `run.sh` and closure (`<scratchpad>/gate24.sh`; records-only gates `gate25.sh`); merge dev into the gate; CI on `ci/gate-pm15-N`; merge into dev; record; clean up.
 
 **Left for PM16:** whatever of the above is still in flight; the report to the ACE at each gate (critical path, blockers, rework, deferrals: none deferred in PM15's term).
 
