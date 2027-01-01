@@ -1,13 +1,22 @@
 # Board
 State values: `todo`, `active`, `built` (written, reviewed or awaiting review or gate), `review`, `merged`, `accepted`, `absorbed`, `blocked`. One row per unit of work. Updated by the PM. The finished rows of the first and second missions were dropped by WP18 (the board was reset at Sun 27 Dec 2026, 18:39); `git log -p work-packages/board.md` has them, and `INDEX.md` has each package's status.
 
-## PM15's state (Fri 01 Jan 2027, 02:52)
+## Handover from PM15 (Fri 01 Jan 2027, 03:42, drafted; for PM16 at the quiet point after WP33's acceptance)
 
-**Since 02:21:** Gate pm15-7 merged at `f067f70b5` (CI green): WP33-U6 (latency at three block waits; F-12, with 10 ms the provisional default by the ACE's 02:38 call), WP34-U2 (the layer trade, NiFi read into D; C leads), WP34-U3 (the platforms), WP35-M5 (time) and WP36-K1 (the closure table and amendment draft). The packet gained H6 (add-only writes and C-B1.2, his) and one reworded prose hit.
+**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-9. The last, pm15-9 at `79e3b0904`, holds WP35-C1 (the coverage harness), WP28-U19 (the prose check over `notes/mission-3` and `notes/directions`), WP35-M4 (readings and fusion), WP35-M7a (G-R2, the actor in the block), WP35-M2 (the actuator worker), WP33-U7 (G-R1 and the restart race in `compare.started`), WP35-M6 (fourth-form rules) and WP34-U4 (the recommendation). CI's full tier ran on its final tip `89a4fdb80`.
 
-**In flight:** WP34-U3b (the gap trades and S9's re-trade; review passed, fix round running); WP35-M1 (the profile gaps; review fixes in at `cf790c45a`, ready for the next gate); WP35-M3 (refusals and the chain; built, review next).
+**Packages:**
+- **WP33:** all units in (U1 to U7). Its closing review is running (`briefs/wp33-review-brief.txt`, output `WP33-review.md`); it goes to the ACE for acceptance.
+- **WP34:** all units in (U1 to U4). Its closing review is running (`briefs/wp34-review-brief.txt`, output `WP34-review.md`), under WP34's conditions (no private repository named or opened). Then acceptance by the ACE.
+- **WP35:** C1 and M1 to M6 merged, with M7a. Next: C2 to C6 (sizes in the scope, lines 75 to 79; the brief form is `briefs/wp35-c1-brief.txt` with `wp35-common.txt`). C6 gets the G-R1 and G-C2 rows. C5 must brief the no-event limit and the one-case limit. Findings the coverage units add go to M7 units, numbered from F-13 in merge order. G-N2 (`spec/` builds no batch's state) keeps C4 and C5's fourth-form cases as cannot-run rows until phase 4.
+- **WP36:** K1 merged. E1 to E5 start after WP35's coverage gate, then T and K2. Any gap found after WP35's S begins goes to WP36.
+- **WP28:** the packet, `notes/mission-3/design/whole-design-review.md`, holds A1 and A3, and H1 to H15 grouped in 3.1 to 3.7, with the "In short" listing every decision he owes with today's reading. H15 is a flipped ruling of his (17:16 (4)), worded as the ACE approved: his ruling stands until he rules, with M6's change marked as proposed.
 
-**Next, in order:** (a) WP35-C1, the coverage harness (briefed; U6 is on dev); (b) WP28-U19, the prose check over notes/mission-3 and notes/directions (the ACE's call), test first; (c) WP33-U7 (G-R1), then WP33's closing review; (d) the packet edit: A1's latency at 10 ms, L-5 answered, PC1's block wait; (e) WP35-M2, M4, M6 and M7a (G-R2); C2 to C6 after C1; (f) WP34-U4 after U3b; WP36's E units after WP35's coverage gate.
+**Standing calls to carry (in every brief):** MISSION-3-decisions 02:22 (gaps traded, never deferred; past trades reopened on new evidence with the old table kept and any flip shown to him; a contract-meaning re-trade or a new binary is his, R-15). F-12: 10 ms is the provisional `timeout_commit`, and M1's L-5 trade governs. WP34's conditions for anything touching the hookup layer. A decisions row saying "his sight" must be indexed in the design README (`test_his_sight_items`); prefer "for him in the packet".
+
+**Gate method as run:** worktree under `byoo-wt/gate-trees/`; `--no-ff` merges; `scripts/check.sh --full` in the background; the round trip's `run.sh`; the mitigations proofs with the four pins written out (`grpcio-tools==1.86.1 grpcio==1.86.1 protobuf==7.37.1 websockets==17.4`), since CI does not run the proofs under `notes/`; the coverage tests and the driver's fishery run; merge dev into the gate, push `ci/gate-…`, confirm the run is on the final tip and green; merge into dev, push, delete the ci branch, worktrees and branches; record the tip the full suite ran on. Units that join after `--full` are covered by CI's full tier on the final tip.
+
+**Left for PM16:** the two closing reviews' fix rounds, if any; WP35's C2 to C6 and the M7 units; WP36's E units after the coverage gate; the report to the ACE at each gate (critical path, blockers, rework, deferrals: none deferred in PM15's term).
 
 ## Handover from PM14 (Thu 31 Dec 2026, 23:43; taken over by PM15 at 23:44)
 
