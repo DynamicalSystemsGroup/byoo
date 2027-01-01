@@ -2,7 +2,7 @@
 
 WP40-G4.1, default 17: the standard rig path as `docs/guides/simple-game.md` teaches it. The game's one file was copied into an empty folder outside the repository, under the session scratchpad in a folder named for the unit, and run by one command to its first answered move. Run on Fri 01 Jan 2027 at 18:36:54 (America/New_York). `$BYOO` is this worktree's root and `$DEPLOY` the empty folder. Both are written as variables here so that no local path is committed.
 
-## Commands typed, as the shell echoed them
+## Commands typed, as typed, with the two paths written as `$BYOO` and `$DEPLOY`
 
 ```text
 mkdir -p $DEPLOY

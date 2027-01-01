@@ -1,14 +1,14 @@
 """The firm at level 1 (WP40-G4.1): a bare game, the world model and the rules on the base alone.
 
 Phase 3 design test, not phase 5's examples (R-18). One file, bound by ``rig()`` as docs/guides/simple-game.md
-binds the tool library. Written against C-P1 0.7, C-P2 0.8, C-K2 0.6 and C-B4 0.2
+binds the tool library. Written against C-P1 0.7, C-P2 0.8, C-K2 0.6, C-B4 0.2 and C-B5 0.22
 (`notes/mission-2/architecture/contracts/`), importing ``spec/`` without editing it.
 
 A work item is a case. Anyone assigns an unassigned item to a person on the roster, and the game refuses the
 assignment past the person's qualifications or free hours; the assignee completes it, which frees the hours. The
 roster and the work list are the game's own facts, fixed like the tool library's loan length and changed only by a
-revision. Who holds an item is its stage, ``with <person>``: a bare game keeps no changing fact but a case's
-position, so a person's committed hours are read from the stages of every item. Every name and number here is the
+revision. Who holds an item is its stage, ``with <person>``: spec/ reads a guard's facts on its move's case alone
+but every case's position, so hours committed are summed over every item's stage. Every name and number is the
 designer's, from the spike's sketch (`../spike.md`, section 5).
 """
 
