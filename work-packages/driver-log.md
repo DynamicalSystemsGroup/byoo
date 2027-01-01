@@ -1141,3 +1141,13 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Method:** the reviews keep catching errors, including two citation slips by the ACE (R-7), now qualified. Gates now keep the full check's whole output.
 - **Clean-up:** no processes of mine; no merged local branches.
 - **PM:** PM15 continues; a rotation needs his click.
+
+### Step-back, Fri 01 Jan 2027, 09:13 (ACE)
+
+- **Last two hours:** gates pm15-15 and pm15-16 (C7b/C7c) merged earlier; gate pm15-17 (WP36-T2 alone) is now running its full check. He commissioned a VSM review of an organisation run on byoo (`notes/consultations/vsm-byoo-substrate.md`, non-binding), then named incident reporting and response as the first gap (WP36-T2, narrowed to detect, report, triage and escalate) and opened WP37, a research sprint on response paths: (A) a response acting on the game, (B) envelope maintenance inside the game, framed as slots (amendment 1) and as the smallest set of affordances at three levels (amendment 2). A3 was withdrawn on his word ("just research"): his framing of a byoo game as the organisation's computational policy and ledger machine, and the envelope pattern, are research input only.
+- **In flight:** WP35 C7d (fix merged into C7f), C7f (reviewed), C7g and then C7e: the four gate together. WP37 A1 and B1 are in fresh review. WP35-S waits on C8.
+- **Remaining:** WP35's chain (C7d to C7g and C7e, C8, coverage gate, S, the close); WP36's E units and T units; WP37's seven units. Work rose with WP37, as a research sprint does; it is bounded by its scope.
+- **Defects:** the security review's kind-binding finding (C7e), C7d's repeated refusal record (fixed), and a red dev from an absolute path in a brief (fixed at 2c85a7469, CI re-running). All fixed forward.
+- **Strategy:** holds. Proof code only; no contract or `spec/` edit; glossary and contract text proposed for him.
+- **Clean-up:** no processes of mine; WP35-C7d's worktree can go once its gate merges.
+- **PM:** PM15 continues; a rotation needs his click.
