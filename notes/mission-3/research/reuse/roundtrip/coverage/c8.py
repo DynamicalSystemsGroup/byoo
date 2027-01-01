@@ -96,12 +96,16 @@ class Worked(rg.Proposed):
         k = len(list(itertools.takewhile(lambda kind: kind in carrier.ITEMS, kinds)))
         nonces = [n for n in map(self._nonce, txs) if n]
         ok = kinds[:k] == sorted(kinds[:k]) and not set(carrier.ITEMS) & set(kinds[k:])
-        ok = ok and not any(self._forged_tx(t) or self._past(t, now) for t in txs[:k])
-        ok = ok and not any(self._past(t, now) for t in txs) and len(nonces) == len(set(nonces))
+        ok = ok and not any(self._forged_tx(t) or self._past(t, now) for t in txs)
+        ok = ok and len(nonces) == len(set(nonces))  # strings, where nothing is forged
         try:
+            for kind, v in map(rg.decode, txs[k:]) if ok else ():  # as FinalizeBlock reads it
+                if kind == "attached":
+                    v["at"], {(c, n): (x, t) for c, n, x, t in v["records"]}
+                    {*map(tuple, v["changed"])}
             if ok:
                 return super().process_proposal(abci.RequestProcessProposal(txs=txs[k:]))
-        except ValueError:  # a transaction of no form: rejected, not a crash
+        except (ValueError, KeyError, TypeError):  # no form: rejected, not a crash
             pass
         return abci.ResponseProcessProposal(status=abci.ResponseProcessProposal.REJECT)
 

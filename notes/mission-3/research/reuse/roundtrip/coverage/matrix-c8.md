@@ -1,6 +1,6 @@
 # Matrix fragment: WP35-C8
 
-- **Unit:** C8: the actuator worker across dock gate, review desk, route choice and stock gauging (C6's rows "not yet run, at the gate"), each replayed from the blocks on (g), WP35-M7f's pick; FinalizeBlock reading the cursor's `changed` (C-B1.4); and the "cannot say" path (C-B1.10, C-B1.3). The driver is `c8.py`, the tests `tests/test_c8.py` (7 passed).
+- **Unit:** C8: the actuator worker across dock gate, review desk, route choice and stock gauging (C6's rows "not yet run, at the gate"), each replayed from the blocks on (g), WP35-M7f's pick; FinalizeBlock reading the cursor's `changed` (C-B1.4); and the "cannot say" path (C-B1.10, C-B1.3). The driver is `c8.py`, the tests `tests/test_c8.py` (11 passed).
 - **Sequences run:** `dock_gate.calls`, `review_desk.desk`, `route_choice.rules`, `stock_gauging.readings` (C2's and C3a's), and `stock_gauging.unrecorded` with the gauge giving the proposer no answer (`silent`) and giving none to each first try (`again`).
 - **Command:** `uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 --with websockets==17.4 python notes/mission-3/research/reuse/roundtrip/coverage/c8.py <game>.<sequence> [silent|again gauge]`
 - **Runs:** Fri 01 Jan 2027, 11:05:57 to 11:07:43, on CometBFT v0.38.17 with one validator on 127.0.0.1, each node started and stopped by its own PID (`compare.started`).
@@ -11,7 +11,7 @@ Each line gives the base, the reply's move, and the line settled through the wor
 |---|---|---|---|
 | C-B5.25 | through the worker every write replies queued and settles at its receipt; every settled line's decision, refusals, move and n are the base's, or the contract base's after a call refused at entry | all four games, every line | passes |
 | C-B5.16, C-P4.6 | a fresh application given the stored blocks rebuilds the results and app hash on each game, reading no sensor; every replay read was served from an attachment, none missed (F-13's replay, now on four more games) | all six runs (replay) | passes |
-| C-B5.34 (the reading) | each reading was made for its request's index: 9 of 9, 20 of 20, 6 of 6, 14 of 14, 3 of 3 | all six runs | passes |
+| C-B5.34 (the reading) | each reading was made for its request's index: 9 of 9, 20 of 20, 6 of 6, 14 of 14, 3 of 3 (`silent`) and 3 of 3 (`again`) | all six runs | passes |
 | C-B1.4 | FinalizeBlock reads from the attachment only the records whose token moved since the committed cursor, and holds the rest from the state of play: the first survey reads all four records, the second (after a grow) the gauge alone, holding the tally's three; 24 read and 16 held in all, the replay the same | `stock_gauging.readings` 2, 3 | passes |
 | C-B1.4 (re-read) | a read given no answer is made again within the round: four first tries unanswered, each answered on the next, the lines the base's | `stock_gauging.unrecorded`, `again` | passes |
 | C-B1.10, C-B1.3 | a gauge that gives no answer by the bound (three tries) is attached with a token of none and read as no record: each survey refused *cannot be determined* on `sighted`, as the base with no gauge record; the replay the same, the tokens rebuilt (2 and 2) | `stock_gauging.unrecorded`, `silent` 2, 3 | passes |
@@ -32,7 +32,7 @@ Each line gives the base, the reply's move, and the line settled through the wor
 - (b) the actuation carries the move's time as well, and the worker computes the values from the system of record's state, as today;
 - (c) the worker takes only games whose writes depend on their parameters alone.
 
-(a) is recommended: the values are the base's by construction, the system of record needs no game's update law, and C-B1.15's "what was asked" reads as the values with no text. (b) keeps the law on the worker's side and its state read at another time; (c) gives up stock gauging. Reported to the PM for a unit.
+(a) is recommended: the values are the base's by construction, the system of record needs no game's update law, and the values ride in the conditional write's value (bindings.md, Interface), beside C-B1.15's fields, so no clause's text changes. (b) keeps the law on the worker's side and its state read at another time; (c) gives up stock gauging. Reported to the PM for a unit.
 
 ## The runs pasted whole
 

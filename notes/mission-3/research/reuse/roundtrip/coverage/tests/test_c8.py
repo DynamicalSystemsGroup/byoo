@@ -1,6 +1,8 @@
 """C8's checks: the worker under (g) across the games, the cursor read at FinalizeBlock, and the
 "cannot say" path (WP35-C8). Each runs the node once, waiting on its state (``compare.started``)."""
 
+import json
+
 import c8
 import pytest
 
@@ -41,7 +43,18 @@ def test_a_read_again_before_the_bound_carries_the_reading():
     assert first.again > 0 and first.none == 0
 
 
-def test_a_proposal_of_no_form_is_rejected_not_a_crash():  # M7f's raised ValueError
-    game = c8.actors.load("route_choice.rules")[0]
+UNTAGGED = {"action": "move_a", "case": "r2", "tag": "t", "nonce": "n", "until": 2**62}
+NO_FORM = [{"until": "x"}, {"nonce": ["n"]}, {"records": [["r2"]]}, {"changed": [[["r2"], "x"]]}]
+
+
+@pytest.mark.parametrize("case", [None, *NO_FORM])
+def test_a_proposal_of_no_form_is_rejected_not_a_crash(case):  # M7f's raised ValueError
+    game, steps, who = c8.actors.load("route_choice.rules")
     app, p = c8.Worked(game, game.run().world), c8.abci.ResponseProcessProposal
-    assert app.process_proposal(c8.abci.RequestProcessProposal(txs=[b"x"])).status == p.REJECT
+    txs, first = [b"x"], c8.actors.calls(game, steps, who)[0][1][-1]
+    if case and ("until" in case or "nonce" in case):  # an untagged request
+        txs = [json.dumps({"request": UNTAGGED | case}).encode()]
+    elif case:  # an attachment before its request
+        item = json.loads(c8.rg.attachment(first, 0, {}))["attached"] | case
+        txs = [json.dumps({"attached": item}).encode(), first]
+    assert app.process_proposal(c8.abci.RequestProcessProposal(txs=txs)).status == p.REJECT

@@ -4,7 +4,7 @@ The unit: the actuator worker across the other games on (g), FinalizeBlock readi
 
 ## What was read
 
-`AGENTS.md`; the three briefs; `coverage/README.md`, `c6.py`, `c5.py`, `carrier.py`, `actors.py`, `drive.py`, `game_app.py` and the four games' sequences; `matrix-c6.md` (the rows at the gate) and `matrix-c7h.md`; the C7 to C7h traces; WP35-M7f's trace, `mitigations/replay.md` (sections 4 and 6; the brief names it under `reuse/roundtrip/`, where it is not) and `proofs/replay_g.py` with its test; WP33's `compare_worker.py`, `app/worker.py` and `app/worker_app.py`; `tests/support/world.py` and `harness.py`; `spec/` where the runs led (`settle`, `raise_events`, `writes`, `observation`); contracts C-B1.3, C-B1.4, C-B1.10, C-B1.15, C-B5.16, C-B5.25 and C-B5.34. Prior art is M7f's and M5's, adopted; no new public source was needed. No private source was opened; no command was run in a reference clone.
+`AGENTS.md`; the three briefs; `coverage/README.md`, `c6.py`, `c5.py`, `carrier.py`, `actors.py`, `drive.py`, `game_app.py` and the four games' sequences; `matrix-c6.md` (the rows at the gate) and `matrix-c7h.md`; the C7 to C7h traces; WP35-M7f's trace, `mitigations/replay.md` (sections 4 and 6; the brief gives no path; it is at `notes/mission-3/research/mitigations/replay.md`) and `proofs/replay_g.py` with its test; WP33's `compare_worker.py`, `app/worker.py` and `app/worker_app.py`; `tests/support/world.py` and `harness.py`; `spec/` where the runs led (`settle`, `raise_events`, `writes`, `observation`); contracts C-B1.3, C-B1.4, C-B1.10, C-B1.15, C-B5.16, C-B5.25 and C-B5.34. Prior art is M7f's and M5's, adopted; no new public source was needed. No private source was opened; no command was run in a reference clone.
 
 ## Calls and their reasons
 
@@ -20,14 +20,20 @@ The unit: the actuator worker across the other games on (g), FinalizeBlock readi
 
 ## Runs
 
-- Tests first: `tests/test_c8.py` at 10:50:52 with no module: `ModuleNotFoundError`. The first runs then failed on the harness (items 2 to 4), each fixed in turn. The no-form test failed at 11:03:48 with the guard taken out, and passed with it. 7 passed at 11:05:37 (103.60 s).
+- Tests first: `tests/test_c8.py` at 10:50:52 with no module: `ModuleNotFoundError`. The first runs then failed on the harness (items 2 to 4), each fixed in turn. The no-form test failed at 11:03:48 with the guard taken out, and passed with it. 7 passed at 11:05:37 (103.60 s). After the fresh review (PM15): the no-form test parametrized over five proposals failed four at 11:46:23 (two TypeErrors, two accepted attachments), and passed at 11:46:33 with tags checked before instants and nonces, and each attachment's fields read as FinalizeBlock reads them; 11 passed in the runs below.
 - The sequences, 11:05:57 to 11:07:43, pasted whole in `matrix-c8.md`. Their summary lines: `dock_gate.calls` 10 calls, 3 differ (7 the known gap), 0 in decision, refusals, move and n; `review_desk.desk` 21, 3 (1), 0; `route_choice.rules` 6, 0, 0; `stock_gauging.readings` 14, 10, 0; `stock_gauging.unrecorded` `silent` 3, 0, 0 and `again` 3, 0, 0. Every replay: results, ledger and app hash the same.
 
 ## Checks
 
-With the four pins (`--with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 --with websockets==17.4`), paths from the repository's root; no CometBFT process of this unit was left running after them:
+With the four pins, which coverage/tests needs from C8 on (`--with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 --with websockets==17.4`), paths from the repository's root; no CometBFT process of this unit was left running after them:
 
 ```text
+$ pytest -q notes/mission-3/research/reuse/roundtrip/coverage/tests      (11:46:52, after the review's round; ruff, the vocabulary and local paths at 11:56:10 gave the lines below)
+112 passed in 153.47s (0:02:33)
+$ pytest -q notes/mission-3/research/reuse/roundtrip/tests               (11:49:26)
+60 passed in 51.37s
+$ pytest -q notes/mission-3/research/mitigations/proofs                  (11:50:19)
+52 passed in 287.87s (0:04:47)
 $ pytest -q notes/mission-3/research/reuse/roundtrip/coverage/tests      (11:08:35)
 108 passed in 158.17s (0:02:38)
 $ pytest -q notes/mission-3/research/reuse/roundtrip/tests               (11:11:14)
