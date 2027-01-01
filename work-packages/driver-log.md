@@ -1094,3 +1094,8 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** holds. Design before code (R-18). The items for his review of the whole design are gathered in WP30's, WP31's and WP32's closing lists and rows, including the new C-B2.4 and C-P3.3 non-negativity question and *envelope*'s physical sense.
 - **Clean-up:** no processes of mine; no merged local branches; live worktrees WP31-review and WP31-U6k.
 - **PM:** PM14 stays until WP31 is accepted (a quiet point is near), then rotates to PM15 for his review's packet.
+
+### PM rotation, Thu 31 Dec 2026, 23:44 (ACE)
+
+- PM14 rotated out at phase 3's close, after WP30, WP31 and WP32 were accepted. Its handover is at the top of `work-packages/board.md`. Nothing in flight; no unit, gate or ci branch left; the main checkout only.
+- PM15 is proposed to the chief engineer as a session card. Its brief: the local-paths records unit (WP31 O-5) first, then the packet for his review of the whole design and WP28's closing. Re-entry: read this log, the board's handover, and the three packages' reviews.
