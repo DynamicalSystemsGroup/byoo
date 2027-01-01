@@ -7,6 +7,7 @@ This folder is WP38's, a phase 3 research spike (`work-packages/WP38-scope-of-wo
 - `cases.md`: the eight cases read against the clauses, each with its verdict and the trade its gaps go to (I1).
 - `t1-authorities.md`: T1, several authorities, linking one person's identities, and the stable subject, with proposed C-B4.3 text (I2).
 - `t1b-authority-change.md`: a change of authority or of the subject's value during play (I2b).
+- `t1c-claims-in-record.md`: T1c, what the record keeps of a verified identity's claims once mapped to roles, with proposed C-B3 and C-B4.4 text (I5c).
 - `t2-evidence.md`: T2, what is kept as evidence, a signature over the call, revocation and expiry while a move is queued, and key rotation (I3).
 - `t3-agent-principal.md`: T3, how an agent's principal reaches the role check (I4).
 - `t4-actuation.md`: T4, the identity an actuation runs under (I4, with I4b's option Q).
