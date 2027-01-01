@@ -16,9 +16,9 @@ Each source is read against G1's five questions, shortened below as:
 
 What byoo affords today, for reading the sources against:
 
-- *In the game.* A role's grant names an action and may name a stage (C-K1.3), so a granted write that moves a case to a stage where an action has no grant pauses that action for that case: the fishery's `close_season`, granted to the warden at *open* (`notes/mission-3/closure/fishery/declaration.py`). A write may change a fact within what admissibility allows; the fishery's `quota` is a fact, though no action writes it yet. Admissibility never depends on who is moving (glossary *rules*), and a grant holds no condition (C-K1.1, C-K1.3), so no rule today withdraws one role's permission while a fact holds.
+- *In the game.* A role's grant names an action and may name a stage (C-K1.3), so a granted write that moves a case to a stage where an action has no grant pauses that action for that case: the fishery's `close_season`, granted to the warden at *open* (`notes/mission-3/closure/fishery/declaration.py`). A write may change a fact within what admissibility allows; the fishery's `quota` is a fact, though no action writes it yet. Admissibility never depends on who is moving (glossary *rules*), and a grant holds no condition (C-K1.1, C-K1.3), so today a role's permission is withdrawn only by moving the case's stage, which leaves a grant with no stage in force (C-P5.4), or by a guard on a switch fact where the role's actions are its alone.
 - *Beside the game.* A coupling answers a check and reaches no actuator (C-K7.7); a play is guidance and reaches no check (C-P6.7).
-- *Outside the game.* A revision is adopted under the rules of change, which governance sets and play cannot change, and the custodian puts the adopted version into use (glossary *revision*, *rules of change*, *custodian*). A declaration changes only with a new game version, and the base adds no change at run time (`notes/mission-3/design/sequencing.md`, section 8). The core offers five operations and no other (C-B5.1).
+- *Outside the game.* A revision is adopted under the rules of change, which governance sets and play cannot change, and the custodian puts the adopted version into use (glossary *revision*, *rules of change*, *custodian*). A declaration changes only with a new game version, and the base adds no change at run time (`notes/mission-3/design/sequencing.md`, section 8; C-P4.7). The core offers five operations and no other (C-B5.1).
 - *Replay.* The version in force is recorded with what runs under it (C-P1.6), and every event carries the versions in force (C-B3.3). A queued move is applied or becomes stale, and a later receipt settles it before the next move on its case is checked (C-B5.25, C-B5.27).
 
 ## 1. Chain governance
@@ -35,7 +35,7 @@ Chains are the nearest prior art: a replicated ledger whose rules must change wh
 - **Sequencing:** everything after the chosen slot is dropped; transactions in flight are lost and must be sent again.
 - **Replay:** exact only with the fork's slot and hash known to every replayer, a fact kept outside the chain's own rules.
 
-**Takes; leaves.** byoo can take the rule that a restart names its point (a resolution index) and the state hash there. It leaves the off-chain coordination and the dropped tail: byoo's ledger keeps every move, and the DAO fork shows what an irregular state change costs in external legitimacy.
+**Takes; leaves.** byoo can take the rule that a restart names its point (a resolution index) and the state hash there. It leaves the off-chain coordination and the dropped tail: in byoo an applied move is final (C-B5.25) and its entry chained (C-B3.8), and the DAO fork shows what an irregular state change costs in external legitimacy.
 
 ### 1.2 Upgrades at a height
 
@@ -63,7 +63,7 @@ Chains are the nearest prior art: a replicated ledger whose rules must change wh
 
 ### 1.4 Pause guardians and timelocks
 
-**What it does.** OpenZeppelin's `Pausable` adds a paused flag, modifiers that let a function run only when not paused (or only when paused), and events on each change (cited by T2, section 1). Compound III names a pause guardian beside the governor: either may pause supply, transfer, withdraw, absorb and buying collateral, each by its own flag, for a vulnerability no one foresaw (Compound, *Governance*, [docs.compound.finance/governance](https://docs.compound.finance/governance/)). OpenZeppelin's `TimelockController` holds every governance action for a minimum delay between scheduling and execution, with proposer, executor and canceller roles (OpenZeppelin, *Governance*, [docs.openzeppelin.com/contracts/5.x/api/governance](https://docs.openzeppelin.com/contracts/5.x/api/governance#TimelockController)).
+**What it does.** OpenZeppelin's `Pausable` adds a paused flag, modifiers that let a function run only when not paused (or only when paused), and events on each change (cited by T2, section 1). Compound III names a pause guardian beside the governor: either may pause supply, transfer, withdraw, absorb and buying collateral, each by its own flag, for a vulnerability no one foresaw (Compound, *Governance*, [docs.compound.finance/governance](https://docs.compound.finance/governance/)). OpenZeppelin's `TimelockController` holds every governance action for a minimum delay between scheduling and execution, with proposer, executor and canceller roles (OpenZeppelin, *Governance*, [docs.openzeppelin.com/contracts/5.x/api/governance](https://docs.openzeppelin.com/contracts/5.x/api/governance#timelockcontroller)).
 
 - **Who:** a named guardian, one account, for the fast narrow act; governance, behind a delay, for everything else.
 - **In or out:** in: pausing is a call on the contract, in the chain's ledger.
@@ -71,11 +71,11 @@ Chains are the nearest prior art: a replicated ledger whose rules must change wh
 - **Sequencing:** a pause refuses calls ordered after it; the timelock's delay lets participants see a change coming and act before it applies.
 - **Replay:** exact, since the flags are state.
 
-**Takes; leaves.** byoo can take the split: a fast, narrow, reversible response for a named role, and a slow, broad one for governance behind a visible delay. It leaves unpausing by the guardian alone where the source lets governance alone resume.
+**Takes; leaves.** byoo can take the split: a fast, narrow, reversible response for a named role, and a slow, broad one for governance behind a visible delay. Whether the fast role may also resume, or only governance, is left for A2.
 
 ### 1.5 Emergency shutdowns
 
-**What it does.** Maker's Emergency Shutdown Module lets any holder deposit MKR, which is burned; once the deposits reach a threshold set by governance, the module calls `End.cage()`, which freezes the contracts, fixes collateral prices and opens a settlement in which holders redeem. It cannot be undone (Maker, *ESM, detailed documentation*, [docs.makerdao.com/smart-contract-modules/shutdown/emergency-shutdown-module](https://docs.makerdao.com/smart-contract-modules/shutdown/emergency-shutdown-module); source, [github.com/makerdao/esm](https://github.com/makerdao/esm)).
+**What it does.** Maker's Emergency Shutdown Module lets any holder deposit MKR, which is burned; once the deposits reach a threshold set by governance, the module calls `End.cage()`, which freezes the contracts, fixes collateral prices and opens a settlement in which holders redeem. It cannot be undone (Maker, *ESM, detailed documentation*, [docs.makerdao.com/smart-contract-modules/shutdown/emergency-shutdown-module](https://docs.makerdao.com/smart-contract-modules/shutdown/emergency-shutdown-module), which now redirects; source, [github.com/makerdao/esm](https://github.com/makerdao/esm)).
 
 - **Who:** any stakeholder willing to burn stake; no role is needed, and cost is the guard.
 - **In or out:** in: the trigger and the freeze are transactions.
@@ -87,7 +87,7 @@ Chains are the nearest prior art: a replicated ledger whose rules must change wh
 
 ## 2. Runtime assurance and the Simplex architecture
 
-**What it does.** ASTM F3269-21 sets out run-time assurance for aircraft functions too complex to verify at design time: a safety monitor watches the complex function and, at the edge of a safe region, a switch hands over to a recovery function that is simple enough to assure; an input manager conditions what both receive (ASTM, *F3269-21*, [store.astm.org/f3269-21.html](https://store.astm.org/f3269-21.html)). The Simplex architecture, its source, was built for upgrading the software that steers a process while it runs: the new controller drives the process, a verified safety controller stands by, and a decision module switches back when the state approaches the boundary of the region from which the safe one can recover (D. Seto, B. Krogh, L. Sha and A. Chutinan, "The Simplex architecture for safe online control system upgrades", *Proc. American Control Conference*, 1998, doi:10.1109/ACC.1998.703255; L. Sha, "Using simplicity to control complexity", *IEEE Software* 18(4), 2001).
+**What it does.** ASTM F3269-21 sets out run-time assurance for aircraft functions too complex to verify at design time: a safety monitor watches the complex function and, at the edge of a safe region, a switch hands over to a recovery function that is simple enough to assure; an input manager conditions what both receive (ASTM, *F3269-21*, [store.astm.org/f3269-21.html](https://store.astm.org/f3269-21.html)). The Simplex architecture, its source, was built for upgrading the software that steers a process while it runs: the new controller drives the process, a verified safety controller stands by, and a decision module switches back when the state approaches the boundary of the region from which the safe one can recover (D. Seto, B. Krogh, L. Sha and A. Chutinan, "The Simplex architecture for safe on-line control system upgrades", *Proc. American Control Conference*, 1998, doi:10.1109/ACC.1998.703255; L. Sha, "Using simplicity to control complexity", *IEEE Software* 18(4), 2001).
 
 - **Who:** the monitor, by a rule fixed at design time; no person decides in the moment.
 - **In or out:** in, in the source's terms: the switch is part of the assured design. In byoo's terms it is a change of the game version in force, so out, unless both versions sit inside one game.
@@ -119,7 +119,7 @@ Chains are the nearest prior art: a replicated ledger whose rules must change wh
 - **Sequencing:** orders outside the band are not executed; during a pause orders wait, and the reopening auction settles them together. A pause near the close turns into the closing procedure.
 - **Replay:** exact from the published rules and the consolidated record; broken trades stay in the record as broken.
 
-**Takes; leaves.** byoo can take a response declared in full before it is needed (trigger, duration, who may extend, how play resumes), a pause with a set length rather than an open one, and a defined treatment of what waited. Breaking trades after the fact is left: byoo's ledger keeps every move, and the nearest byoo move is a compensating one.
+**Takes; leaves.** byoo can take a response declared in full before it is needed (trigger, duration, who may extend, how play resumes), a pause with a set length rather than an open one, and a defined treatment of what waited. Breaking trades after the fact is left: in byoo an applied move is final (C-B5.25), its entry is chained (C-B3.8) and its actuation done. The nearest form is a later move whose writes reverse it, which is what a broken trade kept in the record already is.
 
 ## 5. Ostrom: graduated sanctions and conflict resolution
 
@@ -147,7 +147,7 @@ T2 has surveyed NIST SP 800-61, SRE incident command, ITIL 4, voluntary reportin
 
 ## 7. The rest of R-3's list, as it bears on path A
 
-- **Ashby's ultrastability** (W. R. Ashby, *Design for a Brain*, 2nd ed., Chapman and Hall, 1960). When an essential variable leaves its limits, step functions change the parameters of the main loop until it is stable again. It is path A in its purest form: a second, slower loop that acts on the game's settings, triggered by the envelope. byoo can take the trigger over the envelope and the slower loop; it leaves the random search.
+- **Ashby's ultrastability** (W. R. Ashby, *Design for a Brain*, 2nd ed., Chapman and Hall, 1960). When an essential variable leaves its limits, step functions change the parameters of the main loop until it is stable again. It is path A in its purest form: a second, slower loop that acts on the game's settings, triggered by the envelope. Who: the slower loop, declared in advance; in or out: beside the main loop; recursion: yes, a loop over the main loop's settings; sequencing: it acts after the essential variable leaves its limits; replay: not addressed. byoo can take the trigger over the envelope and the slower loop; it leaves the random search.
 - **Beer's algedonic channel** (T2, section 1). The higher level may change the lower one's limits or resources once an alert persists: a path A response that follows escalation. T2 picked the reporting side; the response side is this path's.
 - **Mode logic and degraded modes** (N. Leveson, L. D. Pinnel, S. D. Sandys, S. Koga and J. D. Reese, "Analyzing software specifications for mode confusion potential", *Workshop on Human Error and System Development*, Glasgow, 1997). A mode change alters what inputs mean; confusion arises when a change is silent or indirect. byoo can take a response that is announced to every player it affects, and visible in the listing. Degraded modes inside the game are path B's.
 - **Control barrier functions** (A. D. Ames and others, "Control barrier functions: theory and applications", *European Control Conference*, 2019, [arxiv.org/abs/1903.11199](https://arxiv.org/abs/1903.11199)). A filter changes each input as little as needed to stay in a safe set: envelope maintenance inside the game, read on B1's page.
@@ -161,7 +161,7 @@ T2 has surveyed NIST SP 800-61, SRE incident command, ITIL 4, voluntary reportin
 | Circuit module (1.3) | granted levels, under governance | in | none | after the trip | state |
 | Pause guardian, timelock (1.4) | guardian; governance behind a delay | in | timelock over settings | after the pause; delay before change | state |
 | Emergency shutdown (1.5) | any stakeholder, at a cost | in | none | last stage | state |
-| Runtime assurance, Simplex (2) | a declared monitor | in the design | monitor over versions | at a step, with room left | switch log |
+| Runtime assurance, Simplex (2) | a declared monitor | in the design | monitor over versions | at a step, with room left | not set; a switch log needed |
 | Supervisory control (3) | a supervisor | beside | layered supervisors | between events | product of both |
 | Market circuit breakers (4) | the rules; the listing market | in | none | waiting orders, auction | record; breaks kept |
 | Ostrom (5) | accountable monitors | in; rules a level up | levels of rules | graduated | not addressed |
@@ -187,7 +187,7 @@ For the synthesis's coverage table. Each row names a practice and its sources; n
 
 | Practice | Sources |
 |---|---|
-| Refuse a named action while a declared condition holds, automatically | 1.3 (by a trip), 2, 3, 4 |
+| Refuse a named action while a declared condition holds, automatically | 2, 3, 4 |
 | Graduate the response to the severity and persistence of what happened | 4, 5, 7 (Ashby, Beer) |
 | Announce a change of mode to every player it affects | 4, 7 (mode logic) |
 
@@ -197,7 +197,7 @@ For the synthesis's coverage table. Each row names a practice and its sources; n
 |---|---|
 | A narrow pause of named actions, granted to a named role, reversible, in the ledger | 1.3, 1.4, 4 |
 | A settlement stage declared in advance, reached by a declared trigger | 1.5, 4 (the closing procedure) |
-| A change of a setting within bounds set in advance, as a move | 1.3 (levels), 1.4, 7 (Ashby) |
+| A change of a setting within bounds set in advance, as a move | 1.4, 7 (Ashby) |
 | A versioned change in force from a declared resolution index, decided before it, with a cancel path and a delay | 1.2, 1.4 (timelock) |
 | A state mapping from one version to the next, run once at the boundary | 1.2 (handlers) |
 | A fallback version held ready, simpler than what it replaces, with its switching condition declared | 2 |
@@ -207,16 +207,16 @@ For the synthesis's coverage table. Each row names a practice and its sources; n
 
 ## 10. Candidate alternatives for A2
 
-Grouped as amendment 1 asks, for each kind of response: (i) the existing slots unchanged; (ii) an extension of a named existing slot; (iii) a new slot. Drop-in forms from the prior art are noted. Nothing is weighed or picked, and no candidate is presumed (default 5). Amendment 2's criteria (minimality, the bare game unchanged) are A2's to apply.
+Grouped as amendment 1 asks, for each kind of response: (i) the existing slots unchanged; (ii) an extension of a named existing slot; (iii) a new slot. Drop-in forms from the prior art are noted. Nothing is weighed or picked, and no candidate is presumed (default 5). Amendment 2's criteria (minimality, the bare game unchanged) are A2's to apply. Candidates that change a contract's or the glossary's meaning are his (G4; D-3's proposed text): 2 (ii) touches C-K1.3, C-P5.4 and the glossary's *rules* and *role*; 4 (iii) and 5 (iii) the glossary's *custodian*, who puts a version into use; 4 (ii) and 5 (ii), where a version takes force at a declared resolution index, C-P1.6 and `sequencing.md` section 8.
 
 **1. Pause an action or a stage.**
-- (i) A granted write moves a case to a stage where the action has no grant (the fishery's `close_season`); for the whole game, a fact every case's guard reads, written by a granted `pause` action, with a MUST guard on the paused actions.
-- (ii) *Rules:* a declared list of actions the game may disable at run time, checked before admissibility, with the action that trips and resets it granted by C-K1. *Couplings:* a coupling answers "is this action enabled" over a switch fact; the coupling itself stays unable to write (C-K7.7).
+- (i) A granted write moves a case to a stage where the action has no grant (the fishery's `close_season`). For the whole game, a pause move on each case, or a switch every case's guard observes, with a MUST guard on the paused actions; since a move's writes are scoped to its case (C-K2.7), whether one move can set it for every case is A2's to settle. *Couplings* as they are: a C-K7 coupling answers that MUST guard over the switch fact, and stays unable to write (C-K7.7).
+- (ii) *Rules:* a declared list of actions the game may disable at run time, checked before admissibility, with the action that trips and resets it granted by C-K1.
 - (iii) A response slot holding declared switches, their scopes and who may flip them. Drop-in form: the Cosmos SDK's circuit module (functional slot, contract of authorize, trip and reset by scoped levels, and a build); `Pausable` for the per-action flag.
 
 **2. Freeze a role.**
-- (i) Only by stage: a granted write moves the case to a stage where the role has no grant. A guard cannot do it, since admissibility never depends on who is moving.
-- (ii) *Roles:* a grant that may be suspended at run time by a granted action, which C-K1.1 and C-K1.3 forbid today. Outside the game, the custodian withdraws the actor's access at identification (an L1 act, not a move).
+- (i) By stage: a granted write moves the case to a stage where the role has no grant; a grant with no stage, such as `survey` at `"*"`, is not withdrawn so. Or, where the role's actions are its alone, a guard on a switch fact over those actions (kind 1); a guard cannot name the role, since admissibility never depends on who is moving. Outside the game, the custodian withdraws the actor's access at identification, an existing L1 act, not a move.
+- (ii) *Roles:* a grant that may be suspended at run time by a granted action, which C-K1.1, C-K1.3, C-P5.4 and C-P5.5 forbid today.
 - (iii) The response slot of 1, scoped by role as well as by action.
 
 **3. Change a setting within its bounds.**
@@ -236,7 +236,7 @@ Grouped as amendment 1 asks, for each kind of response: (i) the existing slots u
 
 **6. Shut down to settlement.**
 - (i) A settlement stage that every case may enter by a granted write, in which only settling actions are granted.
-- (ii) *Rules:* a declared trigger that moves every case to that stage at once; *roles:* the trigger granted to a role, or open to any player at a declared cost.
+- (ii) *Rules:* a declared condition that starts the move of every case to that stage at once; *roles:* the start granted to a role, or open to any player at a declared cost.
 - (iii) As 1's response slot, with a last, irreversible switch. Drop-in form: Maker's Emergency Shutdown Module.
 
-**Across the kinds, for A2's sequencing and replay questions.** Moves queued at a response: applied under the version in force when they were admitted, made stale, or settled together at reopening (1.2, 4). A response that breaks past moves (the DAO fork, broken trades) is not a candidate: byoo's ledger keeps every move, and its nearest form is a compensating move. *Playbooks* carry no candidate as a slot, since a play reaches no check (C-P6.7); a play for the role that runs each response stays available under (i) for every kind.
+**Across the kinds, for A2's sequencing and replay questions.** Moves queued at a response: applied under the version in force when they were admitted, made stale, or settled together at reopening (1.2, 4). A response that breaks past moves (the DAO fork, broken trades) is not a candidate: an applied move is final (C-B5.25), its entry is chained (C-B3.8) and its actuation done; the nearest form is a later move whose writes reverse it. *Playbooks* carry no candidate as a slot, since a play reaches no check (C-P6.7); a play for the role that runs each response stays available under (i) for every kind.
