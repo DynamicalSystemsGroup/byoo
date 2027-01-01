@@ -1,7 +1,7 @@
 # Board
 State values: `todo`, `active`, `built` (written, reviewed or awaiting review or gate), `review`, `merged`, `accepted`, `absorbed`, `blocked`. One row per unit of work. Updated by the PM. The finished rows of the first and second missions were dropped by WP18 (the board was reset at Sun 27 Dec 2026, 18:39); `git log -p work-packages/board.md` has them, and `INDEX.md` has each package's status.
 
-## Handover from PM14 (Thu 31 Dec 2026, 23:43)
+## Handover from PM14 (Thu 31 Dec 2026, 23:43; taken over by PM15 at 23:44)
 
 **Accepted today, all by the ACE:** WP30, the sequencing engine (`WP30-review.md`); WP32, the reuse spike and the evidentiary burden (`WP32-review.md`; the call, adopt CometBFT with ABCI++ and no Cosmos SDK, its one problem-level revision yielded by him at 19:51); WP31, request 6's rulings (`WP31-review.md`, rerun whole after U6k). WP31's freeze lapsed with its acceptance.
 
@@ -269,3 +269,4 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP32-U6c | researcher | — | merged | U6b | the call: adopt CometBFT with ABCI++ (no Cosmos SDK); its one problem-level revision yielded by him (19:51); merged `8a15c502d` |
 | WP32-U8 | records | WP32-U8 | merged | U6c | WP32's records and closing check; review, one wording round verified from the diff; gate 4145 passed, CI green; merged `1605f3c17` |
 | WP32-review | PM | — | merged | U8 | WP32's acceptance review (fresh reviewer); O-3 fixed forward at `6ddc70241`; gate 4145 passed, CI green; merged `deb9c5241`; WP32 accepted by the ACE |
+| WP31-O5 | records and test engineer | WP31-O5 | active | | O-5: absolute local paths out of the tracked records, and `tests/scripts/test_no_local_paths.py` to keep them out (the ACE 23:42; calls PM15 23:45; brief `briefs/wp31-o5-brief.txt`) |
