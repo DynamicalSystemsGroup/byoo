@@ -1,4 +1,4 @@
-"""Stock gauging and its sequences (WP35-C3, D-2; default 2).
+"""Stock gauging and its sequences (WP35-C3a, D-2; default 2).
 
 The game is drawn from ``tests/contract_examples/stock_gauging.py`` by reading it, not importing it:
 the bay's level, its variance and its stamp kept as facts, a gauge (one sensor) and a tally (another)
@@ -12,7 +12,8 @@ The gauge's readings are the outside world: each ``grow`` sets the gauge to the 
 before the next request, as the example's ``read_gauge`` does, and the sensor then reads it.
 
 ``readings`` is the example's run of events (a reading, its record, a harvest and a check, three
-times), after a survey with no reading (cannot be determined), and with entry's malformed drafts last.
+times), after a survey with no reading (cannot be determined), then a record above the capacity and a
+check it warns on (the SHOULD ``recovers``). Calls that entry refuses are WP35-C3b's.
 Each record's values are the posterior of the reading before it, worked out below by the same updates.
 ``unrecorded`` reads twice with no record between: the second prior is the authority's old value.
 """
@@ -188,8 +189,6 @@ SEQUENCES = {
         *_readings(),
         ("record", {"params": {"level": 120.0, "variance": 1.0, "stamp": 12}}),
         ("check", {}),
-        ("harvest", {"params": {"haul": 0}}),
-        ("record", {"params": {"level": True, "variance": 1.0, "stamp": 14}}),
     ],
     "unrecorded": [("open_season", {}), ("grow", {}), ("survey", {}), ("grow", {}), ("survey", {})],
 }

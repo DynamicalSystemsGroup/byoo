@@ -1,18 +1,17 @@
-"""Route choice and its sequences (WP35-C3, D-2; default 2).
+"""Route choice and its sequences (WP35-C3a, D-2; default 2).
 
 The game is drawn from ``tests/contract_examples/route_choice.py`` by reading it, not importing it:
 three travellers, each a case with one fact, its route; a route's cost is its load; one directional
 rule per traveller's move, weighted at the mover's own cost (C-P3.5, C-K4.7). The contract example
 plays the blocks alone; here the game is bound to the emulated world (a registry the sensor reads, the
 kit's actuator, and a custodian who allows every draft) so that it resolves through the evaluator as
-the driver needs. ``EXACT`` is the exact variant; ``route_ordinal.py`` plays the same calls under the
-ordinal weights.
+the driver needs, under the exact variant's weights.
 
 ``rules`` starts with every traveller on r1 and reaches: a move that lowers the mover's cost, one of
 zero change (admitted under the directional form), one that raises it (refused as improvement rule
 broken, naming the move), a move judged on the traveller its action names and not the one it moves,
-a case the rig does not hold (refused at its index, C-B5.6, C-B5.7), and, last, a route outside the
-two (entry's malformed draft, C-B5.29) and an action no one declares.
+and a case the rig does not hold (refused at its index, C-B5.6, C-B5.7). Calls that entry refuses
+are WP35-C3b's, through ``drive_entry.py``.
 """
 
 from functional import base as ex
@@ -26,7 +25,7 @@ from support.harness import emulated_bind
 from support.world import Actuator, EmulatedWorld, Sensor
 
 TRAVELLERS, ROUTES, STAGE = ("a", "b", "c"), ("r1", "r2"), "choosing"
-EXACT, ORDINAL = (1, 1, 1), (1, 2, 3)
+EXACT = (1, 1, 1)
 START = dict.fromkeys(TRAVELLERS, "r1")
 
 
@@ -113,7 +112,5 @@ SEQUENCES = {
         ("move_a", {"case": "b", "params": {"route": "r1"}}),
         ("move_c", {"case": "c", "params": {"route": "r2"}}),
         ("move_a", {"case": "d", "params": {"route": "r1"}}),
-        ("move_b", {"case": "b", "params": {"route": "r3"}}),
-        ("move_d", {"case": "a", "params": {"route": "r1"}}),
     ],
 }
