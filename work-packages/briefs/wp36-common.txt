@@ -27,3 +27,5 @@ Checks before you report:
 - uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 
 Report the commit hash, changed lines, the checks' output, and "no private source opened".
+
+Missing rows named (the ACE, Fri 01 Jan 2027): every E3 to E5 brief and trace names which closure rows reading missing it turns, and to what (working, or a stand-in with its reason, what the real component needs and the test it passes), so the count of missing rows can be watched to zero by K2. A missing row no unit names is reported to the PM at once.
