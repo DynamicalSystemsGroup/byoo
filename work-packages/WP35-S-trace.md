@@ -53,3 +53,44 @@ Run Fri 01 Jan 2027, 06:03, in the worktree:
 
 Checks, 06:08: the R-3 script (reading rows up to R-2 now the totals lead), `rows 90 {'passes': 60, 'cannot run': 15, 'differs': 11, 'stand-in': 4} clause ids 77, found 77, missing []`; `ruff format --check` on both folders and this trace, 74 files already formatted; the vocabulary check, no listed word in either folder (0 allowed hits) and over the default tree with the allow file (43 allowed hits); section 8 by eye; `test_no_local_paths`, `test_research_record`, `test_record_pointers`: 206 passed.
 - Fri 01 Jan 2027 06:09: the delta review's two wording fixes applied by the PM: F-1's cost reads as falling behind the patches, ten now; F-13's pointer reads "text only if he prefers (e)".
+
+## S2: the summary brought up to date, and the observations traded
+
+PM15's brief `work-packages/briefs/wp35-s2-brief.txt` (`WP35-decisions.md`, 13:17, on the ACE's order of 13:15). Dev was already merged into WP35-S (`5ae15c3c4`). Started Fri 01 Jan 2027, 13:23. Documents only: `coverage/matrix.md`, `mitigations/README.md`, `work-packages/WP35-findings.md` and this trace. No code, no node, no harness file.
+
+### Read
+
+- `AGENTS.md`; `wp35-common.txt`; `WP35-scope-of-work.md` (D-3, D-5, D-6, R-2, R-3, R-5, R-7 to R-9); in `WP35-decisions.md`, the rows of 09:24, 09:55 and 09:56, and every row from 11:20 to 13:17; `board.md`'s WP35 line.
+- The ten fragments merged since the draft, `matrix-c7.md`, `-c7b` to `-c7h`, `-c8`, `-c8b`: their heads, rows, notes and counts, and the summary lines of their pasted runs. The draft's `matrix.md` and `README.md`, and `WP35-findings.md`.
+- WP28-G5b's proposal, `notes/mission-3/design/proposals/bare-game-actuator.md`, at the branch WP28-G5b (`git show`, in byoo's own checkout; unmerged): its findings 1 and 2 and its phase 4 input. `WP28-decisions.md`, 12:25 to 12:50.
+- `credentials.md` §7 (G-C1's (ii)); `replay.md` §3 (the cost of (g)).
+- For the crash check, read only: `coverage/carrier.py` (`attested`, `_past`, `check_tx`, `tagged_only`, `carrying`, `peeled`, `finalize_block`, `_link`), `coverage/c8.py` (ProcessProposal, FinalizeBlock), and `spec/functional/base.py`'s `supplied` with its callers in `spec/`.
+- The glossary's section 8.
+- No public source was needed: every line cites a record. No private source was opened.
+
+### Calls
+
+1. **The draft's call 3, applied throughout.** A row where the node conforms and the base differs by a known `spec/` gap counts as differs: C-B3.8, C-B5.29, C-B5.33 and C-P1.9 now, as C-B5.3 did in the draft. The totals name these five apart from the four that differ on the node's side.
+2. **A row a later fragment closed takes the later status, and names what the earlier ones recorded:** C-B4.4, C-B5.6, C-B5.7's log step, C-B3.8's F-6, C-B1.15, C-B5.34's stray receipt, C-B5.16's growth, and C-B5.29's proposal side. This is the draft's call 2.
+3. **C-B5.16's restart is two rows.** WP33's worker as it stands differs (F-13's layer 2, as C7 to C7d record). The worker on (g) passes (C7b's `replay_g.py` runs, C8, C8b). Both paths stand in the fragments.
+4. **Three fragment rows with no clause id** (C7c's tagging rule, C7b's re-pinned proofs, C7e's clock item) are named in the matrix's new section, not made rows, so R-3 holds.
+5. **"13 with a limit" stands.** C-P4.6 drops its limit, since it is now both paths, and the new C-B5.34, C-B1.14, C-B5.16 row adds one (the node side only).
+6. **The brief's "13:05" row.** `WP35-decisions.md` holds the ACE's correction of the 12:38 row at 12:46, and `board.md` cites it as 13:05. The summary cites both.
+7. **The base defects are the summary's section 8,** so the hand-overs become 9 and "still to come" 10. A search of `notes/` and `work-packages/` found no page citing those section numbers.
+8. **Section 3 gains three gaps, each closed in a coverage unit:** C7e's tag domain and C8's two. The expiry window is F-2's trigger 1, not a new gap.
+9. **The trade uses the brief's three options.** The 09:55 rule was checked on each observation by reading it and the code it names; nothing was run. O-12 is picked as a fix, though no one can reach it, not even a second validator. The rule judges the crash, and the order is the one C8's round (A) fixed in ProcessProposal.
+
+### Checks
+
+R-3 and the totals, by the draft's script (kept in the session's scratch). Run Fri 01 Jan 2027, 13:25; on the draft's `matrix.md` it gives the draft's line:
+
+```text
+rows 104 {'passes': 76, 'cannot run': 15, 'differs': 9, 'stand-in': 4} clause ids 82 found 82 missing []
+rows 90 {'passes': 60, 'cannot run': 15, 'differs': 11, 'stand-in': 4} clause ids 77 found 77 missing []
+```
+
+Run Fri 01 Jan 2027, 13:28, in the worktree:
+
+- `uv run --frozen ruff format --check` on both folders and `WP35-findings.md`: 94 files already formatted; with this trace added, 95 (13:28:53).
+- `uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base <folder>`: no listed word in either folder (13 terms, 0 allowed hits). Section 8 was read by eye over the added lines; the only near words are "system of record" and "world model", both glossary terms.
+- `uv run --frozen pytest tests/scripts/test_no_local_paths.py tests/scripts/test_research_record.py tests/scripts/test_record_pointers.py -q`, after `git add`: 206 passed.
