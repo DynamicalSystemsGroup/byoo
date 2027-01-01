@@ -1151,3 +1151,13 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** holds. Proof code only; no contract or `spec/` edit; glossary and contract text proposed for him.
 - **Clean-up:** no processes of mine; WP35-C7d's worktree can go once its gate merges.
 - **PM:** PM15 continues; a rotation needs his click.
+
+### Step-back, Fri 01 Jan 2027, 11:12 (ACE)
+
+- **Last two hours:** gates pm15-17 (WP36-T2, WP37-A1, B1), pm15-18 (the frozen expiry chain C7d to C7h and C7e; WP37-A2, B2, S) and pm15-19 (GL-ORG, *organisation* in the glossary by his ruling) merged; CI green on each gate tip, dev's run on `bcdbc3f0b` running. WP37's documents are done: nine needs at rung 0 with guides, N2 at rung 1, N10's ledger-down part at rung 2 (H20). At his request the packet was rebuilt as a design brief (earlier versions kept in git), the path to phase 3's close written (`work-packages/MISSION-3-phase-3-close-path.md`), and his side-quest notes saved in `notes/inputs/`.
+- **In flight:** WP35-C8, then the coverage gate and S. His review of the brief is open.
+- **Remaining:** WP35's C8, coverage gate, S, close; WP36's E1b to E5, K2, T units, close; WP37's F1 and F2 and close; WP28 after his review.
+- **Defects:** C7g's halt (closed in C7h); C7e's C-B5.29 regression (closed in its round); my loose reading of the provisioned agent and of *role* in the glossary text (both corrected in review). All fixed forward; none deferred.
+- **Strategy:** holds. The path's longest chain is C8 → coverage gate → WP36's fishery → WP37's runs → WP28; his brief review runs beside it.
+- **Clean-up:** no processes of mine; worktrees are WP35-C8 and WP35-S only.
+- **PM:** PM15 continues; a rotation needs his click.
