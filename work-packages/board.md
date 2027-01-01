@@ -223,6 +223,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP30-join | PM | — | merged | U10, U11, U12 | approved by him as written (seventh sitting, 17:16); the rename check's exception for *envelope*; gate 4027 passed, CI green; merged `9a70f0eeb` |
 | WP30-U13 | interface designer | — | merged | join | his seventh-sitting answers as text; approved by him as written (eighth sitting); gate 4052 passed, CI green; merged `f94c67e92` |
 | WP30-U14 | records | — | merged | U13 | the closing records: request 8's Ruled row, the batch boundary (C-P4 0.7, a low-level call), D-5, progress, and C-B5.37's read aligned with C-B5.31 and C-B5.34 (C-B5 0.17); review PASS WITH FIXES, rounds verified; gate 4058 passed, CI green; merged `0e26ce8c6` |
+| WP30-U15 | records | — | merged | U14 | G-1 fixed forward: the cannot be determined at a job's bound closes its batch (C-B5 0.18, C-P4 0.8; the ACE 19:26) (brief `briefs/wp30-u15-brief.txt`); verified from the diff; gate 4084 passed, CI green; merged `38300a2a4`; WP30 accepted on this merge (the ACE, 19:26) |
 | WP31 | PM14 (ACE accepts) | dev | active | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; scope approved by the ACE (`WP31-decisions.md`) |
 | WP31-U1 | interface designer | WP31-U1 | merged | | the text as he reviewed it (09:51, approved as written); merged with U2 |
 | WP31-U2 | Python developer | WP31-U2 | merged | | the potentials check and request 7 (ruled (d) at 09:51); merged with U1; batch 7 sent at `8ef8de21d` |
@@ -240,7 +241,10 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP31-U6a | Python developer | — | merged | stack | the frozen list's named fixes (brief `briefs/wp31-u6a-brief.txt`); review PASS WITH FIXES, delta PASS; gate 4058 passed, CI green; merged `d301f3e8b` |
 | WP31-U6c | Python developer | — | merged | U6a | a key, a move value or a number Log cannot hash reads cannot be determined or is a malformed draft (brief `briefs/wp31-u6c-brief.txt`); review and two delta rounds; gate 4084 passed, CI green; merged `ac3ec2b8a` |
 | WP31-U6d | Python developer | — | merged | U6a | a draft's identity, case or action Log cannot hash is a malformed draft at every intake (brief `briefs/wp31-u6d-brief.txt`); review PASS, trace wording verified; gate 4072 passed, CI green; merged `fe6df8421` |
-| WP31-U6e | Python developer | WP31-U6e | active | U6c, U6d | a draft's params not a mapping, the expected-metric candidate check, and a fixed nesting bound (brief `briefs/wp31-u6e-brief.txt`) |
+| WP31-U6e | Python developer | WP31-U6e | reviewed | U6c, U6d | a draft's params not a mapping, and the expected-metric candidate check (brief `briefs/wp31-u6e-brief.txt`); review PASS; gates with U6g |
+| WP31-U6g | Python developer | WP31-U6g | in review | U6e | traceability's fixed nesting bound (64) (brief `briefs/wp31-u6e-brief.txt`, fix 3); review PASS WITH FIXES, round in delta review |
+| WP31-U6h | Python developer | — | pending | U6e, U6g | one base `loggable` check for every game with a ledger, non-text param keys, and a sweep test over every field (brief `briefs/wp31-u6h-brief.txt`) |
+| WP31-U6f | Python developer | — | pending | U6e | a repeat returns its move's state now (C-B5.26), found by WP32-U7's proof (brief `briefs/wp31-u6f-brief.txt`; approved, the ACE) |
 | WP31-U6b | records | — | pending | U6a | D-4's records, request 7's Ruled row, and the closing review bounded to R-1 to R-8 |
 | WP31-U5 | Python developer | WP31-U5 | merged | U7 | 6.7 in spec/ (brief `briefs/wp31-u5-brief.txt`); reviews: PASS WITH FIXES, then two delta rounds, round 4 PASS; gate 3974 passed, CI green; merged with U7 `b4d0543ff` |
 | WP31-U7a | interface designer | WP31-U7 | merged | | combined in WP31-U7; approved by him as written; merged with U5 `b4d0543ff` |
@@ -252,4 +256,5 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP32-U4 | researcher | — | merged | | event sourcing and durable workflow, `reuse/event-sourcing-workflow.md`; reviewed and delta-reviewed; gate passed with U1 to U5, CI green; merged `d5ad313b3` |
 | WP32-U5 | researcher | — | merged | | the evidentiary burden, `reuse/evidence.md`; C-B3 3 met, 16 not met, 5 not addressed; C-P4 6, 1, 17; reviewed and delta-reviewed; gate passed with U1 to U5, CI green; merged `d5ad313b3` |
 | WP32-U6 | researcher | — | merged | U1–U5 | the shortlist and `reuse/README.md`; recommendation: build; reviewed, two delta rounds, rechecked after WP30-U13; gate 4052 passed, CI green; merged `89d4813c9` |
-| WP32-U7 | Python developer | WP32-U7 | in review | U6 | the proof for TLA+ and Hypothesis on the fishery (brief `briefs/wp32-u7-brief.txt`); Hypothesis ran; the TLA+ download and run held for his approval (the ACE); a finding on a repeat's state under review |
+| WP32-U7 | Python developer | WP32-U7 | reviewed | U6 | the proof: Hypothesis and TLA+ on the fishery (brief `briefs/wp32-u7-brief.txt`); TLC ran under his allowance (19:25): no error in 137,457 states, the trace stops at the repeat finding; review and three delta rounds; gate next |
+| WP32-U6b | researcher | WP32-U6b | active | U7 | the recommendation as one trade of four options (the ACE, 19:30 on); split into U6b (table) and U6c (call) if over 60 lines (brief `briefs/wp32-u6b-brief.txt`) |
