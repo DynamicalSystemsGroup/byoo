@@ -34,7 +34,7 @@ from functional import base as ex
 from functional.base import BASE as BASE_OLD
 from functional.base import Act, HeldState, Permissible, Pos, Refusal, Shock, Who
 from functional.evaluate import Evaluator
-from logical import components, oracles
+from logical import components, listing, oracles
 from logical.components import BASE
 from logical.declarations import GameDeclaration, Updates
 from support.harness import emulated_bind
@@ -372,6 +372,7 @@ def test_game_code_that_raises_is_refused_or_resolved_never_raised_in_every_game
                 for credential in ("tok-all", "tok-stranger"):
                     _, v = ev.resolve(x0, ask(credential, move))
                     check(d, slot, move, v, move.action == "consider")
+            listing.evaluate(ev.binding, x0, "tok-all")  # the rows' checks and estimate too
 
 
 def test_a_raise_in_game_code_is_refused_with_its_kind_by_the_check_that_runs_it():
@@ -408,3 +409,28 @@ def test_a_raise_in_game_code_is_refused_with_its_kind_by_the_check_that_runs_it
         bump = ask("tok-all", Act("bump", "c1", {"by": 1.0}))
         _, v = ev.resolve({"world": world, "held": HeldState({"c1": Pos("s")})}, bump)
         assert ("state check", ("code failure",), ("bump",)) in v["decide.decision"].refusals
+    ev, world = emulated(dict(with_raising(make()))["observation"], records)
+    _, v = ev.resolve({"world": world, "held": HeldState({"c1": Pos("s")})}, bump)
+    assert isinstance(v["observation.observation"][("c1", "a")].value, ex.UnknownFact)
+    late = raiser(TimeoutError("late"))  # an oracle that times out cannot say (C-B2.5)
+    ev, world = emulated(with_consider(made), None, late)
+    _, v = ev.resolve({"world": world, "held": HeldState({"c1": at})}, ask("tok-all", two))
+    answers = v["metric evaluation.processed"].answers
+    assert [a.ruling.kinds for a in answers] == [("cannot be determined",)] * 2
+
+
+def test_a_listing_row_under_a_null_coupling_slot_runs_no_values_without_parameters():
+    """With C-K2 null a row, which has no parameters, is not refused for values that need them."""
+    made = three_facts()
+    bump = replace(
+        made.actions[0],
+        values=lambda p: {"a": p["by"]},
+        wr=None,
+        update=None,
+        at=(None,),
+        guards=(),
+    )
+    d = replace(made, actions=(bump,), conditions=(), off=("C-K2",), updates=Updates())
+    row = {"move": Act("bump", "c1"), "positions": {"c1": None}, "afforded": True, "row": True}
+    verdict = components.state_check(d)({**row, "observation": {}})["verdict"]
+    assert verdict.kinds == (), verdict

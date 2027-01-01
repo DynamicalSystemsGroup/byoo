@@ -90,7 +90,7 @@ Size: 134 added hand lines in `spec/` and `tests/` (spec 65, tests 69), with 54 
 | Finding | Fix | Where |
 |---|---|---|
 | 1: `_posterior` read any KeyError as a missing prior value | A missing prior value is read only for a key the update declares it reads and the prior lacks. Any other KeyError of the game's code is a code failure, with no draft value in its reason | `spec/logical/components.py` (`_posterior`) |
-| 2: with C-K2 null the state check read no values, but the actuator called them | The state check runs the values there too, through the boundary | `spec/logical/components.py` (`state_check`) |
+| 2: with C-K2 null the state check read no values, but the estimate (`questions_for`) called them | The state check runs the values there too, through the boundary | `spec/logical/components.py` (`state_check`) |
 | 3: one failing candidate failed the whole expected-metric scope | Each candidate's `questions_for` goes through the boundary, so each candidate has its own answer, refused with its kind | `spec/logical/oracles.py` (`expected_metric_scope`) |
 | 4: an observation update that raised escaped | It goes through the boundary. On a failure the reading's fact is the unknown mark, with the reason (C-P2.6, C-K2.3) | `spec/logical/declarations.py` (`bearing`) |
 | 5: the raising row did not test every slot | The row adds the world-update tests' three-fact game, with a move update, a forecast and an observation update; an observation slot; a slot where the expected-metric execute's oracle raises; and a values slot under C-K2 null. It runs with an ArithmeticError and with a KeyError | `tests/logical/test_logical_draft_sweep.py` |
@@ -113,6 +113,29 @@ Green: 74 passed in those files. The targeted tests gave 2597 passed and 20 xfai
 Mutations: every one of the reviewer's 14 mutations fails, the move update called directly and the oracle called directly among them. Five more mutations fail as well: the observation update called directly; the candidate's `questions_for` called directly; no values run under C-K2 null; every KeyError read as a missing prior value; and an oracle's raise read as cannot be determined.
 
 **Anchors moved** from `e5f294eca`: `components.py` 446 to 457, 622 to 638 and 681 to 697.
+
+## Delta review of round 1
+
+The delta review of `699291ac5` passed with fixes, at about 15 lines. Finished Thu 31 Dec 2026 at 21:47.
+
+| Finding | Fix | Where |
+|---|---|---|
+| 1: a raise escaped a listing through its estimate | A row at a case with a position did not run `tau` at the state check, and the listing's estimate (`questions_for`) then called `d.tau` directly. The row now runs `tau` where the estimate does: a rule's write with no values. The raising row now also runs the listing | `spec/logical/components.py` (`state_check`), `tests/logical/test_logical_draft_sweep.py` |
+| 2: with C-K2 null a row was refused for values it cannot run | A row has no parameters, so the state check runs no values for it; the estimate does not run them for a row either | the same, and a new test |
+| 3: "the actuator" in a comment and in this trace | It is the estimate (`questions_for`) | `spec/logical/components.py`, this trace |
+| 4: two gaps in the kind test | An oracle that times out gives each candidate's answer cannot be determined (C-B2.5). A failed observation update leaves the unknown mark as the reading's fact | `tests/logical/test_logical_draft_sweep.py` |
+
+**Direct calls the earlier check protects.** `advance` calls `tau`, and the estimate (`questions_for`) calls `d.tau`, directly. Both run on inputs the state check has already run `tau` on, so a fault in it has refused the move, or the row, before they run.
+
+Size: 33 added hand lines in `spec/` and `tests/` (spec 6, tests 27), with 5 removed.
+
+Red: with this round's tests and `components.py` as at `699291ac5`, 3 of 59 in the sweep test failed: the raising row raised out of the listing for game.work_queue with both errors, and the null-coupling row was refused.
+
+Green: 59 passed in the sweep test. The targeted tests (`tests/logical`, `tests/contract_examples`, `tests/functional`, the anchors test and both vocabulary tests) gave 2536 passed and 14 xfailed, with `GIT_OPTIONAL_LOCKS=0`. `ruff format --check` and `ruff check` are clean.
+
+Mutations: all 25 fail, the 19 earlier ones among them. The two new ones undo findings 1 and 2.
+
+**Anchors moved** from `699291ac5`: `components.py` 638 to 640 and 697 to 699.
 
 ## Records fix
 

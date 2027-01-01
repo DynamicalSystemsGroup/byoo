@@ -482,11 +482,13 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
                 if d.coupled
                 else wr
             )
-            # tau_a, run here on the inputs advance gives it, so that a fault in it refuses the move
-            writes = a.kind == "write" and (at is None or not (row or found))
+            # tau_a, run here on the inputs advance gives it, so that a fault in it refuses the move;
+            # a row runs it where the listing's estimate does: a rule's write with no values
+            est = a.rule and not a.values
+            writes = a.kind == "write" and (at is None or not (found or (row and not est)))
             to = _game(d.tau, u.action, at, u.params) if writes else None
-            # with C-K2 null the state check reads no values, but the actuator does
-            if writes and not d.coupled:
+            # with C-K2 null the state check reads no values, but the estimate (questions_for) does
+            if writes and not (d.coupled or row):
                 _game(a.declared, u.params)
         except KeyError as gap:  # the values need a parameter the draft omits, or fail
             k = _omitted(a, u, gap)
