@@ -48,6 +48,7 @@ Where a default fixes what a row reads at the close (defaults 3 to 5 of the scop
 | C-P1 world model | C-P1 | S1's | S1 | working in part: C-P1.9's move and observation updates; readings held apart by sensor, on a test-only world model (C-P1.9) | RT-C; RT-G (P-4); the rest E1 |
 | C-P2 rules | C-P2 | S2's | S2 | working in part: C-P2.5's guard refusing (under quota) | RT-C; the rest E1 |
 | Fourth-form rules (C-P3.5, C-B5.35, C-P4.13) | C-P3, C-B5, C-P4 | WP35-M6's judgment again in `FinalizeBlock`, on its own application over WP33's bindings (`notes/mission-3/research/mitigations/proofs/fourth_app.py`) | `notes/mission-3/research/mitigations/fourth-form.md`; his ruling of 17:16 (4) standing; H15 for the null's coverage | stand-in: no `spec/` form (G-N2); on the engine, M6's proof 6 of 6; the side-by-side with `spec/` cannot run until phase 4 builds the fourth form, C-P4.13's batch's state and C-B5.35's actuation (`spec/` is his, R-7) | `mitigations/proofs/fourth_test.py`; WP35-C4 |
+| Several rules per action (C-K4.3) | C-K4, C-P3 | Own code in the engine's application: every rule bound to an action evaluated, the move admitted only if each holds, each broken rule named | C-K4.3 (revision 0.3 to 0.4, his ruling of Thu 31 Dec 2026, 09:51, 7.1); `spec/`'s `Action.rule` holds one rule (WP35-C4) | missing; at the close stand-in: no `spec/` form (C-K4.3); the `spec/` side in the packet's phase 4 inputs (his, R-7) | E1 (`work-packages/briefs/wp36-e1-brief.txt`, item 1) |
 | C-P3 metric vector | C-P3 | S3's | S3 | missing | E1 |
 | C-P4 ledger slot | C-P4 | S5's and S11's; its ordering rules held by the engine | S5, S11, the engine | working in part: C-P4.10's order, one request a block under the null; a count rule capping a block (C-P4.8) | RT-C (block and sequence index); RT-P (R-6, R-8); the rest E4 |
 | C-P5 roles slot | C-P5 | S4's | S4 | missing | E1 |
@@ -68,7 +69,7 @@ Where a default fixes what a row reads at the close (defaults 3 to 5 of the scop
 | GitHub hookup | C-B1 | As Slack's, against an emulated GitHub | as Slack's | missing; at the close as Slack's | E3 |
 | Google Drive hookup | C-B1 | As Slack's, against an emulated Google Drive | as Slack's | missing; at the close as Slack's | E3 |
 
-Counts now, of 37 rows: working 1; working in part 8; stand-in in part 1; stand-in 1; missing 26. Of the missing, five read stand-in at the close by default (S13, PC3, and the three hookups' platform side) and one by the common brief's bound (C-B4).
+Counts now, of 38 rows: working 1; working in part 8; stand-in in part 1; stand-in 1; missing 27. Of the missing, five read stand-in at the close by default (S13, PC3, and the three hookups' platform side), one by the common brief's bound (C-B4), and one by the ACE's call on C-K4.3 (several rules per action, E1).
 
 ## The gaps the table shows now
 
