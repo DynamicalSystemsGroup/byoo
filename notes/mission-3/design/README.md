@@ -101,11 +101,11 @@ Each of the eighteen contracts, with its invariant ids and its Version as the co
 | C-K5 | C-K5.1 to C-K5.8 | 0.3 | S2, S5 |
 | C-K6 | C-K6.1 to C-K6.8 | 0.3 | S1, S5 |
 | C-K7 | C-K7.1 to C-K7.8 | 0.4 | S7 |
-| C-B1 | C-B1.1 to C-B1.16 | 0.7 | S8, S9 |
+| C-B1 | C-B1.1 to C-B1.17 | 0.8 | S8, S9 |
 | C-B2 | C-B2.1 to C-B2.8 | 0.7 | S10 |
 | C-B3 | C-B3.1 to C-B3.18 | 0.11 | S5, S11 |
 | C-B4 | C-B4.1 to C-B4.8 | 0.2 | S4 |
-| C-B5 | C-B5.1 to C-B5.37 | 0.21 | S4, S6, S9, S12, S13 |
+| C-B5 | C-B5.1 to C-B5.38 | 0.22 | S4, S6, S9, S12, S13 |
 
 ### Studies
 
@@ -131,7 +131,7 @@ The engine's study is not among the thirteen: it is WP32's trade, `notes/mission
 
 Since his ruling that the engine is a slot (`work-packages/MISSION-3-decisions.md`, Fri 01 Jan 2027, 12:13), the base is the null filling and CometBFT the filling a game takes when it declares sequencing. The clause text for the slot, proposed for him and not adopted, is `notes/mission-3/design/proposals/engine-slot.md` (WP28-G7). Each requirement R-1 to R-21 is traced to its clauses and tests in `notes/mission-3/design/requirements-trace.md` (WP28-G6), and a designer's page for one simple game is `docs/guides/simple-game.md` (WP28-G5).
 
-A trade found by G5's guide, whether a game that writes to no system of record must bind an actuator, is in `proposals/bare-game-actuator.md` (WP28-G5b): an actuator is required where the game writes a kind or its checks read an observation, and otherwise the base applies each move itself once it passes the stale test on its case's position and the index, with no receipt. Its clause text (a new C-B1.17, C-B5.16's second sentence and a row of C-B5.25) is proposed for him; it supersedes the queued half of the reading in `work-packages/WP27-decisions.md`, 18:44 (`work-packages/WP28-decisions.md`, 12:45), and its `spec/` change is a phase 4 input.
+A trade found by G5's guide, whether a game that writes to no system of record must bind an actuator, is in `proposals/bare-game-actuator.md` (WP28-G5b): an actuator is required where the game writes a kind or its checks read an observation, and otherwise the base applies each move itself once it passes the stale test on its case's position and the index, with no receipt. Its clause text (a new C-B1.17, C-B5.16's second sentence and a row of C-B5.25) is carried in C-B1 (Version 0.8) and C-B5 (Version 0.22), under the ACE's call of 15:11 (`work-packages/MISSION-3-decisions.md`), for his sight (`work-packages/WP39-trace.md`); it supersedes the queued half of the reading in `work-packages/WP27-decisions.md`, 18:44 (`work-packages/WP28-decisions.md`, 12:45), and its `spec/` change is a phase 4 input.
 
 The identity slot study, WP38, is in `notes/mission-3/identity/`: its cases, four trades (T1 to T4, with T1b and T1c), stubs that run the picks through the base, and `synthesis.md`, which takes each case and trade to its pick. Eight of its eleven picks need no contract text. It proposes C-B4.3's stable subject, a C-B3 actor sentence marked as no change of meaning, a change of meaning to C-B4.4 (no claims in any event, payload, line or working state) and a C-B5.21 sentence for a credential that signs its request, for his sight in the fresh packet. Its base departures (claims carried into the record, another actor's move on a spent identity refused, PD-7's `#` collision, no file authority built) are phase 4 inputs (`work-packages/WP38-decisions.md`).
 
