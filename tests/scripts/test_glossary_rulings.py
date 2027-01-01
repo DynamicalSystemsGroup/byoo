@@ -208,7 +208,7 @@ APPROVED_ROWS = {
     "continuous delivery (CD)": (
         6,
         "handing each tested change over ready for use",
-        "The same practice, as the custodian's affordance for keeping the game running: each adopted version, tested by continuous integration, is handed to the custodian's deployment. Putting it into use is the custodian's, and can be automatic: with delivery in place, an adopted change goes into use when it is merged. Its specifics belong to the rig, not the base",
+        "The same practice, as the custodian's affordance for keeping the game running: each adopted version, tested by continuous integration, is handed to the custodian's deployment. Putting it into use is the custodian's, who may automate it, so that an adopted version goes into use once merged. Its specifics belong to the rig, not the base",
         "same",
     ),
 }
