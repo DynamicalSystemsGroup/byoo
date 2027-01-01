@@ -1,0 +1,101 @@
+"""WP36-E1b: the extended fishery applied through the node; each test names its clause or carried item.
+
+Three runs of the cached CometBFT v0.38.17 on 127.0.0.1, each node started and stopped by its own PID
+(WP33's ``compare.started``): the season through the worker under (g) and its replay, the rules on the
+carrier, and the listing as a query. One test needs no node: the stand-in authority's three replies.
+"""
+
+import applied as ap
+import pytest
+from functional import base as ex
+
+LAST = len(ap.SEQUENCES["season"]) - 1
+
+
+@pytest.fixture(scope="module")
+def season():
+    """The season through the node with the worker under (g), then a replay of the stored blocks."""
+    base, rows, lines, same, (first, again) = ap.proved("season")
+    return base, rows, lines, same, first, again
+
+
+def test_c_b4_1_the_stand_in_authority_gives_exactly_one_of_three_replies():
+    said = {c: ap.AUTHORITY.identify({"credential": c, "after": ex.ALLOWED}) for c in ap.SAID}
+    who = said["tok-harbour-master"]["actor"]
+    assert (who.subject, who.claims) == (
+        f"{ap.ISSUER}#harbour-master",
+        ap.d.ACTORS["harbour-master"],
+    )
+    assert said["tok-stranger"]["verdict"].kinds == ("credential not verified",)
+    assert said[ap.DOWN]["verdict"].kinds == ("authority unreachable",)  # typed apart (C-B4.2)
+    for odd in (["tok-warden"], {"a": 1}):  # no text: a refusal, not a crash
+        got = ap.AUTHORITY.identify({"credential": odd, "after": ex.ALLOWED})["verdict"]
+        assert got.kinds == ("credential not verified",)
+
+
+def test_the_season_matches_the_base_but_for_the_rules_spec_cannot_hold(season):
+    """S1, S2, S3, S4 and C-K1 through the node: three cases, six actors, guards, grants and metrics."""
+    base, rows, _, _, _, _ = season
+    where, gap = ap.judged(base, rows)
+    assert where == [LAST] and gap == {14, 15}  # F-4's known lines: refused at entry (C-B5.29)
+    node = [s for _, s, _, _ in rows]
+    assert base[4][1] == node[4][1] == [[["not permissible to the role"], ["close_season"]]]
+    assert base[6][1] == node[6][1] == [[["not permissible to the role"], ["harvest"]]]  # C-B4.6
+    assert node[5][0] == "admitted"  # two claims, the warden's grant holds (C-B4.5)
+    assert node[7][1] == [
+        [["not permissible to the role"], ["harvest"]],
+        [["not afforded"], ["harvest"]],
+    ]
+    assert node[8][4] == base[8][4] == "overcatch=0 depletion=0"
+    assert base[9][1] == node[9][1] == [[["not admissible"], ["under_quota"]]]  # C-K2's guard
+    assert node[11][:3] == ["admitted", [], "applied"] and node[12][2] == "stale"  # a read; C-B5.27
+    assert node[13][4] == base[13][4] == "overcatch=0 depletion=8 out"  # compared with its range
+    assert node[14][1] == [[["credential not verified"], ["credential"]]]
+    assert node[15][1] == [[["authority unreachable"], ["credential"]]]
+
+
+def test_c_k4_7_every_bound_rule_judged_and_each_broken_one_named_through_the_node(season):
+    """Carried item 1: the harvest's two rules hold and it is admitted; the restock's fourth form breaks
+    on spec/'s estimate (a change of zero, G1), so the node refuses it naming the rule, where spec/,
+    with one inform-only rule per action, admits it (stand-in: no spec/ form, C-K4.3)."""
+    base, rows, _, _, _, _ = season
+    assert [s[:3] for _, s, _, _ in rows[2:4]] == [["admitted", [], "applied"]] * 2
+    assert base[LAST][:3] == ["admitted", [], "applied"]
+    assert rows[LAST][1][:3] == ["refused", [[["improvement rule broken"], ["recovery"]]], None]
+    base, node, lines = ap.ruled()  # the restock bound to two fourth-form rules: both named
+    assert ap.compare.differs(base, [o for o, _, _ in node]) == [2], "\n".join(lines)
+    broken = [["improvement rule broken"] * 2, ["recovery", "slow_recovery"]]
+    assert node[1][0][:3] == ["admitted", [], "applied"] and node[2][0][1] == [broken]
+
+
+def test_carried_item_3_a_settled_writes_entries_name_the_calls_actor(season):
+    """H16 (b) (MISSION-3-decisions 15:11; C-B5.2): the landing settled at its receipt is credited to
+    the skipper who called it, and nothing of the call is kept once the move has settled."""
+    _, rows, _, _, first, _ = season
+    assert rows[2][2] < rows[2][3]  # the reply's block, then the receipt's
+    landed = [z.env for z in first.run.ledger if z.env.kind == "landed"]
+    assert [(e.case, e.actor.subject) for e in landed][:2] == [
+        ("bay", f"{ap.ISSUER}#skipper-1"),
+        ("cove", f"{ap.ISSUER}#skipper-2"),
+    ]
+    assert all(e.roles for e in landed) and first.sent == {}
+
+
+def test_carried_item_4_a_restart_rebuilds_results_ledger_and_app_hash_with_no_sensor_read(season):
+    """F-13 on (g): each reading rides on its request's item; the replay reads none (C-B1.4)."""
+    _, _, lines, same, first, again = season
+    assert same and "results, ledger, app hash: same, same, same" in lines[-1]
+    assert again.reads == 0 and again.run.world.missed == 0 and again.run.world.served > 0
+    assert first.reads > 0 and again.cursor == first.cursor and again.looked == first.looked
+
+
+def test_carried_item_2_the_listing_through_abci_query_conforms():
+    """M7d's form (C-B5.3, C-B5.4): each write a rule binds is named not evaluated, with no estimate."""
+    lines, status, listings = ap.listed()
+    assert status == 0, "\n".join(lines)
+    rows = [r for x, _ in listings for r in x["rows"]]
+    writes = [r for r in rows if r[0] in ("harvest", "restock", "close_season", "open_season")]
+    assert writes and all(
+        r[5] == ["metric evaluation", "rule check"] and r[7] is None for r in writes
+    )
+    assert [x["actor"] for x, _ in listings][-1] is None  # not verified: no actor, no rows
