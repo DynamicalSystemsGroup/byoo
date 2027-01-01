@@ -41,3 +41,4 @@ At about 08:32, shown the ten changes made under the mandate, on item 2 (three g
 - **Fri 01 Jan 2027, 01:53, on sensors and actuators:** "you can also vet the koi tools dsg built for sensors and actuators to our common platforms like slack, github and google drive."
 - **Fri 01 Jan 2027, 01:53, on the KOI vetting:** "don't bias in favor of koi just be aware of it"; then "would need to win on it own merits".
 - **Fri 01 Jan 2027, 01:54, on the KOI vetting:** "the sensors in koi may have write powers which would also make them actuaors according to our model".
+- **Fri 01 Jan 2027, 01:56, on the KOI vetting:** "basically koi is a cadidate technology for hookups."
