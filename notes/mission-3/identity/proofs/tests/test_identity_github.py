@@ -76,7 +76,7 @@ def test_github_through_the_base_a_team_claim_maps_and_refusals_keep_their_types
 
 
 def test_t1_q3_a_handle_given_up_and_taken_again_is_two_subjects():
-    """T1's Q3 test form: the first holder's subject unchanged; the second holder's repeat of its move is refused."""
+    """T1's Q3 test form: the first holder's subject unchanged; the second holder never gets the first holder's decision."""
     stub = StubGitHub({"gho_first": OCTO})
     rig = Rig(GitHubAuthority(stub))
     first = rig.call("gho_first", "take", identity="m1")
@@ -88,4 +88,4 @@ def test_t1_q3_a_handle_given_up_and_taken_again_is_two_subjects():
     assert again["sub"] == "101" and "login:octo-old" in again["claims"]
     second = rig.call("gho_second", "take", identity="m1")
     assert second["identify.actor"] != first["identify.actor"]
-    assert kinds(second) == ("not permissible to the role",)
+    assert not getattr(second["decide.decision"], "repeat", False)

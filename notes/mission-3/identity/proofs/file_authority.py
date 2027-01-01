@@ -82,8 +82,11 @@ def identify(authority: Authority) -> Callable[[Mapping], dict]:
         if stop := ex.ended(i["after"]):
             return {"actor": None, "verdict": stop}
         reply, found = authority.verify(i["credential"])
-        iss, sub = (found or {}).get("iss") or "#", (found or {}).get("sub")
-        if reply == VERIFIED and sub and "#" not in iss:
+        if reply == VERIFIED and isinstance(found, Mapping):
+            iss, sub = str(found.get("iss") or ""), found.get("sub")
+            if not iss or not sub or "#" in iss:
+                lack = "no subject" if not sub else "no issuer" if not iss else "'#' in its issuer"
+                raise TypeError(f"a verified claim set with {lack} is another shape (C-B4.1, PD-7)")
             who = ex.Who(f"{iss}#{sub}", tuple(found.get("claims", ())))
             return {"actor": who, "verdict": ex.ALLOWED}
         if reply not in REFUSAL:

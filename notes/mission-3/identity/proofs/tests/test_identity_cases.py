@@ -1,6 +1,7 @@
 """The cases ``cases.md`` calls handled, through the base with the file authority, each naming its clauses."""
 
 import json
+from types import SimpleNamespace
 
 import pytest
 from functional.base import Pos, canonical
@@ -123,6 +124,9 @@ def test_a_claim_set_the_actor_cannot_carry_is_a_code_failure(authority):
     for credential in bad:
         with pytest.raises(TypeError, match="C-B4.1"):
             Rig(authority(bad)).call(credential, "take")
+    bogus = SimpleNamespace(verify=lambda credential: ("bogus", "x"))
+    with pytest.raises(TypeError, match="one of three"):
+        Rig(bogus).call("t-z", "take")
 
 
 @pytest.mark.xfail(
