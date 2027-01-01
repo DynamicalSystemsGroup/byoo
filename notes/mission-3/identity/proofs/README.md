@@ -1,6 +1,6 @@
 # The identity stubs
 
-WP38's deliverable D-3 (`work-packages/WP38-scope-of-work.md`, G3; R-5, R-6, R-8), written by unit I5 under `work-packages/briefs/wp38-i5-brief.txt` and completed by I5b (the GitHub adapter); their traces are `work-packages/WP38-I5-trace.md` and `WP38-I5b-trace.md`. Written on Fri 01 Jan 2027 from 13:10 (`TZ=America/New_York date`).
+WP38's deliverable D-3 (`work-packages/WP38-scope-of-work.md`, G3; R-5, R-6, R-8), written by unit I5 under `work-packages/briefs/wp38-i5-brief.txt` and completed by I5b (the GitHub adapter); their traces are `work-packages/WP38-I5-trace.md` and `work-packages/WP38-I5b-trace.md`. Written on Fri 01 Jan 2027 from 13:10 (`TZ=America/New_York date`).
 
 **This is phase 3 proof, not the base** (R-6, R-18). The code imports `spec/` (its functional base, logical components and evaluator) and the emulated world of `tests/support`; it copies and edits neither. The file authority is the one exception to importing: `spec/` describes it (`spec/physical/component_map.py`, `s-authority-state`; PD-7) but builds no code for it, and its unit test, UT-15, is planned. So `file_authority.py` writes it to that description: verified claim sets keyed by the credential's digest, read on every call and never written, an unreadable file being the authority unreachable, and the actor `<iss>#<sub>`. It is an assertion, not an authentication.
 
@@ -16,9 +16,6 @@ uv run --frozen pytest notes/mission-3/identity/proofs/tests -q -rA -p no:cachep
 ```
 
 ```
-Using CPython 3.12.12
-Creating virtual environment at: .venv
-Installed 16 packages in 41ms
 ......................                                                   [100%]
 ==================================== PASSES ====================================
 =========================== short test summary info ============================
@@ -44,7 +41,7 @@ PASSED notes/mission-3/identity/proofs/tests/test_identity_picks.py::test_t2_a_t
 PASSED notes/mission-3/identity/proofs/tests/test_identity_picks.py::test_t2_r1_a_queued_move_keeps_the_actor_bound_at_entry
 PASSED notes/mission-3/identity/proofs/tests/test_identity_picks.py::test_t3_a_an_agent_plays_as_its_own_player_under_its_own_role
 PASSED notes/mission-3/identity/proofs/tests/test_identity_picks.py::test_t3_c_a_delegated_token_names_the_principal_and_its_act_claim_is_mapped_or_ignored
-22 passed in 0.27s
+22 passed in 0.16s
 ```
 
 ## Case or pick, test and clauses
@@ -76,7 +73,7 @@ PASSED notes/mission-3/identity/proofs/tests/test_identity_picks.py::test_t3_c_a
 
 ## The GitHub adapter
 
-The subject is the numeric `id` of `GET /user`, the login a claim (`login:<login>`), each active organisation membership a claim (`org:<org>`, and `org:<org>:admin` for its admins; a pending one is not membership), and each team a claim (`team:<org>/<slug>`), from GitHub's REST pages for users, organisation members and teams (`cases.md`, S-1, S-4, S-5). A 401 is not verified. A dropped connection, a server error, and a rate limit cannot be determined (C-B4.2). GitHub's page [Rate limits for the REST API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) (`cases.md`, S-6) documents the headers that tell a rate limit apart from a refusal. A primary limit is a 403 or 429 whose `x-ratelimit-remaining` header is `0`, with `x-ratelimit-reset` giving when the window resets. A secondary limit is a 403 or 429, with a `retry-after` header where GitHub gives one. So the adapter reads a 429, or a 403 with either header, as a busy authority, and any other 403 as a refusal. List answers are read as one page; a real adapter follows the `link` header.
+The subject is the numeric `id` of `GET /user`, the login a claim (`login:<login>`), each active organisation membership a claim (`org:<org>`, and `org:<org>:admin` for its admins; a pending one is not membership), and each team a claim (`team:<org>/<slug>`), from GitHub's REST pages for users, organisation members and teams (`cases.md`, S-1, S-4, S-5). A 401 is not verified. A dropped connection, a server error, and a rate limit cannot be determined (C-B4.2). GitHub's page [Rate limits for the REST API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) (`cases.md`, S-6) documents what tells a rate limit apart from a refusal. A primary limit is a 403 or 429 whose `x-ratelimit-remaining` header is `0`, with `x-ratelimit-reset` giving when the window resets. A secondary limit is a 403 or 429 whose error message says a secondary rate limit was exceeded, with a `retry-after` header only where GitHub gives one. So the adapter reads a 429, or a 403 with either header or a message naming a rate limit, as a busy authority, and any other 403 as a refusal. List answers are read as one page; a real adapter follows the `link` header.
 
 ## Not shown here, and why
 

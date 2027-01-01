@@ -15,14 +15,14 @@ class StubGitHub:
     """GitHub's REST answers by token, in the documented shape; ``status`` and ``headers`` override every answer."""
 
     def __init__(self, users: dict):
-        self.users, self.status, self.headers, self.down, self.paths = users, None, {}, False, []
+        self.users, self.status, self.headers, self.down = users, None, {}, False
+        self.message = "stub"
 
     def __call__(self, path: str, token: str) -> tuple[int, dict, object]:
-        self.paths.append(path)
         if self.down:
             raise ConnectionRefusedError("stub: no route")
         if self.status is not None:
-            return self.status, self.headers, {"message": "stub"}
+            return self.status, self.headers, {"message": self.message}
         if token not in self.users:
             return 401, {}, {"message": "Bad credentials"}
         user = self.users[token]
@@ -49,7 +49,7 @@ def test_github_an_unreachable_authority_cannot_be_determined():
 
 
 def test_github_a_rate_limit_403_is_told_apart_from_a_refusal():
-    """C-B4.2 over S-6: a 403 or 429 with ``x-ratelimit-remaining: 0`` or ``retry-after`` is a busy authority."""
+    """C-B4.2 over S-6: a 403 or 429 with ``x-ratelimit-remaining: 0``, ``retry-after`` or a rate-limit message is busy."""
     stub = StubGitHub({"gho_a": OCTO})
     authority = GitHubAuthority(stub)
     for status, headers in [(403, {"x-ratelimit-remaining": "0"}), (403, {"retry-after": "60"})]:
@@ -59,6 +59,8 @@ def test_github_a_rate_limit_403_is_told_apart_from_a_refusal():
     assert authority.verify("gho_a") == ("cannot be determined", None)
     stub.status, stub.headers = 403, {"x-ratelimit-remaining": "12"}
     assert authority.verify("gho_a") == ("not verified", None)
+    stub.message = "You have exceeded a secondary rate limit."  # no retry-after: still busy
+    assert authority.verify("gho_a") == ("cannot be determined", None)
 
 
 def test_github_through_the_base_a_team_claim_maps_and_refusals_keep_their_types():

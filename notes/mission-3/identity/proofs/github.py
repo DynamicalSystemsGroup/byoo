@@ -30,15 +30,16 @@ class Ended(Exception):
         self.reply = reply
 
 
-def rate_limited(status: int, headers: Mapping[str, str]) -> bool:
+def rate_limited(status: int, headers: Mapping[str, str], body: object = None) -> bool:
     """Whether an answer is a rate limit, per GitHub's rate-limit page (S-6).
 
-    A primary limit is a 403 or 429 with ``x-ratelimit-remaining`` at ``0``; a secondary limit is a 403 or 429,
-    with ``retry-after`` where GitHub gives it. A 429 is always a limit; a 403 with neither header is a refusal.
+    A primary limit is a 403 or 429 with ``x-ratelimit-remaining`` at ``0``; a secondary limit is a 403 or 429
+    whose error message says a secondary rate limit was exceeded, with ``retry-after`` only where GitHub gives it.
+    A 429 is always a limit; a 403 with neither header and no rate-limit message is a refusal.
     """
-    return status == 429 or (
-        status == 403 and (headers.get("x-ratelimit-remaining") == "0" or "retry-after" in headers)
-    )
+    message = str(body.get("message", "")).lower() if isinstance(body, Mapping) else ""
+    limit = headers.get("x-ratelimit-remaining") == "0" or "retry-after" in headers
+    return status == 429 or (status == 403 and (limit or "rate limit" in message))
 
 
 class GitHubAuthority:
@@ -54,7 +55,7 @@ class GitHubAuthority:
             raise Ended(UNDETERMINED) from None
         if status == 200:
             return body
-        if rate_limited(status, headers) or status not in (401, 403):
+        if rate_limited(status, headers, body) or status not in (401, 403):
             raise Ended(UNDETERMINED)  # a busy or failing authority is no refusal (C-B4.2)
         raise Ended(NOT_VERIFIED)
 
