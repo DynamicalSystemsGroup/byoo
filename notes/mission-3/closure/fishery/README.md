@@ -19,7 +19,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_applied.py -v
 ```
 
-The run of Fri 01 Jan 2027, 16:47:54 to 16:48:34, pasted whole, with its exit status:
+The run of Fri 01 Jan 2027, 17:09:27 to 17:10:07, after the review round (the copy fix in the harness, E1b on its class), pasted whole, with its exit status:
 
 ```text
 sequence season, option (g), the application's rule check
@@ -45,8 +45,8 @@ restock 5                   | admitted  -            applied  16  12.00 | -     
 
 17 calls, 1 differ (2 the known spec/ gap, F-4)
 a fresh application given the node's stored blocks:
-  first run app hash 16fcfb58ea9290ee, 17 results, 10 ledger entries, the last 019ce91e15b63680
-  replay    app hash 16fcfb58ea9290ee, 17 results, 10 ledger entries, the last 019ce91e15b63680
+  first run app hash 288a49820bc88a3b, 17 results, 10 ledger entries, the last 019ce91e15b63680
+  replay    app hash 288a49820bc88a3b, 17 results, 10 ledger entries, the last 019ce91e15b63680
   results, ledger, app hash: same, same, same
   sensor reads: first run 126, replay 0; the replay's reads served from attachments 231, missed 0
   cursor the same: True; moves kept after settling: 0
@@ -87,7 +87,7 @@ list tok-stranger                   | actor None n 2                            
 exit status 0
 ```
 
-The tests, the run of 16:48:34 to 16:49:15:
+The tests, the run of 17:10:07 to 17:10:49:
 
 ```text
 notes/mission-3/closure/fishery/tests/test_applied.py::test_c_b4_1_the_stand_in_authority_gives_exactly_one_of_three_replies PASSED [ 16%]
@@ -96,5 +96,5 @@ notes/mission-3/closure/fishery/tests/test_applied.py::test_c_k4_7_every_bound_r
 notes/mission-3/closure/fishery/tests/test_applied.py::test_carried_item_3_a_settled_writes_entries_name_the_calls_actor PASSED [ 66%]
 notes/mission-3/closure/fishery/tests/test_applied.py::test_carried_item_4_a_restart_rebuilds_results_ledger_and_app_hash_with_no_sensor_read PASSED [ 83%]
 notes/mission-3/closure/fishery/tests/test_applied.py::test_carried_item_2_the_listing_through_abci_query_conforms PASSED [100%]
-============================== 6 passed in 39.25s ==============================
+============================== 6 passed in 40.22s ==============================
 ```

@@ -32,3 +32,5 @@ vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 2 passed in 1.12s
 ```
+
+The PM's note after the review round: the run and the tests were rerun at 17:09 to 17:10 and pasted in `fishery/README.md` in place of the run made before the round, so the pasted output is the fixed code's.
