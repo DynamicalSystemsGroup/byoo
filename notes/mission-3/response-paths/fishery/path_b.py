@@ -13,10 +13,12 @@ and no later E unit blocks:
   the haul at or above ``BAND``, read on the posterior, which warns and never blocks (C-P2.5).
 
 The rules are ``spec/``'s, one inform-only rule per action, on both sides. E1b's rules refuse both
-picks by their own design, with or without WP36-E2's estimate (G1): ``recovery`` refuses a restock that
-leaves ``depletion`` unchanged, and ``stock_guard`` a haul that raises it. F1b, on E1b's rules with E2,
-restocks a depleted case (stock below 19) and sets the band's edge above the floor (say 25), so that a
-band lies between the warning and ``stock_guard``'s refusal. ``python path_b.py`` plays both sequences through the node beside ``spec/`` and prints them.
+picks by their own design, on WP36-E2's estimate (on ``spec/``'s, G1 refuses the restocks and admits
+the band's hauls with their warning): ``recovery`` refuses a restock that leaves ``depletion``
+unchanged, and ``stock_guard`` a haul that raises it. F1b, on E1b's rules with E2, restocks a
+depleted case (stock below 19) and sets the band's edge above the floor (say 25), so that a band
+lies between the warning and ``stock_guard``'s refusal. ``python path_b.py`` plays both sequences
+through the node beside ``spec/`` and prints them.
 """
 
 import dataclasses
