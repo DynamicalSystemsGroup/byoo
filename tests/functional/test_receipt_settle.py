@@ -91,3 +91,13 @@ def test_a_done_receipt_for_a_move_with_no_position_leaves_the_position_as_it_wa
     held = HeldState({"c1": Pos("open")}, queue={"c1": (Queued(3, MOVE, None, None),)})
     after, _ = ex.settle(held, (Receipt("c1", 3, "done"),))
     assert after.sigma == {"c1": Pos("open")} and after.queue == {}
+
+
+@pytest.mark.parametrize(("kind", "state"), [("done", "applied"), ("mismatch", "stale")])
+def test_a_receipt_settles_the_state_the_first_move_spent_its_identity_with(kind, state):
+    move, first = Act("enter", "c1", {}, "m1"), ex.MoveResult("queued", ("confirmed",))
+    spent = {("c1", "m1"): (ex.Permissible(move, {}), first)}
+    held = HeldState({"c1": None}, spent=spent, queue={"c1": (Queued("m1", move, INSIDE),)})
+    after, _ = ex.settle(held, (Receipt("c1", "m1", kind),))
+    assert ex.first_move(after, move) == ex.MoveResult(state, ("confirmed",))
+    assert ex.first_move(held, move) == first  # its input as it was
