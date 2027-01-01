@@ -1,0 +1,17 @@
+WP37-S brief (PM15): the synthesis and its proposed text (D-3). Read wp37-common.txt first, then the scope whole with Amendments 1 to 5 (4 and 5 govern). Write notes/mission-3/response-paths/synthesis.md. It follows A2 and B2, so read, as merged and corrected after their reviews:
+- a-prior-art.md, b-prior-art.md, a-trade.md and b-trade.md (all in notes/mission-3/response-paths/);
+- needs-proposal.md;
+- T2's page (notes/mission-3/closure/trades/t2-incident-reporting.md);
+- the stress review (notes/consultations/stress-review-adaptive-layers.md) and the VSM review (notes/consultations/vsm-byoo-substrate.md), as research input.
+What S writes:
+1. **Each need mapped to its pick.** For N1 to N11, give the rung it stops at and the trade that settled it (A2's T-1 to T-3, B2's per-need trades, T2 for N4, or the coverage pass). For each rung-1 pick, name the slot it fills, or "none" with the reason (the provisioned agent is a player), and the clauses it relies on, in drop-in form (amendment 1): the functional slot and its place in the game profile (must, should or may), the logical clauses by number with test forms, and the physical build an F run fills.
+2. **The coverage table.** Rows N1 to N11; columns the game designer, the custodian, the players and governance. Each cell names the affordance that builds the need for that party, or reads "not buildable", or "not this party's". Say whether any "not buildable" cell remains; if one does, name the gap.
+3. **Proposed text for him**, gathered and not adopted:
+   - N10's C-B5.18 binding option (B2), with its test form;
+   - any rung-2 or rung-3 text the trades name as the losing options' reopen conditions, listed only as such;
+   - T2's H18 and H19, cross-referenced, not repeated.
+   Say which rung-1 picks rest on readings a fresh review confirmed (for example A2's T-1 receipt read through C-B1.14 and C-B1.15).
+4. **What the F units test.** One scenario per need, with its sample organisation on the extended fishery (or another example game where the trade says so), the component it exercises, and the stress-review scenario it draws on. F1 takes the in-game needs (B2's) and F2 A2's. Say what each waits on (WP35's coverage gate, WP36-E1b, and E2's couplings for the band coupling).
+5. **Close calls, in one list**, each with the trade's margin and whether the pick rests on the ladder or the sweep (A2's T-3, B2's N3 and N10).
+Don't reopen a pick: where you think one is wrong, say so in a short "for the PM" note with the evidence, and the PM decides. New terms are proposed, not used.
+About 350 lines; stop at 600. Any fix round stops at 60 changed lines and reports; the rest goes in a new unit.
