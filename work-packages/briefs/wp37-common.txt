@@ -1,7 +1,7 @@
 WP37 common brief (PM15). Scope: work-packages/WP37-scope-of-work.md, approved by the ACE (WP37-decisions, Fri 01 Jan 2027). Read it whole, with its six approved defaults and the two corrections, plus AGENTS.md, MISSION-3-decisions.md's rows of 02:22, 08:49 and 08:56, and WP37-decisions.md.
 Inputs:
 - the VSM report, notes/consultations/vsm-byoo-substrate.md;
-- T2's page, notes/mission-3/closure/trades/t2-incident-reporting.md (on branch WP36-T2 until merged; read it with git --git-dir=/Users/z/Documents/GitHub/byoo/.git show WP36-T2:<path>). Its prior art is cited, not surveyed again (default 4).
+- T2's page, notes/mission-3/closure/trades/t2-incident-reporting.md (on branch WP36-T2 until merged; read it with git show from your worktree, as git show WP36-T2:<path>). Its prior art is cited, not surveyed again (default 4).
 - the glossary, docs/vocabulary/glossary.md;
 - the contracts, notes/mission-2/architecture/contracts;
 - the design record, notes/mission-3/design/ (trade-studies/ for the form);
