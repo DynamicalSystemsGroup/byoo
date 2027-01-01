@@ -197,7 +197,7 @@ His answers are recorded verbatim with their times in `MISSION-3-decisions.md`. 
 - WP35 mitigated the named gaps on the engine, and each gap that touched a contract's meaning became an item for him: H6 to H14 and H16. H15 is a ruling of his whose premise fell; H17 comes from WP36-T1. V13 is a default.
 - WP36 opened the closure.
 - The packet was regrouped by theme.
-- From 08:30, the first loop his reading of the packet set off: the VSM review, then incident reporting (WP36-T2, merged at 09:39 with its records), which brought H18 and H19.
+- From 08:30, the first loop his reading of the packet set off: the VSM review, then incident reporting (WP36-T2, merged in gate pm15-17), which brought H18 and H19.
 
 **From 09:22 to now.** The rest of those loops:
 
