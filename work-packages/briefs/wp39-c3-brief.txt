@@ -1,0 +1,6 @@
+WP39-C3 brief (PM15). Read wp39-common.txt first. Unit C3 (the scope's units and items tables): identity. Cut from WP39-C2's tip, which holds C1 and C2 (both in review; review fixes are merged forward before the gate). Build on their Versions and raise each touched contract one more minor Version, with its own Revision line citing the ACE's 15:11 call and "for his sight".
+- C-B4.3: the subject never reassigned (notes/mission-3/identity/synthesis.md lines 74 and 75).
+- C-B4.4, with C-B3's actor sentence: claims out of the record (synthesis.md lines 106 and 107; T1c's pick, A). C-B4.4 also takes H16's cross-reference only, "except the record of a queued move, C-B5.2" (default 6), written with T1c's change.
+- C-B5.21: a signed request's wire check (synthesis.md lines 94 and 95).
+- Q for the actuation's identity and no verification record need no text: trace rows marked "no text", each with its source (default 13).
+Check each draft against WP38's final picks (work-packages/WP38-decisions.md and synthesis.md section 4) and the live clauses; where the live clause has moved since the draft, say so. About 150 lines. Update the README's contracts table. Add your rows to the C section of work-packages/WP39-trace.md, after C2's.
