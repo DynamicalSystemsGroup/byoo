@@ -1,0 +1,196 @@
+"""The listing through the node, as an ABCI query, compared with spec/'s (WP35-M7d; C-B5.3, C-B5.37).
+
+``ListingApp`` is C2's ``ActorApp`` with a ``query`` method: at the path ``/listing``, with the
+credential as its data, it answers ``spec/``'s listing (``logical.listing.evaluate``) on the state the
+last ``Commit`` left, as CometBFT's query connection asks (its ``QueryState``), with that block's
+height. It takes no sequence index and changes no state (C-B5.37). ``python queries.py <name>`` plays a
+sequence of ``sequences/listings.py``: its calls through the node as ``actors.py`` plays them, and at
+each ``list`` step the node's ``abci_query`` over RPC on 127.0.0.1 beside the base's listing at the same
+point, a fresh run of ``spec/`` through the calls before it. Exit status 1 if any line differs.
+"""
+
+import base64
+import dataclasses
+import importlib
+import itertools
+import json
+import sys
+import urllib.parse
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent)]
+
+import actors
+import compare
+from logical import listing
+from tendermint.abci import types_pb2 as abci
+
+PATH = "/listing"
+
+
+def load(name):
+    """``(game, steps, credential)`` for a sequence of ``sequences/listings.py``."""
+    found = importlib.import_module("sequences.listings")
+    return found.GAMES[name], found.SEQUENCES[name], found.CREDENTIALS[name]
+
+
+def split(steps):
+    """The calls' steps, and each listing as (the requests before it, its credential)."""
+    calls, points = [], []
+    for name, args in steps:
+        if name == "list":
+            points.append((len(actors.requests(calls)), args["credential"]))
+        else:
+            calls.append((name, args))
+    return calls, points
+
+
+def _value(x):
+    if isinstance(x, dict):
+        return {str(k): _value(v) for k, v in x.items()}
+    return x.stage if hasattr(x, "stage") else getattr(x, "value", x)
+
+
+def shown(rows):
+    """A listing as JSON gives it back: the actor, n, and per row its action, case, verdict (allowed, or
+    each refusal's kinds and names), warnings, reasons, checks not evaluated, values, estimate and plays."""
+    out = []
+    for r in rows.rows:
+        v = r.verdict
+        verdict = (
+            [[list(k), list(n)] for _, k, n in v.refusals] if hasattr(v, "refusals") else "allowed"
+        )
+        estimate = None if r.estimate is None else [str(x) for x in r.estimate.l_hat]
+        out.append(
+            [
+                r.action,
+                r.case,
+                verdict,
+                [list(w) for w in r.warnings],
+                dict(v.reasons),
+                list(r.unevaluated),
+            ]
+            + [_value(dict(r.rel)), estimate, [p.text for p in r.plays]]
+        )
+    actor = rows.actor and rows.actor.subject
+    return json.loads(json.dumps({"actor": actor, "n": rows.n, "rows": out}, default=str))
+
+
+class ListingApp(actors.ActorApp):
+    """``ActorApp`` answering the listing as a query, from the state the last commit left."""
+
+    def __init__(self, game, close_at=None):
+        kept = []
+
+        def run():
+            fresh = game.run()
+            kept.append(fresh.ev.binding)
+            return fresh
+
+        super().__init__(dataclasses.replace(game, run=run), close_at)
+        (self.binding,) = kept
+        self.fixed, self.height, self.finalizing = self.run.x, 0, 0
+
+    def finalize_block(self, request):
+        self.finalizing = request.height
+        return super().finalize_block(request)
+
+    def commit(self, request):
+        self.fixed, self.height = self.run.x, self.finalizing
+        return super().commit(request)
+
+    def query(self, request):
+        if request.path != PATH:
+            return abci.ResponseQuery(code=1, log=f"no query at {request.path!r}")
+        rows = listing.evaluate(self.binding, self.fixed, request.data.decode())
+        return abci.ResponseQuery(value=json.dumps(shown(rows)).encode(), height=self.height)
+
+
+def through(steps, k):
+    """The steps up to and including the k-th request (those after it go with the next request)."""
+    at = [i for i, (name, _) in enumerate(steps) if name not in ("grow", "receipt")]
+    return steps[: at[k - 1] + 1] if k else []
+
+
+def on_base(game, calls, points, credential):
+    """Each listing on the base: ``spec/``'s, on a fresh run through the calls before it."""
+    out = []
+    for k, who in points:
+        kept = []
+
+        def run(kept=kept):
+            fresh = game.run()
+            kept.append((fresh, fresh.ev.binding))
+            return fresh
+
+        actors.on_base(dataclasses.replace(game, run=run), through(calls, k), credential)
+        ((fresh, binding),) = kept
+        out.append(shown(listing.evaluate(binding, fresh.x, who)))
+    return out
+
+
+def on_node(port, plan, points):
+    """Each call's outcome and each listing through the node: the calls committed, then the query."""
+    rows, listings = [], []
+    for k, who in [*points, (len(plan), None)]:
+        rows += compare.on_node(port, [txs for _, txs in plan[len(rows) : k]])
+        if who is not None:
+            path = urllib.parse.quote(f'"{PATH}"')
+            got = compare.rpc(port, f"abci_query?path={path}&data=0x{who.encode().hex()}")[
+                "response"
+            ]
+            if got.get("code", 0):
+                raise RuntimeError(f"the listing refused: {got.get('log')}")
+            listings.append((json.loads(base64.b64decode(got["value"])), int(got["height"])))
+    return rows, listings
+
+
+def cell(row, number):
+    """A row's cells: action, case, verdict, plays by their place in the playbook."""
+    if row is None:
+        return f"{'(none)':<57}"
+    v = row[2] if row[2] == "allowed" else "refused " + "/".join(n for _, ns in row[2] for n in ns)
+    v = f"warned {'/'.join(n for _, n in row[3])}" if row[3] else v
+    plays = ",".join(f"P{number[t]}" for t in row[-1]) or "-"
+    return f"{row[0]:<16} {row[1] or '-':<3} {v:<24} {plays:<11}"
+
+
+def report(game, labels, base, node, points, lists, heights):
+    """``actors.drive.report``'s lines with each listing's lines after the call before it."""
+    lines, status = actors.drive.report(labels, base, node)
+    number = {p.text: k for k, p in enumerate(game.run().decl.playbook, 1)}
+    out, where, rows = lines[:2], 0, 0
+    for k, (at, who) in enumerate(points):
+        out += lines[2 + where : 2 + at]
+        where, (b, (n, height)) = at, (lists[k], heights[k])
+        mark = "same" if (b["actor"], b["n"]) == (n["actor"], n["n"]) else "DIFFERS"
+        status |= mark != "same"
+        head = [f"actor {x['actor']} n {x['n']}" for x in (b, n)]
+        out.append(f"{'list ' + who:<36}| {head[0]:<57} | {head[1]:<57} | {mark:<7} block {height}")
+        for x, y in itertools.zip_longest(b["rows"], n["rows"]):
+            status |= x != y
+            label = f"  {(x or y)[0]} {(x or y)[1] or ''}"
+            mark = "same" if x == y else "DIFFERS"
+            out.append(f"{label:<36}| {cell(x, number)} | {cell(y, number)} | {mark}")
+            rows += 1
+    out += lines[2 + where : -1]
+    odd = sum(a != b for a, (b, _) in zip(lists, heights, strict=True))
+    return [*out, f"{lines[-1]}; {len(lists)} listings of {rows} rows, {odd} differ"], int(status)
+
+
+def main(argv):
+    game, steps, credential = load(name := argv[0])
+    calls, points = split(steps)
+    plan = actors.calls(game, calls, credential)
+    base, lists = actors.on_base(game, calls, credential), on_base(game, calls, points, credential)
+    with compare.serving(ListingApp(game)) as home:
+        node, heights = on_node(home.rpc, plan, points)
+    lines, status = report(game, [label for label, _ in plan], base, node, points, lists, heights)
+    print(f"sequence listings.{name}, game {game.name}")
+    print("\n".join(lines))
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
