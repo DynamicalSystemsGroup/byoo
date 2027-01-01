@@ -6,7 +6,7 @@ signal for the next request (C-B5.31), and the next request closes the batch, th
 own index (C-B5.27, C-B5.34). ``Keyed`` is U5b's worker with each actuation's receipt kept under
 C-B1.15's key, as a system of record keeps an idempotency key's first result (G-W2). The node is
 CometBFT v0.38.17 on 127.0.0.1, one validator, started and stopped by its own PID. Run by the command
-in ``../worker.md``, section 4.
+in ``../worker.md``, section 5.3.
 """
 
 import copy
@@ -108,7 +108,7 @@ def on_node(app, w, port, plan, timeout=30):
             while key not in w.done:  # the worker's receipt committed, or no receipt sent
                 if w.errors or time.monotonic() > deadline:
                     raise RuntimeError(f"no action on the actuation {key}: {w.errors}")
-                time.sleep(0.05)
+                time.sleep(0.05)  # a bounded poll on the worker's record, with the deadline above
             if receipt := w.done[key]:
                 pool = int(compare.rpc(port, "num_unconfirmed_txs")["n_txs"])
                 h = {"call": k + 1, "key": key, "block": int(receipt["height"]), "pool": pool}

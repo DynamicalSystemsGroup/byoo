@@ -36,6 +36,10 @@ The unit writes `notes/mission-3/research/mitigations/worker.md`, `notes/mission
 - **The packet's A3** (his): the text for its option (b) is drafted here as P-1, with P-2 for C-B5.14. For the PM, toward the packet.
 - **New, traded in the page**: G-W1, G-W2 and G-W3 (sections 2.3 and 6). None is deferred.
 
+## The review's fix round (Fri 01 Jan 2027, 03:19 to 03:23)
+
+PM15 relayed the fresh review, which passed the unit with seven fixes, all made: P-3 reaches declared criteria for a receipt with no request pooled (his, C-P4.8), and its batch-of-two test line is narrowed; P-4 revises C-B5.35's first test line (a change of position alone, caught by the status guard); C-B1.2 is stated as a reading, not text; P-1 revises C-B5.37's test column; the stale section references are fixed; WR-4 is linked and dated; `Keyed`'s record is named the emulation's, with WK-3 carrying the restart; G-W1's 0.3 s is stated as an estimate from F-12. The wait in `worker_batch.py`'s `on_node` stays a bounded poll on the worker's record of each key (50 ms, with a 30 s deadline), named so in a comment: WP33's worker, imported and not edited, offers no event to wait on. The proof ran again at 03:23: 10 calls, 0 differ, the five receipts as pasted.
+
 ## Checks
 
 ```text
@@ -46,7 +50,7 @@ All checks passed!
 $ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/research/mitigations
 vocabulary: no listed word in notes/mission-3/research/mitigations (13 terms, 0 allowed hits)
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
-2 passed in 0.41s
+2 passed in 0.44s
 $ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 --with websockets==17.4 pytest notes/mission-3/research/mitigations/proofs/worker_batch_test.py -q
-6 passed in 20.48s
+6 passed in 20.55s
 ```
