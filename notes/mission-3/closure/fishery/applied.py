@@ -122,10 +122,13 @@ def regrowth(values, t):
 
 class Run:
     """One run: the emulated world of three cases, the game bound to it, the ledger kept here; with
-    ``rules`` (the rules and their binding) the application's rule check in place of ``spec/``'s."""
+    ``rules`` (the rules and their binding) the application's rule check in place of ``spec/``'s.
+    ``shaped`` turns E1a's declaration into the run's (WP36-E2's slots), and ``fills`` maps a fill's
+    name to ``(declaration, spec/'s fill) -> fill``, bound in its place (E2's estimate)."""
 
-    def __init__(self, rules=None):
-        self.decl = dataclasses.replace(d.extended(), ledger=LEDGER, events=EVENTS)
+    def __init__(self, rules=None, shaped=None, fills=()):
+        decl = d.extended() if shaped is None else shaped(d.extended())
+        self.decl = dataclasses.replace(decl, ledger=LEDGER, events=EVENTS)
         self.world, self.ledger, self.heads = EmulatedWorld(d.RECORDS, dynamics=regrowth), [], {}
         sensors = [Sensor(n, self.world, r, procedure=p) for n, (r, p) in d.GAUGES.items()]
         b = emulated_bind(
@@ -135,10 +138,13 @@ class Run:
             components.Custodian(AUTHORITY.identify, self.pipeline),
             oracle_calls=components.oracle_calls(d.MEASURES),
         )
+        wraps = dict(fills)
         if rules is not None:
-            fills = b.filling.fills
-            fills = {**fills, "rule check": several(self.decl, fills["rule check"], *rules)}
-            b = dataclasses.replace(b, filling=dataclasses.replace(b.filling, fills=fills))
+            wraps["rule check"] = lambda decl, plain: several(decl, plain, *rules)
+        if wraps:
+            got = b.filling.fills
+            got = {**got, **{k: w(self.decl, got[k]) for k, w in wraps.items()}}
+            b = dataclasses.replace(b, filling=dataclasses.replace(b.filling, fills=got))
         self.ev = Evaluator(b, **BASE)
         self.x = {"world": {}, "held": ex.HeldState(dict.fromkeys(d.CASES))}
 
