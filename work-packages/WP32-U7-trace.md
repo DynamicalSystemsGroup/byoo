@@ -1,6 +1,6 @@
 # WP32-U7: trace of the proof for D-2's top two
 
-The unit writes `notes/mission-3/research/reuse/proofs/` under the WP32 scope (R-4, default 3) and its brief, `work-packages/briefs/wp32-u7-brief.txt`, with the brief's hold: the TLA+ specification, its configurations, `run.sh` and its README section are written, and `tla2tools.jar` is neither fetched nor run, pending the chief engineer's approval through the ACE. The Hypothesis proof ran. Worked in the worktree `WP32-U7`, cut from dev at `c5929d882`. Recorded Thu 31 Dec 2026, 19:08 (`TZ=America/New_York date`).
+The unit writes `notes/mission-3/research/reuse/proofs/` under the WP32 scope (R-4, default 3) and its brief, `work-packages/briefs/wp32-u7-brief.txt`, with the brief's hold: the TLA+ specification, its configurations, `run.sh` and its README section are written, and `tla2tools.jar` is neither fetched nor run, pending the chief engineer's approval through the ACE; the hold was lifted at 19:25 and TLC ran at 19:26 (The TLA+ run, below). The Hypothesis proof ran. Worked in the worktree `WP32-U7`, cut from dev at `c5929d882`. Recorded Thu 31 Dec 2026, 19:08 (`TZ=America/New_York date`).
 
 ## What was read
 
@@ -24,11 +24,11 @@ The unit writes `notes/mission-3/research/reuse/proofs/` under the WP32 scope (R
 11. **The clock moves only once no batch is due** (C-B5.31: the base closes a batch when its criterion is met), which is also what lets weak fairness carry the liveness property within the bound.
 12. **An admitted write is fixed as applied, queued or stale in its own step**, as `spec/`'s `settled` passes through queued within a resolution; so *stale only from queued* is checked for later steps. Said in the README.
 13. **The bound** (quota 3, hauls 0 and 2, one identity, four items received while the clock reads 0 or 1, clock to 4) is chosen to check within the brief's minute; it checked in 13 seconds (below).
-14. **`run.sh`** downloads to a `.part` file and moves it into place only if its size and SHA-256 are the pinned ones, and rechecks the cached jar on every run. After the hold was lifted it keeps everything outside the repository, in `TLA_CACHE` (default `$TMPDIR/byoo-tla`): the jar, and a `work/` copy of the modules and configurations where TLC runs and leaves its state folders and trace files. `tla/.gitignore` was removed with that change.
+14. **`run.sh`** downloads to a `.part` file and moves it into place only if its size and SHA-256 are the pinned ones, and rechecks the cached jar on every run. After the hold was lifted it keeps everything outside the repository, in `TLA_CACHE` (default `${XDG_CACHE_HOME:-$HOME/.cache}/byoo-tla` since the delta round): the jar, and a `work/` copy of the modules and configurations where TLC runs and leaves its state folders and trace files. `tla/.gitignore` was removed with that change.
 
 ## The finding
 
-A repeat after its first move has settled replies with the state kept when the identity was spent (`HeldState.spent`; `settle` does not update it): queued, where C-B5.26 with C-B5.25 gives the move's state now, stale or applied. The fixed sequence's last call shows it, and 43 repeats of the generated runs (after the review round's queue check; 17 before it); the TLA+ trace check should stop at the same line. R-4 keeps this unit out of `spec/`, so it is reported to the ACE, not fixed here.
+A repeat after its first move has settled replies with the state kept when the identity was spent (`HeldState.spent`; `settle` does not update it): queued, where C-B5.26 with C-B5.25 gives the move's state now, stale or applied. The fixed sequence's last call shows it, and 43 repeats of the generated runs (after the review round's queue check; 17 before it); the TLA+ trace check stops at the same line (TLC, 19:26: `matched = 22`). R-4 keeps this unit out of `spec/`, so it is reported to the ACE, not fixed here.
 
 ## Left out, and why
 
@@ -45,7 +45,7 @@ A repeat after its first move has settled replies with the state kept when the i
 
 ## Size
 
-About 610 hand lines, not blank, against the brief's 300: the script 279 (the reference, the machine's rules and five invariants, the fixed sequence, the table), the specification and its trace 190 and 34, `run.sh` 36, the README 71 (about 48 without the paste); the README's pasted run and the trace's 23 generated lines are not counted. The specification states both criteria and the execute's bound because the brief's item 2 asks for them.
+About 605 hand lines, not blank, against the brief's 300, at the current files: the script 280 (the reference, the machine's rules and five invariants, the fixed sequence, the table), the specification 193 and its trace module 34 (57 with the 23 generated lines), `run.sh` 47, the README 90 (about 50 without its two pasted runs and their fences). The specification states both criteria and the execute's bound because the brief's item 2 asks for them.
 
 ## Review round (PASS WITH FIXES)
 
@@ -62,3 +62,7 @@ The hold was lifted by the chief engineer's allowance (`WP32-decisions.md`, Thu 
 - **The specification.** Two initial states (the two criteria); 528,786 states generated, 137,457 distinct, depth 14, in 13 seconds with 10 workers. No error: the eight invariants (ChainLinks, SignalsFirst, NullBatch, BatchesGrow, RefusedNoMove, SpentByFirst, QuotaKept, BoundKept), the three step properties (IndicesGrow, MovesFinal, HeldOnce) and the liveness property AnswerHeld all held.
 - **The trace check.** 23 states generated, 23 distinct, depth 23; deadlock with `matched = 22`: lines 1 to 22 matched and line 23, the close of `h1`'s repeat, did not (the specification replies stale, the base queued), as predicted. TLC's exit status 11 for the trace does not fail `run.sh`, whose status was 0.
 - **Clean.** TLC's state folders and its trace-exploration file (`FisheryTrace_TTrace_*.tla`, `.bin`) were written under the scratch folder's `work/`; `git status` shows only the intended edits, and no jar or TLC output is in the worktree.
+
+## Delta review round (PASS WITH FIXES)
+
+Thu 31 Dec 2026, 19:31 (`TZ=America/New_York date`), one commit on `55be626c9`. S1 (security): `run.sh`'s fallback cache moved from the shared `${TMPDIR:-/tmp}/byoo-tla` to `${XDG_CACHE_HOME:-$HOME/.cache}/byoo-tla`, made with umask 077, and refused unless it is a directory, not a symbolic link, owned by the caller and neither group- nor world-writable; the path is then made absolute, which also fixes a relative `TLA_CACHE` (finding 4). The size and SHA-256 refusal is unchanged. `sh -n` is clean; a group-writable directory, a world-writable one and a symbolic link were each refused before any download. Rerun at 19:31 from the cached jar (no download; the scratch cache is mode 755, owned by the caller): the same results, 528,786 states generated, 137,457 distinct, depth 14, no error, in 11 seconds; the trace check deadlocked at `matched = 22`, 23 states, depth 23. Findings 1, 2, 3 and 5: the trace's finding line cites TLC, its opening says the hold was lifted, the Size line restated at the current counts, and the README says the liveness property held within the bound of `tla/Fishery.cfg`. `git status` is clean after the commit.

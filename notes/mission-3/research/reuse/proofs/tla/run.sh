@@ -1,8 +1,10 @@
 #!/bin/sh
 # Check the fishery's TLA+ specification and the base's trace with TLC, from the pinned tla2tools.jar of the
-# public v1.8.0 release. Everything stays outside the repository, in TLA_CACHE (by default $TMPDIR/byoo-tla):
-# the jar is fetched there once and refused unless its size and SHA-256 are the pinned ones, and the modules and
-# configurations are copied to its work/ folder, where TLC runs and leaves its state folders and any trace files.
+# public v1.8.0 release. Everything stays outside the repository, in TLA_CACHE (by default
+# ${XDG_CACHE_HOME:-$HOME/.cache}/byoo-tla), which must be a directory, not a symbolic link, owned by you and
+# writable only by you: the jar is fetched there once and refused unless its size and SHA-256 are the pinned
+# ones, and the modules and configurations are copied to its work/ folder, where TLC runs and leaves its state
+# folders and any trace files.
 # Needs curl and a JVM: JAVA names it, java on PATH by default.
 #   TLA_CACHE=/path/outside/the/repo JAVA=/path/to/jdk/bin/java sh run.sh
 set -eu
@@ -10,13 +12,17 @@ here=$(cd "$(dirname "$0")" && pwd)
 url=https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
 sha=31fe0a81bb10c68f42b1a3fbfb9b3134122e866bfe6191869291b4d41a55191c
 size=4516775
-cache=${TLA_CACHE:-${TMPDIR:-/tmp}/byoo-tla}
-jar=$cache/tla2tools.jar
+cache=${TLA_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/byoo-tla}
+(umask 077; mkdir -p "$cache")
+if [ -L "$cache" ] || [ -z "$(find "$cache" -prune -type d -user "$(id -u)" ! -perm -020 ! -perm -002)" ]; then
+  echo "refusing $cache: not a directory owned by you and writable only by you" >&2
+  exit 1
+fi
+cache=$(cd "$cache" && pwd); jar=$cache/tla2tools.jar
 
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 pinned() { [ "$(wc -c <"$1" | tr -d ' ')" = "$size" ] && [ "$(sha256 "$1")" = "$sha" ]; }
 
-mkdir -p "$cache"
 if [ ! -f "$jar" ]; then
   curl -fsSL -o "$jar.part" "$url"
   if ! pinned "$jar.part"; then
