@@ -22,8 +22,9 @@ Calls are named by sequence and their line in its output, from 1. Both columns c
 | C-B1.12 | the gauge's reading enters only through the observation update, with its time: the correction carries the level over the reading's resolution less the stamp, so the levels depend on each reading's time (3, 7, 11; `unrecorded` 2, 3) | `stock_gauging.readings` 3, 7, 11; `stock_gauging.unrecorded` | passes |
 | C-P1.12 | the base holds no uncertainty: the variance is the game's own fact, carried and corrected by its updates and written by a record like the level (record labels 4, 8, 12) | `stock_gauging.readings` 4 to 12 | passes |
 | C-B5.33 | n counts the resolutions, one a call (0 to 13). Each request takes the next sequence index, and the gauge's setting (the emulated world's input, as WP33's regrowth) takes none | all three | passes for n; the sequence index is on the node's side only |
-
-The gauge's readings reach the game as reads that a survey asks for, not as signals, so C-B1.16 and C-B5.34's signal at its own index are not reached here. M4's proof runs them (`../../mitigations/readings.md`, section 5).
+| C-K4.3 | a rule outside the three forms built is refused, naming its form, when the declaration is made (`Rule('elementwize')` raises ValueError, as `test_contract_route_choice.py` tests); it is a check of the declaration, so no call reaches it | none | cannot run: a declaration-time check, reached by no call |
+| C-B1.16 | a reading the adapter reports unasked is a signal that clears at its own index. Here the gauge's readings are reads a survey asks for, and the harness has no signal step (WP33's application takes the gauge's setting as the emulated world's input, with no index) | none | cannot run: no signal step in the harness; M4's proof runs signals (`../../mitigations/readings.md`, section 5) |
+| C-B5.34 | a reading taken in at its own index through the observation update: not reached, for the same reason | none | cannot run: as C-B1.16 |
 
 ## Findings
 
