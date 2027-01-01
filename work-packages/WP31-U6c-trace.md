@@ -43,7 +43,7 @@ The review of `3778ad929` passed with fixes: one finding blocked. Folded in one 
 
 ## Delta review round
 
-The delta review of `3939e6808` passed with fixes, nothing blocking; the ACE folded in one defect that predates the unit. Folded in one commit on it, red first. Built Thu 31 Dec 2026, finished at 19:03. 9 added hand lines in `spec/` and `tests/` this round (spec 3, tests 6), 56 in the unit (spec 20, tests 36), under the cap of 60.
+The delta review of `3939e6808` passed with fixes, nothing blocking; PM14 folded in one defect that predates the unit. Folded in one commit on it, red first. Built Thu 31 Dec 2026, finished at 19:03. 9 added hand lines in `spec/` and `tests/` this round (spec 3, tests 6), 56 in the unit (spec 20, tests 36), under the cap of 60.
 
 | Finding | Change | Where | Test |
 |---|---|---|---|
