@@ -61,3 +61,18 @@ $ pytest tests/scripts/test_no_local_paths.py -q
 ```
 
 The vocabulary script takes a folder, so the trace was checked by grepping it for the term file's words: no hit.
+
+## The review's fixes (02:55)
+
+PM15 relayed a fresh review that passed M3 with four wording fixes and one nit, all made in `refusals.md`. (1) The `ProcessProposal` paragraph now says what happens under several validators: one lacking the file rejects every block that carries a record, so the check is dropped or cut to form only (the one-validator bound). (2) Row (d) and the C-B4.4 row now point to G-R2, which is placed in a WP35-M7 unit of its own. (3) The record number and the last number carried are named as new counted state against C-B5.29's "no state but one chain's head", a reading for his sight; $r$ is not the sequence counter. (4) The C-B3.8 row now reads "in the carrying block's order", and the proof covers the chain of no case. The nit: the proof's application is 144 lines, not about 110. No code changed. The checks after the fixes:
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/research/mitigations work-packages/WP35-M3-trace.md
+4 files already formatted
+$ ruff check --no-force-exclude notes/mission-3/research/mitigations/proofs
+All checks passed!
+$ check_vocabulary --base notes/mission-3/research/mitigations
+vocabulary: no listed word in notes/mission-3/research/mitigations (13 terms, 0 allowed hits)
+$ pytest tests/scripts/test_no_local_paths.py -q
+2 passed in 0.40s
+```
