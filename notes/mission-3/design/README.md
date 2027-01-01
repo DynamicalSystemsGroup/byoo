@@ -228,6 +228,7 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 | WP28-decisions.md | Fri 01 Jan 2027, 12:45 | G-5b: a move that sends nothing settles at actuation once its stale test passes; proposed C-B5.25 text, in the packet's base-defect item | not yet: the fresh packet |
 | WP38-decisions.md | Fri 01 Jan 2027, 12:52 | I2b: a change of authority mid-game, traded; any contract text proposed for his sight | not yet: after I2b |
 | WP38-decisions.md | Fri 01 Jan 2027, 13:28 | I5c: which verified claims reach the ledger; any contract text proposed for his sight | not yet: after I5c |
+| WP35-decisions.md | Fri 01 Jan 2027, 14:55 | O-21: the harness's game bounds its own span; C-B5.38, a deterministic step bound per call, remains for his sight as the contract's closure | not yet: the design candidate's addendum |
 
 ### Physical choices
 
