@@ -54,3 +54,10 @@ Four fresh consultants, each with one lens, read the design at dev after the lay
 3. Defaults, phase 4 inputs, reopened records and rows to mark seen, moved to an index out of the decision path.
 4. A table from each requirement R-n to its contract and test.
 5. The designer's page for a simple game, before the design's acceptance.
+
+## Carried into the packet after the round (from WP28-G7's review, 01 Jan 2027)
+
+- **H13, H15 and H16 still stand on both fillings.** A game on the sequencing filling may leave C-P4.8 at its null. A base-filling game with a queued write also has a lone receipt. So their reach is not W-1's alone.
+- **What counts as declaring sequencing (G-7 point 4).** As proposed, the C-P4 sentence would move a game that only restates a rule's null, or declares only a shorter bound (C-P4.11) or a span (C-P4.12), onto CometBFT. The ACE's default for the packet: the filling is chosen explicitly in the rig's binding. A rule that only the CometBFT filling can honour is refused at assembly on the base filling. Nothing is inferred from the rules.
+- **Two senses of "null filling" (G-7 point 6).** Default: call the fillings *the base filling* and *the CometBFT filling*, and keep *null* for a single rule's null, as C-P4 and C-P4.7 use it.
+- **"Slot" for the engine.** The glossary's slot is a game part the designer supplies, but the engine is chosen per rig. Default: say the engine is chosen in the rig's binding, a choice of the custodian with the designer, not a slot of the game. His ruling's substance is unchanged.
