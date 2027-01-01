@@ -1,0 +1,1 @@
+WP35-C2 brief (PM15). Read wp35-c-common.txt. Games: dock gate and review desk (tests/contract_examples/dock_gate.py, review_desk.py). About 350 lines. Reach each game's rules, their refusals, the review desk's hold or queue if declared, and the clauses the contract examples test (test_contract_dock_gate.py, test_contract_review_desk.py name them).
