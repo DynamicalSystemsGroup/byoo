@@ -33,3 +33,5 @@ $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 ```
 
 **E2b** (the review round's re-paste; PM15): the run of 18:09:32 to 18:09:57, exit status 0, its output the same as before the round, and `test_slots.py -v`, 18:09:57 to 18:10:27, `9 passed in 29.21s`, re-pasted in `fishery/README.md`; the closure's tests after the round, `53 passed in 70.60s` (18:06:07 to 18:07:44). The four pins are written out in `fishery/README.md`'s commands.
+
+**E2c** (the delta review's fixes; PM15): the table's working bullet takes the ACE's reading of 18:04 on refusals at assembly; the fourth form's base defect names its one example in PC2 and points C-K4.3 to section 7; S6 cites the reworded plays' test; the stand-ins at the close are counted as six, T2's among them. No code changed, so no re-paste.
