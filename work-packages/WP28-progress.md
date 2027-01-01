@@ -148,3 +148,8 @@ Newest first. Times from `TZ=America/New_York date`.
 
 - **WP28-U17** merged at `42d6c3c5e`: the packet for his review of the whole design at one level, `notes/mission-3/design/whole-design-review.md`, drafted for the ACE (the engine's call and its asks A1 to A3, package candidates PC1 to PC4, his items H1 to H5, defaults V1 to V11, the four rows to mark seen). Fresh review PASS WITH FIXES, delta review one citation, both applied; shared gate pm15-1 with WP31-O5, `scripts/check.sh --full` rc 0 and CI green.
 - **Next:** the ACE brings the packet to him; WP28's acceptance review runs meanwhile (branch WP28-review).
+
+## Fri 01 Jan 2027, 00:11 (PM15)
+
+- **WP28's acceptance review** (`WP28-review.md`, brief `briefs/wp28-acceptance-review-brief.txt`) merged: R-1 to R-11 met at the gate head `42d6c3c5e` (tests/scripts 1523 passed; `uv lock --check` clean); **do not recommend acceptance yet**. Open before acceptance: his review of the packet (A1 to A3, H1 to H5); G-1, the studies re-read against the contracts as WP30 and WP31 left them (67 changed rows, twelve studies cite one; S3's lead 0.05); G-2, the engine's study named in the index; G-4, stale index cells; G-3, the four rows, after his review. G-5, the packet's review outcome, is recorded in the 00:07 lines above and on the board.
+- **Ready:** WP28-U18's brief for G-1, G-2 and G-4, waiting on the ACE's disposition.
