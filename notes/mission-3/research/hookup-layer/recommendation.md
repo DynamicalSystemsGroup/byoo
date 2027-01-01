@@ -1,0 +1,70 @@
+# The hookup layer: the recommendation
+
+WP34's deliverable D-4 (`work-packages/WP34-scope-of-work.md`; G4; R-3, R-4, R-11), written by unit U4 under `work-packages/briefs/wp34-common.txt` and `wp34-u4-brief.txt`. It draws on D-1 (`README.md`), the layer trade D-2 (`layers.md`), the platforms D-3 (`platforms.md`) and U3b's gap trades (`gaps.md`), and reads no new source: each claim cites the file that read its public page. No private or confidential source was opened, and nothing was run. The trace is `work-packages/WP34-U4-trace.md`. Words are the glossary's (`docs/vocabulary/glossary.md`).
+
+## 1. In short
+
+- **The layer: C**, byoo's own adapters, bound as plugins in the adapter slot (C-B1), over each platform's official client library and its events or change feed. C totals 3.84, against build (E) 3.70, MCP (B) 3.02, frameworks (D) 3.00, or 3.32 and third with Apache NiFi in D's set, and KOI-net (A) 2.44, fifth at both candidate sets (`layers.md`, section 2). C leads in 98.5% of the 20,000 weight draws (95.8% with NiFi) and 61.3% of the cell shifts (59.3%); E takes most of the rest, because one maturity point parts them (section 3). An adapter in byoo's slot is the robust choice; a client library against byoo's own HTTP code is not, and phase 4 may choose per platform.
+- **Slack: wrap** python-slack-sdk on both sides. Readings: the `message.channels` event, with catch-up from `conversations.history` and Delayed Events on (`gaps.md`, SL-2 (b), 4.80). Actuation: a separate hookup holding `chat:write` only; new posts carry byoo's key in `metadata`, and one actuator per channel updates only its own posts where a post must change (SL-1 (a) and (c), tied at 3.80; H6 decides which leads).
+- **GitHub: wrap** the REST API with webhooks (PyGithub where it helps; without it, the same adapter is E). Readings: webhooks reconciled by ETag reads, read permissions only (GH-1 (a), 4.45 against 4.25). Actuation: a separate hookup writing files through the contents `PUT` with the blob `sha`, Contents write on named repositories (GH-2 (a), 5.00); issues and comments only with the key in the body (GH-2 (b)).
+- **Google Drive: wrap** google-api-python-client for readings: the changes feed from a saved page token, push as its signal and a schedule as the floor (GD-2 (a), 4.80). Actuation: **the client library with pre-generated IDs for new files first** (GD-1 (d), 4.20), and **Google's hosted Drive MCP server for updates** of existing files, passing the `etag`, where the custodian accepts it (GD-1 (a), 3.90); new Google Workspace files with the key in `appProperties` (GD-1 (c)). This is U3b's revision of D-3's call, which put the hosted server first; `platforms.md` now says so and cites U3b.
+- **KOI-net: fifth of five** at both candidate sets, and still fifth with every gap of section 3 added (section 5).
+- **For him:** H6, already in the packet; the P-3 findings of section 6 are for his reading and ask no ruling.
+
+## 2. The calls and the clauses
+
+The calls split by side (default 6). "At the platform" is what the platform's documented calls give; "byoo's adapter" is what the plugin must carry under C-B1 at revision 0.7, with his review pending.
+
+| Platform, side | Call | Met at the platform | Met by byoo's adapter, or still needed |
+|---|---|---|---|
+| Slack, readings | wrap S-C | Each event with `event_id` and `event_time`; missed messages recovered by `oldest` and `cursor` (C-B1.3, C-B1.16) | The source label, procedure and instants (C-B1.5, C-B1.13); a deletion in a gap read as cannot say (C-B1.4), since a deleted message is absent from history; read scopes in the custodian's app manifest (C-B1.9) |
+| Slack, actuation | wrap S-C, post-only | `channel` and `ts` on done; `chat.update` changes only the calling token's posts | C-B1.2: no precondition at the platform, so it holds only under H6's reading (b), by byoo's search for its own key, or as a recorded window under (a); the key and what was asked (C-B1.15); cannot be determined where no reply comes (C-B1.14) |
+| GitHub, readings | wrap G-C | Each delivery named by `X-GitHub-Delivery`; a 304 on an unchanged resource (C-B1.1, C-B1.16) | A gap that ETag reads cannot close read as cannot say (C-B1.4); changes between reads collapse, declared as such; a fine-grained read-only token set by the custodian (C-B1.9) |
+| GitHub, actuation | wrap G-C, contents only | C-B1.2 at the platform: a stale `sha` refused with 409, nothing written; the new commit and content `sha` on done (C-B5.27) | The key in the commit message (C-B1.15); issues and comments fall outside C-B1.2 and take GH-2 (b)'s window |
+| Drive, readings | wrap D-C | The changes feed resumes from a saved page token, each change with its `time` (C-B1.3, C-B1.4); push as a signal only | A push channel renewed before it expires; a schedule as the floor; the source label and procedure (C-B1.5, C-B1.13) |
+| Drive, actuation | wrap D-C by pre-generated ID; D-B1 for updates | A repeated upload by pre-generated ID returns 409 and makes no duplicate (C-B5.26); D-B1's `update_file` refused with FAILED_PRECONDITION on a changed `etag` (C-B1.2) | A create meets C-B1.2 only under H6's reading (b); D-B1 is outside layer C (section 4); the key and cannot be determined as for Slack |
+| All, the custodian | the custodian's app, App or OAuth client per hookup | Registration, scope approval and revocation (P-3) | Rate and wait bounds and the refusal of a game's longer bound (C-B2.6) are byoo's code, not yet written (`layers.md`, criterion 2) |
+
+## 3. Gaps D-3 found that D-2's cells did not see
+
+Each is named with its clause and with what it would do to D-2's totals. None rests on a candidate's builder (R-3).
+
+1. **Reading hookups that hold write powers** (P-3, C-B1.9, R-11). D-3 finds three components labelled or used as sensors with a write power: KOI-net's Slack sensor node calls `conversations.join` (S-A1); Activepieces' GitHub triggers install and delete webhooks under `admin:repo_hook` and `admin:org` (G-D2); its Drive triggers hold the full `drive` scope (D-D2). D-2's criterion 1 saw the join, but no criterion asks whether a layer's reading side can be held to read powers. As an eighth criterion, **readings with no write power** (5: read scopes only, set by the custodian; 3: read-only only by the custodian's choice of credential, nothing declared; 1: a write power needed to read), the cells from D-3's tables are: A 2 (S-A1's join; G-A1 takes any token, no scope stated); B 3 (Slack's server documents no read-only mode; GitHub's `--read-only` is the server's setting while a classic `repo` token held for reading also writes); C 5 (read scopes in the app manifest, a fine-grained read-only token, `drive.readonly`); D 3 (Camel's GitHub2 takes a token of any kind, its Drive component any `scopes`; D takes the best framework per cell, so Activepieces' grants do not set it); E 5, as C.
+2. **A sensor's bound not applied to every reading, and credentials no code uses** (P-3, C-B1.9). S-A1's channel list filters new messages only, so edits and deletions pass from any channel; S-A1's app token and the GitHub processor node's token (G-A2) are used by no code read. D-2's criterion 2 for A (3) read the bound as applied; at 2, A totals 2.28.
+3. **GitHub's redelivery needs admin access** (C-B1.16 against P-3; `gaps.md`, GH-1). D-2's criterion 3 for C and E (4) cites listing and redelivering failed deliveries, which U3b finds needs admin access to the repository, a write power on the reading side; GH-1 (a) avoids it, and changes between its ETag reads collapse. With Slack's deletions in a gap also lost from history (SL-2), C's and E's criterion 3 could fall to 3: C 3.68, E 3.54.
+4. **Drive's pre-generated IDs** (C-B1.2, C-B5.26; `gaps.md`, E4). They narrow D-2's "No platform takes a key" (`layers.md`, section 1, C): a repeated upload acts once, for the types they cover. No cell moves: C's criterion 4 (3) rests on Slack's and Drive's updates, and would move only up.
+5. **Activepieces' fixed grants** (SL-3; G-D2, D-D2; P-3). D's cells take Camel's or NiFi's where higher, so none moves.
+
+**The totals rescored with them.** With criterion 8 at 0.14 (criterion 1's weight, the others rescaled in proportion): C 4.00, E 3.88, B 3.02, D 3.00 (3.28 and third with NiFi), A 2.38. C's cell on criterion 8 is at least every other candidate's and C leads without it, so no weight on it from 0 to 1 moves C from first; at 1.0, C and E tie at 5. With gaps 1 to 3 together: C 3.86, E 3.74, B 3.02, D 3.00 (3.28 and third with NiFi), A 2.24. **The layer call does not change**, so `layers.md` is not edited and no cell of D-2 moves; these totals are a check, in closed form, with no draws. KOI-net ranks fifth before and after, at both candidate sets.
+
+## 4. Where a call lies outside layer C, and its cost
+
+- **Drive updates through Google's hosted MCP server (D-B1), layer B.** It buys the one documented conditional update on Drive (W1 5, W3 5 in GD-1). Its costs: the server is hosted by Google and acts as the signed-in user, so its bounds are Google's and the administrator's, not the custodian's (P-3; W4 2, D-1's anchor 1 for criterion 2); its page gives no release stage or date (W5 3); and the Drive plugin holds an MCP client beside the client library, still one plugin in the slot that declares and refuses (C-B1.9, C-B1.11). In the gap trade it gives 0.30 to pre-generated IDs (3.90 against 4.20). Where the custodian does not accept it, Drive's actuation creates only, and an update of an existing file is not afforded (C-B1.9); check-then-write (GD-1 (b)) is ruled out.
+- **Every other call is C**, or E where phase 4 drops the client library (PyGithub is third-party, under LGPL-3.0). GitHub's own MCP server (G-B1) stays the alternative for a custodian who wants tool-level bounds beside the token's; it reopens if its `create_or_update_file` is shown to pass back the commit `sha` (`platforms.md`, the call for GitHub).
+
+## 5. KOI-net's place (R-3)
+
+KOI-net totals 2.44 and ranks fifth at both candidate sets; none of its cells exceeds C's, so no single weight puts it in the lead, and it reaches third only above 0.46836 on criterion 3 (`layers.md`, section 4). It needs 1.40 to tie C; the widest gap is criterion 4: the framework has no write, and its one public node that acts, the Slack bridge, posts with no precondition, key or receipt. With section 3's gaps it totals 2.38 (criterion 8), 2.28 (criterion 2) or 2.24 (both), fifth throughout. What it does that no other layer does, a source proven by the node's signing key, goes beyond C-B1.9, which leaves any proof of a source to the custodian. It would reopen with a public node that writes conditionally and returns a receipt under a key, a cursor on event polling, releases resumed with named users, and a public Google Drive node (`layers.md`, section 5). No cell cites its builder.
+
+## 6. Findings for his review
+
+1. **H6: does an add-only write meet C-B1.2?** In the packet (`WP34-decisions.md`, 02:49; `gaps.md`, section 5). Only SL-1's leader turns on it: (a) every record the check read gives one actuator per channel (3.80 against 3.55); (b) the write's scope only gives add-only posts with byoo's key (4.05); (c) only writes the platform refuses leaves Slack with no actuator. Drive's and the cross-platform leaders, and S9's recommendation, hold under all three.
+2. **A sensor-labelled component with a write power (P-3).** KOI-net's Slack sensor node (S-A1) calls `conversations.join` under `channels:join`, and with no allowed channels configured would join every public channel it is not in. Activepieces' GitHub triggers (G-D2) install webhooks under `admin:repo_hook` and `admin:org`; its Drive triggers (D-D2) read under the full `drive` scope.
+3. **Bounds and credentials (P-3).** S-A1's channel bound leaks edits and deletions; the KOI-net GitHub sensor node (G-A1) reads with any token, no scope stated, so a classic `repo` token would also write; two KOI-net nodes carry tokens no code read uses.
+4. **An actuator not labelled one.** KOI-net's Slack bridge node posts to Slack and keeps no receipt; this corrects the 01:53 row, which found no actuator node in the public list (`layers.md`, section 6). Camel's Slack producer likewise keeps nothing of Slack's reply.
+5. **S9 re-traded on this evidence; B holds** at 4.15 against A's 3.75, the same 0.40 lead, with the old table kept (`gaps.md`, section 6). No flip, so it is evidence for the design record's keeper, not a packet item.
+6. **D-1's framework list missed NiFi**, which joined D's set under R-2; D rises to third and nothing flips (`WP34-decisions.md`, 02:34).
+
+Only H6 asks for a ruling. The rest are facts about components and trades; none changes a contract's meaning or adds a binary.
+
+## 7. What would change the call
+
+- **C to E** per platform, where a client library is unmaintained or heavier than its few calls (E's maturity at 4 ties C).
+- **C to B**, where the platforms' servers carry the move's key and a documented precondition on every write and the spec gains a resumable change feed; B needs 0.82 at D-1's weights.
+- **C to D**, where maturity weighs above 0.53261 (0.43422 with NiFi), or a framework returns the platform's reply under a key and follows a cursor.
+- **Slack's actuation**, on his answer to H6. **Drive's updates**, if Google publishes a release stage for its server and lets the custodian bound it (`gaps.md`, section 7). **GitHub's readings**, to redelivery (GH-1 (b)), if the custodian grants the reading hookup admin access.
+- **S9**, if a platform documents a key or a precondition for every write.
+
+## 8. Sources
+
+byoo only, each read on Fri 01 Jan 2027: `README.md` (D-1), `layers.md` (D-2), `platforms.md` (D-3) and `gaps.md` (U3b) in this directory; `work-packages/WP34-scope-of-work.md`; `work-packages/WP34-decisions.md`; `notes/mission-2/architecture/contracts/bindings.md` (C-B1.1 to C-B1.16, C-B2.6); `notes/mission-3/design/whole-design-review.md` (H6). Every public page behind a claim here is cited, with its date read, in the file named beside the claim.
