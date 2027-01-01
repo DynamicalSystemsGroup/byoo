@@ -16,14 +16,14 @@ No private source was opened. Only targeted tests were run (`tests/scripts` in f
 The brief's span command, `git log --first-parent 5a3709c0f..HEAD -- notes/mission-3/design tests/scripts/trade_study_checks.py tests/scripts/test_trade_studies.py tests/scripts/test_trade_study_numbers.py tests/scripts/test_design_record.py`, returns 14 merges: WP28-U16, WP31-U1, U2, U5 with U7, U6b, WP30-U3c to U15, WP31-O5 and WP28-U17. Something WP28 owns changed, so nothing is taken on trust except where a narrower check below says so. Narrower facts, each run now:
 
 - `git diff --stat 5a3709c0f HEAD -- tests/scripts/trade_study_checks.py tests/scripts/test_trade_studies.py tests/scripts/test_trade_study_numbers.py notes/mission-3/design/trade-studies` shows one file, `trade-studies/logs.md`, 1 line (WP31-O5's local-path fix). The studies, their numbers and their checks are as the closing review saw them.
-- The contracts changed heavily after the closing review (all of WP30, WP31): `git log 47c866fd7..5a3709c0f -- notes/mission-2/architecture/contracts` is empty, and `47c866fd7..HEAD` changes 70 distinct invariant rows.
+- The contracts changed heavily after the closing review (all of WP30, WP31): `git log 47c866fd7..5a3709c0f -- notes/mission-2/architecture/contracts` is empty, and `47c866fd7..HEAD` changes 67 distinct invariant rows.
 
 ## Deliverables
 
 | ID | Verdict | Evidence |
 |---|---|---|
 | D-1 thirteen studies | met | `ls notes/mission-3/design/trade-studies` lists 13 files; the form checks pass (below) |
-| D-2 the index closed | met, with stale text (G-4, G-5) | `notes/mission-3/design/README.md`: 18 contracts, 13 studies, 34 findings rows, 19 sight rows, 8 physical choices, Q4's seam |
+| D-2 the index closed | met, with stale text (G-4, G-5) | `notes/mission-3/design/README.md`: 18 contracts, 13 studies, 34 findings rows, 18 sight rows, 8 physical choices, Q4's seam |
 | D-3 Q4's seam | met | seven rows, each with a source; no row needs a pull (index, "Q4's seam") |
 | D-4 the checks | met | `uv run --frozen pytest tests/scripts -q -rf --tb=short`: `1523 passed, 4 skipped in 327.68s` |
 | D-5 the records | met for every study and finding; the acceptance row is not yet written | `WP28-decisions.md` 04:49 (a call for all thirteen), 04:54 (nine findings sorted), 07:57 to 08:32 (request 6's rulings) |
@@ -85,7 +85,7 @@ The closing notes of all thirteen studies are present and dated `47c866fd7` (`gr
 
 ### R-10
 
-The Findings table has 34 rows (S1 to S12 and V1, V2). Each has a Request cell and a Ruling cell: 2 are a phase 4 input with a row (S1 F2, S2 F2 (c)), 2 more S3 note, S4 F3, S6 F2, S9 F3, S9 F4, S10 F2, S10 F3 (nine phase 4 inputs in all, as the packet lists them), the rest settled with clauses, ruled with a time, fixed by a WP27 unit, a records fix, or ruled "no change" (S6 F1, 04:54). The decisions rows cited exist (`WP28-decisions.md` 04:49, 04:54, 05:42, 07:57, 08:17, 08:28, 08:32). No WP28-titled commit edited the contracts or `spec/` (`git log 233e91e8..HEAD -- notes/mission-2/architecture/contracts spec | grep WP28` returns only the merge of WP27-U10, a WP27 package). Request 6's fourteen findings were ruled or settled in WP30's text across sittings 3 to 8.
+The Findings table has 34 rows (S1 to S12 and V1, V2). Each has a Request cell and a Ruling cell. Nine are phase 4 inputs with a row (S1 F2, S2 F2 (c), S3 note, S4 F3, S6 F2, S9 F3, S9 F4, S10 F2, S10 F3, as the packet lists them); the rest are settled in WP30's or WP31's text with clauses, ruled with a time, fixed by a WP27 unit, a records fix, or ruled "no change" (S6 F1, 04:54). The decisions rows cited exist (`WP28-decisions.md` 04:49, 04:54, 05:42, 07:57, 08:17, 08:28, 08:32). No WP28-titled commit edited the contracts or `spec/` (`git log 233e91e8..HEAD -- notes/mission-2/architecture/contracts spec | grep WP28` returns only the merge of WP27-U10, a WP27 package). Request 6's fourteen findings were ruled or settled in WP30's text across sittings 3 to 8.
 
 ### R-11
 
@@ -118,7 +118,7 @@ Good enough is met (subject to G-1), but **no open item remains unresolved** is 
 | L-1 to L-8, PC1 to PC4 (the round trip, request 7's executable form, the evidence-grade profile, the contracts' revision) | sections 1 and 2 |
 | The index names the engine's study (V11); WP28's R-1 to R-11 rerun after his review; the ACE's acceptance row | section 6 |
 
-Items the packet does not carry (G-1, G-3 to G-5 below): the re-read of the studies against WP30's and WP31's contract text; the index's stale cells; the `check.sh --full` at the final head after any A3 (b) package; the packet's own first review (the ACE's 23:49 row says a fresh reviewer checks each item against its source before the gate; I did not find that review recorded).
+Items the packet does not carry (G-1, G-3 to G-5 below): the re-read of the studies against WP30's and WP31's contract text; the index's stale cells; the `check.sh --full` at the final head after any A3 (b) package; a record of the packet's review (commits `8a04c67be` and `aa98aa77d` apply a review's and a delta review's fixes, but the board row still reads "in review" and no decisions row records the outcome).
 
 ## R-18 against the adoption
 
@@ -139,7 +139,7 @@ Mission R-18 asks that each new runtime dependency come from a recorded trade st
 - **O-2.** The index opens "five requests" and "twenty items" though eight batches stand; the Batches paragraph says batch 6 is "put to him in a third sitting (his next session...)", which was held on 31 Dec. Historic wording, not contradicted by a table.
 - **O-3.** The packet's A3 (b) would edit C-B5.37, C-B5.14, C-B5.35 and C-B1.2 before acceptance; those are cited by S9 and S8 (C-B5.14, C-B1.2's write) so the re-read of G-1 should follow that package, not precede it.
 - **O-4.** The index's Items-for-his-sight table is a grep of the phrase "his sight", so the packet's H1 to H5 and V1 to V11 (which come from WP30, WP31, WP32 rows and reviews) are in no index row. R-9 is met as worded; his review of the packet is where they are shown.
-- **O-5.** The packet says its review by a fresh reviewer before the gate; no record of that review exists at this head.
+- **O-5.** The packet's review is evidenced by two fix commits only; the board row for WP28-U17 still reads "in review".
 
 ## Open decisions (for the supervisor)
 
@@ -147,7 +147,7 @@ Mission R-18 asks that each new runtime dependency come from a recorded trade st
 - **G-2.** The engine's trade is not in the index (V11), and the studies it bears on (S5, S9, S12, S13) stand unscored against it. Options: accept as is / fix before acceptance (add an index row naming WP32's trade as the engine's study, its place and the ACE's 20:39 call, and a re-read note for the four after the round trip) / follow-up.
 - **G-3.** The four rows stand `not yet`. Options: accept as is (they are marked on his review of the packet) / fix before acceptance (mark them with the time, after he reads it) / follow-up. Not a defect; the order matters.
 - **G-4.** Stale index cells against the current contracts: S10's row ("a per-call deadline is a proposal, not decided", against C-B2.6) and S3's ("the estimate and the three rules", against C-P3.5), and O-2's prose. Options: accept as is (the study's text governs, as the index says) / fix before acceptance (one-line edits, with G-1) / follow-up.
-- **G-5.** The packet's own fresh review is not recorded, and the packet's A3 (b) package, if he takes it, changes the contracts before acceptance. Options: accept as is / fix before acceptance (a fresh review of the packet, and after any A3 (b) text a rerun of this review) / follow-up.
+- **G-5.** The packet's review outcome is not recorded (O-5), and its A3 (b) package, if he takes it, changes the contracts before acceptance. Options: accept as is / fix before acceptance (record the review's outcome; after any A3 (b) text rerun this review) / follow-up.
 
 ## Gap dispositions
 
@@ -159,7 +159,7 @@ Proposed for the ACE. No disposition is recorded; the decision loop runs over th
 | G-2 | fix before acceptance (the index row only); the four re-reads wait for the round trip, named as such | R-18's substance is met through WP32; the index is the design record's single entry point and must name it |
 | G-3 | accept as is now; mark after his review | Cannot be done before he has read the packet |
 | G-4 | fix before acceptance, inside G-1's unit | One-line edits |
-| G-5 | fix before acceptance: a fresh packet review; rerun this review after any text package | Required by the packet's own section 6 and the 23:49 row |
+| G-5 | fix before acceptance: a decisions row for the packet's review; rerun this review after any text package | The rerun is the packet's own section 6 |
 
 ## Recommendation
 
