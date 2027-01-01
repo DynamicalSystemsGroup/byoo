@@ -88,12 +88,7 @@ class ListingApp(Carrier):
 
         super().__init__(dataclasses.replace(game, run=run), close_at)
         (self.binding,) = kept
-        b, off = self.binding, dict.fromkeys(("measure inputs", "metric evaluation", "rule check"))
-        binds = {**b.binds, "oracle calls": lambda i: {"raw": None}}  # the oracle out of reach
-        fills = SimpleNamespace(
-            fills={**b.filling.fills, **off}
-        )  # a view: Filling refuses empty slots
-        self.lookup = SimpleNamespace(decl=b.decl, binds=binds, filling=fills)
+        self.lookup = view(self.binding)
         self.fixed, self.height, self.finalizing = self.run.x, 0, 0
 
     def finalize_block(self, request):
@@ -112,6 +107,14 @@ class ListingApp(Carrier):
         return abci.ResponseQuery(value=json.dumps(shown(rows)).encode(), height=self.height)
 
 
+def view(b):
+    """The binding with the oracle out of reach: the measure inputs, metric evaluation and rule check unfilled."""
+    off = dict.fromkeys(("measure inputs", "metric evaluation", "rule check"))
+    binds = {**b.binds, "oracle calls": lambda i: {"raw": None}}
+    fills = SimpleNamespace(fills={**b.filling.fills, **off})  # a view: Filling refuses empty slots
+    return SimpleNamespace(decl=b.decl, binds=binds, filling=fills)
+
+
 def conforming(rows, decl):
     """The rows with each the measure or an estimate would need naming ``metric evaluation`` unevaluated
     (the assessment's; a write a rule binds whose values are not its parameters, with the rule check)."""
@@ -127,11 +130,13 @@ def conforming(rows, decl):
     return dataclasses.replace(rows, rows=kept)
 
 
-def known(x, y):
-    """Whether a differing row is the known gap: the node's names the measure unevaluated, and the two
-    agree on the action, the case, the values and the plays."""
+def known(x, y, first=None):
+    """Whether a differing row is the known gap: the node's names the measure unevaluated, the two agree
+    on the action, the case, the values and the plays, and the node's verdict is the base's or the one
+    ``spec/``'s first stage gives for the row (``first``, that stage's row)."""
     same = bool(x and y) and all(x[k] == y[k] for k in (0, 1, 6, 8))
-    return same and UNEVALUATED in y[5]
+    verdict = same and (x[2] == y[2] or (first is not None and first[2] == y[2]))
+    return bool(verdict) and UNEVALUATED in y[5]
 
 
 def through(steps, k):
@@ -154,6 +159,8 @@ def on_base(game, calls, points, credential):
         actors.on_base(dataclasses.replace(game, run=run), through(calls, k), credential)
         ((fresh, binding),) = kept
         out.append(shown(listing.evaluate(binding, fresh.x, who)))
+        first = conforming(listing.evaluate(view(binding), fresh.x, who), binding.decl)
+        out[-1]["first"] = shown(first)["rows"]
     return out
 
 
@@ -194,12 +201,14 @@ def report(game, labels, base, node, points, lists, heights):
         status |= mark != "same"
         head = [f"actor {x['actor']} n {x['n']}" for x in (b, n)]
         out.append(f"{'list ' + who:<36}| {head[0]:<57} | {head[1]:<57} | {mark:<7} block {height}")
+        first = {(r[0], r[1]): r for r in b.get("first", ())}
         for x, y in itertools.zip_longest(b["rows"], n["rows"]):
-            status |= x != y and not known(x, y)
+            gone = known(x, y, first.get(((x or y)[0], (x or y)[1])))
+            status |= x != y and not gone
             label = f"  {(x or y)[0]} {(x or y)[1] or ''}"
-            mark = "same" if x == y else "DIFFERS" + f" {KNOWN}" * known(x, y)
+            mark = "same" if x == y else "DIFFERS" + f" {KNOWN}" * gone
             out.append(f"{label:<36}| {cell(x, number)} | {cell(y, number)} | {mark}")
-            rows, odd, gap = rows + 1, odd + (x != y), gap + known(x, y)
+            rows, odd, gap = rows + 1, odd + (x != y), gap + gone
     out += lines[2 + where : -1]
     tail = f"{len(lists)} listings of {rows} rows, {odd} differ ({gap} the known spec/ gap)"
     return [*out, f"{lines[-1]}; {tail}"], int(status)

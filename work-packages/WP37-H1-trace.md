@@ -33,3 +33,22 @@ vocabulary: no listed word in spec, tests, notes/mission-2/architecture/contract
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q   # after git add
 2 passed in 1.08s
 ```
+
+## H2: the known gap's verdict
+
+**The defect.** `known` accepted any row the node leaves unevaluated whose action, case, values and plays agree with the base's. Its verdict was not checked. The verdict may legitimately differ there, since `spec/` calls the oracle and the node gives the first stage's verdict, but any other verdict was hidden too. Now a verdict difference is known only if the node's verdict is the one `spec/`'s first stage gives for that row. `on_base` computes that stage in process (`spec/`'s listing over `view`, the binding with the oracle out of reach, factored out of `ListingApp`) and keeps its rows under `first`. With no first-stage row, a verdict difference counts as differing.
+
+**Test first.** `coverage/tests/test_coverage_h2.py`: a row the node leaves unevaluated, whose verdict is not the first stage's, is not known; the real review_desk and plays rows, some with a differing verdict, are still known. The tests failed first (TypeError and KeyError); now 3 pass. `test_coverage_m7d.py`'s empty listing assertion gains `"first": []`. Code and tests: 60 changed lines.
+
+**Re-run.** The three m7d runs were rerun 18:07:23 to 18:07:38 with the four pins. The output is byte-identical to H1's paste, so nothing was re-pasted. The coverage tests and `closure/fishery/tests` (whose listing through the node must keep status 0) ran 18:07:42 to 18:11:47: `196 passed in 243.65s`. No CometBFT process was left running (18:11).
+
+```text
+$ uv run --frozen ruff format --check <queries.py, tests/test_coverage_h2.py, tests/test_coverage_m7d.py>
+3 files already formatted
+$ uv run --frozen ruff check --no-force-exclude <the same three>
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt
+vocabulary: no listed word in spec, tests, notes/mission-2/architecture/contracts, notes/mission-3, notes/directions (13 terms, 43 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q   # after git add
+2 passed in 0.61s
+```

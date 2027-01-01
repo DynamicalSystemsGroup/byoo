@@ -99,7 +99,7 @@ def test_each_role_sees_its_own_actions_and_each_row_the_plays_that_meet_it_in_d
     assert {r[0] for r in ed["rows"]} == {"advise", "request_revision", "decide", "a_y"}
     assert [r[-1] for r in ed["rows"] if r[0] == "a_y"] == [[]]  # a row of no case: no stage's play
     assert [(r[0], r[1], r[-1]) for r in ann["rows"]] == [("submit", "m3", [])]
-    assert zed == {"actor": None, "n": 0, "rows": []}
+    assert zed == {"actor": None, "n": 0, "rows": [], "first": []}
     game, steps, credential = queries.load("plays")
     rae, ed, ann, revised = queries.on_base(game, *queries.split(steps), credential)
     number = {p.text: k for k, p in enumerate(listings.PLAYS, 1)}
