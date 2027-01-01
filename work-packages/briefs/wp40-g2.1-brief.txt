@@ -1,0 +1,9 @@
+WP40-G2.1: supply_chain, level 1, simplistic (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-g-l1-common.txt. Branch WP40-G2, worktree as before; your paused commit is the start.
+
+Core at level 1: orders and shipments resolved across their delays, and a week's orders landing in any order with the same result. The roles part, the metric and the kit sensors go to level 2.
+
+Folder: notes/mission-3/games/supply_chain/level1/. Trace: work-packages/WP40-G2.1-trace.md.
+
+Stop at 600 changed lines and report; the rest goes in a new unit.

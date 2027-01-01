@@ -1,0 +1,9 @@
+WP40-G1.1: guild, level 1, simplistic (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-g-l1-common.txt. Branch WP40-G1, worktree as before; your paused commit is the start.
+
+Core at level 1: a claim admitted and a claim refused (already held; past the limit if the model holds the limit). Credit from a reading through a sensor is level 2's.
+
+Folder: notes/mission-3/games/guild/level1/. Trace: work-packages/WP40-G1.1-trace.md.
+
+Stop at 600 changed lines and report; the rest goes in a new unit.
