@@ -19,30 +19,21 @@ The coverage harness (D-1) and the matrix fragment's form (D-3), in `notes/missi
 4. **One module per game** (`sequences/<game>.py`): it builds the game and names its sequences, `<game>.<sequence>`. The brief asks for the declaration in the sequence module. Several sequences on one game (C2 to C6) then share one declaration.
 5. **The fishery is transcribed without the forecasting option**, and so without `stock_recovers`, which only that option guards. This keeps the module under size. The test holds the transcription to its source: the base column equals WP33's `compare.on_base()`, which uses the imported example. A mutation (a regrowth rate of 0.49) made that comparison false.
 6. **R-1 is tested in WP33's form.** One node outcome, the stale harvest's move, is altered to applied: only line 5 differs, the count reads "10 calls, 1 differ", and the status is 1.
-7. **Two limits are named in the README for the units that need them** (02:22 rule, part 1). They are harness limits, not design gaps: receipts and outside changes go to the game's one case (C5, several cases), and WP33's `outcome` takes one n from a resolution's events. Each is lifted by subclassing `GameApp`. The options were to lift them now, or in the unit that first needs them, with its sequence as the test. C1 has no sequence that reaches either, so the second is chosen. No design gap was found, and no past trade is touched.
+7. **Two limits are named in the README for the units that need them** (02:22 rule, part 1). They are harness limits, not design gaps: receipts and outside changes go to the game's one case (lifted by C5, several cases), and WP33's `outcome` takes one n from a resolution's events (lifted by the first sequence reaching a resolution with no events). Each is lifted by subclassing `GameApp`. The options were to lift them now, or in the unit that first needs them, with its sequence as the test. C1 has no sequence that reaches either, so the second is chosen. No design gap was found, and no past trade is touched.
 
 ## The checks
 
-Targeted tests, Fri 01 Jan 2027, 02:58 (coverage's tests and WP33's `test_compare.py`, with the three pins):
+The fishery's run through the node, 02:58:24 to 02:58:44: 10 calls, 0 differ, exit status 0, the same ten lines as WP33's, pasted whole in `coverage/matrix-c1.md`. The review's fixes (PM15: C-B5.17's row, who lifts each limit, the test of a game off the bay) were made at 03:03. The checks after them, 03:03:
 
 ```text
-........                                                                 [100%]
-8 passed in 0.22s
-```
-
-The fishery's run through the node, 02:58:24 to 02:58:44: 10 calls, 0 differ, exit status 0, with the same ten lines as WP33's. It is pasted whole in `coverage/matrix-c1.md`.
-
-Checks on the coverage folder, 03:00:
-
-```text
-$ uv run --frozen ruff format --check notes/mission-3/research/reuse/roundtrip/coverage
-8 files already formatted
-$ uv run --frozen ruff check --no-force-exclude notes/mission-3/research/reuse/roundtrip/coverage
+$ uv run --frozen --with <the three pins> pytest <coverage>/tests <roundtrip>/tests/test_compare.py -q
+9 passed in 0.21s
+$ uv run --frozen ruff format --check <coverage> work-packages/WP35-C1-trace.md
+9 files already formatted
+$ uv run --frozen ruff check --no-force-exclude <coverage>
 All checks passed!
-$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/research/reuse/roundtrip/coverage
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base <coverage>
 vocabulary: no listed word in notes/mission-3/research/reuse/roundtrip/coverage (13 terms, 0 allowed hits)
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
-2 passed in 0.66s
+2 passed in 0.37s
 ```
-
-Section 8 was also read by eye against the folder's prose.

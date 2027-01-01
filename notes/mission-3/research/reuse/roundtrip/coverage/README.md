@@ -11,12 +11,12 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     python notes/mission-3/research/reuse/roundtrip/coverage/drive.py fishery.fixed
 ```
 
-The argument is `<game>.<sequence>`: the module `sequences/<game>.py` and a name in its `SEQUENCES`. The pins are WP33's bindings' three (its default 6; `uv.lock` and `pyproject.toml` unchanged). The node is WP33's: CometBFT v0.38.17 from the per-user cache, one validator, on 127.0.0.1 at address numbers free when it starts, started and stopped by its own PID. The tests, with the same pins: `pytest notes/mission-3/research/reuse/roundtrip/coverage/tests -q`.
+The argument is `<game>.<sequence>`: the module `sequences/<game>.py` and a name in its `SEQUENCES`. The pins are WP33's bindings' three (its default 6; `uv.lock` and `pyproject.toml` unchanged). The node is WP33's: CometBFT v0.38.17 from the per-user cache, one validator, on 127.0.0.1 at address numbers free when it starts, started and stopped by its own PID. The tests: `uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 pytest notes/mission-3/research/reuse/roundtrip/coverage/tests -q`.
 
 ## What is reused, and what is new
 
 - **Reused unchanged**: WP33's node and its configuration, the bindings and their server, the RPC and the wait on each commit (`compare.serving`, `compare.on_node`), the comparison's cells and `differs`, and its application (`app/fishery_app.py`).
-- **`game_app.py`**: `GameApp` subclasses WP33's application. Entry, the batch close, the sequence index, the events, the commit and the state hash stay WP33's. The run, the case and the last column come from a `Game`: a name, a case, a function that makes a fresh run, and a `reading` (the gauges, or any of the game's facts, as a number or short text).
+- **`game_app.py`**: `GameApp`, WP33's application subclassed for any `Game` (its docstring says what changes).
 - **`drive.py`**: it loads a sequence, turns each call into WP33's transactions (the receipts and the emulated world's inputs, then the request, which names its case), plays them on the base and through the node, and prints the lines.
 - **`sequences/`**: one module per game, holding the game and its sequences as data.
 
@@ -27,7 +27,7 @@ The argument is `<game>.<sequence>`: the module `sequences/<game>.py` and a name
 3. Test first in `tests/`: the sequence loads, its calls decode as WP33's transactions, and, where a game already has a base column elsewhere, the module gives the same one (as `test_the_fishery_sequence_reproduces_wp33s_labels_and_base_column` does).
 4. Run it through the node once and paste the output whole in the unit's matrix fragment.
 
-Two limits hold today, each for the unit that needs it to lift by subclassing `GameApp`: receipts and outside changes go to the game's one case (several cases, C5), and WP33's outcome takes one index n from each resolution's events, so a resolution that raises none cannot be shown yet.
+Two limits hold today, each lifted by subclassing `GameApp`: receipts and outside changes go to the game's one case (lifted by C5, several cases); WP33's outcome takes one n from each resolution's events, so a resolution that raises none cannot be shown yet (lifted by the first sequence reaching a resolution with no events).
 
 ## The matrix fragment
 

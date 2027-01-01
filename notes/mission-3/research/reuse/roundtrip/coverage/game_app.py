@@ -8,9 +8,8 @@ and state hash hold for any game; three things in it are the fishery's: the run 
   the evaluator (``ev``), the state (``x``) and the world's own motion (``grow()``);
 - a request is resolved through WP33's own path, with the evaluator wrapped so it is given this
   module's ``inputs`` on the game's case in place of WP33's on the bay;
-- the reply's outcome is WP33's decision, refusals, move state and n, with ``game.reading`` last.
-
-A request transaction names its case, so WP33's ``draft`` reads it and never falls back to the bay.
+- the reply's outcome is WP33's decision, refusals, move state and n, with ``game.reading`` last;
+- a request transaction names its case, so WP33's ``draft`` never falls back to the bay.
 """
 
 import json

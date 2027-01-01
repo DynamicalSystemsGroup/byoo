@@ -14,7 +14,7 @@ Calls are numbered by their line in the output, 1 to 10. What both columns compa
 | C-B5.27 | a receipt after the resolution that sent the write settles it before the next move is checked: deferred leaves `h1` queued (3) | `fishery.fixed` 3 | passes |
 | C-B5.14 | a change since the checks read makes the queued move stale, not refused: the outside change (5) and `h1`'s mismatch receipt (carried by 4, seen at 10) | `fishery.fixed` 4, 5, 10 | passes |
 | C-B5.34 | a receipt naming no move (`h9`, 8) changes nothing; the harvest it rides with applies as on the base | `fishery.fixed` 8 | passes; that it is recorded is not compared |
-| C-B5.17 | the state check refuses only on its declared guards: the MUST guard `under_quota` (7, 9) | `fishery.fixed` 7, 9 | passes |
+| C-B5.17 | a refusal names only a declared MUST guard (`under_quota`, 7 and 9); that a finding no guard names refuses nothing is not shown | `fishery.fixed` 7, 9 | passes (refusal side only) |
 | C-B1.12 | the gauges' readings enter through the observation update: the stock the sonar read on each harvest that reads it, in the gauges column | `fishery.fixed` 2, 4 to 9 | passes |
 | C-B5.33 | n counts the moves resolved, one a call (0 to 9); on the node each request and each receipt takes the next sequence index, and the emulated world's inputs take none | `fishery.fixed` 1 to 10 | passes for n; the sequence index is on the node's side only |
 

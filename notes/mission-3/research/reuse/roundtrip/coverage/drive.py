@@ -9,11 +9,7 @@ WP33's application generalized. The node, its configuration, the bindings' serve
 WP33's (``compare.serving`` and ``compare.on_node``), imported unchanged. Each call's outcome is printed
 from both in WP33's columns (decision, refused by, move state, n, the gauges or the game's facts) and
 marked same or DIFFERS, with the node's block and sequence index; the exit status is 1 if any differs.
-
-A step of a sequence is ``(name, args)``: ``("grow", {})`` is the world's own motion before the next
-request; ``("receipt", (key, says))`` a receipt the next request carries; any other name is a request
-of that action, with ``args`` holding its ``params``, its ``identity``, its ``case`` (the game's when
-absent), and ``unreachable`` or ``outside`` (a change to the case's facts) for the emulated world.
+The steps' form is in ``README.md``, section How to add a game and a sequence.
 """
 
 import importlib
