@@ -1,0 +1,21 @@
+WP40 level 1 units (G1.1 to G4.1): the common brief (PM15, Fri 01 Jan 2027)
+
+This replaces wp40-g-common.txt for level 1; its rules not changed here still hold. Read WP40-scope-of-work.md's amendment 1 (G3's three levels, R-4, R-11, defaults 2, 16, 17, 18) and WP40-decisions' rows of 18:31 and 18:33.
+
+The level: simplistic. Just enough of the domain to give structure and grounding, and super easy to build and deploy. As a guide (not a rule), that is the world model and the rules on the base alone: no roles, metrics, ledger, hookups or sensors unless the model cannot stand without one, and then say why in the trace.
+
+Start from your paused commit (default 18): merge dev into your branch first (it carries the brief's local-path fix), then cut your game down to level 1. What you remove stays in the branch's history for level 2; list it in the trace under "Left for level 2".
+
+What you write, under notes/mission-3/games/<game>/:
+- level1/: the game as one file where you can (as docs/guides/simple-game.md's tool_library.py is one file), its tests in level1/tests/, test first for anything new, and the one command that plays it.
+- The deploy record, level1/DEPLOY.md (default 17): copy the game into an empty folder outside the repository (under the session scratchpad, in a folder named for your unit), bind it with a rig() the way docs/guides/simple-game.md binds its game, and run it to its first answered move. Record, pasted: every command typed, every file written with its line count, and the totals (files, lines, commands) from an empty folder to a running game. Name the steps that wait on phase 4 (the MCP server, the command line, the image). Do not count the fishery; G0 does.
+- README.md for the game: its first lines say this is a phase 3 design test, not phase 5's examples; a section for level 1 with the command, its output and the test run pasted whole. Levels 2 and 3 will add their sections.
+- work-packages/WP40-Gn.1-trace.md: calls with times, reads, checks pasted, "Left for level 2", and "Friction notes": those you have so far, carried forward, plus new ones; keep them honest, with the hard cases as well as the easy ones, each with its clause.
+
+Core at level 1 (R-4): the parts of your game's core that a simplistic model holds, as your unit brief says. Where a part cannot be said without a slot beyond the world model and rules, note it as friction, not machinery.
+
+Limits: about 300 lines of change on top of the merge (additions plus removals counted separately in the report); stop at 600 changed lines and report, and the rest goes in a new unit. Commit in your worktree, no AI attribution, no amend, reset, rebase or stash; stage named files only; run tests/scripts/test_no_local_paths.py after git add and commit as a separate command; never push. Scratch output only under the session scratchpad, in a folder named for your unit. No node.
+
+Checks, pasted in the trace: your tests; ruff format --check and ruff check --no-force-exclude on the game's folder; scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt; test_no_local_paths; R-9's diff.
+
+Report: the commit, lines added and removed, the level 1 core tests and results, the deploy totals, and the friction notes in brief.
