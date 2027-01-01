@@ -2,7 +2,7 @@ REVIEW WP26-U2b (fresh reviewer; you did not build it).
 
 Agent: reviewer, a test engineer who breaks executable specifications for a living. Model Sonnet. You run things; reading is not a review.
 
-Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt and /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-u2b-brief.txt (the unit's contract; game.py's `menu()` was added to it, with a grep for any other direct grant match in spec/functional/). The reading to match is `Roles.allows` in spec/logical/declarations.py on dev. Diff: `git -C /Users/z/Documents/GitHub/byoo-wt/WP26-U2b diff dev...WP26-U2b` (4 commits). Read-only in that worktree; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/wp26-u2b-review/, deleted after.
+Read first: work-packages/briefs/wp26-brief-common.txt and work-packages/briefs/wp26-u2b-brief.txt (the unit's contract; game.py's `menu()` was added to it, with a grep for any other direct grant match in spec/functional/). The reading to match is `Roles.allows` in spec/logical/declarations.py on dev. Diff: `git -C ../byoo-wt/WP26-U2b diff dev...WP26-U2b` (4 commits). Read-only in that worktree; scratch under <scratchpad>/wp26-u2b-review/, deleted after.
 
 Check, and paste each run:
 1. In the worktree: `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; `uv run --frozen pytest -q tests/scripts/test_examples_record.py tests/scripts/test_design_record.py tests/scripts/test_vocabulary_renames.py`; `uv run --frozen python scripts/check_vocabulary.py --identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt; echo rc=$?`; ruff check; ruff format --check.

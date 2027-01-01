@@ -2,8 +2,8 @@ UNIT WP26-U0c: the examples record's line anchors checked against the symbols th
 
 Agent: Python developer, model Sonnet. Writes small, exact record checks, test first. Simple, not simpler.
 
-Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included), then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP26-U0c (branch WP26-U0c, cut from dev).
+Read first, to the end: work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included), then this brief.
+Worktree: ../byoo-wt/WP26-U0c (branch WP26-U0c, cut from dev).
 Read: notes/mission-3/examples/README.md (the entry form; the results table's `contract path` column: "a path under `spec/`, optionally followed by `:<line>`"), the five entries (fishery.md, review_desk.md, dock_gate.md, route_choice.md, tender.md), tests/scripts/test_examples_record.py (how it parses the cells and checks the path exists).
 
 Why: units edit spec/ files in parallel and shift lines; today the check only asks that the path exist, so an anchor left on the wrong line passes (six were found stale in one review). Every reviewer has had to script the check by hand.

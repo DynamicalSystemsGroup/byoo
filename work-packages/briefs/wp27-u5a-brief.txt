@@ -17,6 +17,6 @@ Records: the examples record (notes/mission-3/examples/*.md) where the retry pin
 
 Radius: spec/functional/base.py, spec/functional/examples/*.py, spec/logical/components.py, tests/support/world.py, the tests that pin R-4, the records above. Anything else forced: list it with the reason.
 
-Worktree /Users/z/Documents/GitHub/byoo-wt/WP27-U5a, branch WP27-U5a from origin/dev after U4b's merge. Before reporting: merge the current dev; `git diff origin/dev HEAD` (two dots) and account for every removed line.
+Worktree ../byoo-wt/WP27-U5a, branch WP27-U5a from origin/dev after U4b's merge. Before reporting: merge the current dev; `git diff origin/dev HEAD` (two dots) and account for every removed line.
 
 Report: red and green runs, mutations, battery counts (`uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`), tests/scripts in full (background, wait on its notification), check_vocabulary alone then `echo rc=$?` on its own line, ruff check and format --check, anchors, hand lines, head hash. Commit on the branch, no push.

@@ -1,6 +1,6 @@
 WP26 UNITS: COMMON BRIEF (PM13, Wed 30 Dec 2026). Every WP26 unit brief starts here.
 
-Repository: /Users/z/Documents/GitHub/byoo (public). Work ONLY in your own worktree (its path is in your unit brief), on your unit branch. Never write in the main checkout.
+Repository: ../byoo (public). Work ONLY in your own worktree (its path is in your unit brief), on your unit branch. Never write in the main checkout.
 
 Read first, in your worktree:
 - AGENTS.md; work-packages/briefs/BRIEF-TEMPLATE.txt (every line holds here).
@@ -40,7 +40,7 @@ Report, as your final message:
 - everything flagged and not fixed;
 - each judgement call, with the reason.
 
-Mutation guard (every review and build): any script that edits files for a mutation or a probe starts with `case "$PWD" in */byoo-wt/*|/private/tmp/claude-501/*) ;; *) echo "refusing: not in a byoo-wt or scratch path"; exit 1;; esac` (or its Python equivalent) and runs nowhere else; never in /Users/z/Documents/GitHub/byoo itself.
+Mutation guard (every review and build): any script that edits files for a mutation or a probe starts with `case "$PWD" in */byoo-wt/*|<session-tmp>/*) ;; *) echo "refusing: not in a byoo-wt or scratch path"; exit 1;; esac` (or its Python equivalent) and runs nowhere else; never in ../byoo itself.
 
 WAITING (the ACE, 30 Dec): wait on a task notification or a file the job writes, never `pgrep -f` in a loop (it matches the loop's own command line, so the loop never ends). Run long jobs in the background and wait for the notification; stop only processes you started, by their PID.
 

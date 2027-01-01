@@ -1,6 +1,6 @@
 RECORD OF THE UNIT'S PHASE A (WP20-W17: the picture's words `seat`, `knob`, `panel`, `instrument`, `interlock`, and the leftovers `waiver` and `score`; the file is a record, not a script of the repository: it changes none). Run on Mon Dec 28 23:13:04 EST 2026.
 
-Old tree: 7434def1 (dev; the branch WP20-W17 adds only the brief, 3564b60d). NO edit to spec/, tests/, the rename list or any tool was made: everything below was measured by the shared kept-hits search (tests/scripts/rename_list_checks.py: `hits_term`, `keyword_spans`, `blank_syntax`, read as a module by scratch scripts), by scratch scripts that import it, by the stock renamer in `--dry-run` and (once) applied to a git-archive COPY of the tree, and by the stock vocabulary check run on a scratch copy of the terms file. The scratch files are in /private/tmp/claude-501/s/139381849355/scratchpad/w17/ (left.py: line hits by word; census.py: tokens by node kind; idcensus2.py: collected ids that hold a word; inuse2.py: names in use; hits_<word>.txt: every hit line; census.txt; ids_old.txt: the 2358 ids collected at 7434def1; maps_draft.txt, margs.sh, dry1.txt (the dry-run report), run1.txt, rows.txt (41 draft id rows); terms_plus.txt and red_identifiers.txt (the vocabulary check with the five picture words as terms); trial/ (the copy the draft maps were applied to); left1_*.txt (the hits left after the draft renamer run)).
+Old tree: 7434def1 (dev; the branch WP20-W17 adds only the brief, 3564b60d). NO edit to spec/, tests/, the rename list or any tool was made: everything below was measured by the shared kept-hits search (tests/scripts/rename_list_checks.py: `hits_term`, `keyword_spans`, `blank_syntax`, read as a module by scratch scripts), by scratch scripts that import it, by the stock renamer in `--dry-run` and (once) applied to a git-archive COPY of the tree, and by the stock vocabulary check run on a scratch copy of the terms file. The scratch files are in <scratchpad>/w17/ (left.py: line hits by word; census.py: tokens by node kind; idcensus2.py: collected ids that hold a word; inuse2.py: names in use; hits_<word>.txt: every hit line; census.txt; ids_old.txt: the 2358 ids collected at 7434def1; maps_draft.txt, margs.sh, dry1.txt (the dry-run report), run1.txt, rows.txt (41 draft id rows); terms_plus.txt and red_identifiers.txt (the vocabulary check with the five picture words as terms); trial/ (the copy the draft maps were applied to); left1_*.txt (the hits left after the draft renamer run)).
 First mission: nothing in the first mission's engine (b19acf7a) is relevant to a rename of these words. Its module path `tiers/waiver.py` and 'the waiver ledger' of the removed `tiers/ledger.py` are quoted in spec/physical/replaces.yaml as the subject of the replacement records, and are kept as quotations (section 2, waiver).
 
 ================================================================================================================
@@ -624,7 +624,7 @@ uv run --frozen python spec/functional/requirements.py --check && uv run --froze
 import sys
 from pathlib import Path
 
-S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w17b")
+S = Path("<scratchpad>/w17b")
 p = Path("work-packages/WP20-rename-list.md")
 lines = p.read_text(encoding="utf-8").split("\n")
 start = lines.index("## Test ids")
@@ -669,7 +669,7 @@ one file:line per line)."""
 import collections
 from pathlib import Path
 
-S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w17b")
+S = Path("<scratchpad>/w17b")
 p = Path("work-packages/WP20-rename-list.md")
 lines = p.read_text(encoding="utf-8").split("\n")
 start = lines.index("## Kept hits")
@@ -752,8 +752,8 @@ print("ok")
 #!/bin/bash
 # the whole unit from the commit before it, from the record's own files: replay.sh DIR
 # S is the folder that holds the unpacked files (maps.txt, margs.sh, left.py, pairs.txt, the rules/ files); W is a worktree of the branch (its scripts and .venv).
-S=/private/tmp/claude-501/s/139381849355/scratchpad/w17b
-W=/Users/z/Documents/GitHub/byoo-wt/WP20-W17
+S=<scratchpad>/w17b
+W=../byoo-wt/WP20-W17
 BASE=994a5d1d
 PY=$W/.venv/bin/python
 D=$1
@@ -1077,7 +1077,7 @@ sys.exit(1 if bad else 0)
 import sys
 from pathlib import Path
 
-S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w17b")
+S = Path("<scratchpad>/w17b")
 p = Path("work-packages/WP20-rename-list.md")
 lines = p.read_text(encoding="utf-8").split("\n")
 start = lines.index("## Test ids")
@@ -1117,8 +1117,8 @@ print("chained", chained, "appended", appended)
 ================== rules/fix.sh
 #!/bin/bash
 # the fix round, run in a tree that holds the unit's first state (the end of replay.sh, or a git archive of e46d18e6 as a repository): fix.sh DIR
-S=/private/tmp/claude-501/s/139381849355/scratchpad/w17b
-W=/Users/z/Documents/GitHub/byoo-wt/WP20-W17
+S=<scratchpad>/w17b
+W=../byoo-wt/WP20-W17
 PY=$W/.venv/bin/python
 D=$1
 R=$S/rules
@@ -1147,8 +1147,8 @@ $PY $R/merge_rows.py rows_fix.txt
 ================== rules/fixalone.sh
 #!/bin/bash
 # the fix round alone, from the first commit of the unit: fixalone.sh DIR
-S=/private/tmp/claude-501/s/139381849355/scratchpad/w17b
-W=/Users/z/Documents/GitHub/byoo-wt/WP20-W17
+S=<scratchpad>/w17b
+W=../byoo-wt/WP20-W17
 D=$1
 rm -rf $D && mkdir $D && (cd $W && git archive e46d18e6 | tar -x -C $D) && cd $D && git init -q && git add -A >/dev/null && git -c user.name=x -c user.email=x@x commit -qm first
 bash $S/rules/fix.sh $D
@@ -1345,8 +1345,8 @@ sys.exit(1 if bad else 0)
 ================== rules/fix.sh
 #!/bin/bash
 # the fix round, run in a tree that holds the unit's first state (the end of replay.sh, or a git archive of e46d18e6 as a repository): fix.sh DIR
-S=/private/tmp/claude-501/s/139381849355/scratchpad/w17b
-W=/Users/z/Documents/GitHub/byoo-wt/WP20-W17
+S=<scratchpad>/w17b
+W=../byoo-wt/WP20-W17
 PY=$W/.venv/bin/python
 D=$1
 R=$S/rules

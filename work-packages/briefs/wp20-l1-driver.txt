@@ -118,7 +118,7 @@ All checks passed!
 ==> crosswalk (notes/mission-2/crosswalk/build.py)
 ==> vocabulary (scripts/check_vocabulary.py)
 ==> identifiers (scripts/check_vocabulary.py --identifiers)
-identifiers: no retired name in /Users/z/Documents/GitHub/byoo-wt/WP20-L1/spec, /Users/z/Documents/GitHub/byoo-wt/WP20-L1/tests (23 terms, 36 allowed hits)
+identifiers: no retired name in ../byoo-wt/WP20-L1/spec, ../byoo-wt/WP20-L1/tests (23 terms, 36 allowed hits)
 check passed
 exit 0
 
@@ -797,7 +797,7 @@ SKIPPED [3] tests/scripts/test_rename_list.py:164: the units replay needs full h
 ================== mut_r2.py (the reviewer's mutation harness, adapted; run with `python -I mut_r2.py [ids]` in a clone of the head)
 import re, subprocess, sys, time
 from pathlib import Path
-ROOT = Path("/private/tmp/claude-501/s/139381849355/scratchpad/l1-m")
+ROOT = Path("<scratchpad>/l1-m")
 LIST = ROOT / "work-packages/WP20-rename-list.md"
 ORIG = LIST.read_text(encoding="utf-8")
 SEL = ("sections_and_their or every_test_id_row_is_true or every_chained_label or replay_follows or units_table_is_the_merge")
@@ -951,7 +951,7 @@ E       assert []
 tests/scripts/test_rename_list.py:370: AssertionError
 __ test_the_table_equals_the_merges_git_shows_and_marks_the_unit_that_is_none __
 
-chain = {'repo': '/private/var/folders/_z/k9fkf53x4q7dm02s4lr__qq00000gn/T/pytest-of-z/pytest-20186/test_the_table_equals_the_...e1ba337e31', 'later': 'd17d09304fd0123fe77bec8a881795dbbed9ec22', 'A': '7e18472aea8b536e1f523cc5aa29c9860c52e3fc', ...}
+chain = {'repo': '<tmp>/pytest-of-z/pytest-20186/test_the_table_equals_the_...e1ba337e31', 'later': 'd17d09304fd0123fe77bec8a881795dbbed9ec22', 'A': '7e18472aea8b536e1f523cc5aa29c9860c52e3fc', ...}
 
     def test_the_table_equals_the_merges_git_shows_and_marks_the_unit_that_is_none(chain):
         repo, (merge, ff) = repo_of(chain), unit_rows_of(chain)

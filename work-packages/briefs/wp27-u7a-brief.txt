@@ -2,8 +2,8 @@ UNIT WP27-U7a: the persistence component removed from the specification (5.2, R-
 
 Agent: Python developer, model Sonnet. Careful removal; test first where a test can say it.
 
-Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included; read "WP27" for "WP26" in its unit-id rule), then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP27-U7a (branch WP27-U7a, cut from dev at the WP26-U5 merge). Scratch work in a separate `git clone --local` under /private/tmp/claude-501/s/658110908725/scratchpad/u7a/, never in the worktree.
+Read first, to the end: work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included; read "WP27" for "WP26" in its unit-id rule), then this brief.
+Worktree: ../byoo-wt/WP27-U7a (branch WP27-U7a, cut from dev at the WP26-U5 merge). Scratch work in a separate `git clone --local` under <scratchpad>/u7a/, never in the worktree.
 Read: WP27-scope-of-work.md (R-9, R-12, the map's 5.2 row, defaults 9, 11, 12, 14, the blast radius); bindings.md C-B3 on dev (C-B3.5, .13, .16, .17 and the clauses marked moved to the custodian's tooling); parts.md C-P4.3 (moved); work-packages/WP18-pruning-list.md ("How a row is written").
 
 PHASE 0, INVENTORY (read only; stop and report before any edit):

@@ -2,8 +2,8 @@ UNIT WP29-U1: batch 3's contract and glossary text, and the vocabulary checks th
 
 Agent: interface designer and glossary editor, model Sonnet. Writes numbered contract clauses and glossary entries a reviewer can check one by one; the fewest words that carry a ruling, saying plainly where the text goes beyond the options he chose. Simple, not simpler.
 
-Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds here; read "WP29" for "WP26" in its unit-id rule), then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP29-U1 (branch WP29-U1, cut from dev).
+Read first, to the end: work-packages/briefs/wp26-brief-common.txt (every rule holds here; read "WP29" for "WP26" in its unit-id rule), then this brief.
+Worktree: ../byoo-wt/WP29-U1 (branch WP29-U1, cut from dev).
 Read: work-packages/WP29-scope-of-work.md in full (its D-1, R-1, R-2, R-5, R-7, defaults 1 to 7, blast radius) and WP29-decisions.md (approved 14:47); work-packages/MISSION-3-decisions.md rows 14:17 (3.1) and 14:40 (his glossary ruling on play and skill file): his words there; request 3 as sent (`git show e2bc5b4d:notes/mission-3/design/requests/3-playbooks.md`); notes/mission-2/architecture/contracts/README.md sections 1 to 4, parts.md (C-P5 and C-P2 for the form and for what C-P6 cites), adapter.md C-B5.3; docs/vocabulary/glossary.md (playbook, situation, SOP, coupling's three values, section 3's entry form, section 8's "skill, skill file" row); docs/vocabulary/crosswalk/ (build.py, crosswalk.ttl); tests/scripts/test_glossary_rulings.py (SECTION_8, the entry snapshot), tests/scripts/rename_list_checks.py (AVOID_WORDS), scripts/check_vocabulary.py and scripts/vocabulary-*.txt. Also WP26-U1's trace table on dev, work-packages/WP26-U1-trace.md, for the trace table's form.
 
 Do:

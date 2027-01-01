@@ -1,6 +1,6 @@
 WP19 UNITS: COMMON BRIEF (PM10, 27 Dec 2026). Every WP19 unit brief starts here.
 
-Repository: /Users/z/Documents/GitHub/byoo (public). You work ONLY in your own worktree (path in your unit brief), on your unit branch. Never write in the main checkout.
+Repository: ../byoo (public). You work ONLY in your own worktree (path in your unit brief), on your unit branch. Never write in the main checkout.
 Read first, in your worktree: AGENTS.md; work-packages/WP19-scope-of-work.md (the contract: goals G1..G5, deliverables, requirements R-1..R-13, the carve table, the 12 defaults and OD1 (a)); work-packages/WP19-decisions.md; work-packages/WP19-carve-list.md once it exists; notes/mission-3/code-inventory.md (section for your files); work-packages/briefs/BRIEF-TEMPLATE.txt.
 Method: TEST FIRST. For every change that has behaviour, write the test, run it and paste its RED output (failing on an assertion, not on a typo), make the change, paste the GREEN output. A report without the red run is pushed back. Expected values come from the scope and the contracts, never from the code under test.
 Checks: run `uv run --frozen pytest -q <your tests>` for what you touched, and `scripts/check.sh` (the fast tier) before reporting; paste the output. If a check fails for a reason outside your blast zone, report it; do not fix it.

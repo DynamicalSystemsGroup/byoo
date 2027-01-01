@@ -1,11 +1,11 @@
 REVIEW WP13-U3: trade studies on declarations and the domain, commit b4a82ccd on branch WP13-U3 (base 19c95c6c)
 Agent:      a fresh, sceptical reviewer of trade studies: you did not write this unit; you follow every citation and
             recompute every weighted total. Model Sonnet.
-Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt first (its reviewer stance
-            and reply bind you), then /private/tmp/claude-501/s/089623000414/scratchpad/wp13-trade-study-form.txt and
-            the unit's brief /private/tmp/claude-501/s/089623000414/scratchpad/wp13-u3-brief.txt.
-Tree:       /Users/z/Documents/GitHub/byoo-wt/WP13-U3 (read only: write nothing there; commit nothing; scratch work,
-            such as recomputing totals, goes in /private/tmp/claude-501/s/089623000414/scratchpad/rv-u3/).
+Common:     read <scratchpad>/wp13-brief-common.txt first (its reviewer stance
+            and reply bind you), then <scratchpad>/wp13-trade-study-form.txt and
+            the unit's brief <scratchpad>/wp13-u3-brief.txt.
+Tree:       ../byoo-wt/WP13-U3 (read only: write nothing there; commit nothing; scratch work,
+            such as recomputing totals, goes in <scratchpad>/rv-u3/).
 Files:      notes/mission-2/architecture/trade-studies/{blocks-and-metrics,domain-interface,oracles,gds-core}.md.
 Judge against (and only against): WP13 R-6 (work-packages/WP13-scope-of-work.md), with R-2, R-9 and R-11 as
             sanity checks.
@@ -17,7 +17,7 @@ Judge against (and only against): WP13 R-6 (work-packages/WP13-scope-of-work.md)
               with its interface; the losing options with what would reopen them.
             - Lessons: L2, L3 (grain of notice) and L4 as the scope's Lessons table assigns them to the domain-interface
               study, L5 (nesting) to the blocks study; check each is answered and cited to catalogue/summary.md.
-            - gds-core.md: the clone /Users/z/Documents/GitHub/gds-core is read only by file reads (never a command with
+            - gds-core.md: the clone ../gds-core is read only by file reads (never a command with
               it as the working directory, never git status/diff/-C); check its citations against the clone's files.
               It must stay surveyed, never a dependency.
             - oracles.md relaxes RS3 finding 2 (names as an oracle attribute): judge whether the reason holds.

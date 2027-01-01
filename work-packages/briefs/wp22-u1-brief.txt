@@ -1,6 +1,6 @@
 UNIT WP22-U1: slots, part one: the world model, the rules and the roles (D-2 in part).
 
-Read first, to the end: work-packages/briefs/wp22-brief-common.txt, work-packages/briefs/wp22-area-common.txt, then this brief. Worktree: /Users/z/Documents/GitHub/byoo-wt/WP22-U1 (branch WP22-U1, cut from dev). Blast zone: new file notes/mission-3/research/slots.md (three entries; the unit after this one adds four) and the one real test in tests/scripts/test_research_record.py. U2 and U3 run beside you on other files.
+Read first, to the end: work-packages/briefs/wp22-brief-common.txt, work-packages/briefs/wp22-area-common.txt, then this brief. Worktree: ../byoo-wt/WP22-U1 (branch WP22-U1, cut from dev). Blast zone: new file notes/mission-3/research/slots.md (three entries; the unit after this one adds four) and the one real test in tests/scripts/test_research_record.py. U2 and U3 run beside you on other files.
 Items, in this order, headings exactly as in the check's ITEMS: world model; rules; roles.
 Starting points, not a list of what exists (read, weigh, add what you find): 
 - world model: the game's local, simplified model, representation-free (G4, G7): ontology and constraint languages (RDF, OWL, SHACL), schema languages (JSON Schema, LinkML), data classes and validation libraries, SysML v2 (Mission 2's RS1). What a component must give: the facts, their types, the laws of motion; no representation assumed.

@@ -80,7 +80,7 @@ The surface still has a git store (`packages/byoo-surface/src/byoo_surface/store
 
 ## Robustness
 
-Output of the recompute snippet (`/private/tmp/claude-501/s/347766081206/scratchpad/score.py`, run on this file):
+Output of the recompute snippet (`<scratchpad>/score.py`, run on this file):
 
 ```text
 S9 totals: {'slim_multistage': 4.05, 'distroless': 4.25, 'uv_derived': 3.45}

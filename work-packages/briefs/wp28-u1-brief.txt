@@ -19,6 +19,6 @@ The index skeleton, in notes/mission-3/design/README.md, new sections only (do n
 
 Radius: tests/scripts/test_trade_studies.py, notes/mission-3/design/README.md (new sections), notes/mission-3/design/trade-studies/ (only a README.md if the form note belongs there instead). Nothing else.
 
-Worktree /Users/z/Documents/GitHub/byoo-wt/WP28-U1, branch WP28-U1 from origin/dev. Before reporting: merge the current dev; `git diff origin/dev HEAD` (two dots), accounting for every removed line.
+Worktree ../byoo-wt/WP28-U1, branch WP28-U1 from origin/dev. Before reporting: merge the current dev; `git diff origin/dev HEAD` (two dots), accounting for every removed line.
 
 Report: each red (quoted assertion), the green run, `uv run --frozen pytest -q tests/scripts` in full (background, wait on its notification), ruff check and format --check, check_vocabulary alone then `echo rc=$?` on its own line, hand lines, head hash. Commit on the branch, no push.

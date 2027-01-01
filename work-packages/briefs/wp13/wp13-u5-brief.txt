@@ -3,7 +3,7 @@ Agent:      a systems architect who analyses coupling between the parts of a fra
             joins them, what each binds outside, and the order of checks at run time. Stance: test every claim of the
             hypothesis against the evidence; keep the role check and the state check independent; write the matrix so
             a test can check it against code. Model Sonnet.
-Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt first; it binds you.
+Common:     read <scratchpad>/wp13-brief-common.txt first; it binds you.
 Task:       Write notes/mission-2/architecture/coupling-analysis.md (WP13 G4), and add ONE line at the head of
             notes/mission-2/architecture/coupling-hypothesis.md (directly under its title) pointing to the analysis;
             change nothing else in the hypothesis (it stays a dated record, WP13 default 6).
@@ -35,7 +35,7 @@ Read:       the common brief's list; coupling-hypothesis.md; functional.md; logi
             notes/mission-2/architecture/trade-studies/; catalogue/summary.md; RS6; the two first-mission coupling
             files named above (in this repository, read-only as precedent).
 Blast zone: notes/mission-2/architecture/coupling-analysis.md, and the one added line in coupling-hypothesis.md;
-            branch WP13-U5; worktree /Users/z/Documents/GitHub/byoo-wt/WP13-U5.
+            branch WP13-U5; worktree ../byoo-wt/WP13-U5.
 Acceptance: (WP13 R-7) every hypothesis claim has a row with a verdict; the matrix has 10 pair rows; the instance
             bindings table has a row per part; the order of checks is numbered and states the two checks'
             independence; the four open questions each have an answer or "WP14". (WP13 R-5) L1 placed, cited to

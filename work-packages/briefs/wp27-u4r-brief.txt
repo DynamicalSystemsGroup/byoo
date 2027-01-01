@@ -2,8 +2,8 @@ UNIT WP27-U4r: the move result kinds renamed, mechanically: *actuated* and *no w
 
 Agent: Python developer, model Sonnet. Careful, mechanical edits; test first where a test can say it.
 
-Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included; read "WP27" for "WP26" in its unit-id rule), then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP27-U4r (branch WP27-U4r, cut from dev after WP26-U4b merged).
+Read first, to the end: work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included; read "WP27" for "WP26" in its unit-id rule), then this brief.
+Worktree: ../byoo-wt/WP27-U4r (branch WP27-U4r, cut from dev after WP26-U4b merged).
 Read: WP27-scope-of-work.md R-5 and defaults 4 and 5; adapter.md C-B5 (the transition table, C-B5.11, C-B5.14 to C-B5.16) on dev; spec/functional/base.py `MoveResult` and its kinds.
 
 Task:

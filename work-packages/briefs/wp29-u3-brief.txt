@@ -2,8 +2,8 @@ UNIT WP29-U3 (last): the records (D-4), then WP29's fresh closing review of R-1 
 
 Agent: records keeper and Python developer, model Sonnet. Test first where a check can say it.
 
-Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds; read WP29 for WP26 in its unit-id rule), then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP29-U3 (branch WP29-U3, cut from dev after WP26-U6 merged). Scratch only in a separate `git clone --local` under /private/tmp/claude-501/s/658110908725/scratchpad/wp29-u3/.
+Read first, to the end: work-packages/briefs/wp26-brief-common.txt (every rule holds; read WP29 for WP26 in its unit-id rule), then this brief.
+Worktree: ../byoo-wt/WP29-U3 (branch WP29-U3, cut from dev after WP26-U6 merged). Scratch only in a separate `git clone --local` under <scratchpad>/wp29-u3/.
 Read: work-packages/WP29-scope-of-work.md (D-4, R-1 to R-9, the definitions of good enough), WP29-decisions.md, WP29-progress.md; notes/mission-3/design/README.md (the Items table, row Q9) and tests/scripts/test_design_record.py (its new check: an applied item cites a Version later than its sent request's, which the contract's own revision lines record as reached; the builder picks the Version the ruling landed in); notes/mission-3/examples/README.md and review_desk.md (Q9's row).
 
 Task:

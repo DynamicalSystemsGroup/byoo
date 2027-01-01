@@ -2,7 +2,7 @@ FULL FRESH REVIEW of WP27-U3, the whole unit (you did not build it, and you have
 
 Agent: reviewer, a test engineer who breaks executable specifications for a living and reads them against their contract. Model Sonnet. You run things; reading is not a review.
 
-Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you; read WP27 for WP26 in its unit-id rule); /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp27-u3-brief.txt (the unit); WP27-scope-of-work.md R-3 and default 8; on dev, bindings.md C-B1.5, C-B1.9, C-B1.12, C-B1.13 and their test forms, and C-B2.5 (a code failure is a raised fault). Diff: `git -C /Users/z/Documents/GitHub/byoo-wt/WP27-U3 diff dev...WP27-U3` (head 7d131229). Read-only there; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/u3-full/, deleted after.
+Read first: work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you; read WP27 for WP26 in its unit-id rule); work-packages/briefs/wp27-u3-brief.txt (the unit); WP27-scope-of-work.md R-3 and default 8; on dev, bindings.md C-B1.5, C-B1.9, C-B1.12, C-B1.13 and their test forms, and C-B2.5 (a code failure is a raised fault). Diff: `git -C ../byoo-wt/WP27-U3 diff dev...WP27-U3` (head 7d131229). Read-only there; scratch under <scratchpad>/u3-full/, deleted after.
 
 The ACE's rulings this unit must meet (WP27-decisions):
 (1) No default procedure on the base sensor: each sensor declares its own (the kit's emulated sensor "emulated read" explicitly, where true); a sensor that declares none is refused (planted).

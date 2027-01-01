@@ -1,6 +1,6 @@
 WP30 UNITS: COMMON BRIEF (PM14, Thu 31 Dec 2026). Every WP30 unit brief starts here.
 
-Repository: /Users/z/Documents/GitHub/byoo (public). Work ONLY in your own worktree (its path is in your unit brief), on your unit branch. Never write in the main checkout.
+Repository: ../byoo (public). Work ONLY in your own worktree (its path is in your unit brief), on your unit branch. Never write in the main checkout.
 
 Read first, in your worktree:
 - AGENTS.md; work-packages/briefs/BRIEF-TEMPLATE.txt (every line holds here).

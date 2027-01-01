@@ -2,7 +2,7 @@ REVIEW WP26-U7 (fresh reviewer; you did not build it).
 
 Agent: reviewer, a test engineer who breaks executable specifications for a living, and reads them against their contract. Model Sonnet. You run things; reading is not a review.
 
-Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you) and /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-u7-brief.txt (the unit's contract), the F6 notice in notes/mission-3/design/requests/2-metrics.md, parts.md C-P3 (C-P3.3, C-P3.5, C-P3.8) and couplings.md C-K4.4 on dev. Diff: `git -C /Users/z/Documents/GitHub/byoo-wt/WP26-U7 diff dev...WP26-U7`. Read-only there; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/wp26-u7-review/, deleted after.
+Read first: work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you) and work-packages/briefs/wp26-u7-brief.txt (the unit's contract), the F6 notice in notes/mission-3/design/requests/2-metrics.md, parts.md C-P3 (C-P3.3, C-P3.5, C-P3.8) and couplings.md C-K4.4 on dev. Diff: `git -C ../byoo-wt/WP26-U7 diff dev...WP26-U7`. Read-only there; scratch under <scratchpad>/wp26-u7-review/, deleted after.
 
 The builder's choices, to judge each (sound, beyond the contract, or wrong, with the exact fix):
 (a) `eps: float | None = None` with `__post_init__` raising `ValueError("C-P3.3: the metric 'x' declares no acceptable range")` at construction, keeping the field order (positional callers and the Q6 field-order pin). Does a default of None that refuses meet "loses its default range" and the notice's "a metric declared with no range is refused, naming the metric"? Is construction the right place (the notice: at assembly, the way of refusing the applying package's choice)?

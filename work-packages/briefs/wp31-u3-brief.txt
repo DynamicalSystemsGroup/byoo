@@ -1,6 +1,6 @@
 WP31-U3: 6.14 IN spec/ (D-3, R-5). Start from work-packages/briefs/wp31-brief-common.txt. His review of the text is recorded (MISSION-3-decisions and WP31-decisions, 09:51: approved as written), so THE GATE no longer holds this unit's spec/ and scripts/ files; the PM still holds the merge.
 
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP31-U3, branch WP31-U3 (from origin/dev, which carries WP31's reviewed text).
+Worktree: ../byoo-wt/WP31-U3, branch WP31-U3 (from origin/dev, which carries WP31's reviewed text).
 
 Do, test first:
 1. Replace the retired *answer* (a guard's verdict, the adapter's reply) in the docstrings and names of the four files 6.14 (b) lists: spec/logical/components.py, spec/logical/oracles.py, spec/logical/declarations.py, spec/functional/base.py; and in tests/logical/test_logical_undetermined_guard.py (outside 6.14 (b)'s four, named in WP31-U1's trace). Use the glossary's words: *verdict* for a guard's, the role check's, the state check's and the identification's three-valued return; *reply* for the adapter's; *answer* stays an oracle's and a coupling's (a coupling is an oracle in a slot). Add no new symbol for *signal*. A renamed public name keeps no alias unless a test or example outside these files needs one: list each rename and every caller you updated.

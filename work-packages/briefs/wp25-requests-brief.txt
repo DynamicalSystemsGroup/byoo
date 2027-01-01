@@ -6,7 +6,7 @@ UNITS WP25-U1 and WP25-U2: the requests (D-1; R-1 to R-5, R-7). Each starts once
 Agent: an interface designer who writes for a reviewer with little time, on model Sonnet. Each question has one answer, and its options are plain and carry no leaning, so he can rule without opening the records.
 
 Read first, to the end: work-packages/briefs/wp25-brief-common.txt, then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP25-U1 (or -U2), on the branch of the same name, cut from dev after U0 merged.
+Worktree: ../byoo-wt/WP25-U1 (or -U2), on the branch of the same name, cut from dev after U0 merged.
 Also read:
 - notes/mission-3/design/README.md: U0's index and its "form of a request".
 - tests/scripts/test_design_record.py: the check your files must pass.

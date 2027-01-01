@@ -3,8 +3,8 @@ Agent:      a trade analyst for software architecture: you read research records
             (reuse first), score them against stated requirements with weights, and test whether the answer is
             robust. Stance: evidence over preference; the losing options kept honest; logical decisions only.
             Model Sonnet.
-Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt and
-            /private/tmp/claude-501/s/089623000414/scratchpad/wp13-trade-study-form.txt first; they bind you.
+Common:     read <scratchpad>/wp13-brief-common.txt and
+            <scratchpad>/wp13-trade-study-form.txt first; they bind you.
 Task:       Write three trade-study records under notes/mission-2/architecture/trade-studies/, each on the form:
             1. logging-form.md: the logging policy's form (mission G5, R-8, R-9): the event envelope, hashing,
                what the log store interface covers, and where the default log store sits relative to the core
@@ -26,7 +26,7 @@ Task:       Write three trade-study records under notes/mission-2/architecture/t
 Read:       the common brief's list; functional.md; the sources named above; notes/inputs/trade-study-abstract-vs-fork.md
             (the pattern).
 Blast zone: notes/mission-2/architecture/trade-studies/{logging-form,mcp-image,role-policy-authority}.md only;
-            branch WP13-U4; worktree /Users/z/Documents/GitHub/byoo-wt/WP13-U4.
+            branch WP13-U4; worktree ../byoo-wt/WP13-U4.
 Acceptance: (WP13 R-6) the form's self-check on each file (8 headings, in order); each study cites the D-1 records
             the scope ties to it; at least two alternatives, one reuse as is; weights stated; a robustness section
             that names a flip point. (WP13 R-8) grep -niE 'MCP SDK' mcp-image.md shows the verdict line;

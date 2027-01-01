@@ -1,7 +1,7 @@
 WP24-U6 BRIEF (PM12, Wed 30 Dec 2026): the index's results and discoveries tables, and the deferred real tests.
 
 Start with work-packages/briefs/wp24-brief-common.txt; it binds this unit. Role: technical writer (with a small test change).
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP24-U6, branch WP24-U6, cut from dev after the five games merged. Work only there.
+Worktree: ../byoo-wt/WP24-U6, branch WP24-U6, cut from dev after the five games merged. Work only there.
 
 Read: notes/mission-3/examples/README.md (the index: its form, the Results and Discoveries placeholders); the five entries (fishery.md, review_desk.md, dock_gate.md, route_choice.md, tender.md); tests/scripts/test_examples_record.py (its docstring names the three bindings deferred to this unit); the scope's R-1, R-4, R-6 and R-7.
 

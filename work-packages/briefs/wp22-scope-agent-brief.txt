@@ -28,6 +28,6 @@ Write exactly one file: work-packages/WP22-scope-of-work.md, in the template's s
 - Good enough is concrete and countable (for example: N slots, N hookups, N gaps, each with an entry of every field; each entry with at least one candidate or a search trail; a findings list for phases 2 and 3; the check green; a fresh vocabulary review passed). Not "good".
 - About 80 to 110 lines of Markdown. Synthesise; quote the chief engineer nowhere. Defaults marked *(default)* where they appear and listed once. Open decisions only for a question that changes the problem (put "None. ..." if there is none); do not invent questions.
 
-Rules: no AI attribution; do not commit: leave the file uncommitted in the shared checkout /Users/z/Documents/GitHub/byoo (branch dev) and touch no other file; the PM checks and commits it. Run `uv run --frozen ruff format --check work-packages/WP22-scope-of-work.md` if you add a python block (you should not need one). Run nothing inside reference clones.
+Rules: no AI attribution; do not commit: leave the file uncommitted in the shared checkout ../byoo (branch dev) and touch no other file; the PM checks and commits it. Run `uv run --frozen ruff format --check work-packages/WP22-scope-of-work.md` if you add a python block (you should not need one). Run nothing inside reference clones.
 
 Reply (short): the path, its line count, the blast radius in one line, the open decisions, the defaults, and anything in the phase 1 row or D-12 you could not fit or found unclear or contradictory.

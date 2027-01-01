@@ -74,7 +74,7 @@ for n, s in c.items():
 print("winner", max(c, key=lambda n: tot(w, c[n])))
 ```
 
-Real output of the full script (`/private/tmp/claude-501/s/347766081206/scratchpad/s6b.py`, which also holds the sweeps; the snippet above prints the first four lines):
+Real output of the full script (`<scratchpad>/s6b.py`, which also holds the sweeps; the snippet above prints the first four lines):
 
 ```
 import_flexo_sysml 220 2.2

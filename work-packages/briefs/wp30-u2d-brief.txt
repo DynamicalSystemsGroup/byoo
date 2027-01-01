@@ -1,6 +1,6 @@
 WP30-U2d: THE RESEARCH RECORD'S README (D-2, R-2, G2, G4). Start from work-packages/briefs/wp30-brief-common.txt.
 
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP30-U2d, branch WP30-U2d (from origin/dev, which carries the spike and the three source files).
+Worktree: ../byoo-wt/WP30-U2d, branch WP30-U2d (from origin/dev, which carries the spike and the three source files).
 
 Inputs, merged on dev: notes/mission-3/research/sequencing/spike/README.md (U1: the needs and questions), sources-ledgers.md (U2a), sources-blockscience.md (U2b), sources-mechanisms.md (U2c). Read each in full. They are reviewed; cite them by file and source id (F1, C2, B14, M12 and so on) and do not re-research.
 

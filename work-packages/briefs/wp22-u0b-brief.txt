@@ -1,7 +1,7 @@
 UNIT WP22-U0b: two guards for the research record's form check (the ACE's call of 29 Dec 2026, recorded in WP22-decisions.md).
 
 Read first: work-packages/briefs/wp22-brief-common.txt (the form of the record, the conditions, the checks), work-packages/WP22-scope-of-work.md (R-2, R-4, R-11 and D-5 are your requirements), then tests/scripts/test_research_record.py (the check lives in this one file: `entry_problems`, `label_problems`, `candidates_problems`, `searched_lists` and their tests).
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP22-U0b (branch WP22-U0b, cut from dev). Blast zone: tests/scripts/test_research_record.py only.
+Worktree: ../byoo-wt/WP22-U0b (branch WP22-U0b, cut from dev). Blast zone: tests/scripts/test_research_record.py only.
 Two faults the check misses, both named by the scope's D-5:
 1. An entry whose **Takes** or **Departs** body is empty (the label present, nothing after it, or only whitespace or a bare punctuation mark) is a missing field (R-2): the check must fail it, naming the entry and the field. Apply to every labelled field, not only those two, if the same hole exists for Contract, Placement, Inventory or Contract faults (a field's content has its own checks, so say in your report which fields were already guarded and which you guarded now).
 2. A **Candidates** field with a table that has a header and no candidate rows, and no 'None found.' with its `Searched:` list, is a candidate-less item (R-4, and good enough: 'each with at least one candidate or a search trail'): the check must fail it. A 'None found.' with fewer than three searched places already fails; keep it.

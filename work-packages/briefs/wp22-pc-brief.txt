@@ -1,6 +1,6 @@
 UNIT WP22-PC: the package check of WP22 (R-1 to R-12), written for the ACE's reading at acceptance.
 
-Read first, to the end: work-packages/briefs/wp22-brief-common.txt, work-packages/WP22-scope-of-work.md (the requirements R-1 to R-12 and their proofs), work-packages/WP22-decisions.md, work-packages/WP22-discoveries.md, work-packages/WP21-package-check.md (the model for method and form; yours may be shorter, since the record's check has fewer parts), then this brief. Worktree: /Users/z/Documents/GitHub/byoo-wt/WP22-PC (branch WP22-PC, cut from dev at e3299e0e, which holds all of U0 to U6).
+Read first, to the end: work-packages/briefs/wp22-brief-common.txt, work-packages/WP22-scope-of-work.md (the requirements R-1 to R-12 and their proofs), work-packages/WP22-decisions.md, work-packages/WP22-discoveries.md, work-packages/WP21-package-check.md (the model for method and form; yours may be shorter, since the record's check has fewer parts), then this brief. Worktree: ../byoo-wt/WP22-PC (branch WP22-PC, cut from dev at e3299e0e, which holds all of U0 to U6).
 
 Task: write work-packages/WP22-package-check.md: for each of R-1 to R-12, what proves it, the command that shows it and its pasted output, taken from the FINAL state of dev (every command run on a clean tree at the commit you name; record times from `TZ=America/New_York date`).
 Method, per requirement:

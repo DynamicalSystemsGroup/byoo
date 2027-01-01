@@ -1,6 +1,6 @@
 RECORD OF THE UNIT'S PHASE A (WP20-W16: the avoid list, second half: `policy`, `model`, `port`; the file is a record, not a script of the repository: it changes none). Run on Mon Dec 28 21:58:35 EST 2026.
 
-Old tree: f2e68c5c (dev; the branch WP20-W16 adds only the brief, 4fdd1235). NO edit to spec/, tests/, the rename list or any tool was made: everything below was measured by the shared kept-hits search (tests/scripts/rename_list_checks.py: `tree_hits`, `hits_term`, `keyword_spans`, read as modules by scratch scripts) and by scratch scripts that import it (they read; they write nothing under the worktree), and the draft maps were run with the stock renamer in `--dry-run` on a git-archive copy of the tree (scratchpad/w16/trial). The scratch files are in /private/tmp/claude-501/s/139381849355/scratchpad/w16/ (left.py: line hits by word; census.py: tokens by node kind; idcensus.py: collected ids that hold a word; inuse.py: names in use; classify_policy.py and dispose_policy.py: the sense classes of `policy`; hits_port.txt, hits_policy.txt, hits_policy_all.txt (with `policies`), hits_model.txt: every hit line; ids_old.txt: the 2907 ids collected at f2e68c5c; maps_draft.txt, dry_policy.txt: the draft maps and the dry-run report; policy_dispo.json: the policy hits by class and file).
+Old tree: f2e68c5c (dev; the branch WP20-W16 adds only the brief, 4fdd1235). NO edit to spec/, tests/, the rename list or any tool was made: everything below was measured by the shared kept-hits search (tests/scripts/rename_list_checks.py: `tree_hits`, `hits_term`, `keyword_spans`, read as modules by scratch scripts) and by scratch scripts that import it (they read; they write nothing under the worktree), and the draft maps were run with the stock renamer in `--dry-run` on a git-archive copy of the tree (scratchpad/w16/trial). The scratch files are in <scratchpad>/w16/ (left.py: line hits by word; census.py: tokens by node kind; idcensus.py: collected ids that hold a word; inuse.py: names in use; classify_policy.py and dispose_policy.py: the sense classes of `policy`; hits_port.txt, hits_policy.txt, hits_policy_all.txt (with `policies`), hits_model.txt: every hit line; ids_old.txt: the 2907 ids collected at f2e68c5c; maps_draft.txt, dry_policy.txt: the draft maps and the dry-run report; policy_dispo.json: the policy hits by class and file).
 First mission: nothing in the first mission's engine (b19acf7a) is relevant to a rename of these three words. Its module paths (`step/records_port.py`, `process/port.py`, `records/port.py`) and the concept audit's words ('state port') are quoted in spec/physical/replaces.yaml and two tests as the subject of the first mission's record, and are kept as quotations (D1).
 
 TOOL NOTE FIRST (a note, not a defect by the freeze's two tests): the shared search reads a term's last word with `s`, `es`, `ed`, `ing` and a doubled consonant, and its git-grep prefilter is the term's stem: `policy` does not find `policies` (y becomes ies). 16 more lines hold `policies` (listed in hits_policy_all.txt: `POLICIES`, `class Policies`, `role_policies`, 'the placement guide's policies', 'coupling policies', the read source label "policies"). I counted them by hand here, and the renamer is blind to the form too (`policies` is not an inflected form it asks an entry for): Phase B gives them whole-name entries. A kept row's count follows the tool (a line that holds only `policies` is no tool hit and gets no row count); the lines with only `policies` are the 16 above: 5 are kept (spec/functional/evaluate.py:215, spec/physical/replaces.yaml:216, 217, 226, 227) and 11 are renamed or edited by sense (the placement test's `POLICIES`, `Policies`, the label "policies", `role_policies`, the placement guide's policies); all are sorted here by sense. No check passes a wrong tree because of this: `policy` is not an entry of scripts/vocabulary-terms.txt (the avoid list is checked by the kept-hits rows only). It matters to the last unit's final search R-2: it must read `policies` by hand, as `queries` was read.
@@ -359,8 +359,8 @@ RULES = [
 ================== rules/run_rules.sh
 #!/bin/bash
 # the unit's rule passes, by the stock applier, from the repository's top; $1 = extra flags (--dry-run --counts)
-cd /Users/z/Documents/GitHub/byoo-wt/WP20-W16
-R=/private/tmp/claude-501/s/139381849355/scratchpad/w16b/rules
+cd ../byoo-wt/WP20-W16
+R=<scratchpad>/w16b/rules
 A="uv run --frozen python scripts/apply_rule_table.py"
 $A $R/rules_roles.py $1
 $A $R/rules_eligibility.py --roots spec/functional/examples/eligibility.py spec/logical/examples/eligibility.py tests/functional/test_example_eligibility.py $1
@@ -438,7 +438,7 @@ uv run --frozen python spec/functional/requirements.py --check && uv run --froze
 import sys
 from pathlib import Path
 
-S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w16b")
+S = Path("<scratchpad>/w16b")
 p = Path("work-packages/WP20-rename-list.md")
 lines = p.read_text(encoding="utf-8").split("\n")
 start = lines.index("## Test ids")
@@ -482,7 +482,7 @@ the tree, one file:line per line)."""
 import collections
 from pathlib import Path
 
-S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w16b")
+S = Path("<scratchpad>/w16b")
 p = Path("work-packages/WP20-rename-list.md")
 lines = p.read_text(encoding="utf-8").split("\n")
 
@@ -586,8 +586,8 @@ print("ok")
 #!/bin/bash
 # the whole unit from the commit before it, from the record's own files: replay.sh DIR
 # S is the folder that holds the unpacked files (maps.txt, margs.sh, left.py, pairs.txt, the rules/ files); W is a worktree of the branch (its scripts and .venv).
-S=/private/tmp/claude-501/s/139381849355/scratchpad/w16b
-W=/Users/z/Documents/GitHub/byoo-wt/WP20-W16
+S=<scratchpad>/w16b
+W=../byoo-wt/WP20-W16
 PY=$W/.venv/bin/python
 D=$1
 R=$S/rules
@@ -806,8 +806,8 @@ sys.exit(1 if bad else 0)
 ================== rules/run_rules.sh
 #!/bin/bash
 # the unit's rule passes, by the stock applier, from the repository's top; $1 = extra flags (--dry-run --counts)
-cd /Users/z/Documents/GitHub/byoo-wt/WP20-W16
-R=/private/tmp/claude-501/s/139381849355/scratchpad/w16b/rules
+cd ../byoo-wt/WP20-W16
+R=<scratchpad>/w16b/rules
 A="uv run --frozen python scripts/apply_rule_table.py"
 $A $R/rules_roles.py $1
 $A $R/rules_eligibility.py --roots spec/functional/examples/eligibility.py spec/logical/examples/eligibility.py tests/functional/test_example_eligibility.py $1
@@ -823,7 +823,7 @@ the tree, one file:line per line)."""
 import collections
 from pathlib import Path
 
-S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w16b")
+S = Path("<scratchpad>/w16b")
 p = Path("work-packages/WP20-rename-list.md")
 lines = p.read_text(encoding="utf-8").split("\n")
 
@@ -926,8 +926,8 @@ print("ok")
 #!/bin/bash
 # the whole unit from the commit before it, from the record's own files: replay.sh DIR
 # S is the folder that holds the unpacked files (maps.txt, margs.sh, left.py, pairs.txt, the rules/ files); W is a worktree of the branch (its scripts and .venv).
-S=/private/tmp/claude-501/s/139381849355/scratchpad/w16b
-W=/Users/z/Documents/GitHub/byoo-wt/WP20-W16
+S=<scratchpad>/w16b
+W=../byoo-wt/WP20-W16
 PY=$W/.venv/bin/python
 D=$1
 R=$S/rules

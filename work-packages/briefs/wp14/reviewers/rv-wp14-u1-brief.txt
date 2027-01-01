@@ -2,9 +2,9 @@ REVIEW WP14-U1: the conventions and the five part contracts (WP14 D-1, D-2), com
 
 Agent: a fresh, sceptical reviewer of interface contracts. You did not write this unit. You check each invariant against its trace and its test form, and you run every check yourself. Model: Sonnet.
 
-Common: read /private/tmp/claude-501/s/089623000414/scratchpad/wp14-brief-common.txt first; its reviewer stance and reply bind you. Then read the unit's brief, /private/tmp/claude-501/s/089623000414/scratchpad/wp14-u1-brief.txt.
+Common: read <scratchpad>/wp14-brief-common.txt first; its reviewer stance and reply bind you. Then read the unit's brief, <scratchpad>/wp14-u1-brief.txt.
 
-Tree: /Users/z/Documents/GitHub/byoo-wt/WP14-U1. It is read only: write nothing there and commit nothing.
+Tree: ../byoo-wt/WP14-U1. It is read only: write nothing there and commit nothing.
 
 JUDGE AGAINST, and only against, WP14 R-2, R-3, R-4 and R-11 (work-packages/WP14-scope-of-work.md), with R-1 and R-12 as sanity checks:
 - R-1: README.md's id table has all 16 ids, C-B5 covering the operations interface and the action contract. The diff touches only the two files.

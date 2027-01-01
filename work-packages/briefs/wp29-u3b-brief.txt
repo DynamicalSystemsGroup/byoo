@@ -12,6 +12,6 @@ Red first: with the mutation (append the last committed text instead of the work
 
 Radius: tests/scripts/test_design_record.py only.
 
-Worktree /Users/z/Documents/GitHub/byoo-wt/WP29-U3b, branch WP29-U3b from origin/dev after U3's merge. Before reporting: merge the current dev; `git diff origin/dev HEAD` (two dots) and account for every removed line.
+Worktree ../byoo-wt/WP29-U3b, branch WP29-U3b from origin/dev after U3's merge. Before reporting: merge the current dev; `git diff origin/dev HEAD` (two dots) and account for every removed line.
 
 Report: red and green runs, `uv run --frozen pytest -q tests/scripts` in full (background, wait on its notification), ruff check and format --check, hand lines, head hash. Commit on the branch, no push.

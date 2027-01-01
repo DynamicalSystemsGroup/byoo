@@ -1,6 +1,6 @@
 WP31-U4d: THE EXAMPLE SENSORS GIVE THE UNKNOWN MARK, AND A MEANINGFUL "NO RECORD" ITS DOMAIN VALUE (defect 1, second part). Python developer.
 
-Worktree /Users/z/Documents/GitHub/byoo-wt/WP31-U4d, branch WP31-U4d, cut from WP31-U4c (1023b3149, in its gate). Read first: wp31-brief-common.txt (every line holds), wp31-u4b-brief.txt (defect 1), wp31-u4c-brief.txt and work-packages/WP31-U4c-trace.md; the ACE's calls in work-packages/WP31-decisions.md (latest rows: the mark's form; and the ACE's call replacing reading (2)).
+Worktree ../byoo-wt/WP31-U4d, branch WP31-U4d, cut from WP31-U4c (1023b3149, in its gate). Read first: wp31-brief-common.txt (every line holds), wp31-u4b-brief.txt (defect 1), wp31-u4c-brief.txt and work-packages/WP31-U4c-trace.md; the ACE's calls in work-packages/WP31-decisions.md (latest rows: the mark's form; and the ACE's call replacing reading (2)).
 
 The ACE's call (replacing reading (2)): a sensor's declared procedure maps a system of record's "no record" to the domain value where that absence has a domain meaning (for example: no evidence recorded is empty evidence; no requirements record is no requirements), and gives the unknown mark (`UnknownFact`, spec/functional/base.py) for every other absent record, a true unknown. One rule: the mark reads as cannot be determined everywhere; no condition tests for the mark by name.
 

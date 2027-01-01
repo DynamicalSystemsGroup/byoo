@@ -1,9 +1,9 @@
 REVIEW WP13-U1: the functional architecture (WP13 D-1), commit 19c95c6c on branch WP13-U1
 Agent:      a fresh, sceptical reviewer of functional architectures: you did not write this unit; you check each
             statement against its trace and the requirements, and you run every check. Model Sonnet.
-Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt first (its reviewer stance
-            and reply bind you), then the unit's brief /private/tmp/claude-501/s/089623000414/scratchpad/wp13-u1-brief.txt.
-Tree:       /Users/z/Documents/GitHub/byoo-wt/WP13-U1 (read only: write nothing there; commit nothing).
+Common:     read <scratchpad>/wp13-brief-common.txt first (its reviewer stance
+            and reply bind you), then the unit's brief <scratchpad>/wp13-u1-brief.txt.
+Tree:       ../byoo-wt/WP13-U1 (read only: write nothing there; commit nothing).
 Judge against (and only against): WP13 R-2, R-3, R-5 (work-packages/WP13-scope-of-work.md), with R-9 and R-11 as
             sanity checks (no first-mission name or behaviour taken as a constraint; diff only functional.md).
             - R-2: functional statements firm; logical only where function needs it; no library, format or engine

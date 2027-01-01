@@ -2,8 +2,8 @@ UNIT WP26-U7: batch 2 in the executable contracts: F6 (a metric's range has no d
 
 Agent: Python developer, model Sonnet. Writes executable specifications that read like their contract, test first, with the smallest change. Simple, not simpler.
 
-Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included), then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP26-U7 (branch WP26-U7, cut from dev at the commit after 9a238bea).
+Read first, to the end: work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included), then this brief.
+Worktree: ../byoo-wt/WP26-U7 (branch WP26-U7, cut from dev at the commit after 9a238bea).
 Read: WP26-decisions.md row of 14:38 (the amendment stated); the F6 notice in notes/mission-3/design/requests/2-metrics.md (what changes, to the letter); parts.md C-P3 on dev (C-P3.3, C-P3.5, C-P3.8, Version 0.2) and couplings.md C-K4 (C-K4.3, C-K4.4, C-K4.7, Version 0.3); spec/logical/declarations.py `Metric`; the four example games spec/logical/examples/letters.py, game.py, tank.py, tuning.py; the three F6 pins in tests/contract_examples/test_contract_fishery.py; the three Q6 pins in tests/contract_examples/test_contract_route_choice.py (X1, X2, X3's evidence); notes/mission-3/examples/README.md and fishery.md (the F6 row).
 
 Parallel work: WP26-U4b is building now on `Belief`, `Condition`, `state_check`, listing.py, the fishery's quota pin and the Q1 cells. Do not edit those functions, classes or cells. You share files with it (declarations.py, test_contract_fishery.py, the examples record): edit only `Metric`, the F6 pins and the F6 cells. Before you report, merge the current dev into your branch and resolve any conflict (the ACE's rule); say what you resolved.

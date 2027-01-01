@@ -2,8 +2,8 @@ UNIT WP27-U1: batches 4 and 5 as contract and glossary text (D-1; R-1, R-2, R-10
 
 Agent: interface designer and glossary editor, model Sonnet. Writes numbered contract clauses and glossary lines a reviewer can check one by one; the fewest words that carry a ruling, saying plainly where the text goes beyond the options he chose. Simple, not simpler.
 
-Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds here; read "WP27" for "WP26" in its unit-id rule), then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP27-U1 (branch WP27-U1, cut from dev, which holds WP26-U1's merged text: C-B1 0.3, C-B5 0.4).
+Read first, to the end: work-packages/briefs/wp26-brief-common.txt (every rule holds here; read "WP27" for "WP26" in its unit-id rule), then this brief.
+Worktree: ../byoo-wt/WP27-U1 (branch WP27-U1, cut from dev, which holds WP26-U1's merged text: C-B1 0.3, C-B5 0.4).
 Read: work-packages/WP27-scope-of-work.md in full (the map, R-1 to R-12, defaults 1 to 14, blast radius) and WP27-decisions.md (approved 14:48); work-packages/MISSION-3-decisions.md rows 14:17 (4.1), 14:30 (4.2 to 4.5) and 14:35 (4.6, 5.1, 5.2): his words there; requests 4 and 5 as sent (`git show e2bc5b4d:notes/mission-3/design/requests/4-hookups.md` and `...5-ledger-and-logs.md`); notes/mission-2/architecture/contracts/README.md sections 1 to 5, bindings.md (C-B1, C-B2, C-B3), adapter.md (C-B5), parts.md (C-P4); docs/vocabulary/glossary.md (result, move, actuation, receipt, reading, resolution, identity, oracle, section 8); docs/vocabulary/crosswalk/ (build.py, crosswalk.ttl). For the form of revision lines and the trace table, WP26-U1's on dev: work-packages/WP26-U1-trace.md and `git show b0ce2f8f -- notes/mission-2/architecture/contracts`.
 
 Do:

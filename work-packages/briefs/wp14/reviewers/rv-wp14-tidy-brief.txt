@@ -1,8 +1,8 @@
 FRESH REVIEW, WP14-TIDY: the gaps in WP14's own contracts (staffed by the ACE, 26 Dec 2026)
 
-Common: read /private/tmp/claude-501/s/347766081206/scratchpad/wp14-brief-common.txt first; its CLONES rule, frame and REVIEWER STANCE and REPLY bind you. Write nothing in the worktree. Model: Sonnet.
+Common: read <scratchpad>/wp14-brief-common.txt first; its CLONES rule, frame and REVIEWER STANCE and REPLY bind you. Write nothing in the worktree. Model: Sonnet.
 
-THE UNIT: /Users/z/Documents/GitHub/byoo-wt/WP14-TIDY, branch WP14-TIDY, commit e92102e8, against base 4c0b23c5 (the reviewed U5r). Six files, +30/-31. The writer's brief: origin/dev:work-packages/briefs/wp14/wp14-tidy-brief.txt (read with `git --git-dir=/Users/z/Documents/GitHub/byoo/.git show origin/dev:<path>`), items 1 to 10. The ACE's rulings: origin/dev:work-packages/WP14-decisions.md, rows 06:46 on.
+THE UNIT: ../byoo-wt/WP14-TIDY, branch WP14-TIDY, commit e92102e8, against base 4c0b23c5 (the reviewed U5r). Six files, +30/-31. The writer's brief: origin/dev:work-packages/briefs/wp14/wp14-tidy-brief.txt (read with `git --git-dir=.git show origin/dev:<path>`), items 1 to 10. The ACE's rulings: origin/dev:work-packages/WP14-decisions.md, rows 06:46 on.
 
 JUDGE AGAINST: the brief's items 1 to 10, WP14 R-2 to R-4, and the rule that no clause outside the items changes.
 

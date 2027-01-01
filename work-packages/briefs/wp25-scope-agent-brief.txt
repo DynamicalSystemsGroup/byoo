@@ -41,7 +41,7 @@ Boundaries:
 - No contract text or spec/ edit before his ruling on it (R-15). A package that only writes requests changes no contract.
 - WP23 owns the vocabulary renames. Avoid overlapping its blast radius, and say how phase 3 sequences against it (the design set's prose is being renamed by WP23-U2c and U2d).
 
-Write exactly two files, uncommitted, in the shared checkout /Users/z/Documents/GitHub/byoo (branch dev). Touch no other file.
+Write exactly two files, uncommitted, in the shared checkout ../byoo (branch dev). Touch no other file.
 (a) work-packages/MISSION-3-phase-3-breakdown.md, about 50 to 80 lines. It has:
    - a header (status DRAFT, dated from `TZ=America/New_York date`, the ACE approves);
    - the nineteen items in one table: id, name, class, contract touched, batch;

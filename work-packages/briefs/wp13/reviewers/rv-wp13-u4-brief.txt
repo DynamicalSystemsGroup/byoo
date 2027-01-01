@@ -1,11 +1,11 @@
 REVIEW WP13-U4: trade studies on the outside bindings, commit 85fb9b05 on branch WP13-U4 (base 19c95c6c)
 Agent:      a fresh, sceptical reviewer of trade studies: you did not write this unit; you follow every citation and
             recompute every weighted total. Model Sonnet.
-Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt first (its reviewer stance
-            and reply bind you), then /private/tmp/claude-501/s/089623000414/scratchpad/wp13-trade-study-form.txt and
-            the unit's brief /private/tmp/claude-501/s/089623000414/scratchpad/wp13-u4-brief.txt.
-Tree:       /Users/z/Documents/GitHub/byoo-wt/WP13-U4 (read only: write nothing there; commit nothing; scratch work,
-            such as recomputing totals, goes in /private/tmp/claude-501/s/089623000414/scratchpad/rv-u4/).
+Common:     read <scratchpad>/wp13-brief-common.txt first (its reviewer stance
+            and reply bind you), then <scratchpad>/wp13-trade-study-form.txt and
+            the unit's brief <scratchpad>/wp13-u4-brief.txt.
+Tree:       ../byoo-wt/WP13-U4 (read only: write nothing there; commit nothing; scratch work,
+            such as recomputing totals, goes in <scratchpad>/rv-u4/).
 Files:      notes/mission-2/architecture/trade-studies/{logging-form,mcp-image,role-policy-authority}.md.
 Judge against (and only against): WP13 R-6 and R-8 (work-packages/WP13-scope-of-work.md), with R-2, R-9 and R-11 as
             sanity checks.

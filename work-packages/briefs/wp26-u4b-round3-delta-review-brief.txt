@@ -2,7 +2,7 @@ DELTA REVIEW of WP26-U4b's third round, its two dev merges and an anchor re-pin 
 
 Agent: reviewer, a test engineer. Model Sonnet. You run things.
 
-Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you); the round's ask: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-u4b-round2-review-brief.txt and the fixes A to D below. Worktree /Users/z/Documents/GitHub/byoo-wt/WP26-U4b, head eb38e680; read-only there; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/u4b-r3/, deleted after.
+Read first: work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you); the round's ask: work-packages/briefs/wp26-u4b-round2-review-brief.txt and the fixes A to D below. Worktree ../byoo-wt/WP26-U4b, head eb38e680; read-only there; scratch under <scratchpad>/u4b-r3/, deleted after.
 
 The fixes asked (from the full review of 49969669): A, a `values`-only action (no `wr`) with an omitted parameter raised KeyError at `wr = a.written(u.params)` in state_check: now refused as cannot be determined, reason "the move gives no parameter 'by'", world unchanged, in move and row; B, `rel` pinned to include the update's reads for a guard with `posterior=True` and to exclude them for a prior-only guard (the PM accepted the reviewer's judgement under C-B5.4); C, pins: a condition calling `x.after` without `posterior=True` is cannot be determined with `ex.NO_POSTERIOR`, acted and listed; an update reading `b` under a prior-only guard, with a shock to `b`, actuates, not stale; D, the staleness test asserts the move result is not None before `.kind`.
 

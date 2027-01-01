@@ -2,7 +2,7 @@ REVIEW WP27-U6 (fresh reviewer; you did not build it).
 
 Agent: reviewer, a test engineer who breaks checks for a living. Model Sonnet. You run things; reading is not a review.
 
-Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt and /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp27-u6-brief.txt (the unit's contract); bindings.md C-B2.5, C-B2.7, C-B2.8 on dev. Diff: `git -C /Users/z/Documents/GitHub/byoo-wt/WP27-U6 diff dev...WP27-U6` (one new test file). Read-only there; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/wp27-u6-review/, deleted after.
+Read first: work-packages/briefs/wp26-brief-common.txt and work-packages/briefs/wp27-u6-brief.txt (the unit's contract); bindings.md C-B2.5, C-B2.7, C-B2.8 on dev. Diff: `git -C ../byoo-wt/WP27-U6 diff dev...WP27-U6` (one new test file). Read-only there; scratch under <scratchpad>/wp27-u6-review/, deleted after.
 
 The builder reports: the tests passed on arrival; four mutations each turn some red; an oracle offered as a sensor or actuator fails today with AttributeError (no named refusal, none added, as the clause says); `bind` is duck-typed, so a machine that is an oracle and also offers a sensor's or actuator's methods is bound; the structural path `oracle calls.raw` to `decide` and `actuate` through the metric's estimate is the metric path, not an execute's answer, and the test holds the claim at the `processed` port plus a run showing estimate and metrics None for an execute; it imports helpers from another test module (test_logical_scoped_context).
 

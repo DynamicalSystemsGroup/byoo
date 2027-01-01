@@ -2,7 +2,7 @@ UNIT WP14-U3: the outside-binding contracts (WP14 D-4)
 
 Agent: an interface architect who writes contracts at a system's edge. Each states what an adapter, an oracle, a store or an authority must offer and what the base refuses from it, with nothing physical in it. Stance: every invariant earns its place by a trace and a test form; small over complete. Model: Sonnet.
 
-Common: read /private/tmp/claude-501/s/089623000414/scratchpad/wp14-brief-common.txt first. It binds you. Then read U1's conventions, notes/mission-2/architecture/contracts/README.md, in your tree; its contract form, ids, version rule and refusal types bind you. Also read parts.md (C-P1 to C-P5), which you cite and do not change. parts.md leaves some items to you by id (the version token and the write's consistency scope to C-B1; the partitioning check against the store to C-B3; the refusal type for a failing log store, in README section 5): settle each, or name it as a gap with a reason.
+Common: read <scratchpad>/wp14-brief-common.txt first. It binds you. Then read U1's conventions, notes/mission-2/architecture/contracts/README.md, in your tree; its contract form, ids, version rule and refusal types bind you. Also read parts.md (C-P1 to C-P5), which you cite and do not change. parts.md leaves some items to you by id (the version token and the write's consistency scope to C-B1; the partitioning check against the store to C-B3; the refusal type for a failing log store, in README section 5): settle each, or name it as a gap with a reason.
 
 TASK: write notes/mission-2/architecture/contracts/bindings.md (WP14 D-4; G2, G6): C-B1 to C-B4, in README section 1's ids and form.
 - C-B1, the domain adapter, on rec 2 and trade-studies/domain-interface.md: the version token, conditional write, resumable observation with "cannot say, re-read", declared consistency scope, the declared refused-confirm outcome, outside change noticed per record, one authority per kind of fact (L2).
@@ -24,7 +24,7 @@ Aim at about 30 to 60 lines per contract; about 600 lines or fewer in all.
 
 READ: the common brief's list, especially trade-studies/domain-interface.md, oracles.md, logging-form.md and role-policy-authority.md (whole), functional.md 1.4 to 1.7, logical.md 1.2 (LB8 to LB12, OB ids), coupling-analysis.md 3 and 6, and terms.md.
 
-BLAST ZONE: notes/mission-2/architecture/contracts/bindings.md only. Branch WP14-U3; worktree /Users/z/Documents/GitHub/byoo-wt/WP14-U3 (from 7ec3938e; run the diff check as `git diff --stat 7ec3938e...HEAD`).
+BLAST ZONE: notes/mission-2/architecture/contracts/bindings.md only. Branch WP14-U3; worktree ../byoo-wt/WP14-U3 (from 7ec3938e; run the diff check as `git diff --stat 7ec3938e...HEAD`).
 
 ACCEPTANCE (paste each output):
 - (WP14 R-2) for f in Interface Invariants Version 'Rests on' Refusals; do printf "$f "; grep -cE "^\*\*$f" notes/mission-2/architecture/contracts/bindings.md; done   (each 4)

@@ -1,6 +1,6 @@
 WP31-U2b: A RULE OF AN UNKNOWN FORM IS REFUSED (a spec defect against C-K4.3, fixed under mandate; WP31-decisions). Start from work-packages/briefs/wp31-brief-common.txt. This unit is OUTSIDE R-2's gate by the ACE's call: it merges on its own review, before his review of D-1.
 
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP31-U2b, branch WP31-U2b (from origin/dev).
+Worktree: ../byoo-wt/WP31-U2b, branch WP31-U2b (from origin/dev).
 
 The defect: C-K4.3 (notes/mission-2/architecture/contracts/couplings.md) and C-P3.5 (parts.md) allow three forms of improvement rule and no fourth. `spec/logical/declarations.py::Rule` accepts any `form` string, and `spec/logical/oracles.py::rule_holds` reads an unknown form as "inform only", so a misspelt form admits every move, a rising one included.
 

@@ -1,6 +1,6 @@
 WP31-U3c: `Shock.disposition`'s retired value renamed (6.14, 08:28; the ACE's call in WP31-decisions: "receipt"). Start from work-packages/briefs/wp31-brief-common.txt.
 
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP31-U3c, branch WP31-U3c, from origin/dev (after WP31-U3 merged).
+Worktree: ../byoo-wt/WP31-U3c, branch WP31-U3c, from origin/dev (after WP31-U3 merged).
 
 The value names a system of record that returns, against one that is unreachable at actuation; an actuator's return is a *receipt* (08:28), so the value "answer" becomes "receipt" everywhere it is the disposition:
 - spec/functional/base.py:240 (`Shock.disposition` default);

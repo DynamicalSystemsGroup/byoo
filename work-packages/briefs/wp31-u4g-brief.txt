@@ -1,4 +1,4 @@
-WP31-U4g brief (PM14). Worktree /Users/z/Documents/GitHub/byoo-wt/WP31-U4g, branch WP31-U4g, cut from dev at b49bc9aca (WP31-U4e merged).
+WP31-U4g brief (PM14). Worktree ../byoo-wt/WP31-U4g, branch WP31-U4g, cut from dev at b49bc9aca (WP31-U4e merged).
 
 Basis: WP31-decisions 16:04 (2): a metric whose inputs include the unknown mark (UnknownFact) is not evaluated and reads as cannot be determined with the mark's reason, as a guard does. And the ACE's 16:07 call (WP30-decisions, U4g): a forecast over the mark raises Unreadable(mark.reason) before the forecast is called, instead of failing with a TypeError reason.
 

@@ -142,9 +142,9 @@ sed -n 23,38p notes/mission-3/documentation-scope.md > "$OUT/older_words.py"
 
 # R-8
 { echo "\$ git log --first-parent --merges --format='%h %s' fb5dceab | grep 'Merge WP21-'   (dev's first-parent merges of the package's units)"; git log --first-parent --merges --format='%h %s' fb5dceab | grep 'Merge WP21-' | cut -c1-170; echo
-  echo "\$ git -C <the main checkout> worktree list   (the same repository's list)"; git -C /Users/z/Documents/GitHub/byoo worktree list
-  echo "\$ git -C <the main checkout> branch -a --merged origin/dev"; git -C /Users/z/Documents/GitHub/byoo branch -a --merged origin/dev | grep -v -E 'milestone/'
-  echo "\$ git -C <the main checkout> branch -a --no-merged origin/dev   (branches not in origin/dev)"; git -C /Users/z/Documents/GitHub/byoo branch -a --no-merged origin/dev; echo "(exit $?)"
+  echo "\$ git -C <the main checkout> worktree list   (the same repository's list)"; git -C ../byoo worktree list
+  echo "\$ git -C <the main checkout> branch -a --merged origin/dev"; git -C ../byoo branch -a --merged origin/dev | grep -v -E 'milestone/'
+  echo "\$ git -C <the main checkout> branch -a --no-merged origin/dev   (branches not in origin/dev)"; git -C ../byoo branch -a --no-merged origin/dev; echo "(exit $?)"
   echo "\$ git ls-remote --heads origin   (the remote's branches; refs only)"; git ls-remote --heads origin | awk '{print substr($1,1,8), $2}'
   echo "\$ git branch -r | grep -E 'WP21|ci/'"; git branch -r | grep -E 'WP21|ci/'; echo "(exit $?; 1 means none)"; } > "$OUT/r8_units.txt"
 bash $S/r8_added.sh > "$OUT/r8_added_out.txt" 2>&1

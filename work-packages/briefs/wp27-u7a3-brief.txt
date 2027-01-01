@@ -16,6 +16,6 @@ Do not touch `advance` or `actuate` anywhere (WP27-U5a is building in those func
 
 Records: regenerate with the generators (spec/functional/requirements.py, the logical one, and whatever builds the figures); `--check` rc 0. Vocabulary: only the dead lines of the two files. Anchors re-pinned by line text if they shift.
 
-Worktree /Users/z/Documents/GitHub/byoo-wt/WP27-U7a3, branch WP27-U7a3 from origin/dev after U7a-2's merge. Before reporting: merge the current dev; `git diff origin/dev HEAD` (two dots) and account for every removed line, by group.
+Worktree ../byoo-wt/WP27-U7a3, branch WP27-U7a3 from origin/dev after U7a-2's merge. Before reporting: merge the current dev; `git diff origin/dev HEAD` (two dots) and account for every removed line, by group.
 
 Report: red and green (quote the assertion), the pin comparison, battery counts (`uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`), tests/scripts in full (background, wait on its notification), check_vocabulary alone then `echo rc=$?` on its own line, ruff check and format --check, anchors, both requirements `--check`, the R-9 grep output (empty), every forced edit under the exception, hand lines, head hash. Commit on the branch, no push.

@@ -1,7 +1,7 @@
 UNIT WP23-U4: the request to the chief engineer (D-8; G4, R-8).
 
 Agent: technical writer, model Sonnet. Writes one page a busy decision-maker answers in one sitting; asserts nothing the sources do not say; cites every claim.
-Read first, to the end: work-packages/briefs/wp23-brief-common.txt, then this brief. Worktree: /Users/z/Documents/GitHub/byoo-wt/WP23-U4 (branch WP23-U4, cut from dev).
+Read first, to the end: work-packages/briefs/wp23-brief-common.txt, then this brief. Worktree: ../byoo-wt/WP23-U4 (branch WP23-U4, cut from dev).
 Blast zone: new work-packages/WP23-glossary-request.md only. Nothing else (no glossary entry, no test).
 
 1. Read: MISSION-3.md (every line that says CI/CD or CA/CP: lines 22, 26, 34 to 37, 43, 69, 88, 92, 114, 138, 152, 171, 176, 177 at the time of writing; recheck by grep); notes/mission-3/research/gaps.md (the CI/CD and CA/CP entries) and notes/mission-3/research/README.md (the new-questions table, Q5); work-packages/WP22-decisions.md (the acceptance row: Q5 to this package); work-packages/MISSION-3-decisions.md (the rows of 29 Dec, 19:52, on the eight words); the glossary draft's 'Still open' section.

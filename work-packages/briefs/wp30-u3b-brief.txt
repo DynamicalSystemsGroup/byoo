@@ -1,6 +1,6 @@
 WP30-U3b: THE ENGINE'S CONTRACT TEXT (D-3's logical section, R-3, R-4, G3, G4). Start from work-packages/briefs/wp30-brief-common.txt.
 
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP30-U3b, branch WP30-U3b. It starts from WP30-U3a's reviewed head with WP31-U1 (the coupling slot and the glossary's *signal* and *verdict*, sent to him at 09:17) merged in, so your text sits on WP31's (WP30 default 6). WP31's text is not yours: do not edit its clauses; where yours meets one (C-P2.5, the glossary entries), add beside it and say so in the trace.
+Worktree: ../byoo-wt/WP30-U3b, branch WP30-U3b. It starts from WP30-U3a's reviewed head with WP31-U1 (the coupling slot and the glossary's *signal* and *verdict*, sent to him at 09:17) merged in, so your text sits on WP31's (WP30 default 6). WP31's text is not yours: do not edit its clauses; where yours meets one (C-P2.5, the glossary entries), add beside it and say so in the trace.
 
 Inputs: notes/mission-3/design/sequencing.md (E-1 to E-12, sections 7 to 10: the functional design, reviewed) and work-packages/WP30-U3-trace.md (its planned homes); the ACE's rows in work-packages/WP30-decisions.md (09:19 on 6.4; 09:41 on the batch read, the ordering fields, the refused-at-entry index, the cost bound and the glossary candidates); the contracts' form, notes/mission-2/architecture/contracts/README.md section 2 (five fields; each invariant with a trace and a test form; Versions raised where clauses change); the contracts the trace names (C-P4 in parts.md; C-B1, C-B2, C-B3 in bindings.md; C-B5 in adapter.md).
 
