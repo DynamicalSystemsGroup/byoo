@@ -23,8 +23,8 @@ The unit writes `notes/mission-3/research/reuse/proofs/` under the WP32 scope (R
 10. **Both batch criteria in one run.** The null and a time criterion are chosen in the initial state, so one TLC run checks the null's batch and, under the time criterion, the liveness property; the null's waiting signals are why liveness is stated for the time criterion only (recommendation, section 5).
 11. **The clock moves only once no batch is due** (C-B5.31: the base closes a batch when its criterion is met), which is also what lets weak fairness carry the liveness property within the bound.
 12. **An admitted write is fixed as applied, queued or stale in its own step**, as `spec/`'s `settled` passes through queued within a resolution; so *stale only from queued* is checked for later steps. Said in the README.
-13. **The bound** (quota 3, hauls 0 and 2, one identity, four items received while the clock reads 0 or 1, clock to 4) is chosen to check within the brief's minute. Unconfirmed until TLC runs.
-14. **`run.sh`** downloads to a `.part` file and moves it into place only if its size and SHA-256 are the pinned ones, rechecks the cached jar on every run, and keeps TLC's state directories under `.cache/`. `tla/.gitignore` holds `.cache/` and TLC's trace-file pattern, the only ignore lines added.
+13. **The bound** (quota 3, hauls 0 and 2, one identity, four items received while the clock reads 0 or 1, clock to 4) is chosen to check within the brief's minute; it checked in 13 seconds (below).
+14. **`run.sh`** downloads to a `.part` file and moves it into place only if its size and SHA-256 are the pinned ones, and rechecks the cached jar on every run. After the hold was lifted it keeps everything outside the repository, in `TLA_CACHE` (default `$TMPDIR/byoo-tla`): the jar, and a `work/` copy of the modules and configurations where TLC runs and leaves its state folders and trace files. `tla/.gitignore` was removed with that change.
 
 ## The finding
 
@@ -34,7 +34,6 @@ A repeat after its first move has settled replies with the state kept when the i
 
 - The ticket desk (the recommendation's fallback for the ledger slot's rules): no claim here needed the ledger slot's rules.
 - `notes/mission-3/research/reuse/README.md`'s index: not in the brief's list of files.
-- TLC: not run, by the hold.
 
 ## Checks
 
@@ -51,3 +50,15 @@ About 610 hand lines, not blank, against the brief's 300: the script 279 (the re
 ## Review round (PASS WITH FIXES)
 
 Thu 31 Dec 2026, 19:24 (`TZ=America/New_York date`), one commit on `b38465bee`, the hold kept (no jar, no TLC, no network). The finding is confirmed as a defect on dev and is fixed in `spec/` by WP31-U6f, which also updates this proof's pinned expectations; they are left as they are here. F2: the local JDK path replaced by `JAVA=/path/to/jdk/bin/java` in the README and `run.sh`. F3: `move_machines` also asserts that the base's queue is `Plain`'s; rerun, the README's run refreshed (8269 and 6536 checks, 43 repeats; the reviewer's 8516, 6525 and 22 came from a differently placed line, and derandomised runs seed from the source, so the counts follow the file; two runs of this file agree). F4: overcatch through a queued harvest later settled done added to both could-not-check lists, with a comment above `QuotaKept`. F5: the C-B3.8 bullet says the base's linking is not checked. F7: every TLA+ claim put in the future or conditional. F8: the unit id dropped from the two code headers. F9: the README's size given without the paste. Optional: the trace module's `k` renamed `matched`.
+
+## The TLA+ run
+
+The hold was lifted by the chief engineer's allowance (`WP32-decisions.md`, Thu 31 Dec 2026, 19:25, on dev at `c9cefd2d3`): the one file `tla2tools.jar` of the official v1.8.0 release, kept outside the repository and run with the installed OpenJDK 21, nothing installed and no binary committed. Made as its own commit on the review round's.
+
+- **Checksum.** `gh api repos/tlaplus/tlaplus/releases/tags/v1.8.0 --jq '.assets[] | select(.name=="tla2tools.jar") | {size, digest, updated_at}'`, at 19:26 (`TZ=America/New_York date`): the release page publishes `sha256:31fe0a81bb10c68f42b1a3fbfb9b3134122e866bfe6191869291b4d41a55191c`, size 4516775, updated 2026-12-31T14:52:18Z. Both equal the pinned values, and `run.sh`'s own size-and-hash check accepted the download.
+- **JDK.** `java -version`: openjdk version "21.0.12.1" 2026-08-18, OpenJDK Runtime Environment Homebrew (build 21.0.12.1). TLC reported itself as version 2026.12.31.144741 (rev 7695719).
+- **Command**, from the worktree, with the JDK's path given on the command line only: `TLA_CACHE=<the session's scratch folder>/tla-cache JAVA=<the OpenJDK 21 java> sh notes/mission-3/research/reuse/proofs/tla/run.sh`. It ran from 19:26:40 to 19:26:57.
+- **Parse.** `Fishery` and `FisheryTrace` both parsed and passed semantic processing on the first run; no change to the specification was needed.
+- **The specification.** Two initial states (the two criteria); 528,786 states generated, 137,457 distinct, depth 14, in 13 seconds with 10 workers. No error: the eight invariants (ChainLinks, SignalsFirst, NullBatch, BatchesGrow, RefusedNoMove, SpentByFirst, QuotaKept, BoundKept), the three step properties (IndicesGrow, MovesFinal, HeldOnce) and the liveness property AnswerHeld all held.
+- **The trace check.** 23 states generated, 23 distinct, depth 23; deadlock with `matched = 22`: lines 1 to 22 matched and line 23, the close of `h1`'s repeat, did not (the specification replies stale, the base queued), as predicted. TLC's exit status 11 for the trace does not fail `run.sh`, whose status was 0.
+- **Clean.** TLC's state folders and its trace-exploration file (`FisheryTrace_TTrace_*.tla`, `.bin`) were written under the scratch folder's `work/`; `git status` shows only the intended edits, and no jar or TLC output is in the worktree.
