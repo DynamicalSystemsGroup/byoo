@@ -127,7 +127,8 @@ def test_a_claim_set_the_actor_cannot_carry_is_a_code_failure(authority):
 
 @pytest.mark.xfail(
     strict=True,
-    reason="spec/ refuses another actor's move naming a spent identity; C-B5.26 decides it on its merits: phase 4 base defect",
+    reason="spec/ refuses another actor's move naming a spent identity; "
+    "C-B5.26 decides it on its merits: phase 4 base defect",
 )
 def test_another_actors_move_naming_a_spent_identity_is_decided_on_its_merits(authority):
     """C-B5.26, the ACE's revised reading: the same identity value from another actor is another move."""

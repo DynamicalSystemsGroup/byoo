@@ -15,6 +15,7 @@ I5's brief and PM15's instruction for I5b; `notes/mission-3/identity/cases.md`, 
 | 13:22 | A 429, or a 403 with `x-ratelimit-remaining: 0` or `retry-after`, cannot be determined; another 403 is not verified; any other failure cannot be determined | GitHub's rate-limit page (S-6) and I1's finding that a rate-limit 403 must not read as a bad credential (C-B4.2) |
 | 13:28 | The draft moved from I5's worktree into `proofs/` unchanged; the README's "not shown" row for 4.1 and T1's Q3 becomes six rows of the table | PM15's instruction |
 | 13:34 | Fix round after the fresh review: a 403 whose message names a rate limit is busy, with or without `retry-after`; the reviewer's diff applied, its new assertion failing on `c63a4f035` first | GitHub sends `retry-after` on a secondary limit only sometimes, so the header rule alone read that limit as a bad credential, against C-B4.2; the README's pasted output drops the setup lines of a first run |
+| 13:40 | I5's review fixes in `c7f329be6` (60 lines, at the cap), then I5d for the README: rows for the two new tests, the C-B5.26 line under "not shown", a findings section, the output rerun, the xfail reason wrapped | The ACE's revised C-B5.26 reading (`WP38-decisions.md`, 13:38): the stubs assert only what holds on `spec/` as built, with a strict xfail for the decision on the merits; the claims riding into events move from an assertion to a finding |
 
 ## Size
 
