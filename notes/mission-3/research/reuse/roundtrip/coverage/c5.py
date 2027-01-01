@@ -89,12 +89,12 @@ class C5App(Carrier):
         return (answer,)
 
     def _ask(self, value):
-        """The proposer's one ask of an execute's oracle: its answer, None at the job's bound, or what
-        it raised (``{"raised": ...}``), carried in the clock item (O-28)."""
+        """The proposer's one ask of an execute's oracle: its answer, None where it cannot say (at the
+        job's bound or unreached, C-B2.5), or what it raised (``{"raised": ...}``), carried (O-28)."""
         item = oracles.Item(None, value.get("case", self.game.case), dict(value.get("params", {})))
         try:
             (answer,) = self.oracle(oracles.Scoped(value["action"], (item,), {}))
-        except TimeoutError:
+        except ex.CANNOT_SAY:
             return None
         except Exception as failed:  # noqa: BLE001  the oracle's fault: a code failure at its index
             return {"raised": f"{type(failed).__name__}: {failed}"}

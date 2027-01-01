@@ -96,5 +96,7 @@ def test_every_malformed_item_is_refused_or_dropped_never_raised():
                     app.finalize_block(at("FinalizeBlock", b, NOW))
         except (Exception, KeyboardInterrupt) as e:  # noqa: BLE001  each one, with the seed
             failed.append(f"seed {SEED}, case {n}: {type(e).__name__} {e} on {txs!r}"[:300])
-    signal.alarm(0), signal.signal(signal.SIGALRM, alarm)
+        finally:
+            signal.alarm(0)
+    signal.signal(signal.SIGALRM, alarm)
     assert not failed, "\n".join(failed)
