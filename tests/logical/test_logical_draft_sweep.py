@@ -2,11 +2,12 @@
 
 The games are read from the declarations, so a new one is swept too: every function of ``logical.examples`` that
 gives a game with no argument, bound to the emulated world, and every functional example's rig beside the board of
-its reduced declarations. Each game's base draft is its first write action, at a case held at a stage it is afforded
+its reduced declarations. ``placement.verification`` takes an argument and is not swept; it declares no ledger and no
+metric. Each game's base draft is its first write action, at a case held at a stage it is afforded
 at, with a value for each parameter. Each value of :data:`POISONS` goes into each field of that draft: the action,
 the case, the identity, the parameters whole, one more parameter key, each parameter's value (also under an action
 the game does not declare, so that the order of intake's checks shows), and inside that value. Each draft is sent by
-an actor the game verifies and by one it does not, so one move can be admitted and one is refused after intake.
+an actor the game verifies and by one it does not, so a move can pass intake and one is refused after it.
 Where the declarations give a metric, each draft is also the candidate of the expected-metric execute, added to the
 game.
 
@@ -75,8 +76,8 @@ POISONS = {
 }
 FORM = ("action", "case", "identity", "params", "key")
 """The fields of the draft's form; a value or a value inside one is of its content."""
-FORM_PORTS = {"measure inputs.questions"}
-"""The port whose form differs between the layers: the base's measure inputs, against a functional example's own."""
+FA1_PORTS = {"metric evaluation.processed"}
+"""The ports the reduced resolution adds to the functional one's (FA-1); every other port is compared."""
 
 
 def declarations():
@@ -84,8 +85,8 @@ def declarations():
     for m in pkgutil.iter_modules(lexamples.__path__):
         mod = importlib.import_module(f"logical.examples.{m.name}")
         for name, f in inspect.getmembers(mod, inspect.isfunction):
-            sig = inspect.signature(f)
-            gives = sig.return_annotation in ("GameDeclaration", GameDeclaration)
+            sig = inspect.signature(f, eval_str=True)
+            gives = sig.return_annotation is GameDeclaration
             bare = all(p.default is not p.empty for p in sig.parameters.values())
             if f.__module__ == mod.__name__ and gives and bare:
                 yield f"{m.name}.{name}", f
@@ -98,7 +99,11 @@ def rigs():
     """Each functional example's rig, with the module of its reduced declarations, by module name."""
     for m in pkgutil.iter_modules(fexamples.__path__):
         mod = importlib.import_module(f"functional.examples.{m.name}")
-        found = [c for _, c in inspect.getmembers(mod, inspect.isclass) if hasattr(c, "identify")]
+        found = [
+            c
+            for _, c in inspect.getmembers(mod, inspect.isclass)
+            if c.__module__ == mod.__name__ and hasattr(c, "identify")
+        ]
         if found and hasattr(
             reduced := importlib.import_module(f"logical.examples.{m.name}"), "board"
         ):
@@ -106,6 +111,10 @@ def rigs():
 
 
 RIGS = dict(rigs())
+
+
+def test_the_sweep_finds_every_example_game_and_rig():
+    assert len(GAMES) >= 16 and len(RIGS) >= 6, (sorted(GAMES), sorted(RIGS))
 
 
 def first_move(d: GameDeclaration) -> tuple[Act, Pos | None]:
@@ -146,9 +155,11 @@ def check(d: GameDeclaration, field: str, move: Act, v: Mapping, candidate: bool
     if (d.ledger is not None and not ex.loggable(move.params)) or (field in FORM and not candidate):
         assert isinstance(decision, Refusal), (field, move)
         assert decision.refusals[0][:2] == ("intake", ("malformed draft",)), (field, move)
-    elif candidate and field in FORM and isinstance(decision, Permissible):
+    elif candidate and isinstance(decision, Permissible):
         (answer,) = v["metric evaluation.processed"].answers
-        assert getattr(answer.ruling, "kinds", None) == ("malformed draft",), (field, move)
+        assert answer.ruling is None or set(answer.ruling.kinds) <= ex.KINDS, (field, move)
+        if field in FORM:
+            assert getattr(answer.ruling, "kinds", None) == ("malformed draft",), (field, move)
 
 
 def allowed(d: GameDeclaration, who: Who, action: str, at: Pos | None) -> bool:
@@ -198,8 +209,8 @@ def emulated(d: GameDeclaration) -> tuple[Evaluator, dict]:
 
 @pytest.mark.parametrize("game", GAMES)
 def test_every_field_of_a_draft_is_refused_or_resolved_never_raised_in_every_game(game):
-    d = with_consider(GAMES[game]())
-    base, at = first_move(GAMES[game]())
+    made = GAMES[game]()
+    d, (base, at) = with_consider(made), first_move(made)
     ev, world = emulated(d)
     x0 = {"world": world, "held": HeldState({"c1": at})}
     for field, draft in drafts(base):
@@ -227,7 +238,8 @@ def test_every_field_of_a_draft_gives_the_same_value_on_every_port_of_both_layer
         for credential in (granted[0], "tok-stranger"):
             x, vx = a.resolve(x0, ask(credential, draft))
             y, vy = b.resolve(x0, ask(credential, draft))
-            assert x == y and set(vx) <= set(vy), (field, draft)
-            assert all(vy[k] == vx[k] for k in set(vx) - FORM_PORTS), (field, draft)
+            assert x == y, (field, draft)
+            assert set(vx) <= set(vy) and set(vy) - set(vx) <= FA1_PORTS, (field, draft)
+            assert all(vy[k] == vx[k] for k in vx), (field, draft)
             assert getattr(new, "stores", None) == getattr(old, "stores", None)
             check(d, field, draft, vx, False)

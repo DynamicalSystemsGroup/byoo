@@ -17,7 +17,7 @@ Size: 233 added hand lines in `tests/`, one new file, and none in `spec/`. That 
   - one more parameter key;
   - each parameter's value, once under the game's action and once under an action the game does not declare, so that the order of intake's checks shows;
   - inside that value.
-- **The actors:** each draft is sent by an actor the game verifies and by one it does not. So one move can be admitted, and one is refused after intake, at identify.
+- **The actors:** each draft is sent by an actor the game verifies and by one it does not. So a move can pass intake, and one is refused after it, at identify.
 - **The candidate path:** in part 1, where the declarations give a metric, each draft is also the candidate of the expected-metric execute (`oracles.consider`), added to the game and granted to every role.
 - **Count:** about 4800 resolutions, 488 of them admitted, in under a second.
 
@@ -34,8 +34,8 @@ Red, with the sweep run in a scratch worktree of dev before the fix (`be03538dc`
 - 4 raised `TypeError: object has no canonical form` out of Log's hash;
 - 3 were candidates whose identity is not text, not refused;
 - 1 was a candidate answer with no ruling;
-- 1 was a candidate in tank whose execute Log could not hash, admitted;
-- 3 were functional ledger games admitting a value Log cannot hash under an undeclared action.
+- 1 was a candidate in traceability whose execute Log could not hash, admitted;
+- 3 were ledger games (sensing in both layers, traceability's functional rig) refusing a value Log cannot hash under an undeclared action, but not as a malformed draft.
 
 On WP31-U6h with the functional sensing intake's `logs=True` taken out, part 2 fails for sensing. It shows the port disagreement WP31-U6h fixed.
 
@@ -51,11 +51,33 @@ The sweep found nothing new: WP31-U6h's fix holds across every game and path swe
 | The refusal after intake is at identify (an unknown credential), not at the role check | Identify runs second in every game, whatever its roles, so the one move is refused after intake without knowing the game's grants |
 | The candidate path runs on the logical layer only | The functional examples declare no execute |
 | The pairing needs no table: the rig is the functional module's class with `identify`, the credential is its `TOKENS` entry whose roles are granted the action, and the board is the reduced module's `board` | All of it is read from the modules and the declarations. One difference is read from `board`'s signature: minimal's board takes only the rig, which holds the game |
-| One port's form is compared by neither side: `measure inputs.questions` | Its form differs between the base and a functional example's own measure inputs, as `test_logical_example_game.py` already records |
 | The undeclared action is added to the value field | Without it the sweep missed the sensing disagreement that WP31-U6h fixed: it shows only where intake's checks run in a different order |
 
 ## Records fix
 
 WP31-U6h's trace said the scratch sweep covered 17 declarations. It covered 16, since `placement.verification` needs an argument. Corrected in `work-packages/WP31-U6h-trace.md`.
+
+## Review round 1
+
+Review of `dfe0d656c`: pass with fixes, two of them blocking. Fixed in one commit, finished Thu 31 Dec 2026 at 20:20. 25 added hand lines in this round, all in `tests/logical/test_logical_draft_sweep.py`.
+
+| Finding | Fix |
+|---|---|
+| F1 (blocking): no floor on discovery, so a sweep that found no games would pass | `test_the_sweep_finds_every_example_game_and_rig`: at least 16 games and 6 rigs, with the sorted names as its message |
+| F2 (blocking): the port comparison left `measure inputs.questions` out | `FORM_PORTS` is dropped. Part 2 now checks the world and held state equal, the reduced ports a superset of the functional ones that adds only `metric evaluation.processed` (FA-1), and every shared port equal. This is how the existing port tests bound it, and it passes |
+| F3: two red lines in this trace named the wrong games | Corrected above: the candidate was traceability's, and the three refusals were sensing in both layers and traceability's functional rig, refused but not as a malformed draft |
+| F4: the rig filter could take a class imported into the module | It takes only classes defined in the module |
+| F5: the return annotation was matched as a string | It is matched with `inspect.signature(f, eval_str=True).return_annotation is GameDeclaration` |
+| F6: "one move can be admitted" overstated it | Reworded, here and in the module docstring: a move can pass intake, and one is refused after it |
+| F7: only a form field's candidate answer was checked | Every admitted execute's answer ruling is checked against `KINDS`; a form field's must also be a malformed draft |
+| F8: the docstring did not say what is not swept | It names `placement.verification`: it takes an argument, and it declares no ledger and no metric |
+| F9: part 1 built each game twice | It builds it once |
+
+Red still holds. A spot-check mutation on WP31-U6h's base, with `earlier` no longer refusing parameters Log cannot hash (`odd = not keyed(p)`), gives 8 of 23 failed:
+- 4 raised `TypeError: object has no canonical form`;
+- 1 was a candidate whose execute Log could not hash, admitted;
+- 3 were undeclared-action values not refused as a malformed draft.
+
+Green: 23 passed in the sweep. With the draft-form test and `test_unique_test_basenames.py`: 110 passed. `ruff format --check` and `ruff check` are clean.
 
 No private source opened.
