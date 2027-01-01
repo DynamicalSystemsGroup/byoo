@@ -10,7 +10,7 @@ Trade T2, evidence, with revocation and expiry mid-case and key rotation: D-2 of
 - `notes/mission-3/design/whole-design-review.md`, H16 and its summary line (read, not decided); `notes/mission-3/research/mitigations/credentials.md` (WP35-M7a), whole; `entries.md`, section 7 (M7c's sentence).
 - The design record's form: `notes/mission-3/design/trade-studies/roles.md`, whole, and `metrics.md`, its head; the scoring checks, `tests/scripts/trade_study_checks.py` and `test_trade_study_numbers.py`.
 - `MISSION-3.md`, requirements R-1 to R-21.
-- Public documentation, read on Fri 01 Jan 2027 between 12:38 and 12:46: RFC 9449 (DPoP), RFC 7662 (introspection), OpenID CAEP 1.0 (Final), W3C Bitstring Status List v1.0, W3C DID Core v1.0 (sections 9.6 to 9.8, 9.16, B.11, B.12), MCP's transports page (revision 2025-06-18), RFC 9421 (re-read). I1's sources S-13, S-14 and S-16 are cited as read there.
+- Public documentation, read on Fri 01 Jan 2027 between 12:38 and 12:46: RFC 9449 (DPoP), RFC 7662 (introspection), OpenID CAEP 1.0 (Final), W3C Bitstring Status List v1.0, W3C DID Core v1.0 (sections 9.6 to 9.8, 9.16, B.11, B.12), MCP's transports page (revision 2025-06-18), RFC 9421 (re-read). I1's sources S-13, S-14 and S-16 are cited as read there. For the review's fix round, RFC 9701 (JWT Response for OAuth Token Introspection) was read at 12:57. CAEP 1.0's page shows Standards Track status, from the OpenID Shared Signals Workgroup, published 29 Aug 2025; the page cites it as Final, the name in its address.
 
 No private source was opened or named, no confidential specification was opened, and no command was run inside a reference clone. No sign-in, account or credential was used; the only network use was reading public documentation.
 
@@ -33,3 +33,7 @@ Each table was checked with the repository's functions (`form_problems`, `number
 ## Size
 
 `t2-evidence.md` 217 lines (long table rows), this trace under 45: about 260 lines, under the brief's 450 and the 600 stop.
+
+## The review's fix round
+
+PM15's fixes after a fresh review that passed with no pick or total moved, applied as given: D's record holds no value that authorises a call and no digest of the credential (Alternatives and the proposed text); the drop on failure is new under either reading of C-B5.21, and the test form says the authority stub is unchanged; H16's options hold because none asks the authority again at settlement; M7a's choice stands, with its reading of (e) differing from B's literal one; pros and cons for the authority handed the call; source E-10 and the signed-record variant of D; and the evidence weight falling to 0.256 with D's cell on 1 at 5. The numbers were rerun on the page and both extracts.
