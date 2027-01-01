@@ -37,16 +37,17 @@ The node runs with no transaction cache (`[mempool] cache_size = 0`; finding F-2
 
 **The comparison** (`compare.py`): the fixed sequence's ten calls played on the base, as WP32's Hypothesis script plays its base column, and through the node, each transaction broadcast over the RPC on 127.0.0.1 and waited on until committed.
 Each line gives the outcome from both in the same columns (decision, refused by, the reply's move state per C-B5.25, the index $n$, the gauges' reading), marks it same or DIFFERS, and gives the request's block and sequence index; the exit status is 1 if any line differs.
-`tests/test_compare.py` checks that altering one outcome makes that line, and only it, differ (R-4).
+`tests/test_compare.py` checks that altering one outcome makes that line, and only it, differ, and the exit status 1 (R-4).
+The node's column is the committed transaction's result read back over the RPC (`broadcast_tx_commit`'s `tx_result.data`); events and the app hash are not compared, and both columns share the application module's `inputs` and `outcome`. Both run `spec/`'s rules, so the comparison tests the engine's path (entry, the batch, the indices, the commit), not an independent reading of the rules.
 
-**Result** (the run of Fri 01 Jan 2027, 01:27, pasted whole; the cache's two lines show the cache variable in place of the home folder):
+**Result** (the run of Fri 01 Jan 2027, 01:32, pasted whole; the cache's two lines show the cache variable in place of the home folder):
 
 ```text
-Fri Jan  1 01:27:36 EST 2027
+Fri Jan  1 01:32:09 EST 2027
 ${XDG_CACHE_HOME:-$HOME/.cache}/byoo-cometbft/v0.38.17/cometbft
 ${XDG_CACHE_HOME:-$HOME/.cache}/byoo-cometbft/v0.38.17/proto
 ......................................                                   [100%]
-38 passed in 16.09s
+38 passed in 10.28s
 call                                | base (spec/)                             | node (CometBFT v0.38.17)
                                     | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
 open_season                         | admitted  -            applied   0      - | admitted  -            applied   0      - | same    block 2 seq 0

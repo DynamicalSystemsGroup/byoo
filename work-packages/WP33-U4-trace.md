@@ -18,6 +18,14 @@ The unit writes `notes/mission-3/research/reuse/roundtrip/` (`app/fishery_app.py
 6. **The cache off (F-2).** The first run stopped at the fourth call: "tx already exists in cache". The profile gained `[mempool] cache_size = 0`, test first in `tests/test_node.py` (failed, then passed).
 7. **Tests after a first draft.** `app/fishery_app.py` and `compare.py` were drafted before their tests; the tests were then run against them and failed three times on the tests' own slips and on one real defect (an outside change of no declared kind raises an event whose kind is none; it is now `reported`), all fixed before any node run.
 
+## Review fixes (relayed by PM15; Fri 01 Jan 2027, 01:32)
+
+1. R-4's exit status is tested: `compare.status(base, node)` gives 0 or 1 and `main()` returns it; `tests/test_compare.py` asserts 0 on the unaltered rows and 1 on the altered. The test was written first and failed (`compare` had no `status`).
+2. The assertion `app.seq == held.n == 0` in the CheckTx test is removed: CheckTx never touches either, so it could not fail.
+3. The README's result section says what the node's column is (`broadcast_tx_commit`'s `tx_result.data`), that events and the app hash are not compared, and that both columns share `inputs` and `outcome` and run `spec/`'s rules, so the comparison tests the engine's path, not an independent reading of the rules.
+
+run.sh reran at 01:32: 38 passed in 10.28s, 10 calls, 0 differ; the README's pasted run is that one.
+
 ## Checks
 
 ```text

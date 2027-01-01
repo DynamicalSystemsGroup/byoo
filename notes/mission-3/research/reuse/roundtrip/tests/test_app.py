@@ -22,7 +22,6 @@ def test_check_tx_refuses_what_intake_refuses_with_its_kind_and_a_transaction_of
     assert app.check_tx(abci.RequestCheckTx(tx=b"not json")).code == 1
     assert app.check_tx(abci.RequestCheckTx(tx=tx(receipt={"key": "h1", "says": "no"}))).code == 1
     assert app.check_tx(abci.RequestCheckTx(tx=harvest(4.0))).code == 0
-    assert app.seq == app.run.x["held"].n == 0  # a refusal at entry takes no index (C-B5.29)
 
 
 def test_prepare_proposal_closes_the_batch_at_its_first_request_in_the_mempool_order():

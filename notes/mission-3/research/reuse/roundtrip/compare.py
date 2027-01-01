@@ -121,6 +121,11 @@ def differs(base, node):
     return [k for k, (b, n) in enumerate(zip(base, node, strict=True)) if b != n]
 
 
+def status(base, node):
+    """The exit status: 1 if any call's outcomes differ, else 0."""
+    return 1 if differs(base, node) else 0
+
+
 def cells(o):
     """One side's outcome as table cells: decision, refused by, move, n, gauges."""
     refused = "/".join(name for _, names in o[1] for name in names) or "-"
@@ -155,9 +160,9 @@ def main():
         finally:
             configure.stop(proc)
     print("\n".join(table([label for label, _ in plan], base, node)))
-    where = differs(base, [n for n, _, _ in node])
-    print(f"\n{len(base)} calls, {len(where)} differ")
-    return 1 if where else 0
+    outcomes = [n for n, _, _ in node]
+    print(f"\n{len(base)} calls, {len(differs(base, outcomes))} differ")
+    return status(base, outcomes)
 
 
 if __name__ == "__main__":
