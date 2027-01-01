@@ -165,11 +165,12 @@ def unknown(inputs: Mapping) -> ex.UnknownFact | None:
 
 def metrics_of(d: GameDeclaration, raw: tuple) -> tuple | ex.Ruling:
     """cond_i on each measure's output: the metrics, or the refusal of a malformed one. An output that is the unknown
-    mark or a code failure is not read: its metric is of that kind, with its reason (C-P2.6, C-B5.10)."""
+    mark or a code failure is not read, and a cond_i that fails gives its own: its metric is of that kind, with its
+    reason (C-P2.6, C-B5.10)."""
     assert d.metric is not None
     pairs = list(zip(d.metric.metrics, raw, strict=True))
-    gone = {m.name: v for m, v in pairs if ex.unmeasured(v)}
-    vals = [v if m.name in gone else m.cond(v) for m, v in pairs]
+    vals = [v if ex.unmeasured(v) else ex.supplied(m.cond, v) for m, v in pairs]
+    gone = {m.name: v for (m, _), v in zip(pairs, vals, strict=True) if ex.unmeasured(v)}
     bad = [
         (ex.unmeasured(v) or "malformed measure output", m.name)
         for (m, _), v in zip(pairs, vals, strict=True)

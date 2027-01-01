@@ -291,3 +291,74 @@ def test_every_field_of_a_draft_gives_the_same_value_on_every_port_of_both_layer
             assert all((vy[k] is None) == (vx[k] is None) for k in FORM_PORTS & set(vx))
             assert getattr(new, "stores", None) == getattr(old, "stores", None)
             check(d, field, draft, vx, False)
+
+
+def raising(*args: object) -> object:
+    """Game code that raises, whatever it is given."""
+    raise ArithmeticError("planted")
+
+
+def _each(d: GameDeclaration, test, change):
+    return tuple(change(x) if test(x) else x for x in d)
+
+
+def with_raising(d: GameDeclaration):
+    """``(slot, game)``: the game with one slot's code raising, for each slot the game fills.
+
+    An event kind's and a log rule's ``derive`` are left out: each runs after the write, on the move's result and the
+    position after it, so no check before the write can run it on the same inputs."""
+    acts, up = d.actions, d.updates
+    yield "tau", replace(d, tau=raising)
+    yield (
+        "values",
+        replace(d, actions=_each(acts, lambda a: a.values, lambda a: replace(a, values=raising))),
+    )
+    yield (
+        "valid",
+        replace(d, actions=_each(acts, lambda a: a.valid, lambda a: replace(a, valid=raising))),
+    )
+    yield "moves", replace(d, updates=replace(up, moves=dict.fromkeys(up.moves, raising)))
+    yield "forecast", replace(d, updates=replace(up, forecast=up.forecast and raising))
+    yield "conditions", replace(d, conditions=tuple(replace(c, fn=raising) for c in d.conditions))
+    yield "couplings", replace(d, couplings=tuple(replace(c, fn=raising) for c in d.couplings))
+    hooks = lambda a: replace(a, hooks=replace(a.hooks, scope=raising, interpret=raising))
+    yield "hooks", replace(d, actions=_each(acts, lambda a: a.hooks, hooks))
+    if d.metric:
+        metrics = tuple(replace(m, cond=raising) for m in d.metric.metrics)
+        yield "cond", replace(d, metric=replace(d.metric, metrics=metrics))
+
+
+@pytest.mark.parametrize("game", GAMES)
+def test_game_code_that_raises_is_refused_or_resolved_never_raised_in_every_game(game):
+    """The boundary, checked by structure: each slot of game code raises in turn. The functional rigs' code is their
+    own, not slotted, so this runs on the reduced games; the rigs agree with them port for port above."""
+    made = GAMES[game]()
+    for slot, d in with_raising(with_consider(made)):
+        ev, world = emulated(d)
+        for base, at in write_moves(made):
+            x0 = {"world": world, "held": HeldState({"c1": at})}
+            for move in [base] + [Act("consider", None, {"candidates": base})] * bool(d.metric):
+                for credential in ("tok-all", "tok-stranger"):
+                    _, v = ev.resolve(x0, ask(credential, move))
+                    check(d, slot, move, v, move.action == "consider")
+
+
+def test_a_raise_in_game_code_is_the_typed_outcome_of_the_check_that_runs_it():
+    made = GAMES["game.work_queue"]()
+    slots, (fix, at) = dict(with_raising(with_consider(made))), list(write_moves(made))[1]
+    decided = {}
+    for slot in ("tau", "values", "cond", "hooks"):
+        ev, world = emulated(slots[slot])
+        move = Act("consider", None, {"candidates": fix}) if slot == "hooks" else fix
+        _, decided[slot] = ev.resolve(
+            {"world": world, "held": HeldState({"c1": at})}, ask("tok-all", move)
+        )
+    for slot in ("tau", "values"):
+        assert decided[slot]["decide.decision"].refusals[0][:2] == (
+            "state check",
+            ("code failure",),
+        )
+    check, kinds, _ = decided["cond"]["decide.decision"].refusals[0]
+    assert check == "rule check" and set(kinds) == {"code failure"}
+    (answer,) = decided["hooks"]["metric evaluation.processed"].answers
+    assert answer.ruling.kinds == ("cannot be determined",)

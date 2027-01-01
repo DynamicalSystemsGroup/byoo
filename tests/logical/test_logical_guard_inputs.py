@@ -375,16 +375,17 @@ def test_a_values_only_write_within_the_scope_is_allowed_in_an_act_and_a_row():
     assert isinstance(Rig().row("vals_in"), ex.Permissible)
 
 
-def test_values_that_read_a_key_no_parameter_declares_are_a_defect_that_raises():
+def test_values_that_read_a_key_no_parameter_declares_are_a_code_failure_at_the_state_check():
     typo = Action("typo", frozenset({"by"}), ("s",), values=lambda p: {"a": p["tpyo"]})
     decl = GameDeclaration("typo", (typo,), tau, {"s": {"a"}})
     obs = {(CASE, "a"): ex.Read(1.0, 1, "rec", 0)}
     i = {"move": Act("typo", CASE, {"by": 1.0}), "positions": {CASE: Pos("s")}, "afforded": True}
-    with pytest.raises(KeyError, match="tpyo"):
-        components.state_check(decl)({**i, "observation": obs})
+    verdict = components.state_check(decl)({**i, "observation": obs})["verdict"]
+    assert verdict.kinds == ("code failure",) and verdict.names == ("typo",)
+    assert verdict.reasons == {"typo": "the game's code raised KeyError"}
 
 
-def test_values_that_read_an_undeclared_key_raise_in_a_row_as_in_the_act():
+def test_values_that_read_an_undeclared_key_are_a_code_failure_in_a_row_as_in_the_act():
     typo = Action("typo", frozenset({"by"}), ("s",), values=lambda p: {"a": p["tpyo"]})
     decl = GameDeclaration("typo", (typo,), tau, {"s": {"a"}})
     world = EmulatedWorld({(CASE, "a"): 1.0})
@@ -395,5 +396,5 @@ def test_values_that_read_an_undeclared_key_raise_in_a_row_as_in_the_act():
         components.Custodian(lambda i: Rig._who(i), None),
     )
     x = {"world": {}, "held": HeldState({CASE: Pos("s")})}
-    with pytest.raises(KeyError, match="tpyo"):
-        listing.evaluate(binding, x, "any")
+    (row,) = listing.evaluate(binding, x, "any").rows
+    assert ("state check", ("code failure",), ("typo",)) in kinds(row.verdict)

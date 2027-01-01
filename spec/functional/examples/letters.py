@@ -143,6 +143,11 @@ def has_draft(x: ex.Belief) -> bool | None:
     return None if r is None else bool(r.value)
 
 
+def drafted(p: Mapping[str, object]) -> bool:
+    """X_write: a draft, where given, maps each section's name to its text, so its sections can be named."""
+    return "draft" not in p or ex.keyed(p["draft"])
+
+
 def measured_complete(x: ex.Belief) -> bool | None:
     """The last measured missing parts, over every requested letter, are zero; cannot be
     determined before an assessment."""
@@ -241,7 +246,7 @@ class Letters:
             found = [("malformed draft", A_Y)] if d.params or d.case is not None else []
         elif d.action not in PARAMS:
             found = [("undeclared action", d.action)]
-        elif not set(d.params) <= PARAMS[d.action]:
+        elif not set(d.params) <= PARAMS[d.action] or not drafted(d.params):
             found = [("malformed draft", d.action)]
         elif d.case not in i["held"].sigma:
             found = [("case not held", d.action)]
