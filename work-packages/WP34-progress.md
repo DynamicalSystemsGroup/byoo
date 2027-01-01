@@ -12,3 +12,6 @@ The PM's running record of the hookup layer trade's units (append-only). The boa
 | Fri 01 Jan 2027, 02:52 | U2 and U3 merged at `f067f70b5` through gate pm15-7 (CI green). |
 | Fri 01 Jan 2027, 03:21 | U3b (review fixes `91c0c3a72`) merged at `7ddd338af` through gate pm15-8 (CI green). Trace `WP34-U3b-trace.md`. U4 briefed and started. |
 | Fri 01 Jan 2027, 03:26 | U4 built in its worktree: D-4 (`hookup-layer/recommendation.md`: the layer C, the three calls by side, the clauses, the gaps D-2 did not see rescored as a check with no change to the call, KOI-net fifth before and after, the findings with H6 the one ruling); `platforms.md`'s Drive actuation call brought into line with U3b; this file; the INDEX row and the board; the closing check list in `WP34-U4-trace.md`. Every unit's trace states that no private or confidential source was opened and nothing was run. |
+| Fri 01 Jan 2027, 03:30 | U4 reviewed fresh; the eighth criterion stated as a sensitivity at `1d7c0a8fe`. |
+| Fri 01 Jan 2027, 03:41 | U4 merged at `b933a0537` through gate pm15-9 (`79e3b0904`, CI run 53114167108). Closing review briefed (`briefs/wp34-review-brief.txt`). |
+| Fri 01 Jan 2027, 03:55 | Closing review in (`WP34-review.md`, branch WP34-review): no item not met; G-2 (S9's page points to its re-trade) and G-3 (these records) fixed forward by the PM. |

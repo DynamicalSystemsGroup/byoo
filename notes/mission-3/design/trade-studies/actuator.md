@@ -41,6 +41,8 @@ What does the base build the actuator's write, its identity, its receipts and th
 - **Robustness.** No score is changed, so the totals (B 4.35, A 3.95, C 3.10, E 2.70, D 2.60, G 2.45, F 2.35), both single-weight flip tables (criterion 5 above 0.393, criterion 6 above 0.520) and both 20,000-draw sets at seed 4 stand as printed; `tests/scripts/test_trade_study_numbers.py` reruns them from the tables. The recommendation (B, own code in the core, the held state behind an interface) stands.
 - **Findings.** Finding 1 is answered by C-P4.12 (the span is a declared ledger slot rule, null while the case is held); Finding 2 is answered as contract text by C-B1.15 and C-B5.34 and its remainder is a `spec/` gap. Finding 3 is as it was. Finding 4 grows: the rows PD-5 lacks now include the execute answers, the coupling answers, the pool and the chains' heads beside the queue and the spent identities. The findings above are left as written, with this note as their disposition.
 
+**Re-traded on WP34's platform evidence** (`notes/mission-3/research/hookup-layer/gaps.md`, section 6; `WP34-decisions.md`, Fri 01 Jan 2027, 02:48): criterion 1 moves from 5 to 4 for A, B and C and from 3 to 2 for G, criterion 2 from 3 to 2 for D; B holds at 4.15 against A's 3.75. The table above is kept as the record.
+
 ## Alternatives
 
 | Id | Option | Concretely | Licence; last release; read |
