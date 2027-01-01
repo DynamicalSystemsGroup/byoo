@@ -52,7 +52,7 @@ def test_the_line_says_an_admitted_move_was_applied(tl):
 def test_a_tool_given_as_a_list_or_not_in_the_library_is_refused_not_a_crash(tl):
     play = tl.rig()
     assert play("tok-ana", "borrow", ["drill"], days=2) == "refused (malformed draft)"
-    assert play("tok-ana", "borrow", "hammer", days=2).startswith("refused (")
+    assert play("tok-ana", "borrow", "hammer", days=2) == "refused (case not held)"
 
 
 def test_the_page_shows_the_game_whole():

@@ -89,10 +89,12 @@ def identify(request: dict) -> dict:
 **Putting it to work.** `rig` binds the game to byoo's base, with every tool on the shelf, and gives back `play`,
 which takes one move and says its result and where the tool now is. Admitted is not done: an admitted move is
 *applied* (done at once), *queued* (waiting on something outside the game) or *stale* (it waited, things changed, and
-it will not be done). This game's moves write nothing outside it, so each admitted one is applied. A refused decision
-has no move to apply, and a tool not in the library has no stage to show. Most of it is plumbing the base needs today; copy it as it is: the stand-in actuator, the `[]` (the game's sensors: none), `nothing_else` (no change
-from outside, no receipts coming in) and `state["held"]` (where each tool is). The last block, the three moves it plays
-and prints, is the part to change.
+it will not be done). Here nothing can hold a move up or change under it (the one rule reads only the move's own
+days, and the stand-in world confirms each move at once), so each admitted move is applied. A refused decision has
+no move to apply, and a tool not in the library has no stage to show. Most of `rig` is plumbing the base needs today;
+copy it as it is: the stand-in actuator, the `[]` (the game's sensors: none), `nothing_else` (no change from outside,
+no receipts coming in) and `state["held"]` (where each tool is). The last block, the three moves it plays and prints,
+is the part to change.
 
 ```python
 def rig():

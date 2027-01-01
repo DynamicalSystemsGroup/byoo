@@ -37,3 +37,7 @@ $ uv run python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-ter
 vocabulary: 33 problem(s) in docs/guides
 (33 lines, every one a stale allow entry outside docs/guides, reported because --base narrows the tree; no listed word in docs/guides)
 ```
+
+## Review fix
+
+Fri 01 Jan 2027, 18:54 (EST). The fresh review passed with one prose fix, made as PM15 gave it: in simple-game.md, the reason every admitted move is applied here is now that nothing can hold a move up or change under it, not that the moves write nothing (the old reason was wrong), and "Most of it" is now "Most of `rig`". The "hammer" test now asserts the exact line, "refused (case not held)". Checks afterwards: `tests/guides` 5 passed; `ruff format --check` and `ruff check` on the three files clean; `test_no_local_paths` passed after `git add`.
