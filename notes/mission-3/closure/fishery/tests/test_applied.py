@@ -28,6 +28,9 @@ def test_c_b4_1_the_stand_in_authority_gives_exactly_one_of_three_replies():
     )
     assert said["tok-stranger"]["verdict"].kinds == ("credential not verified",)
     assert said[ap.DOWN]["verdict"].kinds == ("authority unreachable",)  # typed apart (C-B4.2)
+    for odd in (["tok-warden"], {"a": 1}):  # no text: a refusal, not a crash
+        got = ap.AUTHORITY.identify({"credential": odd, "after": ex.ALLOWED})["verdict"]
+        assert got.kinds == ("credential not verified",)
 
 
 def test_the_season_matches_the_base_but_for_the_rules_spec_cannot_hold(season):

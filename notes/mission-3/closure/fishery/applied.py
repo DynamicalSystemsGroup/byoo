@@ -70,7 +70,8 @@ class Authority:
             return {"actor": None, "verdict": stop}
         if i["credential"] == DOWN:
             return {"actor": None, "verdict": ex.refused([("authority unreachable", "credential")])}
-        if (subject := self.issued.get(i["credential"])) is None:
+        c = i["credential"]  # a credential of no text is not verified, never a crash (C-B4.1)
+        if (subject := self.issued.get(c) if isinstance(c, str) else None) is None:
             return {
                 "actor": None,
                 "verdict": ex.refused([("credential not verified", "credential")]),
@@ -208,30 +209,13 @@ SEQUENCES = {
 }
 
 
-class Applied(c8.Worked):
-    """``c8.Worked``, its proposer's copy built from the game itself. ``c8.Worked.copy`` builds it from
-    ``self.game``, the carrier's wrapping, whose run is bound to this application, so each copy pointed
-    this application's pipeline at the copy's ledger: a record linked at entry left this run's ledger
-    and a replay's differed (reported to the PM; the harness is not edited)."""
-
-    def __init__(self, game, system, adapter=None):
-        self.plain = game
-        super().__init__(game, system, adapter)
-
-    def copy(self):
-        self.made = type(self)(self.plain, self.system, self.adapter)
-        for request in self.blocks:
-            self.made.finalize_block(request)
-        return self.made
-
-
 def proved(name):
     """``c8.proved`` with the base on ``GAME`` and the node on ``APPLIED``: ``(base, rows, lines, same, apps)``."""
     steps = SEQUENCES[name]
     plan, source, made = [t for _, t in actors.calls(APPLIED, steps, CREDENTIAL)], APPLIED.run(), []
 
     def make():  # the replay's system of record fails any read
-        made.append(Applied(APPLIED, c8.Unread() if made else source.world))
+        made.append(c8.Worked(APPLIED, c8.Unread() if made else source.world))
         return made[-1]
 
     def play(app, home):
