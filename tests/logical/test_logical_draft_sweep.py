@@ -420,7 +420,7 @@ def test_a_raise_in_game_code_is_refused_with_its_kind_by_the_check_that_runs_it
 
 
 def test_a_listing_row_under_a_null_coupling_slot_runs_no_values_without_parameters():
-    """With C-K2 null a row, which has no parameters, is not refused for values that need them."""
+    """With C-K2 null a row, which has no parameters, runs no values or tau."""
     made = three_facts()
     bump = replace(
         made.actions[0],
@@ -430,7 +430,7 @@ def test_a_listing_row_under_a_null_coupling_slot_runs_no_values_without_paramet
         at=(None,),
         guards=(),
     )
-    d = replace(made, actions=(bump,), conditions=(), off=("C-K2",), updates=Updates())
+    d = replace(made, actions=(bump,), conditions=(), off=("C-K2",), updates=Updates(), tau=raising)
     row = {"move": Act("bump", "c1"), "positions": {"c1": None}, "afforded": True, "row": True}
     verdict = components.state_check(d)({**row, "observation": {}})["verdict"]
     assert verdict.kinds == (), verdict

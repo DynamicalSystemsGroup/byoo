@@ -137,6 +137,22 @@ Mutations: all 25 fail, the 19 earlier ones among them. The two new ones undo fi
 
 **Anchors moved** from `699291ac5`: `components.py` 638 to 640 and 697 to 699.
 
+## Second delta review
+
+The second delta review of `05a1dde21` passed with fixes, with one blocking finding. Finished Thu 31 Dec 2026 at 21:59.
+
+| Finding | Fix | Where |
+|---|---|---|
+| Fix 1 ran `tau` for every row at no position, under C-K2 null too, where nothing reads it. So a null-coupling row with values was refused when `tau` raised or read a parameter; at `1d3871596` it was allowed | A row runs `tau` only where the estimate runs it (a rule's write with no values) or where the C-K2 scope reads it. The null-row test's `tau` now raises | `spec/logical/components.py` (`state_check`), `tests/logical/test_logical_draft_sweep.py` |
+
+Size: 5 changed hand lines (spec 3, tests 2). The line count is unchanged, so no anchor moves.
+
+Red: with the test changed and `components.py` as at `05a1dde21`, the null-row test failed, refused as a code failure. The reviewer's probe gave a code failure for a null-coupling row at no position, both when `tau` raises and when it reads a parameter. At this fix the probe allows both, and the coupled rows are still refused.
+
+Green: 59 passed in the sweep test. The targeted tests (`tests/logical`, `tests/contract_examples`, `tests/functional`, the anchors test and both vocabulary tests) gave 2536 passed and 14 xfailed, with `GIT_OPTIONAL_LOCKS=0`. `ruff format --check` and `ruff check` are clean.
+
+Mutations: 24 of the 25 fail. `p1_row_values`, which puts back `if writes and not d.coupled:`, now survives, and it is an equivalent mutation. Under C-K2 null a row now writes only for a rule's write with no values, and there `declared` returns nothing without calling game code. So the `or row` in that guard is redundant. It was kept because the review asked for exactly this change.
+
 ## Records fix
 
 WP31-U6h's ordering note said intake's check on parameters whose keys are not all text runs before the name checks. With B1 it also refuses parameters whose entries cannot be read. The note now says so, in `work-packages/WP31-U6h-trace.md`.
