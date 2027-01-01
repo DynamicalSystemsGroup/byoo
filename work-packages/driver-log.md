@@ -1067,3 +1067,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Rework:** WP31's unknown mark took eight small units (U4b to U4k), each finding the next edge (an overwrite, an update over an unknown prior, metrics, forecasts, inform only). Each unit stayed near the cap, and every finding was fixed, not deferred. U4k closes the last found edge.
 - **Strategy:** holds. Design before code: WP30 writes no `spec/`, and WP31's `spec/` follows text he approved (U7, request 7). The *bundle* renames and the sequencing machinery wait for phase 4. Phase 3 closes after WP30-U13 goes back to him, WP31-U6, his review of the whole design at one level, then WP28's acceptance and M7.
 - **Cleanup:** no processes of mine. WP30-U10, U11, U12 and U12b are absorbed into WP30-join, and their worktrees and branches go when it merges. No stale `ci/` branches. PM14 stays (started 08:32, mid-flow); rotate at phase 3's close.
+
+### Step-back, Thu 31 Dec 2026, 19:26 (ACE)
+
+- **Last two hours:** 10 merges to dev: WP30-join, U13 (his eighth sitting), U14 and the review; WP31's U4k to U4n stack, U6a, U6c and U6d; WP32's U1 to U5 and U6. CI is green on each completed run. No package accepted yet. WP30 is accepted once U15 merges (the G-1 fix forward, 18:5x).
+- **In flight:** WP31-U6e, U6f (the repeat's state now, found by WP32-U7's proof) and U6g; WP32-U7 (Hypothesis run; TLA+ allowed by him, pinned by digest).
+- **Remaining:** about 7 units (WP30-U15; WP31 U6e, U6f, U6g, U6b; WP32 U7, U8), down from 16 at 17:45. WP31's frozen list admits only contract-breaking defects, and three such were found (U6c, U6d, U6f), each small.
+- **Strategy:** holds. Design before code (R-18): only spec fixes for defects against approved contracts touch `spec/`. WP32 recommends building the engine, with TLA+ and Hypothesis as checks, which keeps the stack lean. The spine: WP30, WP31 and WP32 close, then his whole-design review, WP28's acceptance, and M7.
+- **Clean-up:** no processes of mine; every worktree is live (WP31-U6e, U6g, WP32-U7).
+- **PM:** PM14 stays until WP30, WP31 and WP32 close, the quiet point before his review; then rotate.
