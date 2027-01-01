@@ -45,7 +45,7 @@ A repeat after its first move has settled replies with the state kept when the i
 
 ## Size
 
-About 605 hand lines, not blank, against the brief's 300, at the current files: the script 280 (the reference, the machine's rules and five invariants, the fixed sequence, the table), the specification 193 and its trace module 34 (57 with the 23 generated lines), `run.sh` 47, the README 90 (about 50 without its two pasted runs and their fences). The specification states both criteria and the execute's bound because the brief's item 2 asks for them.
+About 605 hand lines, not blank, against the brief's 300, at the current files: the script 280 (the reference, the machine's rules and five invariants, the fixed sequence, the table), the specification 193 and its trace module 34 (57 with the 23 generated lines), `run.sh` 49, the README 90 (about 50 without its two pasted runs and their fences). The specification states both criteria and the execute's bound because the brief's item 2 asks for them.
 
 ## Review round (PASS WITH FIXES)
 
@@ -66,3 +66,7 @@ The hold was lifted by the chief engineer's allowance (`WP32-decisions.md`, Thu 
 ## Delta review round (PASS WITH FIXES)
 
 Thu 31 Dec 2026, 19:31 (`TZ=America/New_York date`), one commit on `55be626c9`. S1 (security): `run.sh`'s fallback cache moved from the shared `${TMPDIR:-/tmp}/byoo-tla` to `${XDG_CACHE_HOME:-$HOME/.cache}/byoo-tla`, made with umask 077, and refused unless it is a directory, not a symbolic link, owned by the caller and neither group- nor world-writable; the path is then made absolute, which also fixes a relative `TLA_CACHE` (finding 4). The size and SHA-256 refusal is unchanged. `sh -n` is clean; a group-writable directory, a world-writable one and a symbolic link were each refused before any download. Rerun at 19:31 from the cached jar (no download; the scratch cache is mode 755, owned by the caller): the same results, 528,786 states generated, 137,457 distinct, depth 14, no error, in 11 seconds; the trace check deadlocked at `matched = 22`, 23 states, depth 23. Findings 1, 2, 3 and 5: the trace's finding line cites TLC, its opening says the hold was lifted, the Size line restated at the current counts, and the README says the liveness property held within the bound of `tla/Fishery.cfg`. `git status` is clean after the commit.
+
+## Third delta review round (PASS WITH FIXES)
+
+Thu 31 Dec 2026, 19:35 (`TZ=America/New_York date`), one commit on `34d8814e3`, in `run.sh`: F1 strips a trailing slash from the cache path before the symbolic-link check and makes the path absolute with `cd -P` and `pwd -P`; F2 refuses a cached jar that is not a regular file owned by the caller and writable only by them, before the pinned check; F3 adds to the README that `run.sh` does not check parent folders or ACLs. `sh -n` is clean. With `curl` and `java` stubbed on the path, in scratch folders: a symbolic link given with a trailing slash was refused; a 0644 jar owned by the caller passed to the pinned check, which refused its bytes; a group-writable jar and a world-writable one were refused. Rerun at 19:35 from the cached jar, no download: 528,786 states generated, 137,457 distinct, depth 14, no error; the trace check deadlocked at `matched = 22`, 23 states, depth 23.
