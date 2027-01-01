@@ -1,5 +1,34 @@
 # The whole design at one level: the packet for his review
 
+## Since you read it (the version of Fri 01 Jan 2027, 00:37)
+
+He read the packet as it stood at 00:37 (`d1dd3f9aa`, 89 lines; A1 to A3, H1 to H5, V1 to V12). What has changed since, so that only the changes need reading:
+
+- **Answered or examined.** A2: the round trip was allowed (00:21) and has run, ten calls of ten agreeing. L-5 is answered; L-6 and L-7 were examined by the round trip and mitigated by WP35 (refusals and time), which brought H7 and H8.
+- **New items for him, H6 to H20,** by theme in section 3:
+  - **3.1, ledger evidence:** H8, and H18 and H19 below.
+  - **3.2, engine and time:** H7, H9, H14.
+  - **3.3, readings and fusion:** H10, H11.
+  - **3.4, identity:** H12, H16.
+  - **3.5, writes and actuation:** H6, H13, H20 below.
+  - **3.6, measures:** H17 (H4 stands, reworded).
+  - **3.7, rules:** H15, a ruling of his whose premise fell at his W-1 yield.
+
+  Most came from WP35's work on the engine: each gap it mitigated that touched a contract's meaning became an H item.
+- **A new default, V13:** what an observation reads on replay; two options within noise, the working default keeping the contract's text.
+- **New sections:** "Reopened, decisions unchanged" (section 4, a record reopened on the round trip's evidence with its old text kept); "In short" now lists every decision in one place.
+- **From his reading of this packet,** the loops it set off this morning:
+  - **Incident reporting (WP36-T2, merged):** a participant's report, triage as a stage, and escalation through a hookup with a receipt. It brings H18 (is a report filed as *reported*) and H19 (the word *incident*).
+  - **Response paths (WP37):** his eleven needs, from knowing the state of play against the envelope to governing the designer and custodian. The synthesis (`notes/mission-3/response-paths/synthesis.md`) finds:
+    - nine needs met by the machinery as built, each with a named guide for governance, the game designer or the custodian;
+    - N2, a warning before a limit, met by one band coupling filling the existing coupling slot;
+    - only N10's "play while the ledger is down" needing a change to byoo: H20, a binding may declare that a write needs a known append.
+
+    Players' acts are declared in the game, never left to a guide.
+  - **Background, not for ruling here:** the VSM and stress reviews (`notes/consultations/`) were research input to WP37. *Organisation* joins the glossary by his ruling (a small unit applies it). His notes on the organisation and adaptation are in `notes/inputs/`.
+
+## The packet
+
 Phase 3's design, brought to one level of detail, for the chief engineer's review before the design is accepted (`MISSION-3.md`, D-6; WP28's acceptance is that acceptance). Drafted by PM15 for the ACE on Thu 31 Dec 2026 from the closing lists and acceptance rows of WP30, WP31 and WP32 and from WP28's open items; the ACE brings it to him. Each item is sorted as **his** (a problem-level ruling, or a change to a contract's meaning under mission R-15) or as a **revisable default** (a low-level call, shown so that he can overturn it; under his word of 19:33, `MISSION-3-decisions.md`, his own low-level rulings are such defaults too). Words are the glossary's (`docs/vocabulary/glossary.md`).
 
 The design as it stands: eighteen contracts with their invariants and Versions (this folder's `README.md`, Contracts), thirteen studies of the parts (`README.md`, Studies; `trade-studies/`), the sequencing engine's design (`sequencing.md`) and the trade for its machinery (`notes/mission-3/research/reuse/recommendation.md`). Every finding of the studies is ruled, settled or a phase 4 input (`README.md`, Findings).
