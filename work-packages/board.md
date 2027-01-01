@@ -341,7 +341,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP39-C1, C2, C3, G1 | writers | | merged | | gate pm15-25 (`53bf6d4e7`) |
 | WP39-C4, R | writers | | merged | | gate pm15-27 (`7074966bc`) |
 | WP39-review | reviewer | | todo | | the fresh acceptance review, then the ACE's acceptance |
-| WP39-role | writer | | todo | his word on the glossary's *role* (R-15) | the two-sentence glossary fix |
+| WP39-G2 | writer | WP39-G2 | active | | the glossary's identity wording, his option A: role, identity, slot, integration |
 | WP40-S1 | researcher | WP40-S1 | built | gate pm15-29 | the guild's spike, round `4e5203ed1` |
 | WP40-S1b | researcher | WP40-S1 | built | gate pm15-29 | the depth on Rennie and the network; fixes `7f4bff3b2` |
 | WP40-S2 | researcher | WP40-S2 | built | gate pm15-29 | the supply chain's spike, round `852fdd929` |
