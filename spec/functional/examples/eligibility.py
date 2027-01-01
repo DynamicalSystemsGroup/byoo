@@ -228,7 +228,9 @@ class Eligibility:
             found = [("malformed draft", A_Y)] if d.params or d.case is not None else []
         elif d.action not in PARAMS:
             found = [("undeclared action", d.action)]
-        elif not set(d.params) <= PARAMS[d.action] or not in_x_draft(d.params.get("draft", V1)):
+        elif not set(d.params) <= PARAMS[d.action] or not ex.holds(
+            in_x_draft, d.params.get("draft", V1)
+        ):
             found = [("malformed draft", d.action)]  # or a draft value outside X_draft
         elif d.case not in i["held"].sigma:
             found = [("case not held", d.action)]

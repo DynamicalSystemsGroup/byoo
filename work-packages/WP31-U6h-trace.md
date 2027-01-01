@@ -69,7 +69,7 @@ An intake comparison across the six paired games found a port disagreement, fixe
 
 ## Review round 1
 
-Review of `1108c2325`: pass with fixes, two of them blocking. Fixed in one commit, finished Thu 31 Dec 2026 at 20:26. 13 added hand lines in this round (spec 4, tests 9).
+Review of `1108c2325`: pass with fixes, two of them blocking. Fixed in one commit, finished Thu 31 Dec 2026 at 20:26. 17 added hand lines in this round (spec 4, tests 13).
 
 | Finding | Fix | Test |
 |---|---|---|

@@ -227,7 +227,7 @@ def _unfit(d: GameDeclaration, positions: Mapping, c: object) -> tuple[str, str]
         return ("undeclared action", c.action)
     if a.kind != "write":
         return ("not a write action", c.action)
-    if not set(c.params) <= a.params or (a.valid and not a.valid(c.params)):
+    if not set(c.params) <= a.params or (a.valid and not ex.holds(a.valid, c.params)):
         return ("malformed draft", c.action)
     if c.case not in positions:
         return ("case not held", c.action)

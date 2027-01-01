@@ -1177,3 +1177,12 @@ def unmeasured(output: object) -> str | None:
     if isinstance(output, UnknownFact):
         return "cannot be determined"
     return "code failure" if isinstance(output, CodeFailure) else None
+
+
+def holds(check: Callable[[object], object], values: object) -> bool:
+    """Whether a game's check of a draft's values (X_k) holds on them. A check that raises on them does not hold, so
+    the draft is malformed and nothing raises out of intake."""
+    try:
+        return bool(check(values))
+    except Exception:  # noqa: BLE001  the values a draft carries may raise anything when read
+        return False

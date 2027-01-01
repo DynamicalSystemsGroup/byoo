@@ -80,4 +80,16 @@ Red still holds. A spot-check mutation on WP31-U6h's base, with `earlier` no lon
 
 Green: 23 passed in the sweep. With the draft-form test and `test_unique_test_basenames.py`: 110 passed. `ruff format --check` and `ruff check` are clean.
 
+## Round 2: the raising mapping, after WP31-U6h's review
+
+WP31-U6h's review round 1 (`f7c25443b`) was merged into this branch with `git merge --no-ff`. That review found a pre-existing raise, F4, that the sweep should catch. Eligibility's `amend`, with a parameter value whose entries raise when read, raised `ZeroDivisionError` out of resolve in both layers, and through the candidate path too. The raise came from the game's own check of the values (X_draft, `in_x_draft`). Fixed in one commit, finished Thu 31 Dec 2026 at 20:27. 23 added hand lines in this round (spec 14, tests 9).
+
+| Finding | Fix | Test |
+|---|---|---|
+| F4: a game's check of a draft's values that raises escaped resolve | A new base helper, `holds(check, values)`, says whether a game's check of a draft's values holds. One that raises does not, so the draft is a malformed draft. It covers the logical intake (`components.intake`) and the candidate check (`oracles._unfit`) for every game that declares `valid`, and the functional eligibility intake's own `in_x_draft`. It sits at the end of `base.py`, so no anchor moves; `components.py` keeps its line count | The sweep has a ninth value: a mapping whose entries raise when read |
+
+Red, with the new value and before the fix: 2 of 23 failed, eligibility in both parts, each with `ZeroDivisionError` out of resolve. Nothing else failed. Green: 23 passed. The targeted tests gave 1397 passed and 14 xfailed: every functional, logical and physical example test, the contract example tests, the draft-form test, the sweep, `test_logical_components.py`, `test_logical_fa1_expected_metric.py`, `test_logical_placement.py`, `test_examples_anchors.py`, the vocabulary tests, `test_unique_test_basenames.py` and `test_functional_base.py`. `ruff format --check` and `ruff check` are clean.
+
+Records fix: WP31-U6h's review-round section gave its size as 13 hand lines (spec 4, tests 9). It was 17 (spec 4, tests 13). Corrected in `work-packages/WP31-U6h-trace.md`.
+
 No private source opened.

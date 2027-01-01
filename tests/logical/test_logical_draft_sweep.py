@@ -73,6 +73,15 @@ POISONS = {
     "65 deep": nested(65),
     "3000 deep": nested(3000),
     "cyclic": CYCLE,
+    "entries that raise": type(
+        "Raising",
+        (Mapping,),
+        {
+            "__getitem__": lambda s, k: 1 / 0,
+            "__iter__": lambda s: iter("k"),
+            "__len__": lambda s: 1,
+        },
+    )(),
 }
 FORM = ("action", "case", "identity", "params", "key")
 """The fields of the draft's form; a value or a value inside one is of its content."""
