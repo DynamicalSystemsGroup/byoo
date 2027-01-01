@@ -1,0 +1,14 @@
+WP35-S3 brief (PM15). Records only: no code, no node, no contract. Read AGENTS.md, work-packages/WP35-scope-of-work.md, WP35-decisions.md (all rows), WP35-findings.md, and work-packages/WP35-review.md (on your branch), whose G and O items are your task. Work in ../byoo-wt/WP35-S3, branch WP35-S3, cut from WP35-R. Leave work-packages/board.md, INDEX.md and WP35-decisions.md alone: the PM keeps those (G-3, and G-4's board, INDEX and line 111 parts, are his).
+Fix, each with the review's evidence re-checked first:
+- G-1: matrix.md includes the C8c to C8k fragments, with totals recomputed and the "known difference" status defined (C8j's bad-stamp input, the ACE's call of 14:55).
+- G-2: mitigations/README.md is brought up to date through C8k: the gaps C8g and C8h traded, O-21, C-B5.38 drafted for him (R-15) and C8h's optional C-B2.6 sentence in the list of proposed contract text (C-B5.38's text is now carried in WP39-C4, not yet merged: say "proposed; carried by WP39"), the three phase 4 inputs (C8g's meter, C8h's build, O-21's contract-example copy), the header and section 10.
+- G-4: work-packages/WP35-progress.md, in the form of WP32-progress.md: units, their commits, gates and status.
+- G-5: F-9's proof WK-1, with its reason for not running written into the findings (its pick is contract text awaiting him), and the same for WK-2 to WK-4 (O-8).
+- G-6: C8's two differences numbered as findings F-16 and F-17, each with its pick and unit.
+- O-2: one list of the phase 4 inputs, with the count it gives stated once and used everywhere.
+- O-3: the findings' Picks line covers O-2 to O-29.
+- O-4: c8g-game-call-bound.md line 121's stale wording; keep the page's score table from before the review beside the new one, if git holds it.
+- O-5: matrix-c8i.md's count.
+- O-6: the coverage README's test command has all four pins.
+Not yours: O-1 (the ACE's candidate.md), O-7 and O-9.
+Run the records tests: uv run --frozen pytest -q -p no:cacheprovider tests/scripts. Also run ruff format --check, and the vocabulary check (uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt), and test_no_local_paths after git add. About 200 lines; stop at 600 changed lines and report. Fix rounds after review: stop at 60 changed lines and report; the rest goes in a new unit. Commit with hooks, no AI attribution, no amend, reset or stash; don't push.
