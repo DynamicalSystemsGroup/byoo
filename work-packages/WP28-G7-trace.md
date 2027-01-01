@@ -12,8 +12,11 @@ Fri 01 Jan 2027, 12:17 (EST). His ruling (`MISSION-3-decisions.md`, 12:13) and W
 - W-1's text is in no contract yet, so item 3 proposes the reach in a form that enters with W-1's text under either option of A3, leaving A3 open. The clauses keep today's words for the null filling.
 - CometBFT is named in the proposed C-P4 text as a physical choice with its record, since the contracts are logical.
 - C-B1.2 and C-B2.6 take no reach sentence: WP35-M2 reads neither as needing text, and both hold on either filling. C-B5.2 (H16) is named open, not confined: its question comes up on the null filling too.
-- H13's option (b) is noted as having no case left under the slot. That is a consequence for the packet, not a call.
 
 ## Checks
 
 Quotes checked verbatim against `parts.md` and `adapter.md` with `grep -F`: every quoted passage was found once. The results of the brief's checks are in the commit that carries this trace.
+
+## Fix round
+
+Fri 01 Jan 2027, 12:28 (EST). PM15's fresh-review fixes F1 to F11, with the optional line 51 taken, applied as given, against `9b40bd79c`. The one departure: line 73 keeps its label, "**Proposed reach:** none to the clause.", ahead of F1's sentence. The page no longer settles H13 or H15. It names the two ambiguities in the proposed C-P4 sentence (open points 4 and 6) and adds open point 11, the word *slot*.
