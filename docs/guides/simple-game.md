@@ -126,24 +126,24 @@ Any member may return a tool, not only the one who borrowed it. A game that care
 
 ## The words you need
 
-- [**game**](../vocabulary/glossary.md#2-the-game-and-its-setting): a world model and rules that players play to coordinate real work.
-- [**world model**](../vocabulary/glossary.md#2-the-game-and-its-setting): the facts the game keeps track of, and how they change.
-- [**rules**](../vocabulary/glossary.md#3-playing): what a player may do, at which stage, and under what conditions.
-- [**case**](../vocabulary/glossary.md#3-playing): one thing moving through the game; here, one tool.
-- [**stage**](../vocabulary/glossary.md#3-playing): a named step a case is at; here, *on loan* or *on shelf*.
-- [**action**](../vocabulary/glossary.md#3-playing): a kind of thing a player can do; here, borrow and return.
-- [**move**](../vocabulary/glossary.md#3-playing): one action a player takes, now, which the game checks and applies.
-- [**result**](../vocabulary/glossary.md#3-playing): how a move was settled: admitted, or refused with a reason.
-- [**player**](../vocabulary/glossary.md#1-people-and-responsibilities): whoever makes moves; here, a member.
-- [**bare game**](../vocabulary/glossary.md#6-building-and-changing-a-game): a game with only a world model and rules, as this one is.
-- [**rig**](../vocabulary/glossary.md#6-building-and-changing-a-game): a game bound to what it needs to run, as `rig()` does.
-- [**governance**](../vocabulary/glossary.md#1-people-and-responsibilities): whoever adopts changes to the game; here, the committee.
-- [**rules of change**](../vocabulary/glossary.md#6-building-and-changing-a-game): how the game's own rules may be changed, and by whom.
-- [**revision**](../vocabulary/glossary.md#6-building-and-changing-a-game): a change to the game, adopted and put into use as a new version.
-- [**custodian**](../vocabulary/glossary.md#1-people-and-responsibilities): whoever runs the game, checks who is asking and puts adopted versions into use; here `Custodian(identify)` is its card check.
-- **base**: byoo's own machinery, which checks and applies every move for any game (the glossary has no entry for it).
-- [**verdict**](../vocabulary/glossary.md#3-playing): what a check returns: true, false or cannot be determined; for a card, verified (`ALLOWED` in the code) or a refusal.
-- **guard**: a check an action must pass, with its strength (`MUST`); the glossary defines it under [**rules**](../vocabulary/glossary.md#3-playing).
+- [**game**](../vocabulary/glossary.md#start-here): a world model and rules that players play to coordinate real work.
+- [**world model**](../vocabulary/glossary.md#start-here): the facts the game keeps track of, and how they change.
+- [**rules**](../vocabulary/glossary.md#start-here): what a player may do, at which stage, and under what conditions.
+- [**case**](../vocabulary/glossary.md#start-here): one thing moving through the game; here, one tool.
+- [**stage**](../vocabulary/glossary.md#start-here): a named step a case is at; here, *on loan* or *on shelf*.
+- [**action**](../vocabulary/glossary.md#start-here): a kind of thing a player can do; here, borrow and return.
+- [**move**](../vocabulary/glossary.md#start-here): one action a player takes, now, which the game checks and applies.
+- [**result**](../vocabulary/glossary.md#start-here): how a move was settled: admitted, or refused with a reason.
+- [**player**](../vocabulary/glossary.md#start-here): whoever makes moves; here, a member.
+- [**bare game**](../vocabulary/glossary.md#start-here): a game with only a world model and rules, as this one is.
+- [**rig**](../vocabulary/glossary.md#start-here): a game bound to what it needs to run, as `rig()` does.
+- [**governance**](../vocabulary/glossary.md#start-here): whoever adopts changes to the game; here, the committee.
+- [**rules of change**](../vocabulary/glossary.md#start-here): how the game's own rules may be changed, and by whom.
+- [**revision**](../vocabulary/glossary.md#start-here): a change to the game, adopted and put into use as a new version.
+- [**custodian**](../vocabulary/glossary.md#start-here): whoever runs the game, checks who is asking and puts adopted versions into use; here `Custodian(identify)` is its card check.
+- [**base**](../vocabulary/glossary.md#start-here): byoo's own machinery, which checks and applies every move for any game.
+- [**verdict**](../vocabulary/glossary.md#start-here): what a check returns: true, false or cannot be determined; for a card, verified (`ALLOWED` in the code) or a refusal.
+- [**guard**](../vocabulary/glossary.md#start-here): a check an action must pass, with its strength (`MUST`).
 
 ## What a simple game can skip
 
