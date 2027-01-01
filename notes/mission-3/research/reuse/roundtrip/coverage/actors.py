@@ -1,8 +1,9 @@
 """Play a sequence whose calls name their actor's credential (WP35-C2; D-1 grown by subclassing).
 
 A call may name its ``credential`` where ``drive.py`` gives ``any``; a sequence module may give a
-default (``CREDENTIAL``) and a game per sequence (``GAMES``). The transaction carries it, so the
-blocks keep it (G-R2; these are synthetic). ``python actors.py <game>.<sequence>``, as ``drive.py``.
+default (``CREDENTIAL``) and a game per sequence (``GAMES``). Entry drops it before the node and the
+transaction carries the actor and roles (``carrier.py``; WP35-C7). ``python actors.py <game>.<sequence>``,
+as ``drive.py``.
 """
 
 import dataclasses
@@ -17,7 +18,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent)]
 
 import compare
 import drive
-from game_app import GameApp
+from carrier import Carrier, Entry, on_node, report
 
 
 def load(name):
@@ -33,7 +34,8 @@ def requests(steps):
 
 
 def calls(game, steps, credential):
-    """``drive.calls``, each request naming its credential, a label its credential and case if not the default."""
+    """``drive.calls``, each request through entry with its credential, a label naming its credential and
+    case if not the default."""
     out = []
     for (label, txs), args in zip(drive.calls(game, steps), requests(steps), strict=True):
         who, case = args.get("credential", credential), args.get("case", game.case)
@@ -42,7 +44,7 @@ def calls(game, steps, credential):
         head = [who] if who != credential else []
         head += [str(case)] if case != game.case else []
         out.append((" ".join([*head, label]), [*txs[:-1], json.dumps(request).encode()]))
-    return out
+    return Entry(game)(out)
 
 
 def on_base(game, steps, credential):
@@ -63,31 +65,12 @@ def as_named(given, credential):
     return given | {"request": given["request"] | {"credential": credential}}
 
 
-class ActorApp(GameApp):
-    """``GameApp`` with each request resolved under the credential its transaction names."""
-
-    def __init__(self, game, close_at=None):
-        super().__init__(game, close_at)
-        self.credential, inner = "any", self.run.ev.resolve
-
-        def named(x, given):
-            self.given = as_named(self.given, self.credential)
-            return inner(x, given)
-
-        self.run.ev = SimpleNamespace(resolve=named)
-
-    def _finalize(self, kind, value):
-        if kind == "request":
-            self.credential = value.get("credential", "any")
-        return super()._finalize(kind, value)
-
-
 def main(argv):
     game, steps, credential = load(name := argv[0])
     plan, base = calls(game, steps, credential), on_base(game, steps, credential)
-    with compare.serving(ActorApp(game)) as home:
-        node = compare.on_node(home.rpc, [txs for _, txs in plan])
-    lines, status = drive.report([label for label, _ in plan], base, node)
+    with compare.serving(Carrier(game)) as home:
+        node = on_node(home.rpc, [txs for _, txs in plan])
+    lines, status = report([label for label, _ in plan], base, node)
     print(f"sequence {name}, game {game.name}")
     print("\n".join(lines))
     return status

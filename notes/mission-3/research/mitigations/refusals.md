@@ -96,6 +96,8 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     pytest notes/mission-3/research/mitigations/proofs/refusals_test.py -q
 ```
 
+**Since WP35-C7 and C7b.** The proof reads and pins CheckTx's kinds from F-15's JSON log, and `Recorded` folds its results into WP33's hash as `finalize_block` now does.
+
 **For the coverage units** (C6, refusals of each kind; after M5, C5): the sequences above as matrix rows. Then: an undeclared action and a failed identification, each refused at entry with its record in the chain of no case; a signal with an unbound source; a late request under a source-time criterion, its record in its case's chain between two of the case's entries; and a held request at its bound on M5's clock item. After each, a replay with a fresh application and no file rebuilds every head.
 
 ## 6. The clauses touched

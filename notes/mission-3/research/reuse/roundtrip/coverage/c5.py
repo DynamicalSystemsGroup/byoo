@@ -1,10 +1,10 @@
 """Several cases and actors, execute jobs with their bound, and batches under a count rule (WP35-C5).
 
 ``python c5.py harbour.<sequence>`` plays one of ``sequences/harbour.py``'s sequences on the base and
-through the node, as ``drive.py`` does, with ``C5App``, ``GameApp`` subclassed with no edit to it:
+through the node, as ``drive.py`` does, with ``C5App``, the one carrier (``carrier.py``) subclassed:
 
-- **several cases and actors**: a receipt or an outside change names its case, and a request carries
-  its credential (a synthetic token, as C3b's and C6's carriers do: a fold for the gate);
+- **several cases and actors**: a receipt or an outside change names its case, and a request's
+  credential (a synthetic token) is dropped at entry, the request carrying its actor and roles;
 - **n from the index**: a reply's n is the held state's index before its resolution, not its events';
 - **a count rule** (C-P4.8) that holds a batch until its count of sequenced items (requests and
   receipts; the emulated world's inputs ride with them), where WP33's ``close_at`` only caps a block;
@@ -32,11 +32,12 @@ from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 
+import carrier
 import compare
 import drive
 from app import fishery_app as fa
+from carrier import Carrier, Entry
 from functional import base as ex
-from game_app import GameApp
 from logical import oracles
 from node import configure
 from tendermint.abci import types_pb2 as abci
@@ -67,7 +68,7 @@ def digest(tx):
     return hashlib.sha256(tx).hexdigest()
 
 
-class C5App(GameApp):
+class C5App(Carrier):
     """A game on one node: several cases and actors, a count rule, and the clock item's stand-in."""
 
     def __init__(self, game, count=None, clock=False, oracle=None, source=time.time):
@@ -120,6 +121,7 @@ class C5App(GameApp):
         return self.asked[digest(tx)]
 
     def prepare_proposal(self, request):
+        request = self.tagged_only(request)  # propose only tagged requests (WP35-C7b)
         txs = self._batch(list(request.txs), lambda tx: self._answer(fa.decode(tx)[1], tx))
         if not (self.clock and txs):
             return abci.ResponsePrepareProposal(txs=txs)
@@ -135,6 +137,7 @@ class C5App(GameApp):
             ok = kind == "clock" and value["at"] > self.last
             answers = value.get("answers", {}) if ok else {}
             ok = ok and all(digest(t) in answers for t in txs if self._execute(fa.decode(t)[1]))
+        ok = ok and not any(self._forged_tx(tx) for tx in txs)
         ok = ok and self._batch(txs, lambda tx: answers.get(digest(tx), False)) == txs
         accept = abci.ResponseProcessProposal.ACCEPT if ok else abci.ResponseProcessProposal.REJECT
         return abci.ResponseProcessProposal(status=accept)
@@ -153,6 +156,7 @@ class C5App(GameApp):
         for tx in request.txs:
             self.current = digest(tx)
             results.append(self._finalize(*self._decode(tx)))
+        self.record(results)
         return abci.ResponseFinalizeBlock(tx_results=results, app_hash=self.app_hash())
 
     def _finalize(self, kind, value):
@@ -169,7 +173,8 @@ class C5App(GameApp):
             self.receipts.append((value.get("case", self.game.case), value["key"], value["says"]))
             return abci.ExecTxResult(data=json.dumps({"seq": seq}).encode())
         held, n = (self.receipts, self.change, self.unreachable), self.run.x["held"].n
-        self.given = inputs(fa.draft(value), value.get("credential", "any"), *held)
+        self.carry(value)
+        self.given = inputs(fa.draft(value), "any", *held)
         self.receipts, self.change, self.unreachable = [], {}, False
         self.run.x, v = self.run.ev.resolve(self.run.x, None)
         self.log.append(outcome(self.game, v, n))
@@ -225,7 +230,8 @@ def calls(game, steps):
             txs = [json.dumps(t).encode() for t in [*pending, {"request": request}]]
             group.append((" ".join(" ".join(label + signals).split()), txs))
             pending = []
-    return [g for g in [*groups, group] if g]
+    entry = Entry(game)
+    return [entry(g) for g in [*groups, group] if g]
 
 
 def on_base(game, steps):
@@ -256,15 +262,17 @@ def on_node(port, groups, count=None):
     committed or ``HOLD`` blocks pass. A call is known by its request's hash, so a sequence under a
     count sends no call twice (G-T2)."""
     if count is None:  # the null: each call waited on, its transactions committed one by one
-        return compare.on_node(port, [txs for group in groups for _, txs in group]), []
+        return carrier.on_node(port, [txs for group in groups for _, txs in group]), []
     sent, done, late = [], {}, []
     for group in groups:
         for _, txs in group:
+            if (refused := carrier.refusal(txs[-1])) is not None:  # refused at entry: no index
+                txs, done[f"entry {len(sent)}"] = txs[:-1], refused
             for tx in txs:
                 r = compare.rpc(port, f"broadcast_tx_sync?tx=0x{tx.hex()}")
                 if r["code"] != 0:
                     raise RuntimeError(f"{tx!r} refused at entry: {r['log']}")
-            sent.append(r["hash"])
+            sent.append(r["hash"] if refused is None else f"entry {len(sent)}")
         start, deadline = _height(port), time.monotonic() + 60
         while not set(sent[-len(group) :]) <= set(done) and time.monotonic() < deadline:
             if _height(port) >= start + HOLD + len(group):
@@ -278,6 +286,9 @@ def on_node(port, groups, count=None):
         late += [k + 1 for k in range(len(sent) - len(group), len(sent)) if sent[k] not in done]
     rows = []
     for h in sent:
+        if h.startswith("entry"):
+            rows.append((carrier.at_entry(done[h]), carrier.ENTRY, "-"))
+            continue
         data = json.loads(base64.b64decode(done[h]["tx_result"]["data"])) if h in done else None
         rows.append((data["outcome"], int(done[h]["height"]), data["seq"]) if data else (None,) * 3)
     return rows, late
@@ -300,7 +311,7 @@ def report(labels, base, node, late=()):
     lines[-1] = f"{len(base)} calls, {len(where)} differ"
     lines[-1] += f"; held past their group: {list(late)}" if late else ""
     lines[-1] += f"; held, never committed: {held}" if held else ""
-    return lines, 1 if where else 0
+    return carrier.tagged(lines, base, node, 1 if where else 0)
 
 
 def replayed(make, groups, count=None):

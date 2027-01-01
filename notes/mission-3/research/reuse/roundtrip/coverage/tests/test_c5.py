@@ -3,6 +3,7 @@
 import json
 
 import c5
+import carrier
 import compare
 import drive
 import pytest
@@ -11,16 +12,12 @@ from sequences import harbour
 from tendermint.abci import types_pb2 as abci
 
 
-def play_in_process(app, groups):
-    """Each call's outcome, the application called as the node calls it, a block per transaction."""
-    rows = []
-    for group in groups:
-        for _, txs in group:
-            for tx in txs:
-                assert app.check_tx(abci.RequestCheckTx(tx=tx)).code == 0
-                (result,) = app.finalize_block(abci.RequestFinalizeBlock(txs=[tx])).tx_results
-            rows.append(json.loads(result.data)["outcome"])
-    return rows
+def play_in_process(app, groups, rows=None):
+    """Each call's outcome, the application called as the node calls it, a block per transaction;
+    a call entry refused is its line (``carrier.in_process``), kept with the others in ``rows``."""
+    found = carrier.in_process(app, [txs for group in groups for _, txs in group])
+    (rows if rows is not None else []).extend(found)
+    return [o for o, *_ in found]
 
 
 def tx(step):
@@ -33,13 +30,13 @@ def test_n_from_the_index_gives_wp33s_base_column_on_the_fishery_base_and_node_a
     assert play_in_process(c5.C5App(game), c5.calls(game, steps)) == compare.on_base()
 
 
-def test_each_call_names_its_case_and_credential_and_a_receipt_its_case():
+def test_each_call_names_its_case_and_actor_and_a_receipt_its_case():
     game, steps = drive.load("harbour.cases")
     (group,) = c5.calls(game, steps)
     label, txs = group[5]
     assert [fa.decode(t)[0] for t in txs] == ["receipt", "outside", "request"]
     assert json.loads(txs[0])["receipt"]["case"] == "bay" != json.loads(txs[-1])["request"]["case"]
-    assert json.loads(txs[-1])["request"]["credential"] == "tok-ben"
+    assert json.loads(txs[-1])["request"]["actor"] == "ben"  # tok-ben's, dropped at entry
     assert label == "harvest 2 c2 cove ben outside=bay +done(bay:h1)"
     assert [len(g) for g in c5.calls(*drive.load("harbour.counted"))] == [3, 3, 4, 2]
     for name in harbour.COUNT:  # grouped calls are known by their hashes: none sent twice
@@ -59,7 +56,11 @@ def test_several_cases_and_actors_on_the_base_and_in_the_application():
     assert (
         base[6][2] == "applied" and base[7][4] == 20.0
     )  # settled by a receipt sent with cove's call
-    assert play_in_process(c5.C5App(game), c5.calls(game, steps)) == base
+    rows = []
+    node = play_in_process(c5.C5App(game), c5.calls(game, steps), rows)
+    assert (
+        set(compare.differs(base, node)) == carrier.known(base, rows) == {8, 9}
+    )  # ben refused at entry
 
 
 def test_the_count_rule_holds_a_batch_until_its_count_and_the_item_meeting_it_closes_it():

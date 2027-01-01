@@ -16,10 +16,15 @@ def harvest(haul, identity=None):
     return tx(request={"action": "harvest", "params": {"haul": haul}, "identity": identity})
 
 
-def test_check_tx_refuses_what_intake_refuses_with_its_kind_and_a_transaction_of_no_form():
+def test_check_tx_refuses_what_intake_refuses_naming_check_kind_and_names_and_one_of_no_form():
     app = fa.FisheryApp()
     bad = app.check_tx(abci.RequestCheckTx(tx=harvest(-1.0)))
-    assert (bad.code, bad.log) == (fa.ENTRY["malformed draft"], "malformed draft")
+    assert (bad.code, bad.codespace) == (fa.ENTRY["malformed draft"], fa.CHECK)  # F-15, C-B5.6
+    assert json.loads(bad.log) == {
+        "check": "intake",
+        "kinds": ["malformed draft"],
+        "names": ["harvest"],
+    }
     assert app.check_tx(abci.RequestCheckTx(tx=b"not json")).code == 1
     assert app.check_tx(abci.RequestCheckTx(tx=tx(receipt={"key": "h1", "says": "no"}))).code == 1
     assert app.check_tx(abci.RequestCheckTx(tx=harvest(4.0))).code == 0

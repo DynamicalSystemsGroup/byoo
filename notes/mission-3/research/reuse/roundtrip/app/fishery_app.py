@@ -3,8 +3,9 @@
 It runs the fishery's rules by importing ``spec/`` and ``tests/contract_examples/fishery.py``
 unchanged, and keeps the game's state, with the emulated world, in memory for one run:
 
-- ``CheckTx`` is entry: a request ``spec/``'s intake refuses by its form is refused with the kind in its
-  log and code, and it takes no index (C-B5.29); a request for a case not held passes, to be refused at
+- ``CheckTx`` is entry: a request ``spec/``'s intake refuses by its form is refused, taking no index
+  (C-B5.29), with the check as its codespace (``intake``), the first kind's code, and a JSON log of the
+  check, the kinds and the declared names, never a value (C-B5.6; F-15, WP35-M7c's pick); a request for a case not held passes, to be refused at
   its index, which it keeps (C-B5.7); a transaction of no known form is refused with code 1;
 - ``PrepareProposal`` closes the batch under the null: transactions in the mempool's order, up to and
   including the first request, so each block carries one request (C-P4.10's order, none reordered);
@@ -12,7 +13,8 @@ unchanged, and keeps the game's state, with the emulated world, in memory for on
 - ``ProcessProposal`` accepts a proposal of that shape, which its own always is;
 - ``FinalizeBlock`` fixes each item's sequence index and resolves each request as ``spec/`` does; its
   events are returned for indexing (an outside change of no declared kind as ``reported``), and its ``app_hash`` is the hash of
-  the state. At v0.38 ``Commit`` returns only a retain height; the hash is FinalizeBlock's.
+  the state of play and of every result so far, never of the emulated system of record (G-Y2, WP35-C7;
+  C5's gap, pick (f)). At v0.38 ``Commit`` returns only a retain height; the hash is FinalizeBlock's.
 
 Receipts, the system of record's reachability and outside changes enter as their own transactions
 (the prior-art pattern, ``prior-art.md``) and are held until the next request's resolution, as the
@@ -39,6 +41,8 @@ SAYS |= {s: ("declined", s) for s in ("deferred", "compensated")}
 """What each receipt a transaction names says, as a ``spec/`` receipt's kind and declared status."""
 ENTRY = {"malformed draft": 2, "undeclared action": 3}
 """CheckTx's code for each kind ``spec/``'s intake refuses by form; 1 is a transaction of no known form."""
+CHECK = "intake"
+"""The check entry's form runs: CheckTx's codespace and the check its log names (C-B5.6)."""
 AT_INDEX = "case not held"
 """The kind ``spec/``'s intake gives that entry leaves to the resolution at the index (C-B5.7, C-B5.29)."""
 
@@ -93,6 +97,9 @@ def outcome(v):
 class FisheryApp(server.Application):
     """The fishery on one node, with its state in memory for one run."""
 
+    results = b""
+    """A running SHA-256 of each result's data, its outcome: what the app hash covers of the results."""
+
     def __init__(self, close_at=None):
         self.close_at = close_at  # None is the null: a block per request
         self.run, self.seq, self.commits = Run(), 0, 0
@@ -106,9 +113,11 @@ class FisheryApp(server.Application):
             return abci.ResponseCheckTx(code=1, log=str(err))
         if kind == "request":
             verdict = self.intake({"held": self.run.x["held"], "draft": draft(value)})["verdict"]
-            kinds = [k for k in verdict.kinds if k != AT_INDEX]
-            if verdict.status == "refused" and kinds:
-                return abci.ResponseCheckTx(code=ENTRY.get(kinds[0], 1), log=", ".join(kinds))
+            found = [(k, n) for k, n in zip(verdict.kinds, verdict.names) if k != AT_INDEX]
+            if verdict.status == "refused" and found:
+                kinds, names = [k for k, _ in found], [n for _, n in found]
+                log = json.dumps({"check": CHECK, "kinds": kinds, "names": names})
+                return abci.ResponseCheckTx(code=ENTRY.get(kinds[0], 1), codespace=CHECK, log=log)
         return abci.ResponseCheckTx(code=0)
 
     def prepare_proposal(self, request):
@@ -133,7 +142,13 @@ class FisheryApp(server.Application):
 
     def finalize_block(self, request):
         results = [self._finalize(*decode(tx)) for tx in request.txs]
+        self.record(results)
         return abci.ResponseFinalizeBlock(tx_results=results, app_hash=self.app_hash())
+
+    def record(self, results):
+        """Fold each result's data into the running hash of the results."""
+        for r in results:
+            self.results = hashlib.sha256(self.results + r.data).digest()
 
     def _finalize(self, kind, value):
         if kind == "regrowth":
@@ -170,11 +185,12 @@ class FisheryApp(server.Application):
         return abci.ResponseCommit()
 
     def app_hash(self):
-        """The SHA-256 of the game's state: the world, the held state's index, identities and queue,
-        the next sequence index and what is held for the next request."""
+        """The SHA-256 of the state of play: the held state's index, identities and queue, the next
+        sequence index, what is held for the next request, and the running hash of the results. The
+        emulated system of record is not in it: the worker writes it outside the blocks (G-Y2)."""
         held = self.run.x["held"]
         state = {
-            "world": sorted([*k, v] for k, v in self.run.world.values().items()),
+            "results": self.results.hex(),
             "n": held.n,
             "spent": sorted([str(k), r.kind if r else None] for k, (_, r) in held.spent.items()),
             "queue": sorted(str(q.key) for qs in held.queue.values() for q in qs),
