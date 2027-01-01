@@ -70,7 +70,7 @@ def rig():
             "receipt input": {"receipts": ()},
         }
         state, seen = resolve(state, {"request": request, **nothing_else})
-        d, at = seen["decide.decision"], state["held"].sigma.get(issue)
+        d, at = seen["decide.decision"], state["held"].sigma.get(str(issue))
         said = f"refused ({d.refusals[0][1][0]})" if isinstance(d, Refusal) else "admitted"
         return f"{said}; {issue} is {at.stage if at else 'open'}"
 

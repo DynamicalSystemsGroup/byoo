@@ -36,8 +36,8 @@ def test_a_release_reopens_the_issue_for_another_claim(g):
     assert play("tok-bob", "claim", "i1", claimant="bob") == "admitted; i1 is claimed"
 
 
-def test_any_contributor_may_release_a_claim_since_the_game_keeps_no_claimant(g):
-    play = g.rig()  # a friction note, shown: the claimant is checked for form and kept nowhere
+def test_any_contributor_may_release_a_claim_since_no_guard_sees_the_caller(g):
+    play = g.rig()  # a friction note, shown: F-4 (C-P2.6 gives a guard nothing about the actor)
     play("tok-alice", "claim", "i1", claimant="alice")
     assert play("tok-bob", "release", "i1") == "admitted; i1 is open"
 
@@ -58,6 +58,7 @@ def test_a_claim_naming_no_claimant_is_refused_not_crashed(g, params):
         ("tok-zed", "claim", "i1", {"claimant": "zed"}),
         ("tok-alice", "claim", "i9", {"claimant": "alice"}),
         ("tok-alice", "credit", "i1", {}),
+        ("tok-alice", "claim", ["i1"], {"claimant": "alice"}),
     ],
 )
 def test_an_unknown_card_issue_or_action_is_refused_not_crashed(g, request_):
