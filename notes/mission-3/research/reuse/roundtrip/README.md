@@ -95,7 +95,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     python notes/mission-3/research/reuse/roundtrip/latency.py
 ```
 
-The run of Fri 01 Jan 2027, 01:51 to 01:59, pasted whole (Darwin 26.5.2 is macOS 26.5.2):
+The run of Fri 01 Jan 2027, 01:51 to 01:59, pasted whole. Its label "Darwin 26.5.2" is macOS 26.5.2 (the Darwin kernel is 25.5.0); `latency.py` now writes it as macOS:
 
 ```text
 Fri 01 Jan 2027, 01:51 EST | MacBookPro18,2, Apple M1 Max, Darwin 26.5.2, Python 3.12.12

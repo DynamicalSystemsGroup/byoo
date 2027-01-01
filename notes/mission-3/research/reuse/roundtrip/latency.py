@@ -63,7 +63,8 @@ def machine():
         read = ["sysctl", "-n", "hw.model", "machdep.cpu.brand_string"]
         out = subprocess.run(read, check=True, capture_output=True, text=True).stdout
         model, cpu = out.split("\n")[:2]
-    system = f"{platform.system()} {platform.mac_ver()[0] or platform.release()}"
+    mac = platform.mac_ver()[0]
+    system = f"macOS {mac}" if mac else f"{platform.system()} {platform.release()}"
     return f"{model}, {cpu}, {system}, Python {platform.python_version()}"
 
 
