@@ -150,7 +150,7 @@ BOTH = [
 @pytest.mark.xfail(
     strict=True,
     raises=AttributeError,
-    reason="gap: C-K4's interface names one improvement rule for each action, and "
+    reason="gap: C-K4.3 (C-K4 0.5) lets an entry name one or more rules for an action, which is not built: "
     "spec/logical/declarations.py::Action.rule holds one Rule; two rules given to one action are not read "
     "as rules (spec/logical/oracles.py::rule_holds reads rule.form)",
 )
@@ -201,9 +201,9 @@ def coefficient_rule(nu: tuple[float, ...]) -> decl.Rule:
 @pytest.mark.xfail(
     strict=True,
     raises=TypeError,
-    reason="gap: C-P3.5 and C-K4.7 admit a change of zero; C-K4.3 allows no fourth. "
+    reason="gap: C-P3.5's fourth form (C-P3 0.6), which C-K4.3 allows, is not built: "
     "spec/logical/declarations.py::Rule has no coefficient or scale and "
-    "spec/logical/declarations.py::FORMS no strict form, so rule (ii) cannot be written",
+    "spec/logical/declarations.py::FORMS no fourth form, so rule (ii) cannot be written",
 )
 @pytest.mark.parametrize(("potential", "after", "change", "expected"), RULE_II)
 def test_rule_ii_admits_a_move_exactly_when_its_change_is_at_most_minus_the_coefficient_times_the_scale(
@@ -221,10 +221,11 @@ def test_rule_ii_is_not_rule_i_on_the_planted_cases():
     assert differ == [-0.75, 0.0, -0.75, 0.0]
 
 
-# --- a rule outside the three forms ---------------------------------------------------------------------
+# --- a rule outside the three forms built ---------------------------------------------------------------
 
 
 def test_a_rule_outside_the_three_forms_is_refused_at_assembly():
-    """C-K4.3: a rule outside the three forms is refused, naming it, before any move is played."""
-    with pytest.raises(ValueError, match="outside the three"):
+    """C-K4.3: a rule outside the three forms built (C-P3.5's fourth is not) is refused, naming it, before any move
+    is played."""
+    with pytest.raises(ValueError, match="is not built, only"):
         game(("move", decl.Rule("strict", P)))

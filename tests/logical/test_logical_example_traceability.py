@@ -411,6 +411,7 @@ MARK = UnknownFact("an unknown fact: no record of 'evidence'")
 MARKED = {**X0, "world": {**X0["world"], ("c1", "evidence"): (MARK, 1)}}
 CBD, BAD, FAIL = "cannot be determined", "malformed measure output", "code failure"
 WHY = {CBD: MARK.reason, FAIL: "the measure raised ZeroDivisionError"}
+WHY[BAD] = "the measure gave a number that is not finite or is negative"
 LATE = {CBD: "the measure could not say: TimeoutError"}
 
 
