@@ -8,7 +8,9 @@ configuration reference, ``config/toml.go`` at the tag
 - ``proxy_app``, ``[rpc] laddr`` and ``[p2p] laddr`` on 127.0.0.1 only, each on a free address; the
   RPC's gRPC and profiling listeners stay off (``grpc_laddr`` and ``pprof_laddr`` empty), as do
   peer exchange (``[p2p] pex``) and the metrics listener (``[instrumentation] prometheus``);
-- ``[consensus] create_empty_blocks = false``: blocks only on traffic;
+- ``[consensus] create_empty_blocks = false``: blocks only on traffic; ``timeout_commit``, the wait
+  after a commit before the next height's proposal, is left at the tag's 1 s unless a value is given
+  (the latency runs, WP33-U6);
 - ``[mempool] type = "flood"``, the first-in-first-out list; v0.38 removed the priority mempool and
   the ``priority`` field of ``CheckTx``'s response (``CHANGELOG.md`` at the tag; the field is
   reserved in ``proto/tendermint/abci/types.proto``), so no priority can reorder it;
@@ -71,8 +73,9 @@ def proxy_address(home):
     return f"tcp://{LOCALHOST}:{home.abci}"
 
 
-def configure(binary, home):
-    """Run ``cometbft init`` in ``home.path`` and set the profile."""
+def configure(binary, home, timeout_commit=None):
+    """Run ``cometbft init`` in ``home.path`` and set the profile; ``timeout_commit`` (a Go duration
+    such as ``"10ms"``) replaces the tag's default if given."""
     subprocess.run(
         [str(binary), "init", "--home", str(home.path)],
         check=True,
@@ -93,7 +96,7 @@ def configure(binary, home):
         ("mempool", "type", '"flood"'),
         ("mempool", "cache_size", "0"),
         ("instrumentation", "prometheus", "false"),
-    ]:
+    ] + ([("consensus", "timeout_commit", f'"{timeout_commit}"')] if timeout_commit else []):
         text = set_key(text, section, key, value)
     config.write_text(text)
     genesis_file = home.path / "config" / "genesis.json"
@@ -105,11 +108,11 @@ def configure(binary, home):
 
 
 @contextlib.contextmanager
-def node_home(binary):
+def node_home(binary, timeout_commit=None):
     """Yield a configured ``Home`` in a fresh temporary folder, removed after."""
     with tempfile.TemporaryDirectory(prefix="byoo-cometbft-run-") as tmp:
         home = Home(Path(tmp) / "home", *free_numbers(3))
-        configure(binary, home)
+        configure(binary, home, timeout_commit)
         yield home
 
 

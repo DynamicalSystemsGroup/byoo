@@ -1,6 +1,21 @@
 # The round trip's findings, for the chief engineer's review
 
-Each finding names what differs and the smallest change proposed; none edits a contract (WP33, default 9). They go to his review in one list (MISSION-3 R-15).
+Each finding names what differs and the smallest change proposed; none edits a contract (WP33, default 9). They go to his review in one list (MISSION-3 R-15). F-1 to F-4 are the comparison's (U2, U4), F-5 to F-8 the gaps' (U5), F-9 to F-11 the actuator worker's (U5b, `worker.md`), and F-12 the latency's at a shortened block wait (U6).
+
+| Finding | Clause | Smallest change |
+|---|---|---|
+| F-1, no recent binaries | A1 | none to the design; phase 4's trade counts the build route (source with a Go toolchain, or the container images) in the engine's cost, and asks his allowance there |
+| F-2, the transaction cache | C-B5.26, C-B5.29 | a fifth profile point, no transaction cache (`cache_size = 0`); kept, with two revisit triggers |
+| F-3, W-1's late resolution | C-B5.25, C-B1.15 | an event for each actuation sent, with C-B1.15's fields; W-1's clauses revised with the adoption |
+| F-4, a refusal at entry | C-B5.29 | none; `spec/`'s departure is on WP32's list |
+| F-5, P-4's fusion | C-P1.9, C-B5.34 | `spec/`'s observation update gains the declared fusion (phase 4) |
+| F-6, L-6's lost link | C-B3.8, C-B5.29 | the application stores each event that takes no index, and the head it moves, beside the blocks; or C-B3.8 revised (his) |
+| F-7, L-7's block time | C-P4.8, C-B2.6, C-P4.11, C-P4.12 | the base's clock enters as its own transaction; C-P4.12 reads block time |
+| F-8, N-3's re-judgment | C-B5.35, C-P3.5 | none from the engine; the fourth form is built in `spec/` and tested then |
+| F-9, the stale test's position half | C-B5.14 | the position half at the sending, in the engine; the token half at the system of record |
+| F-10, the key of a move with no identity | C-B1.15 | none; `spec/`'s departure joins WP32's list |
+| F-11, a lone receipt's block | C-B5.31 | none; or the proposal holds a lone signal until a request arrives |
+| F-12, the block wait | C-P4.10 (L-5; PC1's second point) | none to the contracts; the profile names `timeout_commit` as the engine's tuning value, short (10 ms) for phase 4, the empty proof blocks accepted |
 
 ## F-1. Recent CometBFT releases ship no binaries (bears on A1, the adoption's cost)
 
@@ -26,6 +41,8 @@ Each finding names what differs and the smallest change proposed; none edits a c
 **What was found.** The emulated system of record lives in the application, as `spec/`'s emulated binding has it, so a write's actuation and its stale test run inside `FinalizeBlock`, and a reachable write replies applied or stale in its own call, as the base does. Under the pattern the application follows (`prior-art.md`, part 1) a real system of record is written by the custodian's actuator worker outside the chain: each write would reply queued and take applied or stale at its receipt's later index. On the fixed sequence that is the first, fourth, fifth, sixth and eighth calls. This is W-1, which he yielded (`WP32-decisions.md`, Thu 31 Dec 2026, 19:51), so it is named here and not counted a failure. One thing it needs that `spec/` lacks: `spec/` raises its actuation event only once a move is applied (`raise_events` in `spec/logical/components.py`), so a queued move emits nothing for a worker to act on (`tests/test_app.py` shows it).
 
 **Smallest change proposed.** With the adoption, the engine emits an event for each actuation it sends, at the sending item's index, carrying C-B1.15's fields (the player, what was asked, the request's two instants and the key); the clauses W-1 touches are revised with the adoption, after his review, as `WP32-decisions.md` records.
+
+**Exercised since** (U5b, `worker.md`). The application emits that event, and an actuator worker beside the node acts and returns each receipt as its own transaction: calls 1, 4, 5, 6 and 8 reply queued and settle to the base's states on their receipts' blocks, ten of ten the same. Its findings are F-9 to F-11.
 
 ## F-4. A refusal at entry takes no index on the node, and an index in `spec/` (C-B5.29)
 
@@ -66,3 +83,35 @@ Each finding names what differs and the smallest change proposed; none edits a c
 **What the engine offers**, from this unit's tests. Under the null each block carries one request, so no earlier move shares its batch, and the re-judgment arises only under the batch's state (C-P4.13). Under a count rule, one `FinalizeBlock` resolves its requests in block order, which is the order they were submitted in (R-8, `tests/test_profile.py`). So the re-judgment against the state the batch's earlier moves left can run there, the same on every replay, as 8.6's composition needs. Two parts rest on other findings. Settle first waits for receipts that enter as later transactions (W-1, F-3), so a batch's later moves actuate in later blocks. Its bound needs the base's clock (F-7).
 
 **Smallest change proposed.** None to the contracts from the engine. The fourth form is built in `spec/` (phase 4), and the re-judgment is tested then, through the node under a count rule.
+
+## F-9. The stale test's position half is not the system of record's (C-B5.14)
+
+**What differs.** C-B5.14's test has two halves. The case's position must still hold, and so must each observation's token. A real system of record checks only the tokens, by the conditional write (C-B1.6). The position is byoo's own working state, which the worker does not hold. So the worker tests the tokens only: it acts on an empty state of play, with no position to compare. Under late resolution, a later move on the same case could move the position while the first is queued, and the system of record could not see it. The fixed sequence never does this, because each call waits for its receipt, so no outcome differs.
+
+**Smallest change proposed.** C-B5.14 places the position half at the sending, in the engine, where the position is the one the checks read (one request per block). It places the token half at the system of record. A position moved by a later move while the first is queued is then for the game to guard, through the status (C-B5.16).
+
+## F-10. `spec/` keys a move with no identity by n, where C-B1.15 keys it by its sequence index (C-B1.15)
+
+**What differs.** C-B1.15 says a move with no identity is keyed by its sequence index, which takes the place of the sending resolution's index. `spec/` keys the queued move by the resolution's index n (`key_of` in `spec/functional/base.py`). The two differ once a receipt has taken an index, as the worker's first receipt does after call 1. The event carries the clause's key, and the application maps it back to `spec/`'s key when the receipt arrives, so no outcome differs.
+
+**Smallest change proposed.** None to the design: the clause already says this, and `spec/`'s departure joins WP32's list of what `spec/` does not implement.
+
+## F-11. The receipt settles in a block of its own, where the null would batch it with the next request (C-B5.31)
+
+**What differs.** Under the null, C-B5.31 holds a lone receipt for the next request's batch. U4's proposal closes a block at the first request, so a block holding only the worker's receipt commits on its own, and the application takes the receipt in at its own index, as C-B5.34 says. The state the next request's checks read is the same either way, because the receipt settles before them (C-B5.27), and no outcome differs. Only a read between the two could tell them apart.
+
+**Smallest change proposed.** None to the design. If the clause is to hold exactly, the proposal would keep a lone signal in the mempool until a request arrives, at the cost of the worker's receipt waiting for the next call.
+
+## F-12. The null's block per request is the block wait's pace, and a short wait adds an empty block after a paced request (C-P4.10; L-5, PC1's second point)
+
+**What was measured.** `latency.py` at the tag's `timeout_commit` of 1 s and at 0 s and 10 ms (`README.md`, Latency), 200 harvests a run. At every setting the null gives each request its own block, 200 blocks for 200 harvests. The default's one-second replies are the wait: at 10 ms the median reply is 138 ms with one sender and 282 ms with four (about fourteen requests a second), against 1,038 ms and 4,160 ms at 1 s. So a block per request does not cap a game at a request a second. What the wait decides is where a block's app hash goes. It must be carried by the next block (`needProofBlock` in `consensus/state.go` at the tag). At 1 s a sender who waits for each reply sends the next request inside the wait, and the hash rides on it (1 empty block in the run, the last). At 0 s and 10 ms the node makes that block before the next request arrives, so an empty block follows nearly every request (190 and 197 of 200). With four senders the mempool is never empty and the hash rides on the next request (2 empty blocks at 0 s and 10 ms, 1 at 1 s). An empty block carries no request and changes no state, and once traffic stops only one is made (R-6).
+
+**Alternatives.**
+
+| Option | One sender's reply (median) | Empty blocks under paced traffic | Cost |
+|---|---|---|---|
+| (a) the tag's 1 s | 1.04 s | none while requests come within the wait | the null caps a game near one request a second; a busier game declares a count or time (C-P4.8) |
+| (b) 10 ms | 0.14 s | one after each request that comes after the wait | up to twice the blocks to store and replay, each empty |
+| (c) a wait set to the game's traffic, between the two | not measured | fewer as the wait passes the usual gap between requests | one more value for each game to declare |
+
+**Smallest change proposed.** None to the contracts. PC1's second point keeps blocks on traffic (`create_empty_blocks = false`) and names `timeout_commit` as the engine's tuning value, a revisable default like F-2's point: (b) for phase 4, the empty blocks accepted, since byoo's evidence is its own hash chain (P-5), not the count of blocks. The round trip keeps the tag's 1 s, so its comparisons and the profile's and gaps' tests, whose idle waits and L-7's lag are stated at 1 s, stand as run.
