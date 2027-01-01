@@ -132,11 +132,11 @@ def conforming(rows, decl):
 
 def known(x, y, first=None):
     """Whether a differing row is the known gap: the node's names the measure unevaluated, the two agree
-    on the action, the case, the values and the plays, and the node's verdict is the base's or the one
-    ``spec/``'s first stage gives for the row (``first``, that stage's row)."""
+    on the action, the case, the values and the plays, and the node's verdict, warnings, reasons and
+    estimate are the base's or those ``spec/``'s first stage gives for the row (``first``, its row)."""
     same = bool(x and y) and all(x[k] == y[k] for k in (0, 1, 6, 8))
-    verdict = same and (x[2] == y[2] or (first is not None and first[2] == y[2]))
-    return bool(verdict) and UNEVALUATED in y[5]
+    rest = [r for r in (x, first) if r and all(r[k] == y[k] for k in (2, 3, 4, 7))]
+    return same and bool(rest) and UNEVALUATED in y[5]
 
 
 def through(steps, k):

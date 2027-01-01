@@ -11,6 +11,8 @@ NODE = ["a_y", None, "allowed", [], {}, [queries.UNEVALUATED], {}, None, []]
 def test_an_unevaluated_row_whose_verdict_is_not_the_first_stages_is_not_known():
     assert not queries.known(BASE, NODE, BASE) and not queries.known(BASE, NODE)
     assert queries.known(BASE, NODE, [*BASE[:2], "allowed", *BASE[3:]])
+    warned = [*NODE[:3], [["x", "above_band"]], *NODE[4:]]  # a warning the first stage lacks
+    assert not queries.known(BASE, warned, [*BASE[:2], "allowed", *BASE[3:]])
 
 
 @pytest.mark.parametrize("name", ["review_desk", "plays"])

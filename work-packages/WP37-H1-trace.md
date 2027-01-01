@@ -52,3 +52,7 @@ vocabulary: no listed word in spec, tests, notes/mission-2/architecture/contract
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q   # after git add
 2 passed in 0.61s
 ```
+
+**H2's review fix.** On an unevaluated row, `known` now requires the node's verdict, warnings, reasons and estimate to be the base's or the first stage's, not just the verdict. A new assertion, a warning the first stage lacks, failed on `7a4c491f3` and passes now. `matrix-m7d.md`'s sentence on the rule says so.
+The three m7d runs were rerun 18:21:39 to 18:21:53 and came out byte-identical. The coverage and `closure/fishery/tests` ran 18:21:57 to 18:25:52: `196 passed in 234.61s`. Ruff format and check are clean on the three files, and the vocabulary check finds no listed word.
+`test_no_local_paths` after `git add`: 2 passed. 14 changed lines.
