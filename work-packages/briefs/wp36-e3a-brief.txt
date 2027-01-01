@@ -1,0 +1,9 @@
+WP36-E3a: the oracle's execute job with its bound (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp36-common.txt (read it whole; its rules hold). Read the closure README (notes/mission-3/closure/README.md) whole, the extended fishery (notes/mission-3/closure/fishery/), WP36-decisions.md and the E2 trace. Several E units run side by side: put your code in a module of its own under notes/mission-3/closure/fishery/ where you can, keep edits to shared files (declaration.py, applied.py, slots.py, the README) small and local, and say in the trace which shared lines you touched. Each node started and stopped by its own PID. Stop at 600 changed lines and report; the rest goes in a new unit. In any fix round, stop at 60 changed lines and report.
+
+Scope row E3 (first half): the execute job with its bound. Read notes/mission-3/design/trade-studies/oracle.md (S10), the contract C-B2 (notes/mission-2/architecture/contracts/), E2's estimate in closure/fishery/slots.py (from_update, the as-if overlay), WP35's mitigations on the call's bound (notes/mission-3/research/mitigations/, the step limit, C8g) and the candidate's section 2 on runaway game code.
+
+Build: the oracle's execute job through the node, under C-B2's interface, with its call's bound (the step limit or time bound S10 chose); a named test per clause through the node, output pasted; a bound exceeded gives "cannot be determined", never a stall (the 09:55 rule: never a crash).
+
+Missing rows it turns (the ACE's rule): S10 oracle, and C-B2 oracle, each to working where a named test passes through the node, or to stand-in with its reason, what the real component needs and the test it passes. Update those rows and the counts line in the closure README, and name them in the trace. About 300 lines.
