@@ -182,8 +182,8 @@ def typo_decl():
     return replace(d, actions=(*d.actions[:i], typo, *d.actions[i + 1 :]))
 
 
-def test_reads_with_no_parameters_read_conservatively_for_a_key_no_declared_parameter_names():
-    assert typo_decl().reads("bid ana", {}) >= call_for_bids().reads("bid ana", {"amount": 5})
+def test_reads_with_no_parameters_do_not_raise_for_a_key_no_declared_parameter_names():
+    assert isinstance(typo_decl().reads("bid ana", {}), set)  # the state check refuses the move
 
 
 def test_a_key_no_declared_parameter_names_is_a_code_failure_in_a_row():

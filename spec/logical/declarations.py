@@ -610,15 +610,14 @@ class GameDeclaration:
             return set()
         return set(a.hooks.reads) | (set(self.metric.variables) if a.hooks.metric else set())
 
-    def wr_of(self, a: Action, fault: bool = False) -> frozenset[str]:
+    def wr_of(self, a: Action, fault: bool = False) -> frozenset[str] | object:
         """Wr(a) with the parameters unknown: the fixed ``wr``, else the variables its values name. Values that fail
-        give none, or, with ``fault``, raise what they raised, for the state check's boundary to read."""
+        give none, so what reads Wr reads less (the state check refuses the move); with ``fault`` they give the
+        :class:`~functional.base.CodeFailure`, for the state check to read."""
         if not self.coupled:
             return frozenset()
         w = self._probed(a, {} if a.wr is not None or not a.params else None)
-        if fault and isinstance(w, ex.CodeFailure):
-            raise w.cause
-        return w if isinstance(w, frozenset) else frozenset()
+        return w if isinstance(w, frozenset) or (fault and w is not None) else frozenset()
 
     @staticmethod
     def _probed(a: Action, p: Mapping[str, object] | None = None) -> object:
@@ -626,7 +625,7 @@ class GameDeclaration:
         probe value cannot be used (a TypeError, ValueError or AttributeError on it)."""
         w = ex.supplied(a.written, dict.fromkeys(a.params, _PROBE) if p is None else p)
         unusable = (TypeError, ValueError, AttributeError) if p is None else ()
-        return None if isinstance(getattr(w, "cause", None), unusable) else w
+        return None if isinstance(getattr(w, "raised", None), unusable) else w
 
     def holds(self, roles: Collection[str], name: str, stage: str | None) -> bool:
         """Whether a role of ``roles`` is granted the name at the stage (None: no case; ``"*"`` grants count).
@@ -816,7 +815,15 @@ class GameDeclaration:
             return out, ()
         for (case, var), r in sorted(reads.items()):
             state = {v: x.value for (c, v), x in out.items() if c == case}
-            if given := dict(update(state, var, r)):
+            given = ex.supplied(lambda *a: dict(update(*a)), state, var, r)
+            if ex.unmeasured(
+                given
+            ):  # an update that fails leaves the reading's fact unknown (C-P2.6, C-K2.3)
+                why = f"the observation update failed: {given.reason}"
+                mark = ex.UnknownFact(why)
+                out[(case, var)] = ex.Read(mark, r.token, r.source, r.time, r.procedure, r.taken_at)
+                continue
+            if given:
                 out |= {
                     (case, k): ex.Read(v, r.token, r.source, r.time, r.procedure, r.taken_at)
                     for k, v in given.items()

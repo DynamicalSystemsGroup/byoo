@@ -250,7 +250,18 @@ def expected_metric_scope(d: GameDeclaration, ctx: Context) -> Scoped:
                 Item(c if isinstance(c, Act) else None, None, None, None, ex.refused([why]))
             )
             continue
-        q = questions_for(d, ctx.positions, ctx.observation, c)
+        q = ex.supplied(questions_for, d, ctx.positions, ctx.observation, c)
+        if kind := ex.unmeasured(q):  # the candidate's own game code failed: its answer says so
+            items.append(
+                Item(
+                    c,
+                    None,
+                    None,
+                    None,
+                    ex.refused([(kind, c.action)], reasons={c.action: q.reason}),
+                )
+            )
+            continue
         items.append(Item(c, c.case, q.now, q.as_if))
     reads = base_reads(d, ctx.positions, ctx.observation)
     return Scoped(ctx.move.action, tuple(items), reads)

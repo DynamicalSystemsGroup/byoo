@@ -154,11 +154,11 @@ def oracle_calls(
             run = (processes or {}).get(q.action) or (measures and oracles.metric_process(measures))
             if not run:
                 raise LookupError(f"no process hook is bound for the execute {q.action!r}")
-            # an oracle's fault is its answer: each item cannot be determined (C-B5.37)
+            # an oracle's fault is its answer for each item (C-B2.5, C-B5.37)
             out = ex.supplied(lambda s: tuple(run(s)), q)
             if ex.unmeasured(out):
                 q = q._replace(
-                    items=tuple(it._replace(refusal=_cannot(q.action, out)) for it in q.items)
+                    items=tuple(it._replace(refusal=_unanswered(q.action, out)) for it in q.items)
                 )
                 out = (None,) * len(q.items)
             return {"raw": oracles.OracleRaw(q.action, q, out)}
@@ -298,11 +298,17 @@ def _posterior(
             given |= moved
         missing = _game(a.written, u.params) - (given.keys() if mark is None else set())
     except KeyError as gap:
-        if k := _omitted(a, u, gap):
-            why, unfit = (f := f"the move gives no parameter {k!r}"), (CANNOT, f)
-        else:
-            why = f"the update {a.update!r} has no prior value of {gap.args[0]!r}"
-        missing = a.wr or frozenset()
+        k, missing = gap.args[0] if gap.args else None, a.wr or frozenset()
+        if o := _omitted(a, u, gap):
+            why, unfit = (f := f"the move gives no parameter {o!r}"), (CANNOT, f)
+        elif isinstance(k, str) and k in set(reads) - prior.keys():
+            why = f"the update {a.update!r} has no prior value of {k!r}"
+        else:  # a KeyError the game's code raised of its own
+            given, missing, unfit = (
+                {},
+                frozenset(),
+                ("code failure", "the game's code raised KeyError"),
+            )
     except _Failed as failed:  # the game's code failed: the move is refused at the check (C-B5.10)
         given, beyond, missing, unfit = {}, [], frozenset(), failed.args
     unknown = {k: why or f"the move's update gives no value of {k!r}" for k in sorted(missing)}
@@ -314,15 +320,19 @@ class _Failed(Exception):
     """A call of the game's code at a check that gave no result: its kind and reason (:func:`_game`)."""
 
 
-def _game(f: Callable, *args: object) -> object:
-    """``f(*args)`` through the base's boundary (``ex.supplied``): a KeyError stays the caller's to read, as a parameter
-    the move omits or a prior value the update lacks; any other failure raises :class:`_Failed` with its kind."""
-    v = ex.supplied(f, *args)
-    if isinstance(v, ex.CodeFailure) and isinstance(v.cause, KeyError):
-        raise v.cause
+def _typed(v: object) -> object:
+    """What the boundary (``ex.supplied``) gave, for a check: a KeyError raised again, for the caller to read as a
+    parameter the move omits or a prior value the update lacks; any other failure as :class:`_Failed`, with its kind."""
+    if isinstance(v, ex.CodeFailure) and isinstance(v.raised, KeyError):
+        raise v.raised
     if kind := ex.unmeasured(v):
         raise _Failed(kind, v.reason)
     return v
+
+
+def _game(f: Callable, *args: object) -> object:
+    """``f(*args)``, a call of the game's code at a check, through the boundary (:func:`_typed`)."""
+    return _typed(ex.supplied(f, *args))
 
 
 def _omitted(a: Action, u: ex.Act, gap: KeyError) -> str | None:
@@ -331,9 +341,10 @@ def _omitted(a: Action, u: ex.Act, gap: KeyError) -> str | None:
     return k if isinstance(k, str) and k in a.params - u.params.keys() else None
 
 
-def _cannot(name: str, failed: object) -> ex.Ruling:
-    """An execute's answer where its hook or its oracle failed: cannot be determined, with the reason (C-B5.37)."""
-    return ex.refused([(CANNOT, name)], reasons={name: failed.reason})
+def _unanswered(name: str, failed: object) -> ex.Ruling:
+    """An execute's answer where its hook or its oracle failed: a code failure where it raised, cannot be determined
+    where it timed out or could not be reached, with the reason (C-B2.5, C-B5.37)."""
+    return ex.refused([(ex.unmeasured(failed), name)], reasons={name: failed.reason})
 
 
 def _named(x: object) -> str:
@@ -467,13 +478,16 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
         wr, lacking, to = frozenset(), None, None
         try:
             wr = (
-                (_game(d.wr_of, a, True) if row else _game(a.written, u.params))
+                (_typed(d.wr_of(a, True)) if row else _game(a.written, u.params))
                 if d.coupled
                 else wr
             )
             # tau_a, run here on the inputs advance gives it, so that a fault in it refuses the move
             writes = a.kind == "write" and (at is None or not (row or found))
             to = _game(d.tau, u.action, at, u.params) if writes else None
+            # with C-K2 null the state check reads no values, but the actuator does
+            if writes and not d.coupled:
+                _game(a.declared, u.params)
         except KeyError as gap:  # the values need a parameter the draft omits, or fail
             k = _omitted(a, u, gap)
             lacking = (CANNOT, f"the move gives no parameter {k!r}") if k else None
@@ -601,9 +615,11 @@ def measure_inputs(d: GameDeclaration) -> Fill:
             return {"questions": None}  # W-24: stage 5 runs only after the first stage allows
         if a and a.kind == "execute":
             q = ex.supplied(a.hooks.scope, d, oracles.Context(u, positions, i["observation"]))
-            if ex.unmeasured(q):  # a scope that fails asks one item, which cannot be determined
+            if ex.unmeasured(q):  # a scope that fails asks one item, refused with its kind
                 q = oracles.Scoped(
-                    u.action, (oracles.Item(None, u.case, None, None, _cannot(u.action, q)),), {}
+                    u.action,
+                    (oracles.Item(None, u.case, None, None, _unanswered(u.action, q)),),
+                    {},
                 )
             return {"questions": q}
         if d.metric is None or not (u.action == A_Y or (a and a.rule)):
@@ -627,8 +643,8 @@ def metric_evaluation(d: GameDeclaration) -> Fill:
             return none
         if isinstance(raw, oracles.OracleRaw):
             got = ex.supplied(d.action(raw.action).hooks.interpret, d, raw)
-            if ex.unmeasured(got):  # an interpret that fails: each item cannot be determined
-                no = _cannot(raw.action, got)
+            if ex.unmeasured(got):  # an interpret that fails: each item refused with its kind
+                no = _unanswered(raw.action, got)
                 got = oracles.ProcessedResult(
                     raw.action,
                     tuple(oracles.Answer(it.act, it.case, None, no) for it in raw.scoped.items),

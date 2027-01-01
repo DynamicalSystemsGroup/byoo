@@ -1144,10 +1144,10 @@ def informed(est: Ruling) -> Ruling:
 @dataclass(frozen=True)
 class CodeFailure:
     """What a game's code gives where it raised (:func:`supplied`): a measure's metric is a code failure, with this
-    reason (C-B5.10). ``cause`` is what it raised, for the caller alone: it is never compared or shown."""
+    reason (C-B5.10). ``raised`` is what it raised, for the caller alone: it is never compared or shown."""
 
     reason: str
-    cause: BaseException | None = field(default=None, compare=False, repr=False)
+    raised: BaseException | None = field(default=None, compare=False, repr=False)
 
 
 CANNOT_SAY = (TimeoutError, ConnectionError)

@@ -36,9 +36,10 @@ from functional.base import Act, HeldState, Permissible, Pos, Refusal, Shock, Wh
 from functional.evaluate import Evaluator
 from logical import components, oracles
 from logical.components import BASE
-from logical.declarations import GameDeclaration
+from logical.declarations import GameDeclaration, Updates
 from support.harness import emulated_bind
 from support.world import Actuator, EmulatedWorld, Sensor
+from test_logical_world_updates import START, Rig, bump_a
 
 
 class Keys(Mapping):
@@ -108,7 +109,7 @@ def alike(a: object, b: object) -> bool:
 
     def plain(v: object) -> object:
         if is_dataclass(v) and not isinstance(v, type):
-            v = (type(v).__name__, *(getattr(v, f.name) for f in fields(v)))
+            v = (type(v).__name__, *(getattr(v, f.name) for f in fields(v) if f.compare))
         if isinstance(v, Mapping):
             return sorted((repr(k), plain(x)) for k, x in v.items())
         if isinstance(v, tuple | list):
@@ -227,9 +228,10 @@ def with_consider(d: GameDeclaration) -> GameDeclaration:
     return replace(d, actions=(*d.actions, oracles.consider(at=at)), roles=roles)
 
 
-def emulated(d: GameDeclaration) -> tuple[Evaluator, dict]:
-    """The game on the emulated world, with one verified actor holding every claim and a pipeline if it logs."""
-    world, claims = EmulatedWorld({}), tuple((d.roles and d.roles.mu) or ())
+def emulated(d: GameDeclaration, records=None, process=None) -> tuple[Evaluator, dict]:
+    """The game on the emulated world (empty, or holding ``records``), with one verified actor holding every claim, a
+    pipeline if it logs, and ``process`` as the expected-metric execute's oracle where given."""
+    world, claims = EmulatedWorld(dict(records or {})), tuple((d.roles and d.roles.mu) or ())
 
     def identify(i: Mapping) -> dict:
         if stop := ex.ended(i["after"]):
@@ -246,7 +248,8 @@ def emulated(d: GameDeclaration) -> tuple[Evaluator, dict]:
 
     custodian = components.Custodian(identify, pipeline if d.ledger is not None else None)
     measures = tuple(lambda cases: 0.0 for _ in d.metric.metrics) if d.metric else ()
-    calls = components.oracle_calls(measures) if d.metric else None
+    processes = {"consider": process} if process else None
+    calls = components.oracle_calls(measures, processes) if d.metric else None
     sensors = [Sensor("world", world, procedure="emulated read")]
     bound = emulated_bind(
         d, sensors, Actuator(d, world, supply=supply), custodian, oracle_calls=calls
@@ -293,17 +296,37 @@ def test_every_field_of_a_draft_gives_the_same_value_on_every_port_of_both_layer
             check(d, field, draft, vx, False)
 
 
-def raising(*args: object) -> object:
-    """Game code that raises, whatever it is given."""
-    raise ArithmeticError("planted")
+def raiser(error: Exception):
+    """Game code that raises ``error``, whatever it is given."""
+
+    def raising(*args: object) -> object:
+        raise error
+
+    return raising
+
+
+raising = raiser(ArithmeticError("planted"))
+RAISERS = {"ArithmeticError": raising, "KeyError": raiser(KeyError("planted"))}
+
+
+def three_facts() -> GameDeclaration:
+    """The world-update tests' three-fact game, with a move update, a forecast its guard reads and an observation
+    update, so that each of the three slots is swept."""
+    ups = Updates({"bump": bump_a}, lambda s, over: {"a": 1.0}, lambda s, var, r: {})
+    return Rig(ups, asks={"forecast": frozenset({"a"}), "over": 2}).decl
+
+
+ROW = {name: (make, None) for name, make in GAMES.items()}
+ROW["world_updates.three_facts"] = (three_facts, {("c1", k): v for k, v in START.items()})
 
 
 def _each(d: GameDeclaration, test, change):
     return tuple(change(x) if test(x) else x for x in d)
 
 
-def with_raising(d: GameDeclaration):
-    """``(slot, game)``: the game with one slot's code raising, for each slot the game fills.
+def with_raising(d: GameDeclaration, raising=raising):
+    """``(slot, game)``: the game with one slot's code raising, for each slot the game fills; with the slot
+    ``oracle`` the game is unchanged and the expected-metric execute's oracle raises.
 
     An event kind's and a log rule's ``derive`` are left out: each runs after the write, on the move's result and the
     position after it, so no check before the write can run it on the same inputs."""
@@ -313,12 +336,17 @@ def with_raising(d: GameDeclaration):
         "values",
         replace(d, actions=_each(acts, lambda a: a.values, lambda a: replace(a, values=raising))),
     )
+    null = replace(d, off=(*d.off, "C-K2"))
+    values = _each(null.actions, lambda a: a.values, lambda a: replace(a, values=raising))
+    yield "values, C-K2 null", replace(null, actions=values)
     yield (
         "valid",
         replace(d, actions=_each(acts, lambda a: a.valid, lambda a: replace(a, valid=raising))),
     )
     yield "moves", replace(d, updates=replace(up, moves=dict.fromkeys(up.moves, raising)))
     yield "forecast", replace(d, updates=replace(up, forecast=up.forecast and raising))
+    yield "observation", replace(d, updates=replace(up, observation=up.observation and raising))
+    yield "oracle", d
     yield "conditions", replace(d, conditions=tuple(replace(c, fn=raising) for c in d.conditions))
     yield "couplings", replace(d, couplings=tuple(replace(c, fn=raising) for c in d.couplings))
     hooks = lambda a: replace(a, hooks=replace(a.hooks, scope=raising, interpret=raising))
@@ -328,13 +356,16 @@ def with_raising(d: GameDeclaration):
         yield "cond", replace(d, metric=replace(d.metric, metrics=metrics))
 
 
-@pytest.mark.parametrize("game", GAMES)
-def test_game_code_that_raises_is_refused_or_resolved_never_raised_in_every_game(game):
-    """The boundary, checked by structure: each slot of game code raises in turn. The functional rigs' code is their
-    own, not slotted, so this runs on the reduced games; the rigs agree with them port for port above."""
-    made = GAMES[game]()
-    for slot, d in with_raising(with_consider(made)):
-        ev, world = emulated(d)
+@pytest.mark.parametrize("error", RAISERS)
+@pytest.mark.parametrize("game", ROW)
+def test_game_code_that_raises_is_refused_or_resolved_never_raised_in_every_game(game, error):
+    """The boundary, checked by structure: each slot of game code raises in turn, an ArithmeticError and a KeyError.
+    The functional rigs' code is their own, not slotted, so this runs on the reduced games; the rigs agree with them
+    port for port above."""
+    make, records = ROW[game]
+    made = make()
+    for slot, d in with_raising(with_consider(made), RAISERS[error]):
+        ev, world = emulated(d, records, RAISERS[error] if slot == "oracle" else None)
         for base, at in write_moves(made):
             x0 = {"world": world, "held": HeldState({"c1": at})}
             for move in [base] + [Act("consider", None, {"candidates": base})] * bool(d.metric):
@@ -343,9 +374,12 @@ def test_game_code_that_raises_is_refused_or_resolved_never_raised_in_every_game
                     check(d, slot, move, v, move.action == "consider")
 
 
-def test_a_raise_in_game_code_is_the_typed_outcome_of_the_check_that_runs_it():
+def test_a_raise_in_game_code_is_refused_with_its_kind_by_the_check_that_runs_it():
     made = GAMES["game.work_queue"]()
-    slots, (fix, at) = dict(with_raising(with_consider(made))), list(write_moves(made))[1]
+    slots, ((take, _), (fix, at)) = (
+        dict(with_raising(with_consider(made))),
+        list(write_moves(made))[:2],
+    )
     decided = {}
     for slot in ("tau", "values", "cond", "hooks"):
         ev, world = emulated(slots[slot])
@@ -361,4 +395,16 @@ def test_a_raise_in_game_code_is_the_typed_outcome_of_the_check_that_runs_it():
     check, kinds, _ = decided["cond"]["decide.decision"].refusals[0]
     assert check == "rule check" and set(kinds) == {"code failure"}
     (answer,) = decided["hooks"]["metric evaluation.processed"].answers
-    assert answer.ruling.kinds == ("cannot be determined",)
+    assert answer.ruling.kinds == ("code failure",)  # a raise, not a timeout (C-B2.5)
+    ev, world = emulated(slots["tau"])  # one answer per candidate, each refused with its kind
+    two = Act("consider", None, {"candidates": (fix, take)})
+    _, v = ev.resolve({"world": world, "held": HeldState({"c1": at})}, ask("tok-all", two))
+    assert [a.ruling.kinds for a in v["metric evaluation.processed"].answers] == [
+        ("code failure",)
+    ] * 2
+    make, records = ROW["world_updates.three_facts"]
+    for error in RAISERS.values():  # a KeyError of the update's own is no missing prior value
+        ev, world = emulated(dict(with_raising(make(), error))["moves"], records)
+        bump = ask("tok-all", Act("bump", "c1", {"by": 1.0}))
+        _, v = ev.resolve({"world": world, "held": HeldState({"c1": Pos("s")})}, bump)
+        assert ("state check", ("code failure",), ("bump",)) in v["decide.decision"].refusals
