@@ -42,3 +42,21 @@ The spike is 179 lines and about 4,600 words, and this trace 40: 219 changed lin
 ## Fix round 1 (PM15's fresh review, F1 to F13)
 
 Made at 17:46. Each old string was checked to occur once before it was replaced. S19 (the API's ETags page) and S11's 140.20 and 150.10 item 14 were read first. The contract clauses the fixes cite (C-P2.5, C-P5.2, C-P5.5, C-B2, C-B4, C-B1.1 to C-B1.4) were read in `parts.md` and `bindings.md` before they were cited. Checks at 17:46, after `git add`: the vocabulary check, "no listed word [...] (13 terms, 43 allowed hits)", exit 0; the hand grep of the listed words as whole words over both files, no hit; `ruff format --check`, "2 files already formatted"; `test_no_local_paths.py`, "2 passed".
+
+## S4a: the primaries
+
+PM15's unit S4a, after the fresh review found section 2.2 resting on two practitioner pages and on Greenwood and colleagues seen only through S5. Read between 17:47 and 17:50 on Fri 01 Jan 2027; edits at 17:50.
+
+**Read and added (S20 to S26).** Maister's "The Anatomy of a Consulting Firm" (2004), "Results and Rewards in the Multi-Group Firm" (1994) and, with Walker, "The One-Firm Firm Revisited" (2006), each whole on the author's site; Levin and Tadelis (2002), its abstract, introduction and section on up-or-out; Felberbauer, Gutjahr and Doerner (arXiv, CC BY 4.0), sections 1, 2, 4.7 and 5, with Heimerl and Kolisch (2010) cited as secondary through it; Gilson and Mnookin (1985) and Hargaden and Ryan (2015), abstracts only, since their full texts refused the fetch.
+
+**Tried and not read, none cited.** Empson (2012) at City, University of London: a bot check, not passed, so Greenwood et al. (1990) and Greenwood and Empson (2003) stay secondary through S5. Harlacher and Reihlen's published version (doi:10.1007/s40685-014-0006-8): the publisher redirects to a sign-in service, not followed; S5 stays the 2013 discussion paper. S6's full text and Gilson and Mnookin's PDF: 403. S7's full text: the page served only the abstract. No copy of unclear provenance was used.
+
+| Call | Reason |
+|---|---|
+| Section 2.2's leverage and identity paragraphs rest on S20 and S21; S3 and S4 stay only where they add a point the primaries lack, marked secondary | The review's finding. S21 gives the four-factor identity in Maister's words; S20 gives the team structure, targets, pyramid, promotion and growth, and the economics |
+| Both typologies kept, the choice left to the game | S20's four practices (pharmacist, nurse, brain surgeon, psychotherapist) are Maister's own; S3's brains, grey hair and procedure are a summary's attribution to his 1982 article, which was not read. Which the game uses is the designer's |
+| The sketch's seniority guard and staffing play cite S20's finders, minders and grinders | Maister's own levels of work, read in full |
+| Staffing cites S26 for qualifications with efficiencies, capacity per period and outside help as the fallback, and S25 for limits on concurrent assignments | They give the firm's core (assignment by qualification under capacity) a primary source; questions 1 and 2 now ask about efficiencies, concurrent limits and the outside-help fallback against R-4's refusal |
+| *skill* kept only as the literature's word | Section 8 avoids *skill* on its own; the spike says "the literature's word" once and otherwise says qualification |
+
+**Checks**, at 17:51 after `git add`: the vocabulary check, "no listed word [...] (13 terms, 43 allowed hits)", exit 0; the hand grep of the listed words as whole words over both files, no hit; `ruff format --check`, "2 files already formatted"; `test_no_local_paths.py`, "2 passed".
