@@ -13,7 +13,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 
 **Packages:**
 - **WP33 and WP34:** accepted at 04:11. The private-name question is with him (the ACE's call (c)).
-- **WP35:** everything to C8b merged. Observations O-1 to O-17 in `WP35-findings.md` (O-1 fixed in C7e). D2: a move with values unknown stays queued for the run, per C-B5.16 (the ACE, 13:05).
+- **WP35:** everything to C8b merged. Observations O-1 to O-17 in `WP35-findings.md` (O-1 fixed in C7e). D2: a move with values unknown stays queued for the run, per C-B5.16 (the ACE, 12:46).
 - **WP36:** K1, E1a, T1 and T2 merged; E1b after the coverage gate, then E2 to E5 and K2.
 - **WP37:** A1, B1, A2, B2 and S merged; F1 and F2 after the coverage gate and E1b.
 - **WP38:** approved 12:2x; I1 to I4b reviewed and in gate pm15-22. Picks: T1 the provider's public durable subject (Q3 flipped on review), a broker for several providers; T1b mapping kept by the custodian (M 4.15); T2 credential dropped at entry; T3 the agent as its own player or delegated; T4 Q, the actuator checks the player's standing, no text.
