@@ -80,10 +80,9 @@ def attested(key, kind, request):
         or "credential" in request
         or (kind == "refusal" and {k: type(v) for k, v in request.items()} not in RECORDS)
         or (kind == "refusal" and {*map(type, request["kinds"] + request["names"])} - {str})  # O-6
-        or (kind == "request" and type(request.get("actor")) is not str)  # C8f, O-23 to O-26
+        or (kind == "request" and type(request.get("actor")) is not str)  # C8f, O-23 to O-25
         or (kind == "request" and type(request.get("roles")) is not list)
         or (kind == "request" and {*map(type, request["roles"])} - {str})
-        or (kind == "request" and type(request.get("case")) not in (str, type(None)))
         or not all(isinstance(request.get(k), str) for k in ("tag", "nonce"))
         or not isinstance(request.get("until"), int)
     ):
@@ -306,7 +305,7 @@ class Carrier(GameApp):
         self.carried, self.key, self.seen, self.no_case = (None, []), key or KEY, {}, ""
         self.wal = wal or FILES / f"app-{secrets.token_hex(4)}.jsonl"
         lines = self.wal.read_text().splitlines() if self.wal.exists() else []
-        self.held = [json.loads(line) for line in lines]  # CheckTx's records, pending till carried
+        self.held = [r for r in map(json.loads, lines) if type(r) is dict]  # pending (O-27)
 
         def run():
             fresh = game.run()
@@ -364,12 +363,14 @@ class Carrier(GameApp):
         tagged = kind in ("request", "refusal")
         return tagged and not (attested(self.key, kind, value) and value["nonce"] not in self.seen)
 
-    def _forged_tx(self, tx):
-        return self.forged(*item(tx))
+    def _forged_tx(self, tx):  # a case not text or none: intake's at CheckTx, rejected in a block
+        kind, value = item(tx)
+        plain = kind != "request" or type(value.get("case")) in (str, type(None))  # C8f, O-26
+        return self.forged(kind, value) or not plain
 
     def check_tx(self, request):
         kind, value = item(request.tx)
-        if self._forged_tx(request.tx):
+        if self.forged(kind, value):
             nonce = value.get("nonce")  # a malformed item's may not be hashable (WP35-C7e)
             log = RESENT if isinstance(nonce, str) and nonce in self.seen else FORGED
             return abci.ResponseCheckTx(code=UNTAGGED, log=log)
@@ -454,7 +455,7 @@ class Carrier(GameApp):
             return abci.ExecTxResult()
         if kind == "refusal":  # linked: no longer held
             self.seen[value["nonce"]] = value["until"]
-            self.held = [r for r in self.held if r["nonce"] != value["nonce"]]
+            self.held = [r for r in self.held if r.get("nonce") != value["nonce"]]
             return self._link(value)
         if kind == "request":
             self.carry(value)
