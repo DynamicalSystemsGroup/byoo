@@ -1,0 +1,39 @@
+#!/bin/sh
+# Check the fishery's TLA+ specification and the base's trace with TLC, from the pinned tla2tools.jar of the
+# public v1.8.0 release. The jar is fetched once into .cache/ (git-ignored) and refused unless its size and
+# SHA-256 are the pinned ones. Needs curl and a JVM: JAVA names it, java on PATH by default.
+#   JAVA=/opt/homebrew/opt/openjdk@21/bin/java sh run.sh
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+url=https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
+sha=31fe0a81bb10c68f42b1a3fbfb9b3134122e866bfe6191869291b4d41a55191c
+size=4516775
+jar=$here/.cache/tla2tools.jar
+
+sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
+pinned() { [ "$(wc -c <"$1" | tr -d ' ')" = "$size" ] && [ "$(sha256 "$1")" = "$sha" ]; }
+
+mkdir -p "$here/.cache"
+if [ ! -f "$jar" ]; then
+  curl -fsSL -o "$jar.part" "$url"
+  if ! pinned "$jar.part"; then
+    rm -f "$jar.part"
+    echo "refused: the download is not the pinned tla2tools.jar (size $size, SHA-256 $sha)" >&2
+    exit 1
+  fi
+  mv "$jar.part" "$jar"
+fi
+if ! pinned "$jar"; then
+  echo "refused: $jar is not the pinned tla2tools.jar; delete it to fetch it again" >&2
+  exit 1
+fi
+
+tlc() { dir=$1; shift; "${JAVA:-java}" -XX:+UseParallelGC -cp "$jar" tlc2.TLC -metadir "$here/.cache/$dir" "$@"; }
+cd "$here"
+date
+spec=0
+tlc Fishery -workers auto -deadlock -config Fishery.cfg Fishery.tla || spec=$?
+trace=0
+tlc FisheryTrace -workers 1 -config FisheryTrace.cfg FisheryTrace.tla || trace=$?
+echo "TLC exit status: the specification $spec, the trace $trace"
+[ "$spec" -eq 0 ]
