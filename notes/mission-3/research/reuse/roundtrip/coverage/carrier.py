@@ -13,8 +13,9 @@ it in FinalizeBlock, so that the block kept it (G-R2, ``../../mitigations/creden
   replies, and submits it tagged (WP35-C7c). A request that names no credential is identified as WP33's
   ``any``. Intake's form is left to CheckTx, which records its own refusals as M3's ``Recorded`` does;
 - ``Carrier`` is ``GameApp`` with the game's ``identify`` read from the block: CheckTx refuses a
-  request or record without a valid tag, or with a nonce already committed (``seen``, in the app
-  hash), PrepareProposal proposes only tagged items, the records first, and ProcessProposal rejects a
+  request or record without a valid tag, past its instant, or with a nonce committed (``seen``, in
+  the app hash, pruned past each instant; WP35-C7d), PrepareProposal proposes only tagged items,
+  the records first, and ProcessProposal rejects a
   block holding another. A committed block is trusted, so FinalizeBlock does not check and a replay
   needs neither the key nor an authority (the ACE's revised call): each request resolves as the actor
   and roles it carries, and each record is linked in the chain of no case, where the ledger slot keeps it, with no index, through a
@@ -53,6 +54,8 @@ CHECKED = "CheckTx"
 KNOWN = "known spec/ gap (F-4)"
 RESENT = "resent"
 """CheckTx's log, under code 5, for a tagged item whose nonce a block already holds."""
+WINDOW, EXPIRED = 600 * 10**9, "expired"
+"""The custodian's window, in ns, and the log, under code 5, of an item past its instant (WP35-C7d)."""
 NO_CASE = "(no case)"
 """The end of a line's reading of its record: its entry in the chain of no case, or ``record <r>``
 where the slot keeps no refusal."""
@@ -72,6 +75,7 @@ def attested(key, request):
         key is None
         or "credential" in request
         or not all(isinstance(request.get(k), str) for k in ("tag", "nonce"))
+        or not isinstance(request.get("until"), int)
     ):
         return False
     tag = hmac.new(key, _canonical(request), hashlib.sha256).hexdigest()
@@ -79,8 +83,8 @@ def attested(key, request):
 
 
 def tagged_as(key, value):
-    """``value`` with a fresh nonce and entry's tag over the rest (C-B5.2; M1's per-submission nonce)."""
-    value = value | {"nonce": secrets.token_hex(8)}
+    """``value`` with a fresh nonce, its instant (now and the window) and entry's tag (C-B5.2; M1's)."""
+    value = value | {"nonce": secrets.token_hex(8), "until": time.time_ns() + WINDOW}
     return value | {"tag": hmac.new(key, _canonical(value), hashlib.sha256).hexdigest()}
 
 
@@ -283,7 +287,7 @@ class Carrier(GameApp):
     """``GameApp``, each request resolved as the actor and roles its transaction carries."""
 
     def __init__(self, game, close_at=None, key=None, wal=None):
-        self.carried, self.key, self.seen, self.no_case = (None, []), key or KEY, set(), ""
+        self.carried, self.key, self.seen, self.no_case = (None, []), key or KEY, {}, ""
         self.wal = wal or FILES / f"app-{secrets.token_hex(4)}.jsonl"
         lines = self.wal.read_text().splitlines() if self.wal.exists() else []
         self.held = [json.loads(line) for line in lines]  # CheckTx's records, pending till carried
@@ -346,6 +350,8 @@ class Carrier(GameApp):
         if self._forged_tx(request.tx):
             log = RESENT if value.get("nonce") in self.seen else FORGED
             return abci.ResponseCheckTx(code=UNTAGGED, log=log)
+        if kind in ("request", "refusal") and value["until"] < time.time_ns():  # the wall clock's
+            return abci.ResponseCheckTx(code=UNTAGGED, log=EXPIRED)
         if kind in ITEMS:
             return abci.ResponseCheckTx(code=0)
         out = super().check_tx(request)
@@ -388,19 +394,21 @@ class Carrier(GameApp):
         return super().process_proposal(abci.RequestProcessProposal(txs=rest))
 
     def finalize_block(self, request):
+        now = request.time.ToNanoseconds()  # the header's instant, ns (WP35-C7d)
         results = [self._finalize(*item(tx)) for tx in request.txs]
+        self.seen = {n: until for n, until in self.seen.items() if until >= now}  # pruned
         self.record(results)
         return abci.ResponseFinalizeBlock(tx_results=results, app_hash=self.app_hash())
 
     def carry(self, value):
         """Take a request's carried identification for its resolution, and spend its nonce."""
-        self.carried, self.seen = (value["actor"], value["roles"]), self.seen | {value["nonce"]}
+        self.carried, self.seen[value["nonce"]] = (value["actor"], value["roles"]), value["until"]
 
     def _finalize(self, kind, value):  # a committed block is trusted: no key on replay
         if kind == "wake":
             return abci.ExecTxResult()
         if kind == "refusal":
-            self.seen.add(value["nonce"])
+            self.seen[value["nonce"]] = value["until"]
             return self._link(value)
         if kind == "request":
             self.carry(value)
@@ -429,5 +437,5 @@ class Carrier(GameApp):
     def app_hash(self):
         """WP33's hash, with the head of the game pipeline's chain of no case, as any entry of no case
         moves it, and the nonces the blocks hold."""
-        spent = json.dumps(sorted(self.seen)).encode()
+        spent = json.dumps(sorted(self.seen.items())).encode()
         return hashlib.sha256(super().app_hash() + self.no_case.encode() + spent).digest()
