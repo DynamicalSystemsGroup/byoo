@@ -22,11 +22,11 @@
 
 ## 2. What the ACE decided, for his sight
 
-He reads the design as a whole. He is not asked to rule on any of this: each item is the ACE's call under his mandate (`MISSION-3-decisions.md`, 15:12), a default that evidence or his word can revise. The full reasoning, options and scores sit in the pages named.
+He reads the design as a whole. He is not asked to rule on any of this: each item is the ACE's call under his mandate (`MISSION-3-decisions.md`, 15:11), a default that evidence or his word can revise. The full reasoning, options and scores sit in the pages named.
 
 **How the game runs**
 - **The engine.** A game runs on the base alone, where each move is settled in the call that makes it. A game that needs moves put in an agreed order runs on CometBFT instead, where a move replies "queued" and settles when its receipt comes back. The deployment says which one; nothing is guessed from the rules. The contract text changes with the design's acceptance. (`proposals/engine-slot.md`)
-- **Moves that settle later.** On CometBFT, a receipt that arrives with nothing else waiting is handled on its own, rather than waiting for the next request. A move waits for earlier queued moves on the same case before it is judged, so rules that limit a game's overall change still hold across a sequence of moves, as he ruled they should.
+- **Moves that settle later.** Wherever a move is left queued (on CometBFT, and on the base for a write waiting on its receipt), a receipt that arrives with nothing else waiting is handled on its own, rather than waiting for the next request. A move waits for earlier queued moves on the same case before it is judged, so rules that limit a game's overall change still hold across a sequence of moves, as he ruled they should.
 - **Who made a queued move.** The player's identity and roles are kept with a queued move until it settles, so the record written then says who made it. Nothing else reads them.
 - **No runaway game code.** Each call into a game's own code gets a step limit, the same on every machine, set by the custodian and shortened by the game if it wants. Running out means "cannot be determined"; it never stalls the system. How steps are counted is chosen in phase 4; a sandbox leads, and its binary would need his allowance. (WP35-C8g)
 
@@ -57,7 +57,7 @@ Earlier readings, each revisable, listed so he sees them and never has to rule o
   - readings and writes: H6, an add-only write carries the token of every record its check read; H11, a fused fact keeps its value after a drop until the next reading; H12, a call's actor and roles in its block are the call's own record;
   - measures: H4, every metric is non-negative, as C-B2.4 and C-P3.3 are written (the other option would bound only a potential);
   - V13, what an observation reads on replay: the reading carried on the request's item, within noise of readings as their own signals (4.30 against 4.25).
-- **Two of them come with a sentence offered as option (b), for him to adopt if he wants it:** H9, where today's record is no item bound in the contracts, so an oversize call is a transport failure, and (b) adds a bound to C-B5.6; H10, where today's record is that a fact takes the last reading's source, and (b) writes that into C-P1.9.
+- **H9 and H10 stand as today's record, with no sentence added:** H9, no item bound in the contracts, so an oversize call is a transport failure; H10, a fact takes the last reading's source. Each has an optional clarifying sentence in the review round, not adopted.
 - A reading that never answers leaves the move queued with an unknown status; the base sets no timeout, and a game that wants one writes a guard (C-B5.16).
 - A move that only changes its case's stage still passes the stale test before it settles.
 
