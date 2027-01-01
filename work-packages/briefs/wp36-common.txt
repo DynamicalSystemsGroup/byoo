@@ -29,3 +29,5 @@ Checks before you report:
 Report the commit hash, changed lines, the checks' output, and "no private source opened".
 
 Missing rows named (the ACE, Fri 01 Jan 2027): every E3 to E5 brief and trace names which closure rows reading missing it turns, and to what (working, or a stand-in with its reason, what the real component needs and the test it passes), so the count of missing rows can be watched to zero by K2. A missing row no unit names is reported to the PM at once.
+
+Counting a fix round (the ACE, MISSION-3-decisions, Fri 01 Jan 2027): the 60-line stop counts code, tests and documents, what a reviewer reads. Report trace notes beside the count; they do not count toward it.
