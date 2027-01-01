@@ -91,6 +91,8 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
 
 **Since C7b** (WP35-C7c, Fri 01 Jan 2027, run at 07:32). On the coverage harness's carrier, entry's tag also covers a fresh nonce, M1's per-submission nonce (`profile.md`), and the nonces the blocks hold are kept in the state, so a request copied from a block and sent again is refused at `CheckTx`. Entry also submits its refusal record under the tag. A replay still needs the blocks alone: a restart in a new process holding no key rebuilds the same app hash (`../reuse/roundtrip/coverage/matrix-c7c.md`).
 
+**Since C7d** (WP35-C7e, Fri 01 Jan 2027, run at 09:46). Entry's tag now covers the item's kind as well as its value: the HMAC is taken over the kind, a zero byte and the canonical value, and checked against the kind the transaction names. So a tagged request seen in the pool and sent again as a refusal record no longer verifies, and its nonce is not spent. A refusal record must also have exactly M3's fields, each of its type, in `CheckTx` and in `ProcessProposal`. This page's `Intake`, as the coverage harness uses it for M7a's entry, tags in the same form (`../reuse/roundtrip/coverage/matrix-c7e.md`).
+
 **For C6** (identity gating): the gap test and the closed run as matrix rows; then two identities with one subject and two issuers, an identity mapped to two roles, and an unmapped one, each through entry, compared with `spec/` as the actor it carries.
 
 ## 6. The clauses touched
