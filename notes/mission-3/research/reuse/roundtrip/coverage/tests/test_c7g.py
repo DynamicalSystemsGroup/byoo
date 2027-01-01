@@ -26,4 +26,4 @@ def test_c5_rejects_passes_over_and_prunes_on_the_clock_items_instant(monkeypatc
         done = app.finalize_block(at("FinalizeBlock", txs, 0)).tx_results
         got.append(([(r.code, r.log) for r in done], len(app.seen)))
     assert ok == [p.REJECT] + [p.ACCEPT] * 12 and got[0] == ([(0, ""), (5, "expired")], 0)
-    assert max(size for _, size in got) <= 3 and app.seq == 12
+    assert max(size for _, size in got) <= 2 and app.seq == 12
