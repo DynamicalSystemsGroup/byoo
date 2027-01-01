@@ -1,9 +1,19 @@
 # What byoo must support under stress: a proposal of needs
 
-**Status.** A draft by the ACE for the chief engineer's review (`work-packages/MISSION-3-decisions.md`, the row of this
-proposal). It names needs, not mechanisms. Nothing here is adopted, and no scope is added until he approves the list.
-Research on approaches follows his approval, then the smallest byoo code, then tests with sample organisations that
-exercise each need.
+**Status.** The list of needs is approved by the chief engineer, with two clarifications
+(`work-packages/MISSION-3-decisions.md`, the row of his approval), written into the section that follows. It names
+needs, not mechanisms. Research on approaches comes next, then the smallest byoo code, then tests with sample
+organisations that exercise each need.
+
+## His clarifications
+
+- **Not everything happens inside the game.** A need may be met outside it. The first loop of governance, for example,
+  is the game's continuous analysis and publication reporting out, the game designer adjusting the design, and the
+  adjustment reaching the game through the custodian's integration and delivery. That loop already exists in byoo's
+  terms (CA/CP, revision, CI/CD).
+- **A heavy penalty on change.** Changes that byoo would need in order to support games with these extra kinds of
+  policy, or extensions of policy, are penalised heavily. Where possible, each need is met by a way of using the
+  machinery already built.
 
 ## Frame
 
@@ -40,8 +50,9 @@ review (`notes/consultations/vsm-byoo-substrate.md`), not yet tested.
 
 ## The plan after his approval
 
-1. **Research approaches for each need:** prior art (WP37's A1 and B1 pages, WP36-T2), the alternatives for each need
-   from existing slots to a new slot, traded for the smallest set.
+1. **Research approaches for each need:** prior art (WP37's A1 and B1 pages, WP36-T2); for each need, first whether it
+   is met by using the machinery as built, inside the game or outside it through the loop above; only then a widened
+   contract, then a new slot, each carrying a heavy penalty.
 2. **The smallest byoo code:** only what the picks require, as proof code first (phase 3), with any contract text
    proposed to him.
 3. **Tests with sample organisations:** each need exercised by at least one scenario on byoo's example games (the
@@ -51,7 +62,3 @@ review (`notes/consultations/vsm-byoo-substrate.md`), not yet tested.
 
 WP37, already running, becomes step 1; its scope would be re-cut around the approved needs.
 
-## Questions for him
-
-1. Is the list right: anything to add, merge or drop?
-2. Is N10 (the custodian's own operational safety) in byoo's scope, or the organisation's?
