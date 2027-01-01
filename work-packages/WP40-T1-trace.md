@@ -24,6 +24,7 @@ Made between 18:40 and 18:42.
 | Rung 0 fails, 0b included | The custodian-filled parameter leaves the rule in a guide (WP37 amendment 6) and gives the state check the actor by a side door, a change of meaning without text (R-15); the core cannot know every call comes through one adapter (C-B5.1) |
 | 0d moved to rung 2 as 2b | No binding as built receives both the identity and the parameters; building one widens C-B5.6 |
 | Rung 1 fails | No slot's contract hands its component the actor with the state of play (C-P5.4, C-K7.1, C-B1.14, C-B5.10, C-P6.7) |
+| C-K2.3 added to 2a's proposed text (fix round 1, the fresh review via PM15) | C-K2.3 states what a condition may read beside C-P2.6, so a guard reading the actor needs it widened too; C-K2 is at Version 0.6 |
 | Pick 2a over 2b and 2c | 2a says plainly what a guard reads, shows the rule in the listing, keeps the role check a (role, action, stage) lookup, and keeps what the commute proof and the typed refusals rest on; 2b keeps C-P2.6's list in letter only and hides the rule from the listing; 2c puts the state of play into the role check and the stale window |
 | Judged pass or fail, not weighted | Default 8 stops at the first rung that meets the need, so criterion 1 decides the rung and the rest compare rung 2's options |
 | Proposed text written out, applied nowhere | A change to what a guard sees and to the glossary's *rules* is his (R-15, R-6) |
@@ -40,4 +41,4 @@ Run at 18:42 and after `git add`.
 
 ## Size
 
-The page is 148 lines and about 4,000 words, its paragraphs one per line as the design record keeps them; this trace about 50. Under the 600 limit.
+The page is 155 lines and about 4,300 words after fix round 1 (44 changed lines, under its 60), its paragraphs one per line as the design record keeps them; this trace about 50. Under the 600 limit.
