@@ -21,3 +21,11 @@ Repository files only: the briefs; `coverage/carrier.py`, `c5.py`, `c6.py`, `act
 - Node runs 05:55:30 to 06:07:08: 21 runs, 7 summary lines moved, each by C-B5.29 (matrix-c7b). A first pass of `route_choice_entry.refused` and `stock_gauging_entry.refused` failed in `known` on CheckTx's `-` n; fixed and rerun at 05:58:41.
 - Coverage tests 86 passed; the mitigations proofs with WP33's `test_app`, `test_gaps`, `test_worker`, 56 passed (05:58:53 to 06:00:53); dev's M7b and M7f proofs copied in, 11 passed, and removed.
 - Size: the code commit `403211ed5` is 577 lines (+358/−219); with these records the unit passes 600, so they are a second commit, reported to the PM.
+
+## The review's fixes (PASS WITH FIXES), with the ACE's revised tag call
+
+7. **Dev merged in** (`git merge dev`); M7f's `replay_g.Proposed` checks the tag at ProcessProposal and calls `record(results)`.
+8. **The tag's places, revised.** CheckTx, PrepareProposal (`Carrier.tagged_only`, also in `C5App.prepare_proposal`) and ProcessProposal; FinalizeBlock no longer checks (removed from `Carrier`, `C5App` and `GameWorkerApp`): a committed block is trusted, so replay needs no key. The FinalizeBlock test became a proposal-path test over the three applications.
+9. **F1.** `carrier.known` tags an entry refusal only where the base's reading is the node's. Beyond tender's line 5, this also untags `dock_gate.calls` 0 (`-/-`) and `review_desk.desk` 20 (`revision`), whose readings are the case's state, not a record; both runs now exit 1. I applied the fix as written, since those lines differ in their reading as well as n; narrowing it to records is the ACE's call.
+10. **F5** in matrix-c7b: the tender row reworded, a C-B3.8 row (F-6, the node's, closed by C7c), and the note on trusted blocks.
+11. **Runs** 06:25:59 to 06:34:23: `tender.bids` 14 calls, 9 differ (2 known); `gating.index` carried 13/7 (7 known), replay `67236b3676aaa0be` both runs; coverage tests 86 passed; all proofs with WP33's tests and dev's replay proofs, 67 passed; `replay_g.py` `gating.worker` `206ca674e7b947da` (was M7f's `cac11c3db7ef592c`: C6's 2 entries and the results now hashed), `fishery.fixed` `ef44c343f8c0acb2`, noted in one line on `replay.md`.

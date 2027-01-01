@@ -121,6 +121,7 @@ class C5App(Carrier):
         return self.asked[digest(tx)]
 
     def prepare_proposal(self, request):
+        request = self.tagged_only(request)  # propose only tagged requests (WP35-C7b)
         txs = self._batch(list(request.txs), lambda tx: self._answer(fa.decode(tx)[1], tx))
         if not (self.clock and txs):
             return abci.ResponsePrepareProposal(txs=txs)
@@ -171,8 +172,6 @@ class C5App(Carrier):
         if kind == "receipt":
             self.receipts.append((value.get("case", self.game.case), value["key"], value["says"]))
             return abci.ExecTxResult(data=json.dumps({"seq": seq}).encode())
-        if self.forged(kind, value):  # no index, as CheckTx refuses it
-            return abci.ExecTxResult(code=carrier.UNTAGGED, log=carrier.FORGED)
         held, n = (self.receipts, self.change, self.unreachable), self.run.x["held"].n
         self.carry(value)
         self.given = inputs(fa.draft(value), "any", *held)

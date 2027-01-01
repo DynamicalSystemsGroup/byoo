@@ -92,6 +92,7 @@ class Proposed(c6.GameWorkerApp):
     def process_proposal(self, request):
         kinds = [decode(tx)[0] for tx in request.txs]
         ok = "request" not in kinds[:-1] and kinds.count("attached") == kinds.count("request")
+        ok = ok and not any(self._forged_tx(t) for t in request.txs)  # entry's tag (WP35-C7b)
         if ok and "request" in kinds:
             item = decode(request.txs[-2])[1] if len(kinds) > 1 else {}
             ok = item.get("for") == hashlib.sha256(request.txs[-1]).hexdigest()
@@ -102,6 +103,7 @@ class Proposed(c6.GameWorkerApp):
         self.blocks.append(request)
         self.time = request.time.ToJsonString()
         results = [self._finalize(*decode(tx)) for tx in request.txs]
+        self.record(results)  # WP33's hash covers the results (WP35-C7)
         return abci.ResponseFinalizeBlock(tx_results=results, app_hash=self.app_hash())
 
     def _finalize(self, kind, value):

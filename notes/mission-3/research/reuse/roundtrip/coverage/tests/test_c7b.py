@@ -5,6 +5,7 @@ import json
 import secrets
 
 import actors
+import c5
 import c6
 import carrier
 import compare
@@ -37,17 +38,32 @@ def test_c_b5_2_a_forged_direct_submission_is_refused_at_checktx_through_the_nod
         assert got["check_tx"]["code"] == got["tx_result"]["code"] == 0
 
 
-def test_finalize_block_refuses_an_untagged_request_with_no_index_and_another_runs_key_is_refused():
+def test_proposals_hold_only_tagged_requests_and_another_runs_key_is_refused():
     game, steps = drive.load("gating.index")
-    app, good = carrier.Carrier(game), c6.calls(game, steps)[0][1][-1]
-    forged = forged_from(good, actor="https://id.test#ana")
-    (r,) = app.finalize_block(abci.RequestFinalizeBlock(txs=[forged])).tx_results
-    assert (r.code, r.log, app.seq) == (carrier.UNTAGGED, carrier.FORGED, 0)
-    status = app.process_proposal(abci.RequestProcessProposal(txs=[forged])).status
-    assert status == abci.ResponseProcessProposal.REJECT
+    good = c6.calls(game, steps)[0][1][-1]
+    c5_game, c5_steps = drive.load("harbour.cases")
+    c5_good = next(t for g in c5.calls(c5_game, c5_steps) for _, t in g if b'"request"' in t[-1])[
+        -1
+    ]
+    worker, w_steps = drive.load("gating.worker")
+    apps = [(carrier.Carrier(game), good), (c5.C5App(c5_game), c5_good)]
+    apps.append((c6.GameWorkerApp(worker), c6.calls(worker, w_steps)[0][1][-1]))
+    for app, tx in apps:  # the carrier, C5's and the worker's
+        forged = forged_from(tx, actor="https://id.test#zed")
+        bare = json.dumps(
+            {"request": {k: v for k, v in json.loads(tx)["request"].items() if k != "tag"}}
+        )
+        for bad in (forged, bare.encode()):
+            status = app.process_proposal(abci.RequestProcessProposal(txs=[bad])).status
+            assert status == abci.ResponseProcessProposal.REJECT
+            ask = abci.RequestPrepareProposal(txs=[bad], max_tx_bytes=1 << 20)
+            assert list(app.prepare_proposal(ask).txs) == [] and app.seq == 0
     other = carrier.Carrier(game, key=secrets.token_bytes(32))
     assert other.check_tx(abci.RequestCheckTx(tx=good)).code == carrier.UNTAGGED
     assert carrier.KEY.hex().encode() not in good and carrier.KEY not in good  # no key in a block
+    # a committed block is trusted (the ACE's revised call): FinalizeBlock resolves without the key
+    (r,) = other.finalize_block(abci.RequestFinalizeBlock(txs=[good])).tx_results
+    assert r.code == 0 and json.loads(r.data)["seq"] == 0
 
 
 def test_c_b5_29_a_failed_identification_is_refused_at_entry_and_takes_no_index():
@@ -64,17 +80,25 @@ def test_c_b5_29_a_failed_identification_is_refused_at_entry_and_takes_no_index(
 
 
 def test_the_known_gap_sets_exit_0_for_exactly_its_lines():
-    game, steps, credential = actors.load("dock_gate.calls")
-    plan, base = actors.calls(game, steps, credential), actors.on_base(game, steps, credential)
+    game, steps = drive.load("gating.index")
+    plan, base = c6.calls(game, steps), c6.on_base(game, steps)
     rows = carrier.in_process(carrier.Carrier(game), [t for _, t in plan])
     lines, status = carrier.report([label for label, _ in plan], base, rows)
-    assert status == 0 and lines[-1] == "10 calls, 10 differ (10 the known spec/ gap, F-4)"
-    assert lines[2].endswith(carrier.KNOWN) and all(carrier.KNOWN in line for line in lines[2:12])
-    o, h, s = rows[4]
-    rows[4] = (["refused", [], None, o[3], None], h, s)  # one altered line: it alone counts (R-1)
+    assert status == 0 and lines[-1] == "13 calls, 7 differ (7 the known spec/ gap, F-4)"
+    assert all(carrier.KNOWN in line for line in lines[8:15])
+    o, h, s = rows[9]
+    rows[9] = (["refused", [], None, o[3], None], h, s)  # one altered line: it alone counts (R-1)
     lines, status = carrier.report([label for label, _ in plan], base, rows)
-    assert status == 1 and lines[-1] == "10 calls, 10 differ (9 the known spec/ gap, F-4)"
-    assert carrier.KNOWN not in lines[6]
+    assert status == 1 and lines[-1] == "13 calls, 7 differ (6 the known spec/ gap, F-4)"
+    assert carrier.KNOWN not in lines[11]
+    game, steps, credential = actors.load("dock_gate.calls")  # F1: the base reads the badges there
+    plan, base = actors.calls(game, steps, credential), actors.on_base(game, steps, credential)
+    rows = carrier.in_process(carrier.Carrier(game), [t for _, t in plan])
+    assert (
+        base[0][4] == "-/-"
+        and rows[0][0][4] is None
+        and carrier.known(base, rows) == {*range(1, 10)}
+    )
 
 
 @pytest.mark.parametrize("name", ["tender.bids", "route_choice_entry.refused"])

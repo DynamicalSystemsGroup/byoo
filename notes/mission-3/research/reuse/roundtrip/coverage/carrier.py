@@ -11,9 +11,11 @@ it in FinalizeBlock, so that the block kept it (G-R2, ``../../mitigations/creden
   refused at entry and takes no index (C-B5.29; WP35-C7b): the call's line is made beside the node, and
   where ``spec/`` gives that refusal an index the lines differ in n, tagged as F-4's known gap. A
   request that names no credential is identified as WP33's ``any``. Intake's form is left to CheckTx;
-- ``Carrier`` is ``GameApp`` with the game's ``identify`` read from the block: CheckTx, ProcessProposal
-  and FinalizeBlock refuse a request without a valid tag, and each request resolves as the actor and
-  roles it carries; no authority is asked, so a replay needs only the key.
+- ``Carrier`` is ``GameApp`` with the game's ``identify`` read from the block: CheckTx refuses a
+  request without a valid tag, PrepareProposal proposes only tagged requests and ProcessProposal
+  rejects a block holding another. A committed block is trusted, so FinalizeBlock does not check and a
+  replay needs neither the key nor an authority (the ACE's revised call): each request resolves as the
+  actor and roles it carries.
 
 The key is made for the run (``KEY``), never written in the source or a block.
 """
@@ -35,7 +37,7 @@ from tendermint.abci import types_pb2 as abci
 KEY = secrets.token_bytes(32)
 """Entry's key, the custodian's: a test key made for the run."""
 UNTAGGED, FORGED = 5, "not from intake"
-"""CheckTx's and FinalizeBlock's code and log for a request without entry's valid tag (M7a's)."""
+"""CheckTx's code and log for a request without entry's valid tag (M7a's)."""
 ENTRY = "entry"
 """Where a call refused at entry ended: its line's block."""
 KNOWN = "known spec/ gap (F-4)"
@@ -140,7 +142,8 @@ def known(base, rows):
     out, shift = set(), 0
     for k, (b, (o, at, *_)) in enumerate(zip(base, rows, strict=True)):
         if at == ENTRY:
-            if b[0] == "refused" and [x for x, _ in b[1]] == [x for x, _ in o[1]]:
+            same = b[0] == "refused" and [x for x, _ in b[1]] == [x for x, _ in o[1]]
+            if same and b[4] == o[4]:  # a refusal entry the base records is the node's gap (F-6)
                 out.add(k)
             shift += 1
         elif o and o != b and isinstance(o[3], int) and o[:3] + o[4:] == b[:3] + b[4:]:
@@ -201,6 +204,17 @@ class Carrier(GameApp):
             return abci.ResponseCheckTx(code=UNTAGGED, log=FORGED)
         return super().check_tx(request)
 
+    def tagged_only(self, request):
+        """PrepareProposal's request with every request lacking entry's valid tag left out."""
+        out = abci.RequestPrepareProposal()
+        out.CopyFrom(request)
+        del out.txs[:]
+        out.txs.extend(tx for tx in request.txs if not self._forged_tx(tx))
+        return out
+
+    def prepare_proposal(self, request):
+        return super().prepare_proposal(self.tagged_only(request))
+
     def process_proposal(self, request):
         if any(self._forged_tx(tx) for tx in request.txs):
             return abci.ResponseProcessProposal(status=abci.ResponseProcessProposal.REJECT)
@@ -210,9 +224,7 @@ class Carrier(GameApp):
         """Take a request's carried identification for its resolution."""
         self.carried = (value["actor"], value["roles"])
 
-    def _finalize(self, kind, value):
-        if self.forged(kind, value):  # refused with no index, as CheckTx refuses it
-            return abci.ExecTxResult(code=UNTAGGED, log=FORGED)
+    def _finalize(self, kind, value):  # a committed block is trusted: no key on replay
         if kind == "request":
             self.carry(value)
         return super()._finalize(kind, value)
