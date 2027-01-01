@@ -13,3 +13,4 @@ S9 waits for WP35-C8b (U20b). The design index's engine paragraph is updated; it
 Named for him, not made: the node as a new binary and its route (F-1, A1's note); the reading of "one process per deployment" (C-B5.23) with a node beside the game; the block store under C-B3.17.
 
 No private source opened.
+- Fri 01 Jan 2027, 12:04, the fresh review's fixes, applied by the PM (8 lines): S13's I5 corrected (the node is its own process beside one Python process serving the application and running the worker as a thread); the C-B5.23 reading stays his to set; E's moves named; E's I2 reason corrected; the Scores table's place; S5 gains F-13's working default, F-7's timed entries and F-6's closure on the node, and C7's passing log-step row; S12 gains C7d's expiry refusal and F-2's cache refusal; the README names E's move on I6. No cell moves.
