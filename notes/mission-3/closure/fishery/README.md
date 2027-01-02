@@ -198,7 +198,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_reporting.py -v
 ```
 
-The run of Fri 01 Jan 2027, 19:36:46 to 19:37:06, after the review rounds, pasted whole, with its exit status, then the tests' run of 19:37:06 to 19:37:26:
+The run of Fri 01 Jan 2027, 19:36:46 to 19:37:06, after the review rounds, pasted whole, with its exit status, then the tests' run of 19:42:32 to 19:42:53, after the Slack guard:
 
 ```text
 sequence report, option (g), the application's rule check, the Slack hookup
@@ -227,10 +227,12 @@ a fresh application given the node's stored blocks:
     1767225601.000100 'severity 2: a report on the bay' {"case": "r1", "fact": "notice", "player": "https://authority.test#warden", "asked": "{\"action\": \"escalate\", \"case\": \"r1\", \"params\": {}, \"identity\": null}", "arrival": "2027-01-02T00:37:03.516472Z", "source": "2027-01-02T00:37:03.516472Z", "key": "15"}
 exit 0
 
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_the_slack_hookup_posts_through_the_worker_and_its_sensor_reads_the_post PASSED [ 20%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_t2_a_report_raised_triaged_and_escalated_through_the_node PASSED [ 40%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_p_3_the_hookup_s_sides_hold_one_scope_each_and_a_resend_posts_nothing PASSED [ 60%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b3_2_ruled_in_the_report_s_entry_would_read_reported PASSED [ 80%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_triage_s_severity_is_an_int_one_to_three PASSED [100%]
-============================== 5 passed in 19.64s ==============================
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_the_slack_hookup_posts_through_the_worker_and_its_sensor_reads_the_post PASSED [ 16%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_t2_a_report_raised_triaged_and_escalated_through_the_node PASSED [ 33%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_p_3_the_hookup_s_sides_hold_one_scope_each_and_a_resend_posts_nothing PASSED [ 50%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b3_2_ruled_in_the_report_s_entry_would_read_reported PASSED [ 66%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_triage_s_severity_is_an_int_one_to_three PASSED [ 83%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_the_09_55_rule_a_keyed_post_of_no_form_gives_no_reading PASSED [100%]
+
+============================== 6 passed in 20.38s ==============================
 ```

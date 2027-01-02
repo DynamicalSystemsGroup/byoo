@@ -42,6 +42,10 @@ F1, the citations N1 to N3. F2, the resend matched on case, player and key, not 
 
 The round's run, 19:19:29 to 19:20:58: `test_reporting.py`, `test_applied.py`, `test_slots.py` and `test_declaration.py`, `59 passed in 88.63s`. Then ruff format and check clean, vocabulary clean (13 terms, 0 allowed hits), and `test_no_local_paths` 2 passed after staging.
 
+## The Slack guard (PM15, from E3c's review)
+
+`Hookup.ours()` read `p["case"]` on any post under byoo's event type, so a post of no form raised where the 09:55 rule wants no reading. Test first: `test_the_09_55_rule_a_keyed_post_of_no_form_gives_no_reading` failed with `TypeError` (a payload not a mapping), and, once metadata not a mapping was added, with `AttributeError`. `ours()` now keeps only posts whose metadata is a mapping under byoo's event type and whose payload, case, fact and text have byoo's form (`formed`); `record`, `held` and the resend read nothing else, and player and key were already read by `.get`. Commit `186260449`; `test_reporting.py -v` 6 passed, re-pasted in `fishery/README.md` (19:42:32 to 19:42:53).
+
 ## Checks
 
 Pasted in `fishery/README.md`: the run of 19:07:06 to 19:07:26 (10 calls, 0 differ; the replay the same; exit 0), and `test_reporting.py -v`, run from 19:06:41 to 19:07:01 (`4 passed in 19.85s`). Each run's node was started and stopped by `compare.serving`, by its own PID. The CometBFT processes left afterwards belonged to other units (all started after 19:07:26), and none was touched.
