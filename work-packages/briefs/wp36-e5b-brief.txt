@@ -1,0 +1,15 @@
+WP36-E5b: the adapter's rest (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp36-common.txt (read it whole; its rules hold, including the re-paste line). Read the closure README's C-B5, S12 and S13 rows, WP36-decisions.md (rows "E5's items (ACE)" and "E5's lost reply: cannot be determined, not code failure (ACE default)"), E5's trace (work-packages/WP36-E5-trace.md on branch WP36-E5) and contract C-B5 (notes/mission-2/architecture/contracts/adapter.md) as it stands on dev. Made from WP36-E5 (round 3, 7aae96368): cut branch WP36-E5b from it in worktree ../byoo-wt/WP36-E5b; merge dev in first (C-B5 is at 0.25 on dev after WP28-T2). Scratch output: the session scratchpad, folder WP36-E5b, unit-specific names. Each node started and stopped by its own PID. Six pins as E5's trace gives them.
+
+Scope (the ACE's approval of E5b): each by a named test through the node, the run's output pasted, test first:
+ 1. C-B5.21's wire checks on both adapters.
+ 2. C-B5.2 with an unreachable authority: the credential refused with its own type first, nothing further run.
+ 3. C-B5.5.
+ 4. C-B5.22's counts (a first fetch counts none; the tool list's entries as the clause says).
+ 5. C-B5.20 across every refusal type: the same body on MCP and on the command line for each.
+ 6. The ACE's default: an act whose node reply is lost answers no decision and the reply kind C-B5.25's "cannot be determined", its fate read from the case; "code failure" stays for byoo's own faults. Change E5's `code failure: node` on that path and test it, with the README's C-B5 row.
+ 7. E5's round 3 not-run list, closed: a size bound refusing an act too big to carry as a malformed draft (name the bound and where it comes from); `_emit` on a node body whose `refused` is not a list; a `BYOO_ENTRY_KEY` that is not hex refused with its own type, no traceback; `from_env` as E5's trace lists it.
+Update the C-B5, S12 rows and the counts line; name every row touched in the trace. What is not run is named in the row with its reason (a candidate.md section 4 number, or N1 to N5). About 400 lines; stop at 600 changed lines (trace and re-pastes beside) and report; in any fix round stop at 60 changed lines (code, tests and documents; trace and re-pastes beside) and report.
+
+No AI attribution; record times from TZ=America/New_York date; commit only in your worktree; stage named files; no amend, reset, rebase or stash; never push. Checks: ruff format --check, ruff check --no-force-exclude, the vocabulary check (scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure), test_no_local_paths after git add.
