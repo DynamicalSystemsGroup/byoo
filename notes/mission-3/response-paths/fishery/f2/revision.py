@@ -92,9 +92,14 @@ def proposal_formed(x):
     return isinstance(v, str) and real and b >= q.BOUNDS[0]
 
 
+def settled(x):
+    """No actuation on the deployment awaits its receipt; cannot be determined while one does (C-B5.16)."""
+    return None if x.actuation.get(x.case) else True
+
+
 def after_in_force(x):
     """An enactment's index is an integer after the one in force, so no two ranges overlap; cannot be
-    determined while an enactment has no receipt (C-B5.16)."""
+    determined while an actuation on the deployment has no receipt (C-B5.16)."""
     r, at = x.observation.get((x.case, "from")), x.param("at")
     whole = isinstance(at, int) and not isinstance(at, bool)
     return None if r is None or x.actuation.get(x.case) else whole and at > r.value
@@ -115,7 +120,7 @@ def revisions():
             ),
             Action("adopt", at=("proposed",)),
             Action("refuse", at=("proposed",)),
-            Action("dispute", at=("adopted",)),
+            Action("dispute", at=("adopted",), guards=(("MUST", "settled"),)),
             Action(
                 "adjudicate",
                 frozenset({"version", "ruling"}),
@@ -137,6 +142,7 @@ def revisions():
             Condition("as_adopted", as_adopted, frozenset({"proposed"})),
             Condition("proposal_formed", proposal_formed, frozenset()),
             Condition("after_in_force", after_in_force, frozenset({"from"})),
+            Condition("settled", settled, frozenset()),
         ),
         roles=ROLES,
         ledger=LEDGER,
@@ -310,7 +316,7 @@ class Fishery(ap.Run):
             for v, x in self.decls.items()
         }
         self.now = plan[0]
-        self.ev = Switch(bound[0], bound, self)
+        self.ev = Switch(bound[plan[0][0]], bound, self)
         self.x = {"world": {}, "held": ex.HeldState(dict.fromkeys(d.CASES))}
 
     @property
@@ -385,8 +391,8 @@ def released(plan, holder=None):
 
 NEVER = ("e1",)
 E1 = ("enact", STEPS[3][1] | {"identity": "e1", "unreachable": True})
-LOST = [STEPS[0], STEPS[2], E1, STEPS[3]]
-"""An enactment whose system of record never answers (``NEVER``), then a second enactment."""
+LOST = [STEPS[0], STEPS[2], E1, STEPS[3], move("custodian", "dispute")]
+"""An enactment never answered (``NEVER``), then a second enactment and a dispute."""
 
 
 class Silent(q.c8.GameWorker):
