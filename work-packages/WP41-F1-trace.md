@@ -53,3 +53,9 @@ dependencies
 ## Checks before the commit
 
 `ruff check` and `ruff format --check` on the touched files pass; the vocabulary and identifier checks as `check.sh` runs them pass; the records tests and `tests/scripts/test_no_local_paths.py` after `git add`, below.
+
+## Round A (the fresh review's fixes)
+
+- **A restore moved to another engine path.** `restores` read only the paths of `src/` at P, so a verbatim copy of a file from P at a new path under `src/` passed. It now collects the blob ids of `git ls-tree -r P -- src/` and flags any file under `src/` (tracked or untracked, not ignored) whose `git hash-object` is among them; the messages are kept. `test_a_restore_moved_to_another_engine_path_is_found` plants `old/moved.txt` with the content of `old/a.txt` at P: red at 10:23 (1 failed, 119 passed with the import-graph test), green at 10:24.
+- **The seam rule's assertion.** The last assertion of the seam test held whatever `SEAM` named. It now plants a second `mcp` importer (`stores/s.py`) beside the named seam and asserts the rule's findings differ from `SEAM`. The rule was already right, so the assertion passes from its first run (10:23); `sdk_importers` returns both files.
+- **Runs at 10:24:** the pruning list's, the import graph's and the count's tests, 178 passed; ruff check and format on both files pass.

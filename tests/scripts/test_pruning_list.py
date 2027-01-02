@@ -177,14 +177,12 @@ def reads_at(repo: Path, commit: str, path: str) -> bool:
 
 
 def restores(repo: Path, p: str, folder: str, restored: dict[str, str]) -> list[str]:
-    """The files of `folder` at P in the tree with their content at P that `restored` does not name with a
-    brief in the tree; and a named brief that is not in the tree."""
+    """The files under `folder` in the tree holding the content of a file of `folder` at P, at any path, that
+    `restored` does not name with a brief in the tree; and a named brief that is not in the tree."""
+    at_p = {e.split("\t", 1)[0].split()[2] for e in names(repo, "ls-tree", "-r", p, "--", folder)}
     found = []
-    for entry in names(repo, "ls-tree", "-r", p, "--", folder):
-        meta, path = entry.split("\t", 1)
-        if not (repo / path).is_file() or git(repo, "hash-object", path).stdout.split() != [
-            meta.split()[2]
-        ]:
+    for path in names(repo, "ls-files", "--cached", "--others", "--exclude-standard", "--", folder):
+        if not (repo / path).is_file() or git(repo, "hash-object", path).stdout.strip() not in at_p:
             continue
         if path not in restored:
             found.append(f"{path} is in the tree with its content at P, and no brief restored it")
@@ -604,3 +602,10 @@ def test_a_restore_named_with_the_brief_that_restored_it_passes(small):
     ]
     write(repo, "briefs/b.txt")
     assert small_problems(small, engine="old/", restored=named) == []
+
+
+def test_a_restore_moved_to_another_engine_path_is_found(small):
+    write(Path(small["repo"]), "old/moved.txt")  # the content of old/a.txt at P
+    assert small_problems(small, engine="old/") == [
+        "Old: old/moved.txt is in the tree with its content at P, and no brief restored it"
+    ]

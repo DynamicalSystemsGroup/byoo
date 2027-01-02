@@ -271,6 +271,10 @@ def test_an_outside_part_may_import_the_core_and_the_named_seam_may_import_mcp(
     assert sdk_importers(src) == ["byoo/adapters/seam.py"]
     monkeypatch.setattr(sys.modules[__name__], "SEAM", ("byoo/adapters/seam.py",))
     assert sdk_importers(src) == list(SEAM)
+    src = scratch_base(
+        tmp_path, {"adapters/seam.py": "import mcp\n", "stores/s.py": "import mcp\n"}
+    )
+    assert sdk_importers(src) != list(SEAM)
 
 
 @pytest.mark.parametrize(
