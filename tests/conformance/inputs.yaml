@@ -75,7 +75,7 @@ inputs:
   - {item: "stuck oracle call", package: WP46, state: open, line: 144, what: "the stuck oracle call's cap"}
   - {item: "S2 F2", package: WP42, state: open, line: 124, what: "S2 F2 (c): the blocks' forms"}
   - {item: "S3", package: WP42, state: open, line: 124, what: "S3's note: the metric vector's version has no form"}
-  - {item: "S1 F2", package: WP42, state: open, line: 124, what: "S1 F2: the kinds' fields"}
+  - {item: "S1 F2", package: WP42, state: closed, commit: TBD, line: 124, what: "S1 F2: the kinds' fields"}
   - {item: "S4", package: WP42, state: open, line: 124, what: "S4's note: the list of roles has no form"}
   - {item: "S9 F3", package: WP43, state: open, line: null, what: "S9 F3: the restart clause"}
   - {item: "S6 F2", package: WP45, state: open, line: null, what: "S6 F2: the listing's size bound"}

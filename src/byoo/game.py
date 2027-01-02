@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from byoo.declared import AssemblyCheck, DeclaredNames
+from byoo.world import World
 
 __all__ = ["Declaration", "Game"]
 
@@ -22,6 +23,8 @@ class Declaration:
 
     name: str
     checks: tuple[AssemblyCheck, ...] = ()
+    # The world model (WP42-W2, C-P1): one per game, or none.
+    world: World | None = None
 
 
 @dataclass(frozen=True)
