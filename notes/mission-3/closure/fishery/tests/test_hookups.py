@@ -126,7 +126,8 @@ def test_the_09_55_rule_a_github_reply_of_no_form_cannot_say_and_a_read_never_pa
         with pytest.raises(h.r.CannotSay):
             github.record(key)
     assert h.Hookups(github, h.Folder(h.Drive())).held() == (quota, ("cove", "quota"))  # no filter
-    for odd in ((500, "<html>"), (200, {"message": "no list"}), (200, [{"no": "name"}])):
+    odds = ((500, "<html>"), (200, {"message": "no list"}), (200, [{"no": "name"}]), (200, None))
+    for odd in odds:
         github.reading.get = lambda path, params, odd=odd: odd
         for read in (lambda: github.record(quota), github.held):
             with pytest.raises(h.r.CannotSay):
@@ -180,9 +181,9 @@ def test_c_b1_10_a_record_that_cannot_say_at_the_write_is_never_written(monkeypa
 
 
 def test_c_b1_10_a_drive_read_that_cannot_say_at_the_stale_test_leaves_the_move_queued(monkeypatch):
-    """Through the node, the changes feed refused (500) at a haul's actuation: its stale test cannot
-    read the catch, so no receipt and the haul is left queued (C-B1.14, C-B5.16), never settled stale
-    from a failed read (C-B1.10); nothing is filed."""
+    """Through the node, the changes feed refused (500) at a haul's actuation: the world's listing and
+    the stale test cannot read the catch, so no receipt and the haul is left queued (C-B1.14, C-B5.16),
+    never settled stale from a failed read (C-B1.10); nothing is filed."""
     caught = h.Folder.caught_up
 
     def failing(folder):
@@ -209,11 +210,16 @@ def test_the_09_55_rule_a_drive_reply_of_no_form_cannot_say_and_the_feed_is_read
     store.seed("four", "four", {"case": "bay", "fact": "catch"})
     with pytest.raises(h.r.CannotSay):
         drive.record(catch)
-    for odd in ((500, "<html>"), (403, {"error": "other"}), (200, {"changes": []})):
+    plain = drive.reading.get
+    ended = [{"changes": [], "newStartPageToken": t} for t in (None, "", 7)]
+    for odd in ((500, "<html>"), (403, {"error": "other"}), *((200, e) for e in ended)):
         drive.reading.get = lambda path, params, odd=odd: odd
         for read in (lambda: drive.record(catch), drive.held):
             with pytest.raises(h.r.CannotSay):
                 read()
+    drive.reading.get = lambda p, q: (200, True) if q == {"alt": "media"} else plain(p, q)
+    with pytest.raises(h.r.CannotSay):  # media not text: no number
+        drive.record(catch)
     fresh, store.size = h.Folder(store), 1
     for v in ("5.0", "6.0"):
         store.seed(v, v, {"case": "cove", "fact": "catch"})

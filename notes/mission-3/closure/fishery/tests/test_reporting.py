@@ -162,14 +162,15 @@ def test_the_09_55_rule_a_refusal_or_a_page_of_no_form_cannot_say():
         hookup.write(key, "again")
 
 
-def test_c_b1_10_a_read_that_cannot_say_at_the_worker_leaves_the_move_queued(monkeypatch):
-    """Through the node, history refused at the escalation's actuation: no receipt, the move left
-    queued (C-B1.14, C-B5.16), nothing posted and the run ended, where it ended the worker's run."""
+@pytest.mark.parametrize("failed", [ConnectionError("ratelimited"), TimeoutError("timed out")])
+def test_c_b1_10_a_read_that_cannot_say_at_the_worker_leaves_the_move_queued(monkeypatch, failed):
+    """Through the node, history refused or timed out at the escalation's actuation: no receipt, the
+    move left queued (C-B1.14, C-B5.16), nothing posted, and the run ended."""
     ours = r.Hookup.ours
 
     def refused(hookup):
         if "escalate" in str(hookup.asking):
-            raise ConnectionError("ratelimited")
+            raise failed
         return ours(hookup)
 
     monkeypatch.setattr(r.Hookup, "ours", refused)

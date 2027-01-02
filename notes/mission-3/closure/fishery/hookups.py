@@ -136,9 +136,11 @@ class Repository:
 
     def _get(self, path, params=None):
         status, body = self.reading.get(f"/repos/{self.repo}/{path}", params or {})
-        if status not in (200, 404):
-            raise ConnectionError(f"{status} {body['message']}")
-        return body if status == 200 else None
+        if status == 404:
+            return None
+        if status != 200 or body is None:  # a refusal, or a reply of no form
+            raise ConnectionError(f"{status} {body!r}")
+        return body
 
     def record(self, key):
         """The quota, its token the commits counted before the content is read (a commit between
@@ -293,7 +295,10 @@ class Folder:
                     got = self.index.setdefault((p["case"], p["fact"]), [])
                     got += [] if c["fileId"] in got else [c["fileId"]]
             token = page.get("nextPageToken")  # else the last page, naming a start token
-            self.page = self.page if token else page["newStartPageToken"]
+            step = token or page["newStartPageToken"]
+            if type(step) is not str or not step:  # a token of no form would end the feed
+                raise ConnectionError(f"a page token of no form: {step!r}")
+            self.page = self.page if token else step
 
     def record(self, key):
         try:  # no return is no record; a refusal or a reply of no form cannot say (C-B1.10)
@@ -308,7 +313,7 @@ class Folder:
         if not (ids := self.index.get(key)):
             return None
         media = self._ok(self.reading.get(f"/drive/v3/files/{ids[-1]}", {"alt": "media"}))
-        return float(media), len(ids)
+        return float(media if type(media) is str else "no text"), len(ids)
 
     def held(self):
         try:

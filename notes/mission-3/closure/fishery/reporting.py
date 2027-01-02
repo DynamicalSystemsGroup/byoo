@@ -213,7 +213,7 @@ class Hooked(EmulatedWorld):
         for k in self.held():
             try:
                 got = self.record(k)
-            except CannotSay as err:
+            except TimeoutError as err:  # CannotSay, or a client's timeout
                 got = (ex.UnknownFact(f"cannot say, re-read: {err}"), 0)
             out |= {} if got is None else {k: got}
         return out
@@ -341,7 +341,7 @@ class Worker(ap.c8.GameWorker):
         self.world.hookup.asking = fields
         try:
             return super().act(fields)
-        except CannotSay:  # no receipt: the move left queued, its status unknown (C-B1.14, C-B5.16)
+        except TimeoutError:  # CannotSay, or a client's timeout: no receipt, the move left queued, its status unknown (C-B1.14, C-B5.16)
             return None
         finally:
             self.world.hookup.asking = None
