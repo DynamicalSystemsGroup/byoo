@@ -241,6 +241,7 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 19:02 | The glossary's *world model*: where a move's write holds (with *action* and *move* read together) | his word: option A; *action* and *move* stand |
 | WP40-decisions.md | Fri 01 Jan 2027, 19:27 | T5's page gates as a proposal for his sight: always run a move's update at the decision, (a) | his word: (a) |
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 19:27 | Packet: T5's (a); the oracle sweep's #3 (a listing reads the recorded coupling answer) and #4 (assembly checks without calling) | his word: all three as recommended |
+| WP36-decisions.md | Fri 01 Jan 2027, 21:05 | C-B2.4 against C-K4.7: a malformed measure output is refused under inform only too; C-K4.7 gains a clarifying clause | not yet: in the design packet |
 
 ### Physical choices
 
