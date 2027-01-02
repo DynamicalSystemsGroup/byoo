@@ -131,3 +131,7 @@ The fresh review passed with fixes, and the ACE applied the C-K7.4 text word for
   - (k) The missing separator.
 
 Checks after `git add`: the vocabulary check is clean (13 terms, 43 allowed hits), and the hand grep finds nothing. `ruff format --check` reports 16 files already formatted. `test_no_local_paths` gives 2 passed, and R-9's diff is empty (exit 0). The round's count is 46 lines of documents (`friction.md` 13 added and 11 removed, the fact-schema page 9 and 9, and the other two pages 1 and 1 each), under the 60 stop, with this trace beside.
+
+## Round B (PM15's message, from 23:28)
+
+F-35's "where it went" now reads base defect 36 (`Evaluator.resolve` refuses a receipt with no request, against C-B5.27, C-B5.31 and C-B5.34). The pending line records the ACE's confirmation of F-34 as said plainly. Base defect 16's widening (`settle`'s TypeError on a Receipt whose case is a list) needs no row change, since row 12 already cites 16.
