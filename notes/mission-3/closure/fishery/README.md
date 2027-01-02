@@ -804,7 +804,7 @@ uv run --frozen --group roundtrip --with mcp==2.4.1 --with click==8.5.1 \
     pytest -p no:cacheprovider notes/mission-3/closure -v
 ```
 
-The run of Fri 01 Jan 2027, 23:59:47 to Sat 02 Jan 2027, 00:07:18 (trace `work-packages/WP36-K2-trace.md`), with `PYTHONDONTWRITEBYTECODE=1`, pasted whole with its exit status; the session header's two machine paths are replaced by the names in angle brackets. The earlier units' runs above stand.
+The run of Fri 01 Jan 2027, 23:59:47 to Sat 02 Jan 2027, 00:07:18 (trace `work-packages/WP36-K2-trace.md`), with `PYTHONDONTWRITEBYTECODE=1`, pasted whole with its exit status; the session header's two machine paths are replaced by the names in angle brackets. The earlier units' runs above stand. K2's round A later added two cases to `tests/test_table.py`, so the same command now collects 309; the two run green in `work-packages/WP36-K2-trace.md` (call 21).
 
 ```text
 start Fri Jan  1 23:59:47 EST 2027
