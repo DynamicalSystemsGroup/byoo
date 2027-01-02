@@ -127,6 +127,30 @@ def test_billing_with_no_time_recorded_cannot_be_determined(f):
     assert f.play("ann", "bill", "w1") == "refused (cannot be determined: billable)"
 
 
+@pytest.mark.parametrize(
+    "entry",
+    [
+        {("w1", "time"): float("inf")},
+        {("w1", "time"): float("nan")},
+        {("w1", "rate"): float("nan")},
+    ],
+)
+def test_billing_needs_a_finite_time_and_rate(f, entry):
+    done(f, "w1", "ben", hours=3.0)
+    f.play("ben", "a_y", outside=entry)
+    assert f.play("ann", "bill", "w1") == "refused (cannot be determined: billable)"
+    assert f.intake.lines == []
+
+
+@pytest.mark.parametrize("hours", [-5.0, float("nan"), float("inf")])
+def test_assigned_hours_not_a_finite_amount_make_capacity_cannot_be_determined(f, hours):
+    f.play("ann", "assign", "w1", assignee="ben")
+    f.play("ben", "a_y", outside={("w1", "hours"): hours})
+    said = f.play("ann", "assign", "w3", assignee="ben")
+    assert said.startswith("refused (cannot be determined: qualified, has_capacity")
+    assert f.play("ann", "a_y") == "refused (malformed measure output: utilisation, inaction)"
+
+
 def test_billing_while_the_intake_is_down_leaves_the_move_queued_and_invents_no_receipt(f):
     done(f, "w1", "ben", hours=14.0)
     f.intake.down = True

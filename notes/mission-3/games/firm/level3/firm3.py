@@ -14,6 +14,7 @@ conditional write (C-B1.2), so no sequencing rule is declared. Names and numbers
 from __future__ import annotations
 
 import dataclasses
+import math
 import sys
 from collections.abc import Mapping
 from datetime import date
@@ -67,6 +68,10 @@ DERIVED = ("staff", "matters", "today", "licences")
 READS = (*OPENINGS["w1"], "assignee", "done", "time", "invoice", *DERIVED[:3])
 
 
+def _amount(v: object) -> bool:
+    return _hours(v) and math.isfinite(v) and v >= 0  # type: ignore[arg-type,operator]
+
+
 def _names(v: object) -> bool:
     return isinstance(v, frozenset) and all(isinstance(q, str) for q in v)
 
@@ -113,10 +118,10 @@ class Records(firm2.PracticeRecords):
         for c in self.items:
             who, hours = got[c, "assignee"][0], got[c, "hours"][0]
             if isinstance(who, str) and who in held and got[c, "done"][0] is not True:
-                held[who] = hours + held[who] if _hours(hours) and _hours(held[who]) else None
+                held[who] = hours + held[who] if _amount(hours) and _amount(held[who]) else None
         token = sum(t for _, t in got.values())
-        if not all(_hours(h) for h in held.values()):
-            return None, token  # hours that are not a number: no staff, so no guard can tell
+        if not all(_amount(h) for h in held.values()):
+            return None, token  # hours that are not a finite amount: no staff, so no guard can tell
         row = lambda p, q, c: {"quals": q, "capacity": c, "free": c - held[p], "class": CLASS[p]}
         return {p: row(p, q, c) for p, (q, c) in self.people.items()}, token
 
@@ -180,10 +185,10 @@ def near_deadline(x: ex.Belief) -> bool | dl.Undetermined:
 
 
 def billable(x: ex.Belief) -> bool | dl.Undetermined:
-    """Time is recorded on the item in the records: the line bills it, not the estimate (F7)."""
-    r = x.observation.get((x.case, "time"))
-    ok = r is not None and _hours(r.value)
-    return r.value > 0 if ok else dl.Undetermined(f"no time is recorded on {x.case}")
+    """Time is recorded on the item in the records, at a rate: the line bills it, not the estimate (F7)."""
+    time, rate = (getattr(x.observation.get((x.case, k)), "value", None) for k in ("time", "rate"))
+    ok = _amount(time) and _amount(rate)
+    return time > 0 if ok else dl.Undetermined(f"no finite time and rate are recorded on {x.case}")
 
 
 def conflict_check(facts: Mapping[str, object]) -> bool | dl.Undetermined:
@@ -211,7 +216,7 @@ def inaction(cases: Mapping[str, Mapping[str, object]]) -> float | None:
         if not isinstance(at, Pos) or at.stage not in ("open", "assigned"):
             continue
         days, hours = _days(row.get("due"), row.get("today")), row.get("hours")
-        if days is None or not _hours(hours):
+        if days is None or not _amount(hours):
             return None
         total += hours * (2.0 if days < 0 else max(0.0, 1.0 - days / HORIZON))
     return total
@@ -258,7 +263,7 @@ def game() -> dl.GameDeclaration:
         dl.Condition("licensed", licensed, frozenset({"needs", "licences"})),
         dl.Condition("suits_level", suits_level, frozenset({"needs", "staff"})),
         dl.Condition("near_deadline", near_deadline, frozenset({"due", "today"})),
-        dl.Condition("billable", billable, frozenset({"time"})),
+        dl.Condition("billable", billable, frozenset({"time", "rate"})),
     )
     scope = {"open": opened | {"assignee"}, "assigned": {"assignee"}, "delivered": {"done"}}
     scope["accepted"] = invoice
