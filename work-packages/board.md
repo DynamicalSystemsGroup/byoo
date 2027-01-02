@@ -3,7 +3,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 
 ## Handover from PM15 (kept current; last Fri 01 Jan 2027, 22:02; the rotation waits for his click)
 
-**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-38. pm15-36: WP36-E4, E5, T6. pm15-37: WP40-G0, T6, G2.2, G3.2, WP37-F1c, WP28-T4 (`0cff0d556`). pm15-38: WP40-G1.2, G4.2, WP37-F2c, WP36-E3a2, K3 (issued as K1), E4b, K0 (`f321dfb6f`).
+**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-39. pm15-39: WP36-E5b, WP37-F2d, N9. pm15-36: WP36-E4, E5, T6. pm15-37: WP40-G0, T6, G2.2, G3.2, WP37-F1c, WP28-T4 (`0cff0d556`). pm15-38: WP40-G1.2, G4.2, WP37-F2c, WP36-E3a2, K3 (issued as K1), E4b, K0 (`f321dfb6f`).
 
 **In flight:**
 - **Next gate, pm15-39:** WP36-E5b (rounds A to D accepted; C under the ACE's (a); K0's PINNED needs `closure/adapter/tests/test_adapter_rest.py`: ADAPTER); WP36-E3c (H1 to H5 built, dev merged; delta review running); WP37-F2d (round A writing: the dispute guarded while an actuation waits, governance adjudicates per R1).
@@ -336,7 +336,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP36-E4b | writer | WP36-E4b | merged | | C-B3.18, C-B3.14, C-B3.13's pipeline, C-P4's time rules; gate pm15-38 |
 | WP36-E4c | writer | WP36-E4c | active | | C-B3.18's one-batch fixture (brief wp36-e4c-brief.txt; approved 21:01) |
 | WP36-E5 | writer | WP36-E5 | merged | S12's adapter, S13's Containerfile; gate pm15-36; E5b built (rounds A to D), gate pm15-39 |
-| WP36-E5b | writer | WP36-E5b | built | gate pm15-39 | the lost reply narrowed, the seam's settings, B1 under the ACE's (a), warnings, the too-big act (rounds A to D) |
+| WP36-E5b | writer | | merged | | the lost reply narrowed, the seam's settings, B1 under the ACE's (a); gate pm15-39 |
 | WP36-K2 | writer, reviewer | | todo | E1c to E5 | the table closed, the one command, the closing review; checks every stand-in cites a candidate or N number |
 | WP36-K0 | writer | WP36-K0 | merged | | the notes tests at the gate on the lock alone; PINNED; lint and format of the tested notes folders; gate pm15-38 |
 | WP36-K3 | writer | WP36-K1 | merged | | the kit's supply guarded (issued as K1); gate pm15-38 |
@@ -349,8 +349,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP37-H3 | writer | WP37-H3 | merged | | the harness's unknown-reading crash in a harvest's outcome |
 | WP37-F1c | writer | | merged | | N1, N6's chain part, N10; gate pm15-37 |
 | WP37-F2c | writer | | merged | | N8's version-boundary replay; gate pm15-38 |
-| WP37-F2d | writer | WP37-F2d | built | gate pm15-39 | N9's adjudication by a role the governance game declares (his 22:05 ruling), C-B5.16, versions by start index (round A) |
-| WP37-N9 | writer | WP37-N9 | built | gate pm15-39 | N9 reworded to his 22:05 answer in needs-proposal, synthesis and a-trade |
+| WP37-F2d | writer | | merged | | N9's adjudication by a role the governance game declares; versions by start index; gate pm15-39 |
+| WP37-N9 | writer | | merged | | N9 reworded to his 22:05 answer; gate pm15-39 |
 | WP39-C1, C2, C3, G1 | writers | | merged | | gate pm15-25 |
 | WP39-C4, R | writers | | merged | | gate pm15-27 |
 | WP39-G2, R2 | writers | | merged | | the glossary's identity wording; the requirements trace refreshed; gate pm15-31 |
