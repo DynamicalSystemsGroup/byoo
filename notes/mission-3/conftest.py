@@ -37,6 +37,7 @@ ROUND_TRIP_TESTS = (
 )
 PINNED = {
     "closure/adapter/tests/test_adapter.py": ADAPTER,
+    "closure/adapter/tests/test_adapter_rest.py": ADAPTER,
     "closure/fishery/tests/test_applied.py": ROUND_TRIP,
     "closure/fishery/tests/test_ledger.py": ROUND_TRIP,
     "closure/fishery/tests/test_oracle.py": ROUND_TRIP,
