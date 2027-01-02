@@ -2,7 +2,7 @@
 
 This is a phase 3 design test of byoo's contracts (WP40, R-9), not one of phase 5's examples. It lives beside the spike it is built from, [`spike.md`](spike.md). The case is a small outlet with a paid newsletter and a social account. It has an editorial loop and a marketing loop, and it is the qualitative case of the five. Platforms appear only as kinds of system.
 
-The game is built at three levels, the ACE's plan for WP40: simplistic, pragmatic and exhaustive. Each level lives in its own folder and imports the one below. Levels 2 and 3 will add their own sections here.
+The game is built at three levels, the ACE's plan for WP40: simplistic, pragmatic and exhaustive. Each level lives in its own folder and imports the one below. Each level has its own section here.
 
 ## Level 1: simplistic
 
@@ -147,4 +147,106 @@ notes/mission-3/games/media_outlet/level2/tests/test_media_outlet_level2.py::tes
 notes/mission-3/games/media_outlet/level2/tests/test_media_outlet_level2.py::test_malformed_readings_from_outside_are_refused_or_warned_not_crashed PASSED [100%]
 
 ============================== 10 passed in 0.09s ==============================
+```
+
+## Level 3: exhaustive
+
+[`level3/media_outlet3.py`](level3/media_outlet3.py) imports level 2's game and edits neither lower level. From level 2's list of what it left out, it adds:
+
+- **Members and two systems of record** (open question 2). Each member is read apart: the list holds its status and where it came from, the processor its subscription's status. Revoking access is a move under a MUST guard, answered by a coupling that reconciles the two records. Where the records share no known status, the guard cannot be determined.
+- **Payment events** (open question 3). They arrive out of order and once twice (S19). The endpoint takes each id once and none older than the member's last, and counts each lapse once. The game sees the result only through the processor's sensor.
+- **The send that fails, and late receipts** (S17). A failed send waits queued with no receipt. A repeat under its identity is not sent again, and a send under another identity is refused while the first is in flight. The platform's retry comes back as a late receipt, which settles the send first at the next resolution. Level 2's delivered count of 0, its stand-in for a count the list did not hold, is gone: that send now waits queued too.
+- **The feed** (S14, S20). Past its write budget the feed refuses the post (HTTP 429), so the post waits until the window refills. A post that asks for likes and shares is demoted. It gets the same receipt as any post, and only a later reading of its views shows the demotion. The post's *read* stage keeps the marketer's note in words.
+- **The price and the forecast** (S4, S5, S7). A publisher, governance's role, sets the price, and its terms go to the ledger as words. The monthly forecast of paid readers, from churn and conversion, with lifetime value, runs only for the price move's SHOULD NOT guard against a rise while paid readers are forecast to fall. The revenue metric reads the price.
+- **Deliverability's response path** (S12). The send has a band on the reported spam rate: a warning past 0.10% and a refusal past 0.30%. A play says what to do.
+- **The playbook, and governance's loop.** There are seven plays, by role and stage, and the listing returns them. Governance revises the metrics' ranges and the send's segments as a new version of the game, and play goes on.
+
+**Sequencing.** The spike names no sequencing rule, and the model needs none: no guard reads a clock, a late receipt settles first on the base filling, and the order of payment events is the endpoint's. The three clocks (weekly issues, hourly posts, monthly renewals) are played in process (default 2).
+
+**What level 3 still leaves out, and why (R-11).** A potential: the spike configures none and no source gives one. The payment events as signals with their own sequence index (C-B1.16): that is the node's machinery, and the outcome here is the same without it. Sourcing, contributors, the copy desk and the audience editor: the spike leaves these to the world. Aggregate counts that follow each member's change: the members are a sample the designer chose.
+
+**The level's change.** 3 files and 558 lines added, all under `level3/`, with 0 lines of levels 1 and 2 edited. Level 3 restates about 40 lines of level 2 that it could not reach by import: the binding, the authority's cards, the log's word kinds and the sensors' lists. This is `git diff --stat dev -- level1 level2 level3`, run in this folder:
+
+```text
+ .../games/media_outlet/level3/media_outlet3.py     | 379 +++++++++++++++++++++
+ .../games/media_outlet/level3/tests/conftest.py    |   8 +
+ .../level3/tests/test_media_outlet_level3.py       | 171 ++++++++++
+ 3 files changed, 558 insertions(+)
+```
+
+Run from the repository's root:
+
+```sh
+PYTHONPATH=spec:tests uv run --frozen python notes/mission-3/games/media_outlet/level3/media_outlet3.py
+uv run --frozen pytest notes/mission-3/games/media_outlet/level3/tests -v
+```
+
+Its output, pasted whole (Fri 01 Jan 2027, 22:30 EST). A line in parentheses is what happens outside play before the next move:
+
+```text
+tok-ed   propose  i1: admitted and applied; i1 is proposed
+tok-wri  draft    i1: admitted and applied; i1 is drafted
+tok-ed   send     i1: refused (not permissible to the role); i1 is drafted
+tok-ed   review   i1: refused (malformed draft); i1 is drafted
+tok-ed   review   i1: admitted and applied; i1 is reviewed
+  (the list's sends fail (S17))
+tok-ed   send     i1: admitted and queued; i1 is reviewed
+tok-ed   send     i1: admitted and queued; i1 is reviewed
+tok-ed   send     i1: refused (not admissible); i1 is reviewed
+  (the list retries i1)
+tok-mar  post     p1: admitted and applied; p1 is posted
+    late receipt, done, for i1: i1 is sent
+  (readers reach p1)
+tok-mar  counts   p1: admitted and applied; p1 is posted
+    reading views=90 from the social feed
+tok-mar  note     p1: admitted and applied; p1 is read
+  (the feed's budget is 2)
+tok-mar  post     p2: admitted with a warning (not met) and queued; p2 is not begun
+  (an hour on, p2 is retried)
+  (m1's payment events, out of order, one twice)
+tok-mar  member   m1: admitted and applied
+    late receipt, done, for p2: p2 is posted
+    reading attribution=referral from the subscription list
+    reading status=paid from the subscription list
+    reading sub=canceled from the payment processor
+tok-mar  revoke   m1: admitted and applied
+tok-mar  revoke   m2: refused (not admissible)
+tok-ed   assess   i1: admitted and applied; i1 is assessed
+tok-pub  price    list: admitted and applied
+    forecast over 3 months: paid 200.5, lifetime value $235
+tok-pub  a_y      -: admitted and applied
+    metric churn = 0.043 (range 0.05) within
+    metric regularity shortfall = 0.150 (range 0.1) outside
+    metric revenue shortfall = 0.000 (range 200.0) within
+  (governance narrows churn's range)
+tok-pub  a_y      -: admitted and applied
+    metric churn = 0.043 (range 0.03) outside
+    metric regularity shortfall = 0.150 (range 0.1) outside
+    metric revenue shortfall = 0.000 (range 200.0) within
+beside the numbers, in the desk log (no metric reads them):
+    noted p1 by mar, reported: {'note': 'a tenth of the views: likely demoted; no receipt says'}
+    offered list by pub, reported: {'price': 12.0, 'terms': 'annual at $120; referral: a month'}
+```
+
+The tests, pasted whole, with the root shown as `$BYOO`:
+
+```text
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0 -- $BYOO/.venv/bin/python
+rootdir: $BYOO
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_a_failed_send_waits_queued_and_the_platforms_retry_settles_it_by_a_late_receipt PASSED [ 10%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_no_receipt_is_invented_a_failed_retry_stays_queued_and_a_stray_receipt_changes_nothing PASSED [ 20%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_the_feed_refuses_a_post_past_its_budget_and_the_post_waits_for_the_window PASSED [ 30%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_a_demoted_post_gets_the_same_receipt_and_shows_only_in_later_readings PASSED [ 40%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_payment_events_out_of_order_and_twice_settle_to_the_latest_status_and_count_once PASSED [ 50%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_each_member_is_read_through_both_systems_and_a_coupling_reconciles_them_to_revoke PASSED [ 60%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_the_spam_band_warns_past_target_and_refuses_past_the_limit PASSED [ 70%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_the_forecast_runs_only_for_the_price_and_warns_of_a_rise_into_falling_paid_readers PASSED [ 80%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_the_playbook_is_listed_by_role_and_stage_and_moves_no_result PASSED [ 90%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_governance_rescopes_ranges_and_segments_as_a_new_version PASSED [100%]
+
+============================== 10 passed in 0.13s ==============================
 ```
