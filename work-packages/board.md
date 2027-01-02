@@ -5,12 +5,12 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 
 **Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-44. pm15-43: WP36-K2. pm15-44: WP37-C. pm15-41: WP36-E3c, E4c, E5c, E1c (`303865ae8`). pm15-42: WP40-G1.3 with G1.3b, G2.3, G3.3, G4.3, G1.2b, L1 to L4, K, WP37-N10, WP36-K5 (`53184b01b`). Earlier gates are in the decisions files.
 
-**Accepted:** WP33, WP34, WP35, WP38, WP39, WP40 and WP36 (the ACE, Sat 02 Jan 2027, in their decisions files).
+**Accepted:** WP33, WP34, WP35, WP38, WP39, WP40, WP36 and WP37 (the ACE, Sat 02 Jan 2027, in their decisions files).
 
 **In flight:**
 - **WP36:** accepted by the ACE, Sat 02 Jan 2027, after gate pm15-43 (K2). Closure counts: 6 working, 15 working in part, 7 stand-in in part, 13 stand-in, 0 missing.
-- **WP37:** C merged in gate pm15-44; complete for the ACE's acceptance. Then WP28's G-1 and G-4, the packet's last checks.
-- **WP28:** G-1 and G-4, the packet's last checks, after WP36 and WP37.
+- **WP37:** accepted by the ACE, Sat 02 Jan 2027, after gate pm15-44 (C).
+- **WP28, the last package:** G1 (the thirteen studies re-read against the contracts at dev, S3 first; a flip stops for the ACE) and G4 (the design README's stale cells and the his-sight index; committed, in fresh review; G1's cells as its round B). Then the gate, WP28's acceptance and the design review.
 
 **Standing calls to carry (in every brief):** MISSION-3-decisions 02:22 (gaps traded, never deferred; a contract-meaning re-trade or a new binary is his, R-15); the ACE's 09:24 review bound and 09:55 crash rule; the failed-read rule (cannot be determined, never a crash); the frozen list (a new finding to the ACE for a section 4 number; a new unit only for a crash or a wrong result); the kind rules of 23:14 and 23:23 (the kind judges the contract; cannot be said only at rungs 2 and 3).
 
@@ -370,7 +370,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP40-G1.3 to G4.3 | writers | | merged | | levels 3, exhaustive, with G1.3b; gate pm15-42 |
 | WP40-L1 to L4 | writers | | merged | | each game's friction log; gate pm15-42 |
 | WP40-K | writer | | merged | | the cross-case page; gate pm15-42; WP40 accepted by the ACE, Sat 02 Jan 2027 |
-| WP37-C | writer | | merged | | N4 cited from E3c; N11 shown on F2c's build; the driver's 10**400 crash fixed; gate pm15-44 |
-| WP28-G1, G4 | PM | | todo | the final head | the packet's last checks |
+| WP37-C | writer | | merged | | N4 cited from E3c; N11 shown on F2c's build; the driver's 10**400 crash fixed; gate pm15-44; WP37 accepted by the ACE, Sat 02 Jan 2027 |
+| WP28-G1 | writer | WP28-G1 | active | | the thirteen studies re-read against the contracts at dev |
+| WP28-G4 | writer | WP28-G4 | review | fresh review | the design README's stale cells; the his-sight index |
 | WP28-T4 | writer | | merged | | C-K4.7's clause: malformed measure output refused under every form; gate pm15-37 |
 | WP28-T5 | writer | | merged | | the open-circuit check as C-B1.18; H20's line; gate pm15-40 |
