@@ -13,7 +13,6 @@ reads a platform. Phase 3 proof, not the base (R-18 as 02:21 reads it). The plat
 """
 
 import base64
-import contextlib
 import dataclasses
 import functools
 import hashlib
@@ -293,14 +292,16 @@ class Folder:
                 if named and type(at) is list and self.folder in at and not c.get("removed"):
                     got = self.index.setdefault((p["case"], p["fact"]), [])
                     got += [] if c["fileId"] in got else [c["fileId"]]
-            token, self.page = page.get("nextPageToken"), page.get("newStartPageToken", self.page)
+            token = page.get("nextPageToken")  # else the last page, naming a start token
+            self.page = self.page if token else page["newStartPageToken"]
 
     def record(self, key):
-        try:  # a reply of no form is no record (the 09:55 rule)
-            got = self._record(key)
-        except (ConnectionError, ValueError, TypeError, KeyError, AttributeError):
-            return None
-        return got if got is None or math.isfinite(got[0]) else None
+        try:  # no return is no record; a refusal or a reply of no form cannot say (C-B1.10)
+            if (got := self._record(key)) is None or math.isfinite(got[0]):
+                return got
+            raise ValueError(f"the catch {got[0]}")
+        except (ConnectionError, ValueError, TypeError, KeyError, AttributeError) as err:
+            raise r.CannotSay(f"Drive's {key}: {err!r}") from err
 
     def _record(self, key):
         self.caught_up()
@@ -310,8 +311,10 @@ class Folder:
         return float(media), len(ids)
 
     def held(self):
-        with contextlib.suppress(ConnectionError, TypeError, KeyError, AttributeError):
+        try:
             self.caught_up()
+        except (ConnectionError, TypeError, KeyError, AttributeError) as err:
+            raise r.CannotSay(f"Drive's changes: {err!r}") from err
         return tuple(self.index)
 
     @refusing

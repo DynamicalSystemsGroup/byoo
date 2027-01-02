@@ -179,18 +179,41 @@ def test_c_b1_10_a_record_that_cannot_say_at_the_write_is_never_written(monkeypa
     assert [c["content"] for c in source.github.repos[h.REPO]["commits"]] == ["10.0", "20.0", "5.0"]
 
 
-def test_the_09_55_rule_a_drive_reply_of_no_form_is_no_record_and_the_feed_is_read_page_by_page():
-    """Returns (no case, a list case, no parents, no number) and replies of no form: no record."""
+def test_c_b1_10_a_drive_read_that_cannot_say_at_the_stale_test_leaves_the_move_queued(monkeypatch):
+    """Through the node, the changes feed refused (500) at a haul's actuation: its stale test cannot
+    read the catch, so no receipt and the haul is left queued (C-B1.14, C-B5.16), never settled stale
+    from a failed read (C-B1.10); nothing is filed."""
+    caught = h.Folder.caught_up
+
+    def failing(folder):
+        if "harvest" in str(folder.asking):
+            raise ConnectionError("500 <html>")
+        return caught(folder)
+
+    monkeypatch.setattr(h.Folder, "caught_up", failing)
+    _, rows, _, same, _, source = h.proved(h.SEQUENCE[:2])
+    reply, settled, _, receipt = rows[HAUL]
+    assert reply[2] == settled[2] == "queued" and receipt is None
+    assert [f["media"] for f in source.drive.files.values()] == ["0.0"] * 3 and same
+
+
+def test_the_09_55_rule_a_drive_reply_of_no_form_cannot_say_and_the_feed_is_read_page_by_page():
+    """Returns not byoo's (no case, a list case, no parents) are no record; a return of no number, a
+    reply of no form, or a last page naming no start token cannot say (C-B1.10)."""
     store, catch = h.Drive(), ("bay", "catch")
     drive = h.Folder(store)
     store.seed("odd", "0.0", {"fact": "catch"})
     store.seed("odd", "0.0", {"case": ["bay"], "fact": "catch"})
     store.create({"id": "x", "name": "odd", "parents": None, "properties": {"case": "bay"}}, "1.0")
+    assert drive.record(catch) is None and drive.held() == ()
     store.seed("four", "four", {"case": "bay", "fact": "catch"})
-    assert drive.record(catch) is None and drive.held() == (catch,)
+    with pytest.raises(h.r.CannotSay):
+        drive.record(catch)
     for odd in ((500, "<html>"), (403, {"error": "other"}), (200, {"changes": []})):
         drive.reading.get = lambda path, params, odd=odd: odd
-        assert drive.record(catch) is None and drive.held() == (catch,)
+        for read in (lambda: drive.record(catch), drive.held):
+            with pytest.raises(h.r.CannotSay):
+                read()
     fresh, store.size = h.Folder(store), 1
     for v in ("5.0", "6.0"):
         store.seed(v, v, {"case": "cove", "fact": "catch"})
@@ -232,7 +255,9 @@ def test_the_09_55_rule_a_page_given_twice_ends_the_read():
     store.files["seed-0"]["parents"] = store.changes[0]["file"]["parents"] = h.FOLDER
     assert drive.record(("bay", "catch")) is None and drive.held() == ()
     drive.reading.get = lambda p, q: (200, again)
-    assert drive.record(("bay", "catch")) is None and drive.held() == ()
+    for read in (lambda: drive.record(("bay", "catch")), drive.held):
+        with pytest.raises(h.r.CannotSay):
+            read()
 
 
 def test_the_09_55_rule_a_write_side_reply_of_no_form_is_a_refusal(monkeypatch):
