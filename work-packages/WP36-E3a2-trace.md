@@ -145,4 +145,67 @@ $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 2 passed in 0.58s
 ```
 
+
+## Round C: the reading within the bound (PM15's structural re-cut; the ACE approved it)
+
+From 20:33:12. **The re-cut and why:** E3a2's delta review found round B's reader still running engine code in the proposer. `type(x) in (...)` compares with `==`, which a metaclass answers: True made the engine's value read as a number; a raise crashed the node ("CometBFT exited"). An output, item or fault with a `__del__` ran when released; and `spec/`'s `_named` formatted a fault's metaclass `__name__` on the base, so a slow one stalled it. This is the third round of the same class: engine code running after the bound. So PM15 re-cut it structurally rather than patching each case. The reviewer's `rev-e3a2b/e3a2b-fix-tests.diff` and `e3a2b-adversarial.py` were read; the tests here are my own.
+
+- **Within the bound:** `Bounded`'s thread does the engine's call and `checked` on its output. A fault becomes `Failed(named(fault))`, byoo's own class carrying the plain name, and the engine could not say becomes TimeoutError. After the bound, only values byoo built cross: plain tuples of floats, `Malformed`, a `Failed`, or TimeoutError. Both the base's hook and the node's raise `Failed`, so `spec/`'s `_named` reads only byoo's class.
+- **Identity:** `type(x) is int or type(x) is float`, and the same for list and tuple.
+- **`held`:** each call's raw answer or fault, so none is released (no `__del__`) in the proposer or the base.
+- **One reader, the ACE's point 1:** `hooked` is `lambda s: bounded(tuple(it.now for it in s.items))` (`oracle.py` line 267). `OracleApp._ask` is `rows = self.oracle(states(p))` (line 304), with `self.oracle` the same `face()`. Both go through `Bounded.__call__`, whose thread reads (`out = checked(len(batch), raw := self.oracle(batch))`, line 85). The test `test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike` asks one `Bounded` from both sides and asserts `app.oracle.asked[1] == 2` (test line 245).
+- **`held`, the ACE's point 2:** its growth is named in the C-B2 row as a stand-in, not bounded in code. It holds one entry per call for the rig's life (in the rig, the steps' batches; a custodian that runs long needs a release off the proposer's thread). No section 4 number of the candidate applies: `held` is own code's cost of S10's pick A, as `late` is, and not a `spec/` defect.
+- **`spec/`'s `_named` on other callers** (a fault's type name read and formatted wherever `ex.supplied` catches one) is the ACE's base defect 26; `spec/` is unchanged.
+- **Round B's pasted red run** shows ids from before the final test text: `[81]`, `[82]`, `[84]`, `[85]` and `[a list subclass output]`, where the committed test names them `a float subclass` and so on (`SHOWN`).
+
+Tests first:
+- `Says` and `Denies` as KINDS 87 and 90, in process and planted through the node;
+- a `Slowly` fault (a metaclass `__name__` that sleeps) in the C-B2.5 test, timed on both sides;
+- `Kept` (a `__del__`) in the C-B2.6 test;
+- the in-process and block-record tests now ask through a `Bounded`.
+
+Failing on `69b847194` (the node test's failure is the `Denies` row crashing the proposer):
+
+```text
+E   assert [(1.0, 0.0), (1.0, 0.0)] == [None, None]
+E   ZeroDivisionError: division by zero
+E   assert (1069097.516387833
+E   RuntimeError: broadcast_tx_commit?tx=0x7b2272657175657374223a207b22616374696f6e223a202270726f6a656374222c202263617365223a2022626179222c2022706172616d73223a207b226c6576656c73223a20223930227d2c20226
+E   ZeroDivisionError: division by zero
+E   assert (1069113.095992083
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[says]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[denies]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_5_a_fault_of_any_name_is_a_code_failure_on_the_base_and_in_the_block[slow]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_adversarial_rows_read_alike_through_the_node
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_reading_an_output_runs_no_engine_code_after_the_bound[released]
+5 failed, 45 passed in 30.05s
+```
+
+`test_c_b2_6_the_game_s_shorter_bound_through_the_node_and_no_stall` read `late` as `(ok, out)` pairs. Its entries are now read rows, so its check changes by one line.
+
+After the fix:
+- `test_oracle.py -v --tb=line`, 20:35:27 to 20:35:58: `50 passed in 30.30s`.
+- The reviewer's `e3a2b-adversarial.py`: 20 of 20 the same, no stall, no engine code run after the call, none at gc. The old `e3a2-adversarial.py`: 34 of 34 the same, no stall.
+- The main run, 20:36:22 to 20:36:36: identical to the pasted one (10 calls, 0 differ; replay same, same, same; 2 late answers).
+- The planted run, 20:36:36 to 20:36:51: 13 calls, 0 differ.
+
+All are re-pasted in `fishery/README.md`, the main run by its times only. Documents:
+- S10 counts 50 tests.
+- The C-B2 phrase reads "the engine's call and the reading of its output both within the bound; after it, only values byoo built".
+- The C-B2 row names `held` as a stand-in.
+- The planted-run prose adds 87 and 90.
+
+**Over the stop:** +65 and -35 outside the re-pastes and trace (the estimate was about 55). Each node of mine was started and stopped by its own PID. A CometBFT node seen during the red run belonged to another session's `test_ledger.py` run and was left alone.
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/closure
+16 files already formatted
+$ uv run --frozen ruff check --no-force-exclude notes/mission-3/closure
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
+vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+2 passed in 0.44s
+```
+
 No private source opened.

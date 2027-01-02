@@ -125,15 +125,23 @@ class Unreadable(Row):
         raise RuntimeError("no items")
 
 
+Says = type("Says", (type,), {"__eq__": lambda c, o: True, "__hash__": type.__hash__})
+Denies = type("Denies", (type,), {"__eq__": lambda c, o: 1 / 0, "__hash__": type.__hash__})
+"""Metaclasses whose classes say they equal any type they are compared with, or raise when compared."""
+
+
 KINDS = {81: (type("F", (float,), {})(1.0), 0.0), 82: (type("I", (int,), {})(1), 0.0)}
 KINDS |= {
     83: (Decimal(1), 0.0),
     84: type("L", (list,), {})([0.0, 0.0]),
     85: type("T", (tuple,), {})((0.0, 0.0)),
+    87: (Says("S", (), {"__float__": lambda x: 1.0})(), 0.0),
+    90: Denies("D", (list,), {})([0.0, 0.0]),
 }
 """Each kind the plain-type rule excludes, otherwise well formed: a float, an int, a list and a tuple
-subclass, and a Decimal."""
+subclass, a Decimal, a measure that says it is a float and a row that raises when compared."""
 SHOWN = ["a float subclass", "an int subclass", "Decimal", "a list subclass", "a tuple subclass"]
+SHOWN += ["says", "denies"]
 
 
 DIFFER = "reported names that differ from the declaration"
@@ -193,7 +201,7 @@ def test_c_b2_4_malformed_output_refused_on_every_call_through_the_node(run):
 def test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed(out):
     """The proposer's record of an engine's output is never its raw output (the 09:55 rule): a block
     holds at most the batch's shape, and the resolution reads it as malformed measure output."""
-    app = SimpleNamespace(oracle=lambda batch: out, current="t")
+    app = SimpleNamespace(oracle=o.Bounded(lambda batch: out, o.DECLARED), current="t")
     app.answers = {"t": o.OracleApp._ask(app, {"params": {"levels": "30"}})}
     assert len(json.dumps(app.answers["t"])) < 100
     scoped = SimpleNamespace(items=(None,))
@@ -229,25 +237,37 @@ def test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malform
 def test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike(out, reads):
     """The 09:55 rule: a measure read once, as a float, and a row or output read at most one item
     past its shape, the same on the base as in the block; what cannot be read is malformed."""
-    app = SimpleNamespace(oracle=lambda batch: out, current="t")
+    app = SimpleNamespace(oracle=o.Bounded(lambda batch: out, o.DECLARED), current="t")
     app.answers = {"t": json.loads(json.dumps(o.OracleApp._ask(app, {"params": {"levels": "30"}})))}
     assert len(json.dumps(app.answers["t"])) < 100
-    node, base = o.OracleApp._hook(app, SimpleNamespace(items=(None,))), o.checked(1, out)
+    one = SimpleNamespace(items=(SimpleNamespace(now={}),))
+    node, base = o.OracleApp._hook(app, one), o.hooked(app.oracle)(one)
+    assert app.oracle.asked[1] == 2  # one reader: the proposer and the base's hook both through it
     assert [r if isinstance(r, tuple) else None for r in (*node, *base)] == [reads, reads]
 
 
-@pytest.mark.parametrize("fault", [Fault(), Vast()], ids=["unnamed", "a 1 MB name"])
+Sluggish = type("Sluggish", (type,), {"__name__": property(lambda c: time.sleep(1))})
+
+
+class Slowly(Exception, metaclass=Sluggish):
+    """An engine's fault whose type's name takes a second to read through its metaclass."""
+
+
+@pytest.mark.parametrize(
+    "fault", [Fault(), Vast(), Slowly()], ids=["unnamed", "a 1 MB name", "slow"]
+)
 def test_c_b2_5_a_fault_of_any_name_is_a_code_failure_on_the_base_and_in_the_block(fault):
     def engine(batch):
         raise fault
 
-    app = SimpleNamespace(oracle=engine, current="t")
+    start, app = time.monotonic(), SimpleNamespace(oracle=o.assemble(engine), current="t")
     app.answers = {"t": json.loads(json.dumps(o.OracleApp._ask(app, {"params": {"levels": "30"}})))}
     assert len(json.dumps(app.answers["t"])) < 100
     one = SimpleNamespace(items=(SimpleNamespace(now={}),))
-    base = o.ex.supplied(o.hooked(o.assemble(engine)), one)  # the base's boundary on its hook
+    base = o.ex.supplied(o.hooked(app.oracle), one)  # the base's boundary on its hook
     node = o.ex.supplied(o.OracleApp._hook, app, one)
     assert o.ex.unmeasured(node) == o.ex.unmeasured(base) == FAILED
+    assert time.monotonic() - start < 2 * o.DECLARED  # no engine code read past the bound
 
 
 ADVERSE = {
@@ -280,7 +300,7 @@ def test_c_b2_6_the_game_s_shorter_bound_through_the_node_and_no_stall(run):
     lines, _, _, rows = run
     time.sleep(o.LATE)
     assert o.DECLARED < o.LATE < o.CUSTODIAN and readings(rows)[7:9] == [CANNOT, CANNOT]
-    assert o.face().late and all(ok for ok, _ in o.face().late)
+    assert o.face().late and all(type(a) is tuple for a in o.face().late)  # read rows, not faults
     assert rows[9][0][:3] == ["admitted", [], "applied"]
     assert lines[-2:] == [
         "  the oracle asked in the replay: 0 times",
@@ -326,8 +346,13 @@ class Slow(float):
         return 1.0
 
 
-def test_c_b2_6_reading_an_output_runs_no_engine_code_after_the_bound():
-    app = SimpleNamespace(oracle=o.Bounded(lambda batch: [(Slow(1.0), 0.0)], o.DECLARED))
+# a measure whose release takes a second
+Kept = type("Kept", (), {"__del__": lambda x: time.sleep(1)})
+
+
+@pytest.mark.parametrize("make", [lambda: Slow(1.0), Kept], ids=["read", "released"])
+def test_c_b2_6_reading_an_output_runs_no_engine_code_after_the_bound(make):
+    app = SimpleNamespace(oracle=o.Bounded(lambda batch: [(make(), 0.0)], o.DECLARED))
     start = time.monotonic()
     assert o.OracleApp._ask(app, {"params": {"levels": "30"}}) == ["no row"]
     assert time.monotonic() - start < 2 * o.DECLARED

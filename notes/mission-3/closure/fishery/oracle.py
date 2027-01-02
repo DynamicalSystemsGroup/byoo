@@ -63,13 +63,18 @@ class Refused(ValueError):
         super().__init__(f"{kind}: the oracle {oracle!r} for the metrics {', '.join(METRICS)}")
 
 
+class Failed(RuntimeError):
+    """An engine's fault as byoo records it: its type's plain name only, built within the bound."""
+
+
 class Bounded:
-    """An oracle behind its bound: each call runs in a daemon thread and the wait ends at the bound as
-    TimeoutError (C-B2.5, C-B2.6). An answer after the bound is discarded from the call and kept in
-    ``late``, held for no one; the abandoned call runs on (S10's caveats)."""
+    """An oracle behind its bound: its call and the reading of its output (:func:`checked`) run in a daemon
+    thread, the wait ending at the bound as TimeoutError (C-B2.5, C-B2.6); after it, only values byoo built
+    cross. ``held`` keeps each call's raw answer or fault for the rig's life, so none is released past the
+    bound; a late answer goes to ``late``, held for no one; the abandoned call runs on (S10's caveats)."""
 
     def __init__(self, oracle, bound):
-        self.oracle, self.bound, self.late, self.asked = oracle, bound, [], Counter()
+        self.oracle, self.bound, self.late, self.held, self.asked = oracle, bound, [], [], Counter()
 
     def __call__(self, batch):
         self.asked[len(batch)] += 1
@@ -77,10 +82,13 @@ class Bounded:
 
         def call():
             try:
-                out = (True, self.oracle(batch))
-            except Exception as failed:  # noqa: BLE001  the oracle's fault, raised in the caller
-                out = (False, failed)
+                out = checked(len(batch), raw := self.oracle(batch))
+            except ex.CANNOT_SAY as cannot:
+                raw, out = cannot, None
+            except Exception as failed:  # noqa: BLE001  the oracle's fault, or one in reading its output
+                raw, out = failed, Failed(named(failed))
             with lock:
+                self.held.append(raw)
                 (got if waiting[0] else self.late).append(out)
                 ready.set()
 
@@ -90,17 +98,16 @@ class Bounded:
             waiting[0] = False
             if not got:
                 raise TimeoutError(f"no answer within the bound of {self.bound:g} s")
-        ok, out = got[0]
-        if not ok:
-            raise out
-        return out
+        if got[0] is None or type(got[0]) is Failed:
+            raise got[0] or TimeoutError("the oracle could not say")
+        return got[0]
 
 
 def measure(x):
     """A plain int or float, read once as a float, if finite and non-negative; else None. Only those two types
     are read, so no engine code runs in the reading (C-B2.6); the base and the block share this reader."""
     try:
-        f = float(x) if type(x) in (int, float) else math.nan
+        f = float(x) if type(x) is int or type(x) is float else math.nan
     except OverflowError:  # an int too long for a float
         return None
     return f if math.isfinite(f) and f >= 0 else None
@@ -125,7 +132,7 @@ def shown(x):
 
 def _items(xs, n):
     """At most ``n + 1`` of a plain list's or tuple's items, read once; none for any other type."""
-    return tuple(itertools.islice(xs, n + 1)) if type(xs) in (list, tuple) else ()
+    return tuple(itertools.islice(xs, n + 1)) if type(xs) is list or type(xs) is tuple else ()
 
 
 def _row(r, k):
@@ -256,8 +263,8 @@ def declared(decl):
 
 
 def hooked(bounded):
-    """The in-process process hook: the batch asked behind its bound, its output checked."""
-    return lambda s: checked(len(s.items), bounded(tuple(it.now for it in s.items)))
+    """The in-process process hook: the batch asked and its output read, both behind the bound."""
+    return lambda s: bounded(tuple(it.now for it in s.items))
 
 
 def run(process=None):
@@ -293,22 +300,20 @@ class OracleApp(c5.C5App):
         p = value.get("params")
         if not (isinstance(p, dict) and levels(p)):  # intake refuses it; nothing to ask
             return None
-        batch = states(p)
         try:
-            rows = self.oracle(batch)
+            rows = self.oracle(states(p))  # read as the base's hook reads it, behind the bound
         except ex.CANNOT_SAY:
             return None
-        except Exception as failed:  # noqa: BLE001  the oracle's fault, a code failure at its index
-            return {"raised": named(failed)}
-        rows = checked(len(batch), rows)  # as the base reads it: at most the batch's shape
-        return [list(r) if isinstance(r, tuple) else "no row" for r in rows]
+        except Failed as failed:  # the oracle's fault: its type's plain name, a code failure
+            return {"raised": failed.args[0]}
+        return [list(r) if type(r) is tuple else "no row" for r in rows]
 
     def _hook(self, scoped):
         answer = self.answers[self.current]
         if answer is None:
             raise TimeoutError("the job reached its bound")
         if isinstance(answer, dict) and answer.keys() == {"raised"}:
-            raise RuntimeError(answer["raised"])
+            raise Failed(answer["raised"])
         return checked(len(scoped.items), answer)
 
 
