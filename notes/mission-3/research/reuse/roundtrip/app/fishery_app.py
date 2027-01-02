@@ -84,11 +84,19 @@ def inputs(act, receipts, change, unreachable):
     }
 
 
+def typed(value):
+    """A reading as JSON carries it: the unknown mark as ``{"unknown": reason}``, anything else as it is."""
+    return {"unknown": value.reason} if isinstance(value, ex.UnknownFact) else value
+
+
 def outcome(v):
     """One resolution's outcome, as JSON gives it back: the decision, the refusals' kinds and names, the
-    reply's move state (C-B5.25), the index n, and the gauges' reading where a harvest's guards read it."""
+    reply's move state (C-B5.25), the index n, and the gauges' reading where a harvest's guards read it,
+    typed (``typed``)."""
     reply, seen = v["reply.result"], (v["observation.observation"] or {}).get((CASE, "stock_sonar"))
-    read = seen.value if seen is not None and v["request.draft"].action == "harvest" else None
+    read = (
+        typed(seen.value) if seen is not None and v["request.draft"].action == "harvest" else None
+    )
     refused = [[list(k), list(names)] for _, k, names in getattr(reply.decision, "refusals", ())]
     (n,) = {e.n for e in v["raise events.events"]}
     return [reply.decision_state, refused, reply.move_state, n, read]

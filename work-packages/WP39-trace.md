@@ -69,3 +69,25 @@ One row per item: its clause, the Version that carries it, its source (file and 
 | The design README, the identity paragraph (R) | The same README, the WP38 paragraph | C-B3 0.11; C-B4 0.2; C-B5 0.21 | Scope default 16 | "It proposes ... for his sight in the fresh packet" reads "Its clause text, ... is carried in C-B3 (Version 0.11), C-B4 (Version 0.2) and C-B5 (Version 0.21), under the ACE's call of 15:11, for his sight". |
 | The design README, the items for his sight (R) | The same README, the sight table's *Seen by him* cells | as each cell names | `MISSION-3-decisions.md` 12:13, 12:21, 15:11, 15:30, 15:53, 16:07 and 16:09; `WP28-decisions.md` 12:14, 12:24, 12:45; `WP38-decisions.md` 12:52, 13:28; `WP35-decisions.md` 14:55 | Each row a WP39 item touches names the Version that carries it: MISSION-3 12:13 and WP28 12:14 (C-P4 0.9, C-B5 0.19); MISSION-3 12:21 (C-B3 0.11, C-B4 0.2, C-B5 0.21); WP28 12:24 (C-B1 0.8, C-B5 0.22) and 12:45 (C-B5 0.22); WP38 12:52 (I2b's M needs no text and keeps to C-B4.3, C-B4 0.2, where its links are confirmed: synthesis sections 3.1 and 8) and 13:28 (C-B3 0.11, C-B4 0.2); WP35 14:55 (C-B5 0.22); MISSION-3 15:11 (every Version WP39 raised, with this trace); MISSION-3 16:07 (C-P4 0.9, C-B5 0.19; the direction seen in the amendment's engine item approved at 16:09). Each stays not yet seen, listed in the candidate's section 2, but for MISSION-3 15:30 (*base* and *guard*) and 15:53 (the amendment), which he saw and approved at 16:09. The 15:53 row is the amendment's, not a WP39 item: it is updated because the 16:09 row that settles 15:30 settles it too. |
 | Every row's source (R) | all the rows of this trace | none | Each file and line named above, read at its named commit | Every C1 to C4 and G1 source holds at its commit: the proposals, review round, mitigations, closure and identity pages at `d5870f0dc`; C8g's page at `fc81f99e0`, unchanged on dev since; the candidate at `9ad7eb564^`, lines 105 to 110; each decisions row cited exists. G1's *base* and *guard* rows name no commit for `notes/mission-2/architecture/contracts/README.md` lines 18 to 30 and 45, `parts.md` lines 9 and 69, `adapter.md` line 65 and `MISSION-3.md` line 43; each holds at `d5870f0dc`, the commit those rows give for the guide. No row needed a correction. |
+
+## The contract commits and their rows (R-8)
+
+Six contract commits name no decisions row in their messages, and history is not rewritten in the shared checkout, so each commit's row is given here.
+
+| Commit | Unit | Decisions row it carries |
+|---|---|---|
+| `9c087209c` | C1 | MISSION-3-decisions 12:13 and 15:11 (named in the message) |
+| `cfcfaba7b` | C1, review fixes | WP39-decisions 15:55, under MISSION-3-decisions 12:13 and 15:11 |
+| `47787b0ba` | C1, restatement | MISSION-3-decisions 16:07 and 16:08; WP39-decisions 16:08 (named) |
+| `717cec4c6` | C1, delta review | WP39-decisions 16:16, under MISSION-3-decisions 16:07 and 16:08 |
+| `b26b3c5c6` | C1, the slot sentence | WP39-decisions 16:17 (the ACE) and 16:18 |
+| `e1f86ad2a` | C2 | MISSION-3-decisions 15:11 (named) |
+| `299cc5cb7` | C2, review fixes | WP39-decisions 16:06 and 16:07 (the ACE: C-P4.8 and C-P4.7 under H13 (b)), under MISSION-3-decisions 15:11 |
+| `3de2e5913` | C3 | MISSION-3-decisions 15:11 (named) |
+| `15a396624` | C4 | MISSION-3-decisions 15:11 (named) |
+| `5b98bdd08` | C4, review fixes | WP39-decisions 16:41 (the ACE: C-B5.37's case and C-B1's Refusals under G5b), under MISSION-3-decisions 15:11 |
+| `81308ce8f` | gate pm15-25 | WP39-decisions 16:43; `WP23-rename-list.md` |
+
+## G2 and R2
+
+G2's rows are in `WP39-G2-trace.md` (the glossary's identity wording, his ruling of 18:14) and R2's in `WP39-R2-trace.md` (the requirements trace refreshed, the ACE's call of 18:25), each written by its unit.

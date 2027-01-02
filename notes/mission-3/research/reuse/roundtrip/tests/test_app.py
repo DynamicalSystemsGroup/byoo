@@ -1,10 +1,13 @@
 """The fishery's application, called as the node calls it, without the node (D-3; default 5)."""
 
+import dataclasses
 import json
 
 import compare
 from app import fishery_app as fa
+from contract_examples import fishery
 from contract_examples.fishery import Run
+from functional import base as ex
 from tendermint.abci import types_pb2 as abci
 
 
@@ -94,3 +97,25 @@ def test_signals_take_sequence_indices_and_the_emulated_worlds_inputs_none():
     assert "actuation" not in {e.type for e in out.tx_results[2].events}
     out = _finalized(app, [tx(receipt={"key": "h1", "says": "done"}), harvest(1.0)])
     assert [json.loads(r.data)["seq"] for r in out.tx_results] == [2, 3]
+
+
+GAUGES, MARK = fishery.gauges, ex.UnknownFact("an unknown fact: the sonar is out")
+
+
+def unknown_sonar(world):
+    """The fishery's gauges with a custom sonar that gives the unknown mark at the stock's token."""
+    sonar, *rest = GAUGES(world)
+    return [dataclasses.replace(sonar, view=lambda w, k: (MARK, w.record(k)[1])), *rest]
+
+
+def test_a_harvest_read_as_the_unknown_mark_resolves_as_the_base_resolves_it(monkeypatch):
+    monkeypatch.setattr(fishery, "gauges", unknown_sonar)  # WP37-H3: a TypeError before
+    app, run, got, base = fa.FisheryApp(), Run(), [], []
+    for t in [tx(request={"action": "open_season"}), harvest(4.0)]:
+        got.append(json.loads(_finalized(app, [t]).tx_results[0].data)["outcome"])
+        run.x, v = run.ev.resolve(run.x, fa.inputs(fa.draft(json.loads(t)["request"]), [], {}, 0))
+        base.append(json.loads(json.dumps(fa.outcome(v))))
+    assert got == base  # as spec/ resolves it, compared as compare.py compares
+    assert got[1][:2] == ["refused", [[["cannot be determined"], ["stock_sighted"]]]]
+    assert got[1][4] == {"unknown": MARK.reason}
+    assert compare.cells(got[1]).split()[-1] == "unknown"

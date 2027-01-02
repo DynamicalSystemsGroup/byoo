@@ -1,0 +1,9 @@
+WP40-G1.2: guild, level 2, pragmatic (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-g-l2-common.txt. Worktree ../byoo-wt/WP40-G1.2, branch WP40-G1.2, from dev.
+
+Core, all shown by the end of level 2 (R-4): a claim admitted and credited from a contribution-credit reading through a sensor on the emulated repository, and a claim refused; the sketch's roles, claim ageing and limit, credit from readings never from the claimant's say-so, weights as revisions. Restore from the commit your level 1 trace names under "Left for level 2" what the core and the pragmatic level need.
+
+Folder: notes/mission-3/games/guild/level2/. Trace: work-packages/WP40-G1.2-trace.md.
+
+About 450 lines. Stop at 600 changed lines and report; the rest goes in a new unit.
