@@ -246,7 +246,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_hookups.py -v
 ```
 
-The run of Fri 01 Jan 2027, 19:21:10 to 19:21:25, pasted whole, with its exit status, then the tests' run of 19:21:25 to 19:21:42:
+The run of Fri 01 Jan 2027, 19:49:50 to 19:50:05, pasted whole, with its exit status, then the tests' run of 19:50:05 to 19:50:26:
 
 ```text
 sequence hookups, option (g), the application's rule check, GitHub and Drive
@@ -262,25 +262,29 @@ tok-scientist None a_y      | admitted  -            applied   6 overcatch=0 dep
 
 7 calls, 0 differ
 a fresh application given the node's stored blocks:
-  first run app hash a710e734686a0fcf, 7 results, 5 ledger entries, the last 3fe4b66b0fdf9f56
-  replay    app hash a710e734686a0fcf, 7 results, 5 ledger entries, the last 3fe4b66b0fdf9f56
+  first run app hash 74ad5866dbc76e75, 7 results, 5 ledger entries, the last 3fe4b66b0fdf9f56
+  replay    app hash 74ad5866dbc76e75, 7 results, 5 ledger entries, the last 3fe4b66b0fdf9f56
   results, ledger, app hash: same, same, same
   sensor reads: first run 63, replay 0
   commits in fishery-office/season:
     a5c4a26443c6 quota/bay '10.0' the custodian's commit
     2fce48ba2037 quota/cove '20.0' the custodian's commit
     63a4a99ffde5 quota/shoal '5.0' the custodian's commit
-    85c99343848f quota/bay '5.0' {"player": "https://authority.test#warden", "asked": "{\"action\": \"set_quota\", \"case\": \"bay\", \"params\": {\"quota\": 5.0}, \"identity\": null}", "arrival": "2027-01-02T00:21:16.415428Z", "source": "2027-01-02T00:21:16.415428Z", "key": "4"}
+    85c99343848f quota/bay '5.0' {"player": "https://authority.test#warden", "asked": "{\"action\": \"set_quota\", \"case\": \"bay\", \"params\": {\"quota\": 5.0}, \"identity\": null}", "arrival": "2027-01-02T00:49:55.965099Z", "source": "2027-01-02T00:49:55.965099Z", "key": "4"}
   returns in F-RETURNS:
     seed-0 catch-bay '0.0' {"case": "bay", "fact": "catch"}
     seed-1 catch-cove '0.0' {"case": "cove", "fact": "catch"}
     seed-2 catch-shoal '0.0' {"case": "shoal", "fact": "catch"}
-    gen-0 catch-bay '4.0' {"case": "bay", "fact": "catch", "player": "https://authority.test#skipper-1", "asked": "{\"action\": \"harvest\", \"case\": \"bay\", \"params\": {\"haul\": 4.0}, \"identity\": null}", "arrival": "2027-01-02T00:21:14.295410Z", "source": "2027-01-02T00:21:14.295410Z", "key": "2"}
-    gen-1 catch-bay '5.0' {"case": "bay", "fact": "catch", "player": "https://authority.test#skipper-1", "asked": "{\"action\": \"harvest\", \"case\": \"bay\", \"params\": {\"haul\": 1.0}, \"identity\": null}", "arrival": "2027-01-02T00:21:20.662588Z", "source": "2027-01-02T00:21:20.662588Z", "key": "8"}
+    gen-0 catch-bay '4.0' {"case": "bay", "fact": "catch", "player": "https://authority.test#skipper-1", "asked": "{\"action\": \"harvest\", \"case\": \"bay\", \"params\": {\"haul\": 4.0}, \"identity\": null}", "arrival": "2027-01-02T00:49:53.832952Z", "source": "2027-01-02T00:49:53.832952Z", "key": "2"}
+    gen-1 catch-bay '5.0' {"case": "bay", "fact": "catch", "player": "https://authority.test#skipper-1", "asked": "{\"action\": \"harvest\", \"case\": \"bay\", \"params\": {\"haul\": 1.0}, \"identity\": null}", "arrival": "2027-01-02T00:50:00.325462Z", "source": "2027-01-02T00:50:00.325462Z", "key": "8"}
 exit 0
 
-notes/mission-3/closure/fishery/tests/test_hookups.py::test_c_b1_the_github_hookup_commits_the_quota_through_the_worker_and_its_sensor_reads_it PASSED [ 33%]
-notes/mission-3/closure/fishery/tests/test_hookups.py::test_c_b1_the_drive_hookup_files_each_catch_through_the_worker_and_its_sensor_reads_it PASSED [ 66%]
-notes/mission-3/closure/fishery/tests/test_hookups.py::test_p_3_each_hookup_holds_its_scopes_a_stale_sha_is_refused_and_a_resend_files_nothing PASSED [100%]
-============================== 3 passed in 15.71s ==============================
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_c_b1_the_github_hookup_commits_the_quota_through_the_worker_and_its_sensor_reads_it PASSED [ 14%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_c_b1_the_drive_hookup_files_each_catch_through_the_worker_and_its_sensor_reads_it PASSED [ 28%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_p_3_each_hookup_holds_its_scopes_a_stale_sha_is_refused_and_a_resend_files_nothing PASSED [ 42%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_the_09_55_rule_a_github_reply_of_no_form_is_no_record_and_a_read_never_pairs_stale PASSED [ 57%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_the_09_55_rule_a_person_s_commit_of_no_number_does_not_end_the_run PASSED [ 71%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_the_09_55_rule_a_drive_reply_of_no_form_is_no_record_and_the_feed_is_read_page_by_page PASSED [ 85%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_e3c_g1_a_resend_commits_once_and_a_write_no_read_saw_is_refused PASSED [100%]
+============================== 7 passed in 20.63s ==============================
 ```

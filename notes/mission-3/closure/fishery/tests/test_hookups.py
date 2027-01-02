@@ -154,3 +154,23 @@ def test_the_09_55_rule_a_drive_reply_of_no_form_is_no_record_and_the_feed_is_re
     for v in ("5.0", "6.0"):
         store.seed(v, v, {"case": "cove", "fact": "catch"})
     assert fresh.record(("cove", "catch")) == (6.0, 2) and fresh.page == str(len(store.changes) + 1)
+
+
+def test_e3c_g1_a_resend_commits_once_and_a_write_no_read_saw_is_refused():
+    """E3c-G1, traded as (a): a write's ``sha`` is one a read saw, never byoo's own write's, so a resend
+    is refused (409), read as done when the newest commit is this actuation's (GH-2 (a), C-B5.26);
+    a file no read saw is refused (409); Drive refuses a property past 124 bytes (400)."""
+    hub, quota = h.GitHub(), ("bay", "quota")
+    hub.seed(h.REPO, "quota/bay", "10.0")
+    github = h.Repository(hub)
+    github.asking = dict.fromkeys(h.CARRIED, "7")
+    with pytest.raises(ConnectionError, match="409"):
+        github.write(quota, 5.0)
+    github.record(quota)
+    github.write(quota, 5.0)
+    github.write(quota, 5.0)
+    assert [c["content"] for c in hub.repos[h.REPO]["commits"]] == ["10.0", "5.0"]
+    drive = h.Folder(h.Drive())
+    drive.asking = dict.fromkeys(h.CARRIED, "7") | {"asked": "x" * 120}
+    with pytest.raises(ConnectionError, match="400"):
+        drive.write(("bay", "catch"), 1.0)

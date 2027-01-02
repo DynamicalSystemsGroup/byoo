@@ -150,8 +150,9 @@ class Repository:
             return ()
 
     def write(self, key, value):
-        """A commit of the new content on the blob ``sha`` last seen; 409 if the file changed since,
-        and any refusal raises: no receipt."""
+        """A commit on the blob ``sha`` a read last saw, never byoo's own write's (E3c-G1 (a)): 409 if
+        the file changed since or no read saw it, done if the newest commit is this actuation's;
+        any other refusal raises: no receipt."""
         path = f"{key[1]}/{key[0]}"
         asked = {f: self.asking[f] for f in CARRIED} if self.asking else {}
         message = f"byoo: the {key[1]} of {key[0]}" + (f"\n\n{json.dumps(asked)}" if asked else "")
@@ -159,9 +160,13 @@ class Repository:
         status, reply = self.acting.put(
             f"/repos/{self.repo}/contents/{path}", body | {"sha": self.shas.get(path)}
         )
+        if status == 409 and asked:  # a resend: done once if this actuation's commit is the newest
+            last = self.acting.get(f"/repos/{self.repo}/commits", {"path": path, "per_page": 1})[1]
+            if type(last) is list and last and last[0]["commit"]["message"] == message:
+                return
         if status not in (200, 201):
             raise ConnectionError(f"{status} {reply['message']}")
-        self.shas[path] = reply["content"]["sha"]
+        self.shas.pop(path, None)
         self.replies.append((reply["commit"]["sha"], reply["content"]["sha"]))
 
 
@@ -224,6 +229,8 @@ class DriveClient:
         meta = body["metadata"]
         if meta["id"] in self.drive.files:
             return 409, {"error": {"message": "A file already exists with the provided ID."}}
+        if any(len(f"{k}{v}".encode()) > 124 for k, v in meta.get("properties", {}).items()):
+            return 400, {"error": {"message": "A property's key and value exceed 124 bytes."}}
         if meta["id"] not in self.drive.generated:
             return 400, {"error": {"message": "The provided file ID is not usable."}}
         return 200, self.drive.create(meta, body["media"], app=self.token)
