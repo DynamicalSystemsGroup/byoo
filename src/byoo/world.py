@@ -87,9 +87,9 @@ class World:
 
 
 def _entries(values: object, place: str, form: type, what: str, out: list[Refusal]) -> list:
-    """Each entry of `form` at `place`, exactly a tuple or a list, with its place; each other value refused."""
-    if type(values) not in (tuple, list):
-        out.append(Refusal(f"the {place} are a tuple or a list", PART, (place,)))
+    """Each entry of `form` at `place`, exactly a tuple, with its place; each other value refused."""
+    if type(values) is not tuple:
+        out.append(Refusal(f"the {place} are a tuple", PART, (place,)))
         return []
     found = []
     for k, value in enumerate(values):  # type: ignore[arg-type]
@@ -124,7 +124,7 @@ def _named(found: list, seen: set[str], names: DeclaredNames, out: list[Refusal]
 
 def _among(label: str, values: object, kinds: set[str], place: str) -> list[tuple[str, ...]]:
     """The names of `values` outside `kinds`, each beside `label`, or by its place where it is no name."""
-    if type(values) not in (tuple, list):
+    if type(values) is not tuple:
         return [(label,)]
     return [
         (label, v) if is_name(v) else (f"{place}[{k}]",)
@@ -140,7 +140,7 @@ def _is(value: object, among: tuple[str, ...]) -> bool:
 
 def _kind(label: str, where: str, k: Kind, kinds: set[str], out: list[Refusal]) -> None:
     a = k.authority
-    if type(a) not in (tuple, list) or len(a) != 1 or not is_name(a[0]):
+    if type(a) is not tuple or len(a) != 1 or not is_name(a[0]):
         out.append(Refusal("a kind names exactly one authority", PART, (label,)))
     if not _is(k.does, DOES):
         out.append(Refusal("a kind does read, write or observation", PART, (label,)))
@@ -150,15 +150,18 @@ def _kind(label: str, where: str, k: Kind, kinds: set[str], out: list[Refusal]) 
     elif not _is(k.does, ("write",)) and k.refused is not None:
         out.append(Refusal("only a write declares a refused-confirm status", PART, (label,)))
     if k.derived_from is not None:
-        if type(k.derived_from) not in (tuple, list) or not k.derived_from:
+        if type(k.derived_from) is not tuple or not k.derived_from:
             out.append(Refusal("a derived kind names its inputs", PART, (label,)))
         else:
             for named in _among(label, k.derived_from, kinds, f"{where}.derived_from"):
                 out.append(Refusal("a derived kind derives from declared kinds", PART, named))
         if not _is(k.does, ("observation",)):
             out.append(Refusal("a derived kind is observed, never written", PART, (label,)))
-    if type(k.start) in (int, float) and not finite(k.start):
+    starts = k.start if type(k.start) is tuple else (k.start,)
+    if any(type(v) in (int, float) and not finite(v) for v in starts):
         out.append(Refusal("a starting value is finite", PART, (label,)))
+    if type(k.start) in (list, dict, set, bytearray):
+        out.append(Refusal("a starting value is frozen", PART, (label,)))
     if k.shape is not None and not callable(k.shape):
         out.append(Refusal("a shape is a test of a value", PART, (label,)))
 
@@ -167,7 +170,7 @@ def _update(label: str, where: str, u: Update, kinds: set[str], derived: tuple, 
     for side, values in (("reads", u.reads), ("writes", u.writes)):
         for named in _among(label, values, kinds, f"{where}.{side}"):
             out.append(Refusal("an update reads and writes declared kinds", PART, named))
-    writes = u.writes if type(u.writes) in (tuple, list) else ()
+    writes = u.writes if type(u.writes) is tuple else ()
     for kind in [w for w in writes if _is(w, derived)]:
         out.append(Refusal("a derived kind is never written", PART, (label, kind)))
     if u.apply is not None and not callable(u.apply):
@@ -217,6 +220,6 @@ def with_names(world: object, names: DeclaredNames) -> DeclaredNames:
     declared = {}
     pairs = (("kinds", world.kinds, Kind), ("world_event_kinds", world.event_kinds, EventKind))
     for field, values, form in pairs:
-        entries = values if type(values) in (tuple, list) else ()
+        entries = values if type(values) is tuple else ()
         declared[field] = frozenset(e.name for e in entries if type(e) is form and is_name(e.name))
     return replace(names, **declared)
