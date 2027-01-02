@@ -80,9 +80,18 @@ attribution() {
 
 phase=tests
 step "tests" uv run --frozen pytest
+# The notes/mission-3 tests on the lock alone (WP36-K0): a module needing a --with pin or the cached CometBFT
+# binary skips with the pins named (notes/mission-3/conftest.py). They run in seconds, so both tiers run them.
+step "notes tests (notes/mission-3, on the lock alone)" env BYOO_LOCK_ONLY=1 uv run --frozen pytest -rs notes/mission-3
 phase=checks
 step "lint" uv run --frozen ruff check .
 step "format" uv run --frozen ruff format --check .
+# ruff's extend-exclude skips notes/; the notes/mission-3 folders whose tests the notes step runs are named
+# past it (WP36-K0, round B). notes/inputs/ and the rest stay excluded.
+NOTES_TESTED=(notes/mission-3/conftest.py notes/mission-3/closure notes/mission-3/games notes/mission-3/identity
+  notes/mission-3/response-paths notes/mission-3/research/mitigations/proofs notes/mission-3/research/reuse/roundtrip)
+step "lint (notes/mission-3's tested folders)" uv run --frozen ruff check --no-force-exclude "${NOTES_TESTED[@]}"
+step "format (notes/mission-3's tested folders)" uv run --frozen ruff format --check --no-force-exclude "${NOTES_TESTED[@]}"
 step "lock" uv lock --check
 step "attribution" attribution
 step "crosswalk (docs/vocabulary/crosswalk/build.py)" uv run --frozen python docs/vocabulary/crosswalk/build.py --check
