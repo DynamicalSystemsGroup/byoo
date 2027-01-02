@@ -29,6 +29,7 @@ import functools
 import inspect
 import itertools
 import math
+import queue
 import reprlib
 import sys
 import threading
@@ -63,6 +64,20 @@ class Refused(ValueError):
         super().__init__(f"{kind}: the oracle {oracle!r} for the metrics {', '.join(METRICS)}")
 
 
+RELEASE = queue.SimpleQueue()
+"""Each returned call's copy of its batch and raw answer or fault, emptied in the releaser's thread, so no
+engine object is released on the proposer's thread or MainThread. The releaser is a daemon: entries still
+queued at the rig's exit are dropped with the process, their finalizers not run."""
+
+
+def _release():
+    while True:
+        RELEASE.get().clear()
+
+
+threading.Thread(target=_release, name="releaser", daemon=True).start()
+
+
 class Failed(RuntimeError):
     """An engine's fault as byoo records it: its type's plain name only, built within the bound."""
 
@@ -70,19 +85,19 @@ class Failed(RuntimeError):
 class Bounded:
     """An oracle behind its bound: its call and the reading of its output (:func:`checked`) run in a daemon
     thread, the wait ending at the bound as TimeoutError (C-B2.5, C-B2.6); after it, only values byoo built
-    cross. ``held`` keeps each call's copy of its batch and its raw answer or fault for the rig's life, so
-    none is read or released past the bound; a late answer goes to ``late``, held for no one; the abandoned
-    call runs on (S10's caveats)."""
+    cross. A returned call's copy of its batch and raw answer or fault go to :data:`RELEASE`, so none is read
+    or released past the bound; a late answer goes to ``late``, held for no one; a stuck call's thread runs
+    on (S10's caveats)."""
 
     def __init__(self, oracle, bound):
-        self.oracle, self.bound, self.late, self.held, self.asked = oracle, bound, [], [], Counter()
+        self.oracle, self.bound, self.late, self.asked = oracle, bound, [], Counter()
 
     def __call__(self, batch):
         self.asked[len(batch)] += 1
-        given = tuple(map(dict, batch))  # the engine's own copy, held with its answer, never read
         got, lock, ready, waiting = [], threading.Lock(), threading.Event(), [True]
 
         def call():
+            given = tuple(map(dict, batch))  # the engine's own copy, never read
             try:
                 out = checked(len(given), raw := self.oracle(given))
             except ex.CANNOT_SAY as cannot:
@@ -90,9 +105,11 @@ class Bounded:
             except BaseException as failed:  # noqa: BLE001  the oracle's fault, or one in reading its output
                 raw, out = failed, Failed(named(failed))
             with lock:
-                self.held.append((given, raw))
                 (got if waiting[0] else self.late).append(out)
                 ready.set()
+            entry = [given, raw]
+            del given, raw  # the releaser's thread drops the last reference
+            RELEASE.put(entry)
 
         threading.Thread(target=call, name="oracle call", daemon=True).start()
         ready.wait(self.bound)

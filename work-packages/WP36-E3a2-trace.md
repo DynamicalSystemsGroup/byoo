@@ -248,4 +248,65 @@ $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 2 passed in 0.67s
 ```
 
+
+## The merge of dev (after round D)
+
+`09fadcac8` merges `dev` at `9b42f8ad4` into `753f51f82`. The closure README conflicted in two hunks, resolved by union:
+- E3a2's S10 and C-B2 rows, which `dev` had not changed since the merge base;
+- `dev`'s S11 to S13 and C-B3 rows, which E3a2 had not changed.
+
+The counts line stays `dev`'s. Checks, 20:56:27 to 20:57:03:
+
+```text
+Fri Jan  1 20:56:27 EST 2027
+....................................................                     [100%]
+52 passed in 32.37s
+Fri Jan  1 20:57:03 EST 2027
+24 files already formatted
+All checks passed!
+vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
+2 passed in 0.47s
+```
+
+## Round E: a returned call released off the proposer's thread (the ACE, via PM15)
+
+From 20:58:34. **Why:** `held` gained an entry for every returned call, so the rig's memory grew with every oracle call in normal play. That is a phase 3 defect, fixed now. PM15 accepted the estimate (+34 −9) before any of it was written.
+
+The change:
+- A module-level `RELEASE` queue, drained by a daemon thread named "releaser" that empties each entry (`RELEASE.get().clear()`).
+- The call's thread makes the engine's copy of its batch itself (`given`). After it answers, it hands `[given, raw]` to the queue, deleting its own references first, so the last reference is dropped in the releaser's thread. This holds for every returned call, late or not, and for a fault as well as an answer.
+- `held` is gone. What is still kept: a stuck call's thread, and `late`, which holds only values byoo built.
+- **At the rig's exit**, the releaser is a daemon: entries still on the queue are dropped with the process and their finalizers don't run. The docstring of `RELEASE` says so.
+
+Test first: `test_c_b2_6_each_returned_call_is_released_off_the_caller_s_thread`, over `returns` (a fresh `Noted` measure each call) and `drops` (a fresh `Dropped` fault each call, PM15's second check). It makes 200 calls and asserts all 200 are released, each in "releaser". Failing on `09fadcac8`: the returned objects were never released (`held`), and the raised ones were released in MainThread.
+
+```text
+E   AssertionError: assert [] == ['releaser', ...eleaser', ...]
+E   AssertionError: assert ['MainThread'...nThread', ...] == ['releaser', ...eleaser', ...]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_each_returned_call_is_released_off_the_caller_s_thread[returned]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_each_returned_call_is_released_off_the_caller_s_thread[raised]
+2 failed, 52 deselected in 10.32s
+```
+
+After the fix, `test_oracle.py -v --tb=line`, 20:59:16 to 20:59:52: `54 passed in 35.02s`. That includes round D's `test_c_b2_7_what_the_engine_writes_in_its_batch_stays_with_it`, with nothing of the engine's released in MainThread (PM15's first check). The tests block is re-pasted; the main and planted runs were not re-run, and their pastes stand.
+
+**A re-paste slip, caught before the commit:** my helper replaced the last tests block in `fishery/README.md`, which since the merge is `dev`'s own section's (19:54:59 to 19:55:41). I restored the file and replaced E3a2's block by its label.
+
+Documents:
+- S10 counts 54 tests.
+- The C-B2 stand-in clause gives the new state: returned calls released off the proposer's thread; stuck calls' threads and late answers kept for the rig's life; the engine's part being the candidate's other phase 4 inputs item (`dev`'s `notes/mission-3/design/candidate.md`, section 4, "Other phase 4 inputs"), which caps them and releases what the cap drops off the proposer's thread.
+
+Within the stop: +59 −8 outside the re-paste and trace.
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/closure
+24 files already formatted
+$ uv run --frozen ruff check --no-force-exclude notes/mission-3/closure
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
+vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+2 passed in 0.53s
+```
+
 No private source opened.

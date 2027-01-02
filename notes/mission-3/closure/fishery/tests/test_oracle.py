@@ -7,6 +7,7 @@ assembly need no node (the ACE, ``WP36-decisions.md``, 18:04).
 
 import inspect
 import json
+import threading
 import time
 from decimal import Decimal
 from types import SimpleNamespace
@@ -389,3 +390,36 @@ def test_c_b2_7_what_the_engine_writes_in_its_batch_stays_with_it(engine):
     assert time.monotonic() - start < 2 * o.DECLARED  # nothing of the engine's released here
     reads = ((1.0, 0.0),) if engine is writes else FAILED
     assert [o.ex.unmeasured(x) or x for x in (node, base)] == [reads, reads]
+
+
+RELEASED = []
+
+
+class Noted:
+    """An engine's measure, or its fault, that notes the thread it is released in."""
+
+    def __del__(self):
+        RELEASED.append(threading.current_thread().name)
+
+
+class Dropped(Noted, Exception): ...
+
+
+def returns(batch):
+    return [(Noted(), 0.0)]
+
+
+def drops(batch):
+    raise Dropped
+
+
+@pytest.mark.parametrize("engine", [returns, drops], ids=["returned", "raised"])
+def test_c_b2_6_each_returned_call_is_released_off_the_caller_s_thread(engine):
+    """Nothing of a returned call is kept (the rig's memory stays flat) or released by its caller."""
+    bounded, end = o.Bounded(engine, o.DECLARED), time.monotonic() + 10
+    RELEASED.clear()
+    for _ in range(200):
+        o.ex.supplied(bounded, ({"stock": 30.0},))
+    while len(RELEASED) < 200 and time.monotonic() < end:
+        time.sleep(0.01)
+    assert RELEASED == ["releaser"] * 200
