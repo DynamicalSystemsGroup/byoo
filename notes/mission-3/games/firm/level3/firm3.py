@@ -47,7 +47,8 @@ CONFLICTED |= {"client": "bolt", "adverse": frozenset({"acme"})}
 MATTERS = {"acme": frozenset({"bolt"}), "civic": frozenset()}
 """The firm's client and matter records: each client and the parties adverse to it."""
 CLASS = {"ann": "partner", "ben": "junior", "cal": "senior"}
-"""Each person's classification in the records (a timekeeper's, S14): grinder, minder or finder (S20)."""
+"""Each person's classification in the records (S14's staff classification): a partner finds, a senior minds and a
+junior grinds (S20)."""
 ROUTINE = frozenset({"drafting"})
 LICENCES = {("licence", "ann"): "active", ("licence", "cal"): "active"}
 """The board's record: ben holds no licence."""
@@ -132,6 +133,11 @@ class Records(firm2.PracticeRecords):
 
     def held(self) -> tuple[tuple[str, str], ...]:
         return (*EmulatedWorld.held(self), *((c, v) for c in self.items for v in DERIVED))
+
+    def apply(self, shock: ex.Shock) -> None:
+        """An outside change, each record to its system of record: a licence to the board."""
+        for key, value in shock.change.items():
+            (self.board if key[0] == "licence" else self).put(key, value)
 
 
 class Intake:

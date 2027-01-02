@@ -76,6 +76,12 @@ def test_a_malformed_licence_status_cannot_be_determined(f, status):
     )
 
 
+def test_a_licence_suspended_between_check_and_write_leaves_the_move_stale(f):
+    said = f.play("ann", "assign", "w2", outside={("licence", "cal"): "suspended"}, assignee="cal")
+    assert said == "admitted and stale" and ("w2", "assignee") not in f.records.values()
+    assert f.board.values()[("licence", "cal")] == "suspended"  # the change went to the board
+
+
 def test_a_senior_on_routine_work_warns_and_the_override_reason_rides_in_the_firm_record(f):
     said = f.play("ann", "assign", "w1", assignee="cal", reason="ben is on leave")
     assert said == "admitted with a warning (not met: suits_level) and applied"
@@ -88,6 +94,13 @@ def test_an_item_due_inside_the_band_warns_and_a_partner_releases_it_to_reassign
     assert f.last.decision.warnings == (("not met", "near_deadline"),)
     assert f.play("ann", "release", "w1") == "admitted and applied"
     assert f.stage("w1") == "open" and f.free("ben") == 30.0
+
+
+@pytest.mark.parametrize("today, warned", [("2027-01-12", True), ("2027-01-11", False)])
+def test_the_band_holds_three_days_and_no_more(f, today, warned):
+    f.play("ben", "a_y", outside={("calendar", "today"): today})  # w1 is due on 15 Jan
+    f.play("ann", "assign", "w1", assignee="ben")
+    assert bool(f.last.decision.warnings) is warned
 
 
 def test_the_playbook_gives_a_partner_the_staffing_and_deadline_plays_and_staff_none(f):
@@ -113,18 +126,33 @@ def test_the_cost_of_inaction_rises_as_deadlines_near_and_falls_due_when_one_pas
     assert later == pytest.approx(cost(12, -1) + cost(8, 6) + cost(25, 13))
 
 
+def test_a_delivered_item_costs_nothing_and_a_deadline_due_today_is_not_yet_doubled(f):
+    f.play("ann", "assign", "w1", assignee="ben")
+    f.play("ben", "deliver", "w1")
+    f.play("ann", "a_y")
+    assert f.last.decision.metrics.values[1] == pytest.approx(cost(8, 12))
+    f.play("ben", "a_y", outside={("calendar", "today"): "2027-01-22"})  # w2 is due today
+    f.play("ann", "a_y")
+    assert f.last.decision.metrics.values[1] == pytest.approx(cost(8, 0) + cost(25, 7))
+
+
 def test_billing_posts_the_time_recorded_at_the_items_rate_and_closes_the_item(f):
     done(f, "w1", "ben", hours=14.0)
     assert f.play("ann", "bill", "w1") == "admitted and applied"
     invoice = f.records.values()[("w1", "invoice")]
     assert invoice == {"status": "posted", "number": 1, "total": 2100.0}
     assert f.intake.lines == [{"matter": "w1", "timekeeper": "ben", "units": 14.0, "rate": 150.0}]
-    assert f.stage("w1") == "billed"
+    assert f.stage("w1") == "billed" and f.x["held"].sigma["w1"].status == "closed"
 
 
 def test_billing_with_no_time_recorded_cannot_be_determined(f):
     done(f, "w1", "ben")
     assert f.play("ann", "bill", "w1") == "refused (cannot be determined: billable)"
+
+
+def test_billing_zero_time_is_not_admissible(f):
+    done(f, "w1", "ben", hours=0.0)
+    assert f.play("ann", "bill", "w1") == "refused (not admissible: billable)"
 
 
 @pytest.mark.parametrize(
@@ -199,6 +227,7 @@ OK = {**firm3.CONFLICTED, "client": "dyna", "adverse": frozenset()}
         ("ann", "open_item", "w4", {**OK, "adverse": ["eko"]}, "malformed"),
         ("ann", "open_item", "w4", {**OK, "rate": "x"}, "malformed"),
         ("ann", "open_item", "w4", {**OK, "rate": -1}, "malformed"),
+        ("ann", "open_item", "w4", {**OK, "rate": 0}, "malformed"),
         ("ann", "assign", "w1", {"assignee": "ben", "reason": ""}, "malformed"),
         ("ann", "bill", "w1", {"rate": 300}, "malformed"),
         ("ann", "release", "w1", {}, "not permissible"),  # open: the grant is at assigned
