@@ -5,7 +5,8 @@ reads a platform. Phase 3 proof, not the base (R-18 as 02:21 reads it). The plat
 (N1), each answering the few documented REST calls its hookup uses, each token held to its grant.
 
 - :class:`Repository` (GH-2 (a)): each case's quota is a file, ``quota/<case>``; its token the count of
-  commits to it; a write commits on the blob ``sha`` last seen, so a commit since is refused (409).
+  commits to it; a write commits on the blob ``sha`` seen at the count the decision read, so a commit
+  since that read is refused (409).
 - :class:`Folder` (GD-1 (d), GD-2's feed): each case's catch is a new file, a landing return; the fact
   is the latest, its token the count; a write uploads by a pre-generated ID kept per actuation. The
   fields go in public ``properties``: ``appProperties`` are private to the client that set them.
@@ -154,7 +155,7 @@ class Repository:
             got = self._get(f"contents/{path}")
             value = float(base64.b64decode(got["content"]).decode())
             if count and math.isfinite(value):
-                self.shas[path] = got["sha"]
+                self.shas.setdefault(path, {}).setdefault(count, got["sha"])
                 return value, count
         except (ConnectionError, ValueError, TypeError, KeyError, AttributeError):
             pass
@@ -168,16 +169,17 @@ class Repository:
 
     @refusing
     def write(self, key, value):
-        """A commit on the blob ``sha`` a read last saw, never byoo's own write's (E3c-G1 (a)): 409 if
-        the file changed since or no read saw it, done if the newest commit is this actuation's;
+        """A commit on the blob ``sha`` seen at the count the decision read, from the actuation's
+        ``tokens`` (the latest read's if it names none), never byoo's own write's (E3c-G1, (c)): 409
+        if the file changed since or no read saw it, done if the newest commit is this actuation's;
         any other refusal raises: no receipt."""
         path = f"{key[1]}/{key[0]}"
         asked = {f: self.asking[f] for f in CARRIED} if self.asking else {}
         message = f"byoo: the {key[1]} of {key[0]}" + (f"\n\n{json.dumps(asked)}" if asked else "")
-        body = {"message": message, "content": b64(str(value))}
-        status, reply = self.acting.put(
-            f"/repos/{self.repo}/contents/{path}", body | {"sha": self.shas.get(path)}
-        )
+        body, seen = {"message": message, "content": b64(str(value))}, self.shas.get(path, {})
+        told = {(c, k): t for c, k, t in json.loads((self.asking or {}).get("tokens") or "[]")}
+        sha = seen.get(told.get(key, max(seen, default=None)))
+        status, reply = self.acting.put(f"/repos/{self.repo}/contents/{path}", body | {"sha": sha})
         if status == 409 and asked:  # a resend: done once if this actuation's commit is the newest
             last = self.acting.get(f"/repos/{self.repo}/commits", {"path": path, "per_page": 1})[1]
             if type(last) is list and last and last[0]["commit"]["message"] == message:

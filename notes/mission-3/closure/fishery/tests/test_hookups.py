@@ -214,3 +214,43 @@ def test_the_09_55_rule_a_write_side_reply_of_no_form_is_a_refusal(monkeypatch):
     )
     with pytest.raises(RuntimeError, match="ConnectionError"):
         h.proved(h.SEQUENCE[:2])
+
+
+def test_e3c_g1_the_precondition_is_the_sha_at_the_decision_s_token(monkeypatch):
+    """E3c-G1, traded (c): the ``sha`` seen at the count the decision read, so a commit after the stale
+    test, between a read's count and content, or inside the write's own read is refused (409), through
+    the node too; a resend after a read commits once (C-B5.26)."""
+    quota, told = ("bay", "quota"), {"tokens": json.dumps([["bay", "quota", 1]])}
+
+    def racing(hub, github):  # a person's commit between the next read's count and its content
+        plain, due = github.reading.get, [1]
+        github.reading.get = lambda p, q: (
+            "contents/" in p and due and due.pop() and hub.seed(h.REPO, "quota/bay", "9.0"),
+            plain(p, q),
+        )[1]
+
+    after = lambda hub, g: (hub.seed(h.REPO, "quota/bay", "8.0"), g.record(quota))
+    for between in (after, lambda hub, g: (racing(hub, g), g.record(quota)), racing, None):
+        (hub := h.GitHub()).seed(h.REPO, "quota/bay", "10.0")
+        (github := h.Repository(hub)).record(quota)  # the decision's read, at count 1
+        github.asking = dict.fromkeys(h.CARRIED, "7") | told
+        world = h.r.Hooked(h.Hookups(github, h.Folder(h.Drive())), {})
+        if between is None:  # a resend after a read
+            for _ in "twice":
+                world.write("bay", {"quota": 5.0})
+            assert [c["content"] for c in hub.repos[h.REPO]["commits"]] == ["10.0", "5.0"]
+            continue
+        between(hub, github)
+        with pytest.raises(ConnectionError, match="409"):
+            world.write("bay", {"quota": 5.0})
+    stale = ap.Actuator._stale
+
+    def late(self, reads, held):  # a person's commit just after set_quota's stale test
+        hook, out = getattr(self.world, "hookup", None), stale(self, reads, held)
+        if hook and not out and "set_quota" in str(hook.github.asking):
+            hook.github.reading.hub.seed(h.REPO, "quota/bay", "7.0")
+        return out
+
+    monkeypatch.setattr(ap.Actuator, "_stale", late)
+    with pytest.raises(RuntimeError, match="409"):
+        h.proved(h.SEQUENCE[:3])
