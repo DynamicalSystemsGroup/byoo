@@ -8,6 +8,7 @@ world's drift and departure by default). No test here binds, takes an observatio
 
 from __future__ import annotations
 
+import pytest
 from functional import base as ex
 from functional.base import HeldState, MoveResult, Pos, Read, Shock
 from logical.examples import sensing as ls
@@ -189,6 +190,41 @@ def test_the_actuator_reports_actuated_while_a_departing_emulated_world_holds_an
     out = actuate(act, permissible(tokens={("c1", "reading_a"): 1}))
     assert out["move_result"] == MoveResult("applied", ("accepted",))
     assert world.values()[("c1", "accepted")] == 10.0  # the world departed from the declared write
+
+
+def test_a_supply_that_raises_or_gives_no_mapping_answers_cannot_be_determined_and_writes_nothing():
+    def raises(*a):
+        raise RuntimeError("the system of record failed")
+
+    for supply in (raises, lambda *a: None, lambda *a: ["accepted"]):  # C-B1.14: no receipt made up
+        world = EmulatedWorld({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
+        out = actuate(Actuator(ls.watch(), world, supply=supply), permissible())
+        assert out == {"move_result": MoveResult("queued"), "world": world.snapshot()}
+        assert world.record(("c1", "accepted")) == (10.0, 1)  # the case is unwritten
+
+    def interrupted(*a):
+        raise KeyboardInterrupt
+
+    world = EmulatedWorld({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
+    with pytest.raises(KeyboardInterrupt):  # a BaseException is not the system of record's answer
+        actuate(Actuator(ls.watch(), world, supply=interrupted), permissible())
+
+
+def test_a_supply_whose_mapping_lacks_a_declared_value_raises_and_writes_nothing():
+    world = EmulatedWorld({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
+    with pytest.raises(LookupError, match="nothing supplies"):  # wiring, not an answer
+        actuate(Actuator(ls.watch(), world, supply=lambda *a: {"other": 1.0}), permissible())
+    assert world.record(("c1", "accepted")) == (10.0, 1)
+
+
+def test_a_supply_that_writes_then_raises_returns_the_live_world():
+    def writes_then_raises(world, *a):
+        world.put(("c1", "reading_a"), 13.0)
+        raise RuntimeError("the system of record failed midway")
+
+    world = EmulatedWorld({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
+    out = actuate(Actuator(ls.watch(), world, supply=writes_then_raises), permissible())
+    assert out == {"move_result": MoveResult("queued"), "world": world.snapshot()}  # not stale
 
 
 # The defaults of the emulated world.

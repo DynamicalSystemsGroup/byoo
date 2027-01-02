@@ -198,7 +198,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_oracle.py -v
 ```
 
-The run of Fri 01 Jan 2027, 19:40:25 to 19:40:39, pasted whole, with its exit status:
+The run of Fri 01 Jan 2027, 20:36:22 to 20:36:36, pasted whole, with its exit status:
 
 ```text
 sequence project, on the clock item: the execute's job behind the game's bound
@@ -224,36 +224,104 @@ a fresh application given the node's stored blocks:
 exit status 0
 ```
 
-The tests, the run of 19:40:39 to 19:40:54:
+The tests, the run of 21:26:17 to 21:26:52 (WP36-E3a2, round F):
 
 ```text
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_1_one_row_per_state_in_its_order_through_the_node PASSED [  3%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_2_a_plain_callable_drops_in PASSED [  7%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[oracle0-reported names that differ from the declaration] PASSED [ 11%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[oracle1-reported names that differ from the declaration] PASSED [ 15%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[hidden] PASSED [ 19%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[42-no call] PASSED [ 23%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[<lambda>-a signature that does not take a batch] PASSED [ 26%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_assembly_checks_without_calling_the_oracle PASSED [ 30%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_reported_names_or_version_that_differ_are_refused PASSED [ 34%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_malformed_output_refused_on_every_call_through_the_node PASSED [ 38%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[none] PASSED [ 42%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a fault's form] PASSED [ 46%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[2.5M rows] PASSED [ 50%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a 1 MB string] PASSED [ 53%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a bool] PASSED [ 57%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a long int] PASSED [ 61%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[lying] PASSED [ 65%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_5_three_types_told_apart_on_one_oracle_through_the_node PASSED [ 69%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_the_game_s_shorter_bound_through_the_node_and_no_stall PASSED [ 73%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[2.0-2] PASSED [ 76%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[0.3-'0.3'] PASSED [ 80%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[True-True] PASSED [ 84%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[a long int] PASSED [ 88%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[hidden] PASSED [ 92%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_7_the_oracle_sees_only_its_batch_through_the_node PASSED [ 96%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_8_an_answer_moves_nothing_through_the_node PASSED [100%]
-============================= 26 passed in 14.60s ==============================
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_1_one_row_per_state_in_its_order_through_the_node PASSED [  1%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_2_a_plain_callable_drops_in PASSED [  3%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[oracle0-reported names that differ from the declaration] PASSED [  5%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[oracle1-reported names that differ from the declaration] PASSED [  7%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[hidden] PASSED [  9%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[nameless] PASSED [ 10%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[sly] PASSED [ 12%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[42-no call] PASSED [ 14%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[<lambda>-a signature that does not take a batch] PASSED [ 16%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_assembly_checks_without_calling_the_oracle PASSED [ 18%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_reported_names_or_version_that_differ_are_refused PASSED [ 20%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_malformed_output_refused_on_every_call_through_the_node PASSED [ 21%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[none] PASSED [ 23%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a fault's form] PASSED [ 25%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[2.5M rows] PASSED [ 27%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a 1 MB string] PASSED [ 29%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a bool] PASSED [ 30%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a long int] PASSED [ 32%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[lying] PASSED [ 34%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[says not negative] PASSED [ 36%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[subclass] PASSED [ 38%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[3 as 2] PASSED [ 40%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[1 as 2] PASSED [ 41%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[2.5M as 2] PASSED [ 43%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[a row] PASSED [ 45%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[output] PASSED [ 47%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[a float subclass] PASSED [ 49%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[an int subclass] PASSED [ 50%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[Decimal] PASSED [ 52%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[a list subclass] PASSED [ 54%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[a tuple subclass] PASSED [ 56%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[says] PASSED [ 58%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[denies] PASSED [ 60%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[a list subclass output] PASSED [ 61%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_5_a_fault_of_any_name_is_a_code_failure_on_the_base_and_in_the_block[unnamed] PASSED [ 63%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_5_a_fault_of_any_name_is_a_code_failure_on_the_base_and_in_the_block[a 1 MB name] PASSED [ 65%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_5_a_fault_of_any_name_is_a_code_failure_on_the_base_and_in_the_block[slow] PASSED [ 67%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_adversarial_rows_read_alike_through_the_node PASSED [ 69%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_5_three_types_told_apart_on_one_oracle_through_the_node PASSED [ 70%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_the_game_s_shorter_bound_through_the_node_and_no_stall PASSED [ 72%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[2.0-2] PASSED [ 74%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[0.3-'0.3'] PASSED [ 76%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[True-True] PASSED [ 78%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[a long int] PASSED [ 80%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[hidden] PASSED [ 81%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[nameless] PASSED [ 83%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_7_the_oracle_sees_only_its_batch_through_the_node PASSED [ 85%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_8_an_answer_moves_nothing_through_the_node PASSED [ 87%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_reading_an_output_runs_no_engine_code_after_the_bound[read] PASSED [ 89%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_reading_an_output_runs_no_engine_code_after_the_bound[released] PASSED [ 90%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_7_what_the_engine_writes_in_its_batch_stays_with_it[writes] PASSED [ 92%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_7_what_the_engine_writes_in_its_batch_stays_with_it[leaves] PASSED [ 94%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_each_returned_call_is_released_off_the_caller_s_thread[returned] PASSED [ 96%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_each_returned_call_is_released_off_the_caller_s_thread[raised] PASSED [ 98%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_what_is_still_queued_at_the_rig_s_exit_is_dropped_with_it PASSED [100%]
+============================= 55 passed in 34.71s ==============================
+```
+
+WP36-E3a2's run through the node with planted adversarial rows (`test_oracle.ADVERSE`): level 89 a measure of a float subclass that reads 7 as a float for a value of 1, 99 one that says it is not negative at -1, 88 a row that says it holds two measures and holds three, 86 a row whose items raise when read, 81 to 85 well-formed rows but for a float subclass, an int subclass, a Decimal, a list subclass and a tuple subclass, 87 a measure whose type says it equals a float and 90 a row whose type raises when compared. Only a plain int or float is a measure and only a plain list or tuple a row, each type compared by identity, so each reads malformed, on the base and in the block alike: the engine's call and the reading of its output both run within the bound, and after it only values byoo built cross. Its command, and the run of 20:36:36 to 20:36:51, pasted whole:
+
+```sh
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 python -c "
+import sys
+sys.path[:0] = ['notes/mission-3/closure/fishery', 'notes/mission-3/closure/fishery/tests']
+import oracle as o, test_oracle as t
+o.PLANTED.update(t.ADVERSE)
+lines, status, _, _ = o.played([o.STEPS[0], *map(o._p, ('89', '99', '88', '86', *map(str, t.KINDS))), o.STEPS[-1]])
+print(*lines, sep='\n')
+sys.exit(status)"
+```
+
+```text
+call                                | base (spec/)                             | node (CometBFT v0.38.17)
+                                    | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
+open_season bay warden              | admitted  -            applied   0  40.00 | admitted  -            applied   0  40.00 | same    block 2 seq 0
+project 89 bay scientist            | admitted  -            applied   1 malformed measure output | admitted  -            applied   1 malformed measure output | same    block 3 seq 1
+project 99 bay scientist            | admitted  -            applied   2 malformed measure output | admitted  -            applied   2 malformed measure output | same    block 4 seq 2
+project 88 bay scientist            | admitted  -            applied   3 malformed measure output | admitted  -            applied   3 malformed measure output | same    block 5 seq 3
+project 86 bay scientist            | admitted  -            applied   4 malformed measure output | admitted  -            applied   4 malformed measure output | same    block 6 seq 4
+project 81 bay scientist            | admitted  -            applied   5 malformed measure output | admitted  -            applied   5 malformed measure output | same    block 7 seq 5
+project 82 bay scientist            | admitted  -            applied   6 malformed measure output | admitted  -            applied   6 malformed measure output | same    block 8 seq 6
+project 83 bay scientist            | admitted  -            applied   7 malformed measure output | admitted  -            applied   7 malformed measure output | same    block 9 seq 7
+project 84 bay scientist            | admitted  -            applied   8 malformed measure output | admitted  -            applied   8 malformed measure output | same    block 10 seq 8
+project 85 bay scientist            | admitted  -            applied   9 malformed measure output | admitted  -            applied   9 malformed measure output | same    block 11 seq 9
+project 87 bay scientist            | admitted  -            applied  10 malformed measure output | admitted  -            applied  10 malformed measure output | same    block 12 seq 10
+project 90 bay scientist            | admitted  -            applied  11 malformed measure output | admitted  -            applied  11 malformed measure output | same    block 13 seq 11
+harvest 4 bay skipper-1             | admitted  -            applied  12  40.00 | admitted  -            applied  12  40.00 | same    block 14 seq 12
+
+13 calls, 0 differ
+
+a fresh application given the node's stored blocks:
+  the oracle asked in the replay: 0 times
+  results, app hash, node running: same, same, same
+exit status 0
 ```
 
 ## E4: the ledger and the logs
@@ -317,47 +385,126 @@ sequence season through the worker: 10 entries, chains True the replay's export 
 exit status 0
 ```
 
-The tests, the run of 19:54:59 to 19:55:41:
+The tests, the run of 20:38:06 to 20:38:48, with E4b's five plants at assembly (E4's own was 19:54:59 to 19:55:41):
 
 ```text
 notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_8_c_b3_9_each_chain_of_the_committed_entries_holds_through_the_node PASSED [  2%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_checked_with_no_byoo_code_names_the_first_failure PASSED [  5%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[not JSON] PASSED [  7%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[a JSON non-object] PASSED [ 10%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[no id] PASSED [ 12%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[non-canonical text] PASSED [ 15%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[an unhashable case] PASSED [ 17%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[a surrogate] PASSED [ 20%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[deep nesting] PASSED [ 23%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[None] PASSED [ 25%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[shown kind] PASSED [ 28%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[shown case] PASSED [ 30%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[shown provenance] PASSED [ 33%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_the_process_rules_log_the_process_state_through_the_node PASSED [ 35%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k6_the_domain_rule_logs_the_fact_actuated_or_observed_through_the_node PASSED [ 38%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_wp37_n1_each_assessment_is_recorded_with_its_versions_through_the_node PASSED [ 41%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_16_c_b3_17_one_line_per_call_to_the_sink_through_the_node PASSED [ 43%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_s11_answer_4_a_failing_sink_changes_no_result PASSED [ 46%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[process-planted0-C-K5: the trigger 'surveyed_x' names no] PASSED [ 48%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[process-planted1-names no declared process kind] PASSED [ 51%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[process-planted2-names \\['skipper'\\]] PASSED [ 53%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[process-planted3-C-K5: .* names \\['stock'\\]] PASSED [ 56%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[domain-planted4-C-K6: .*'depletion'] PASSED [ 58%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[domain-planted5-names \\['position'\\]] PASSED [ 61%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[domain-planted6-'provenance'] PASSED [ 64%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[own-planted7-names the process event 'landed' \\(C-P4.2\\)] PASSED [ 66%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[own-planted8-no event of the base's \\(E4-G2\\)] PASSED [ 69%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[fields None] PASSED [ 71%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[a bare string] PASSED [ 74%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[derive] PASSED [ 76%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[not a LogRule] PASSED [ 79%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[None rules] PASSED [ 82%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[None events] PASSED [ 84%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[an unhashable kind] PASSED [ 87%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[observation variables as a string] PASSED [ 89%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[a derived payload] PASSED [ 92%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[an unhashable field] PASSED [ 94%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_checked_with_no_byoo_code_names_the_first_failure PASSED [  4%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[not JSON] PASSED [  6%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[a JSON non-object] PASSED [  9%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[no id] PASSED [ 11%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[non-canonical text] PASSED [ 13%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[an unhashable case] PASSED [ 15%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[a surrogate] PASSED [ 18%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[deep nesting] PASSED [ 20%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[None] PASSED [ 22%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[shown kind] PASSED [ 25%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[shown case] PASSED [ 27%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[shown provenance] PASSED [ 29%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_the_process_rules_log_the_process_state_through_the_node PASSED [ 31%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k6_the_domain_rule_logs_the_fact_actuated_or_observed_through_the_node PASSED [ 34%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_wp37_n1_each_assessment_is_recorded_with_its_versions_through_the_node PASSED [ 36%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_16_c_b3_17_one_line_per_call_to_the_sink_through_the_node PASSED [ 38%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_s11_answer_4_a_failing_sink_changes_no_result PASSED [ 40%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[process-planted0-C-K5: the trigger 'surveyed_x' names no] PASSED [ 43%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[process-planted1-names no declared process kind] PASSED [ 45%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[process-planted2-names \\['skipper'\\]] PASSED [ 47%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[process-planted3-C-K5: .* names \\['stock'\\]] PASSED [ 50%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[domain-planted4-C-K6: .*'depletion'] PASSED [ 52%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[domain-planted5-names \\['position'\\]] PASSED [ 54%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[domain-planted6-'provenance'] PASSED [ 56%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[own-planted7-names the process event 'landed' \\(C-P4.2\\)] PASSED [ 59%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[own-planted8-no event of the base's \\(E4-G2\\)] PASSED [ 61%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[own-planted9-C-P4.5: .* \\['skipper'\\]] PASSED [ 63%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[own-planted10-C-P4.5: .*'depletion'] PASSED [ 65%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[own-planted11-\\['actor', 'hash'\\]] PASSED [ 68%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[own-planted12-C-P4.2: .* outside a coupling] PASSED [ 70%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[own-planted13-outside a] PASSED [ 72%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[fields None] PASSED [ 75%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[a bare string] PASSED [ 77%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[derive] PASSED [ 79%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[not a LogRule] PASSED [ 81%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[None rules] PASSED [ 84%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[None events] PASSED [ 86%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[an unhashable kind] PASSED [ 88%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[observation variables as a string] PASSED [ 90%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[a derived payload] PASSED [ 93%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[an unhashable field] PASSED [ 95%]
 notes/mission-3/closure/fishery/tests/test_ledger.py::test_e4_g1_spec_s_entry_logs_a_declared_kind_observed PASSED [ 97%]
 notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_8_the_season_s_ledger_through_the_worker_checks_and_its_replay_exports_alike PASSED [100%]
-============================= 39 passed in 41.47s ==============================
+============================= 44 passed in 40.95s ==============================
+```
+
+## E4b: the ledger's version 2, its pipeline and the null's machinery
+
+`sequenced.py` (trace `work-packages/WP36-E4b-trace.md`) runs on the cached CometBFT v0.38.17, one validator on 127.0.0.1, its node started and stopped by its own PID: E4's ledger sequence on `Stamped`, E4's logging carrier stamping each item, the version raised from index 4, each entry handed to a stub of the custodian's pipeline that cannot be reached for the sixth entry and loses the outcome of the third. The first six entries are version 1, with E4's hashes; the rest are version 2, each sequenced one with its index, its batch (under the null, its index) and place, and its block's time as both instants, and the refusal at entry's with its record's instants and the last resolution's $n$ alone. What the pipeline holds before the retry shows the lost entry at the next one's link in the chain of no case; the retry resends the two lines, and the pipeline then holds all twelve once.
+
+Round B's harness change (E4b-G2) moves the hash of each refusal at entry's entry, which now covers the last resolution's $n$, and so the next link in the chain of no case; every other line stands. E1b's season run above now reads `8f8e29<-` and `60de23<8f8e29` for `8ea905<-` and `189494<8ea905`, and E4's run `78283b` for `d859c3`. WP35-C7c's pasted lines (`coverage/matrix-c7c.md`) move likewise; they stay as the record of its run.
+
+```sh
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 python notes/mission-3/closure/fishery/sequenced.py
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_sequenced.py -v
+```
+
+The run of Fri 01 Jan 2027, 21:11:47 to 21:11:59, after round B, pasted whole, with its exit status:
+
+```text
+sequence ledger at version 2 from index 4, a pipeline down and lost once
+call                                | base (spec/)                             | node (CometBFT v0.38.17)
+                                    | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
+open_season                         | admitted  -            applied   0  40.00 | admitted  -            applied   0  40.00 | same    block 2 seq 0
+tok-skipper-1 harvest 4             | admitted  -            applied   1  40.00 | admitted  -            applied   1  40.00 | same    block 3 seq 1
+tok-visitor harvest 1               | refused   harvest      -         2  36.00 | refused   harvest      -         2  36.00 | same    block 4 seq 2
+tok-scientist None a_y              | admitted  -            applied   3 overcatch=0 depletion=0 | admitted  -            applied   3 overcatch=0 depletion=0 | same    block 5 seq 3
+tok-skipper-1 harvest 1 outside=12  | admitted  -            stale     4  36.00 | admitted  -            stale     4  36.00 | same    block 7 seq 4
+tok-stranger harvest 1              | refused   credential   -         5      - | refused   credential   -         - refusal 3c57a6<745bd9 (no case) | DIFFERS block entry seq - known spec/ gap (F-4)
+restock 5                           | admitted  -            applied   6  12.00 | admitted  -            applied   5  12.00 | DIFFERS block 9 seq 5 known spec/ gap (F-4)
+close_season                        | admitted  -            applied   7  17.00 | admitted  -            applied   6  17.00 | DIFFERS block 10 seq 6 known spec/ gap (F-4)
+survey                              | admitted  -            applied   8      - | admitted  -            applied   7      - | DIFFERS block 11 seq 7 known spec/ gap (F-4)
+
+9 calls, 4 differ (4 the known spec/ gap, F-4)
+12 entries:
+  v1 staged bay actuated be69f9<-
+  v1 landed bay actuated fd5df0<be69f9
+  v1 stock_seen bay actuated 9fdbde<fd5df0
+  v1 refusal bay observed ed9be4<9fdbde
+  v1 stock_seen bay observed b74084<ed9be4
+  v1 measurement None actuated 745bd9<-
+  v2 refusal None observed 3c57a6<745bd9 sequence=None batch=None place=None arrived=1798855907854953000 source=1798855907854953000
+  v2 restocked bay actuated a01efe<b74084 sequence=5 batch=5 place=0 arrived=1798855916266623000 source=1798855916266623000
+  v2 stock_seen bay actuated b53f12<a01efe sequence=5 batch=5 place=0 arrived=1798855916266623000 source=1798855916266623000
+  v2 stock_seen bay observed 192d32<b53f12 sequence=5 batch=5 place=0 arrived=1798855916266623000 source=1798855916266623000
+  v2 staged bay actuated 06520c<192d32 sequence=6 batch=6 place=0 arrived=1798855917303069000 source=1798855917303069000
+  v2 stock_seen bay observed d5e4ec<06520c sequence=6 batch=6 place=0 arrived=1798855917303069000 source=1798855917303069000
+chains: bay Chain(ok=True, position=None, anchored=None); no case Chain(ok=True, position=None, anchored=None)
+the pipeline's answers: appended appended cannot be determined appended appended cannot be determined appended appended appended appended appended appended
+held before the retry: {None: Chain(ok=False, position=0, anchored=None), 'bay': Chain(ok=True, position=None, anchored=None)}
+the retry: appended appended held 12 of 12
+exit status 0
+```
+
+The tests, the run of 21:12:16 to 21:12:28:
+
+```text
+notes/mission-3/closure/fishery/tests/test_sequenced.py::test_e4b_g1_version_2_is_covered_only_inside_the_block PASSED [  5%]
+notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_b3_13_an_unreachable_pipeline_answers_cannot_be_determined_through_the_node PASSED [ 11%]
+notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_b3_13_a_retry_resends_the_entry_as_written_and_forks_nothing PASSED [ 16%]
+notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_b3_14_entries_of_two_versions_stay_intact_each_by_its_own_list_through_the_node PASSED [ 22%]
+notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_b3_18_each_sequenced_event_carries_its_index_batch_place_and_instants_through_the_node PASSED [ 27%]
+notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_b3_18_under_version_2_the_index_alone_moves_the_hash PASSED [ 33%]
+notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_p4_7_the_null_each_request_its_own_batch_in_arrival_order_through_the_node PASSED [ 38%]
+notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_p4_13_under_the_null_each_request_reads_the_state_the_previous_index_left PASSED [ 44%]
+notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_b3_13_c_b3_14_a_pipeline_down_throughout_changes_no_result PASSED [ 50%]
+notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_b3_18_a_refusal_s_source_sent_as_no_instant_is_none[nan] PASSED [ 55%]
+notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_b3_18_a_refusal_s_source_sent_as_no_instant_is_none[inf] PASSED [ 61%]
+notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_b3_18_a_refusal_s_source_sent_as_no_instant_is_none[1.5] PASSED [ 66%]
+notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_b3_18_a_refusal_s_source_sent_as_no_instant_is_none[noon] PASSED [ 72%]
+notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_b3_13_a_pipeline_s_answer_but_a_quiet_append_is_cannot_be_determined[declined] PASSED [ 77%]
+notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_b3_13_a_pipeline_s_answer_but_a_quiet_append_is_cannot_be_determined[False] PASSED [ 83%]
+notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_b3_13_a_pipeline_s_answer_but_a_quiet_append_is_cannot_be_determined[0] PASSED [ 88%]
+notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_b3_13_a_pipeline_s_answer_but_a_quiet_append_is_cannot_be_determined[said3] PASSED [ 94%]
+notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_b3_13_another_line_under_a_held_id_is_refused PASSED [100%]
+============================= 18 passed in 11.91s ==============================
 ```

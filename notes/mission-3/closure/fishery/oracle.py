@@ -28,12 +28,12 @@ import dataclasses
 import functools
 import inspect
 import itertools
-import json
 import math
+import queue
 import reprlib
 import sys
 import threading
-from collections import Counter
+from collections import Counter, deque
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -64,10 +64,33 @@ class Refused(ValueError):
         super().__init__(f"{kind}: the oracle {oracle!r} for the metrics {', '.join(METRICS)}")
 
 
+RELEASE = queue.SimpleQueue()
+"""Each returned call's copy of its batch and raw answer or fault, emptied in the releaser's thread, so no
+engine object is released on the proposer's thread or MainThread. The releaser is a daemon: entries still
+queued at the rig's exit are dropped with the process, their finalizers not run. Not covered: an engine
+object in a reference cycle is freed by Python's cyclic collector, in whichever thread runs it, the
+proposer's included; and a finalizer that never returns stalls the releaser, the queue then growing for
+the rig's life."""
+
+
+def _release(entries=RELEASE):
+    while True:  # the queue held in this daemon thread's frame, never released at exit
+        entries.get().clear()
+
+
+threading.Thread(target=_release, name="releaser", daemon=True).start()
+
+
+class Failed(RuntimeError):
+    """An engine's fault as byoo records it: its type's plain name only, built within the bound."""
+
+
 class Bounded:
-    """An oracle behind its bound: each call runs in a daemon thread and the wait ends at the bound as
-    TimeoutError (C-B2.5, C-B2.6). An answer after the bound is discarded from the call and kept in
-    ``late``, held for no one; the abandoned call runs on (S10's caveats)."""
+    """An oracle behind its bound: its call and the reading of its output (:func:`checked`) run in a daemon
+    thread, the wait ending at the bound as TimeoutError (C-B2.5, C-B2.6); after it, only values byoo built
+    cross. A returned call's copy of its batch and raw answer or fault go to :data:`RELEASE`, so none is read
+    or released past the bound; a late answer goes to ``late``, held for no one; a stuck call's thread runs
+    on (S10's caveats)."""
 
     def __init__(self, oracle, bound):
         self.oracle, self.bound, self.late, self.asked = oracle, bound, [], Counter()
@@ -77,13 +100,19 @@ class Bounded:
         got, lock, ready, waiting = [], threading.Lock(), threading.Event(), [True]
 
         def call():
+            given = tuple(map(dict, batch))  # the engine's own copy, never read
             try:
-                out = (True, self.oracle(batch))
-            except Exception as failed:  # noqa: BLE001  the oracle's fault, raised in the caller
-                out = (False, failed)
+                out = checked(len(given), raw := self.oracle(given))
+            except ex.CANNOT_SAY as cannot:
+                raw, out = cannot, None
+            except BaseException as failed:  # noqa: BLE001  the oracle's fault, or one in reading its output
+                raw, out = failed, Failed(named(failed))
             with lock:
                 (got if waiting[0] else self.late).append(out)
                 ready.set()
+            entry = [given, raw]
+            del given, raw  # the releaser's thread drops the last reference
+            RELEASE.put(entry)
 
         threading.Thread(target=call, name="oracle call", daemon=True).start()
         ready.wait(self.bound)
@@ -91,33 +120,55 @@ class Bounded:
             waiting[0] = False
             if not got:
                 raise TimeoutError(f"no answer within the bound of {self.bound:g} s")
-        ok, out = got[0]
-        if not ok:
-            raise out
-        return out
+        if got[0] is None or type(got[0]) is Failed:
+            raise got[0] or TimeoutError("the oracle could not say")
+        return got[0]
+
+
+def measure(x):
+    """A plain int or float, read once as a float, if finite and non-negative; else None. Only those two types
+    are read, so no engine code runs in the reading (C-B2.6); the base and the block share this reader."""
+    try:
+        f = float(x) if type(x) is int or type(x) is float else math.nan
+    except OverflowError:  # an int too long for a float
+        return None
+    return f if math.isfinite(f) and f >= 0 else None
 
 
 def real(x):
+    return measure(x) is not None
+
+
+def named(x):
+    """The name of ``x``'s type, past any metaclass, as plain text of at most 80 characters."""
+    return str.__str__(type.__dict__["__name__"].__get__(type(x)))[:80]
+
+
+def shown(x):
+    """``x`` as a refusal shows it, at most 80 characters; its type's name where it cannot be shown."""
     try:
-        return (
-            isinstance(x, int | float) and not isinstance(x, bool) and math.isfinite(x) and x >= 0
-        )
-    except OverflowError:  # an integer too long for a float: no measure
-        return False
+        return str.__str__(reprlib.repr(x))[:80]
+    except Exception:  # noqa: BLE001  a form that cannot be shown: its type's name
+        return f"a {named(x)}"
+
+
+def _items(xs, n):
+    """At most ``n + 1`` of a plain list's or tuple's items, read once; none for any other type."""
+    return tuple(itertools.islice(xs, n + 1)) if type(xs) is list or type(xs) is tuple else ()
 
 
 def _row(r, k):
-    if not isinstance(r, list | tuple) or len(r) != k:
+    if len(r := _items(r, k)) != k:
         return ex.Malformed(f"a row not of {k} measures")
-    return tuple(r) if all(map(real, r)) else ex.Malformed("a measure not finite or negative")
+    xs = tuple(map(measure, r))
+    return ex.Malformed("a measure not finite or negative") if None in xs else xs
 
 
 def checked(n, rows, k=K):
     """C-B2.1 and C-B2.4 on one call's output: a row per state, each of ``k`` finite, non-negative
-    measures, else that row is malformed measure output; output not of ``n`` rows makes every row so."""
-    if isinstance(rows, list | tuple):
-        rows = tuple(itertools.islice(rows, n + 1))  # no more than one row past the batch
-    if not isinstance(rows, tuple) or len(rows) != n:
+    measures, each read once as a float, else that row is malformed measure output; output not of
+    ``n`` rows, read at most one row past the batch, makes every row so."""
+    if len(rows := _items(rows, n)) != n:
         return (ex.Malformed("the output is not one row per state"),) * n
     return tuple(_row(r, k) for r in rows)
 
@@ -128,12 +179,13 @@ def assemble(oracle, batch=BATCH, custodian=CUSTODIAN, declared=None, version=d.
     signature that does not take a batch, or reported names or version that differ; the oracle is
     not called (his ruling of 19:30, oracle sweep #4)."""
     try:
-        name = str(getattr(oracle, "__name__", type(oracle).__name__))[:80]
-    except Exception:  # noqa: BLE001  a name that cannot be read: its type's
-        name = type(oracle).__name__
-    if declared is not None and not (real(declared) and 0 < declared <= custodian):
-        shown = f"{declared:g}" if real(declared) else reprlib.repr(declared)
-        raise Refused(f"a bound of {shown} s, not within the custodian's {custodian:g} s", name)
+        name = str.__str__(str(oracle.__name__))[:80]
+    except Exception:  # noqa: BLE001  no name, or one that cannot be read: its type's
+        name = named(oracle)
+    bound = custodian if declared is None else measure(declared)
+    if declared is not None and not (bound and bound <= custodian):
+        form = f"{bound:g}" if bound is not None else shown(declared)
+        raise Refused(f"a bound of {form} s, not within the custodian's {custodian:g} s", name)
     if not callable(oracle):
         raise Refused("no call", name)
     try:
@@ -153,11 +205,12 @@ def assemble(oracle, batch=BATCH, custodian=CUSTODIAN, declared=None, version=d.
             differ = True
         if differ:
             raise Refused(f"{kind} from the declaration", name)
-    return Bounded(oracle, custodian if declared is None else declared)
+    return Bounded(oracle, bound)
 
 
-SEEN = []
-"""Each batch the engine was given: a recording stub (C-B2.7)."""
+SEEN = deque(maxlen=64)
+"""The last 64 batches the engine was given: a recording stub (C-B2.7), bounded so the rig's memory stays
+flat."""
 PLANTED = {91: (math.nan, 0.0), 92: (-1.0, 0.0), 93: (0.0, 0.0, 0.0), 94: (0.0,)}
 
 
@@ -233,8 +286,8 @@ def declared(decl):
 
 
 def hooked(bounded):
-    """The in-process process hook: the batch asked behind its bound, its output checked."""
-    return lambda s: checked(len(s.items), bounded(tuple(it.now for it in s.items)))
+    """The in-process process hook: the batch asked and its output read, both behind the bound."""
+    return lambda s: bounded(tuple(it.now for it in s.items))
 
 
 def run(process=None):
@@ -261,20 +314,6 @@ def reading(v):
 GAME = Game("extended fishery", "bay", run, reading)
 
 
-def _number(x):
-    return isinstance(x, int | float) and not isinstance(x, bool)
-
-
-def _held(r):
-    """A row as a block holds it: its ``K`` numbers, else "no row" (malformed, as recorded)."""
-    if isinstance(r, list | tuple) and len(r) == K and all(map(_number, r)):
-        try:
-            return json.loads(json.dumps([float(x) for x in r]))
-        except (OverflowError, ValueError):  # an integer too long to write
-            pass
-    return "no row"
-
-
 class OracleApp(c5.C5App):
     """WP35-C5's application on the clock item, an execute's batch built from its parameters: the
     proposer asks the oracle behind its bound and records its rows, none at the bound, or its fault's
@@ -284,25 +323,20 @@ class OracleApp(c5.C5App):
         p = value.get("params")
         if not (isinstance(p, dict) and levels(p)):  # intake refuses it; nothing to ask
             return None
-        batch = states(p)
         try:
-            rows = self.oracle(batch)
+            rows = self.oracle(states(p))  # read as the base's hook reads it, behind the bound
         except ex.CANNOT_SAY:
             return None
-        except Exception as failed:  # noqa: BLE001  the oracle's fault, a code failure at its index
-            return {"raised": type(failed).__name__[:80]}
-        if isinstance(rows, list | tuple):
-            rows = tuple(itertools.islice(rows, len(batch) + 1))
-        if not (isinstance(rows, tuple) and len(rows) == len(batch)):
-            return "no rows"  # malformed, as recorded: a block holds at most the batch's shape
-        return [_held(r) for r in rows]
+        except Failed as failed:  # the oracle's fault: its type's plain name, a code failure
+            return {"raised": failed.args[0]}
+        return [list(r) if type(r) is tuple else "no row" for r in rows]
 
     def _hook(self, scoped):
         answer = self.answers[self.current]
         if answer is None:
             raise TimeoutError("the job reached its bound")
         if isinstance(answer, dict) and answer.keys() == {"raised"}:
-            raise RuntimeError(answer["raised"])
+            raise Failed(answer["raised"])
         return checked(len(scoped.items), answer)
 
 
