@@ -59,6 +59,7 @@ E         + admitted and applied; the saw is on loan
 FAILED tests/guides/test_tool_library.py::test_a_warning_is_said_and_a_move_with_no_result_says_the_decision_alone
 1 failed, 5 passed in 0.21s
 ```
+That run's test expected "(not admissible)"; the base's kind for a `SHOULD` guard not met is "not met", and the test as committed asserts it. Run against play() as committed at 6f11df7c1, the committed test fails the same way: `- admitted with a warning (not met) and applied; the saw is on loan`.
 The first assertion stopped that run, so the no-result half was also run alone:
 ```
 The no-result half alone, against play() as committed at 6f11df7c1 (copied to the scratchpad), 18:57:
@@ -67,3 +68,21 @@ E       AttributeError: 'Permissible' object has no attribute 'refusals'
 1 failed, 5 deselected in 0.29s
 ```
 The page: the code blocks match the file again. The play() paragraph has one sentence for each case, and its tail is reflowed. Checks afterwards: `tests/guides` 6 passed; `ruff format --check` and `ruff check` on the three files clean; the prose vocabulary check with `--base docs/guides` finds no listed word (only the stale allow entries that narrowing the base reports); `test_no_local_paths` passed after `git add`.
+
+## T3c: the delta review's four fixes
+
+Written Fri 01 Jan 2027, 19:03 (EST), on PM15's round after T3b's delta review.
+
+- **F1.** A refusal with no reasons crashed play(). `decide` returns a refusal with no reasons when a check is not evaluated and nothing refused. play() now takes the first of the refusals' kinds (or of the warnings) only when there is one, and otherwise says the decision alone. Test first, with the reviewer's card reader that gives no verdict (`base.SKIPPED`). Before the code change:
+```
+Fri 01 Jan 2027, 19:03 (EST)
+E       IndexError: tuple index out of range
+docs/guides/tool_library.py:66: IndexError
+FAILED tests/guides/test_tool_library.py::test_a_refusal_with_no_reason_says_refused_not_a_crash
+1 failed, 6 passed in 0.12s
+```
+- **F2.** The page's play() paragraph takes the reviewer's text, and the words entry for *result* now reads "admitted (with a warning, if any) and then applied, queued or stale".
+- **F3.** The comment on `seen["reply.result"]` calls it the result: the decision and, where a move was made, its state.
+- **F4.** This trace's note on T3b's first failing run, above.
+
+Checks afterwards: `tests/guides` 7 passed; `ruff format --check` and `ruff check` on the three files clean; the prose vocabulary check with `--base docs/guides` finds no listed word (only the stale allow entries that narrowing the base reports); `test_no_local_paths` passed after `git add`.

@@ -82,6 +82,14 @@ def test_a_warning_is_said_and_a_move_with_no_result_says_the_decision_alone(tl,
     assert tl.rig()("tok-ana", "borrow", "saw", days=2) == "admitted; the saw is on loan"
 
 
+def test_a_refusal_with_no_reason_says_refused_not_a_crash(tl, monkeypatch):
+    def unsure(request):  # a card reader that gives no verdict: refused, with no reason to say
+        return {"actor": None, "verdict": tl.base.SKIPPED}
+
+    monkeypatch.setattr(tl, "identify", unsure)
+    assert tl.rig()("tok-ana", "borrow", "saw", days=2) == "refused; the saw is on shelf"
+
+
 def test_the_page_shows_the_game_whole():
     blocks = re.findall(r"```python\n(.*?)```", PAGE.read_text(), flags=re.DOTALL)
     shown = [line for block in blocks for line in block.splitlines() if line.strip()]

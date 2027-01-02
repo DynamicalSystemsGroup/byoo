@@ -61,9 +61,10 @@ def rig():
             "receipt input": {"receipts": ()},
         }
         state, seen = resolve(state, {"request": request, **nothing_else})
-        r = seen["reply.result"]  # the decision and, where there is one, the move's result
+        r = seen["reply.result"]  # the result: the decision and, where a move was made, its state
         d, said = r.decision, r.decision_state  # admitted, admitted with a warning, or refused
-        why = d.refusals[0][1] if said == "refused" else d.warnings[0] if d.warnings else ()
+        found = [kinds for _, kinds, _ in d.refusals] if said == "refused" else d.warnings
+        why = found[0] if found else ()  # the first reason: a refusal's kinds, or a warning
         said += (f" ({why[0]})" if why else "") + (f" and {r.move_state}" if r.move_state else "")
         if tool not in TOOLS:  # not a tool of the library (a list, say), so it has no stage
             return said

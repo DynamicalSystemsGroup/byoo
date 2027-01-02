@@ -91,11 +91,12 @@ which takes one move and says its result and where the tool now is. Admitted is 
 *applied* (done at once), *queued* (waiting on something outside the game) or *stale* (it waited, things changed, and
 it will not be done). Here nothing can hold a move up or change under it (the one rule reads only the move's own
 days, and the stand-in world confirms each move at once), so each admitted move is applied. A move admitted with a
-warning (a guard of strength `SHOULD` not met) says so, with the reason. A move with no result, none made or none to
-report yet, says its decision alone. A refused decision has no move to apply, and a tool not in the library has no
-stage to show. Most of `rig` is plumbing the base needs today; copy it as it is: the stand-in actuator, the `[]`
-(the game's sensors: none), `nothing_else` (no change from outside, no receipts coming in) and `state["held"]` (where
-each tool is). The last block, the three moves it plays and prints, is the part to change.
+warning (a `SHOULD` guard not met, or one that cannot be determined) says so, with the reason. If an admitted decision
+comes back with no move made, neither applied, queued nor stale, the line says the decision alone. A refused decision
+has no move to apply, and a tool not in the library has no stage to show. Most of `rig` is plumbing the base needs
+today; copy it as it is: the stand-in actuator, the `[]` (the game's sensors: none), `nothing_else` (no change from
+outside, no receipts coming in) and `state["held"]` (where each tool is). The last block, the three moves it plays and
+prints, is the part to change.
 
 ```python
 def rig():
@@ -113,9 +114,10 @@ def rig():
             "receipt input": {"receipts": ()},
         }
         state, seen = resolve(state, {"request": request, **nothing_else})
-        r = seen["reply.result"]  # the decision and, where there is one, the move's result
+        r = seen["reply.result"]  # the result: the decision and, where a move was made, its state
         d, said = r.decision, r.decision_state  # admitted, admitted with a warning, or refused
-        why = d.refusals[0][1] if said == "refused" else d.warnings[0] if d.warnings else ()
+        found = [kinds for _, kinds, _ in d.refusals] if said == "refused" else d.warnings
+        why = found[0] if found else ()  # the first reason: a refusal's kinds, or a warning
         said += (f" ({why[0]})" if why else "") + (f" and {r.move_state}" if r.move_state else "")
         if tool not in TOOLS:  # not a tool of the library (a list, say), so it has no stage
             return said
@@ -143,7 +145,7 @@ Any member may return a tool, not only the one who borrowed it. A game that care
 - [**stage**](../vocabulary/glossary.md#start-here): a named step a case is at; here, *on loan* or *on shelf*.
 - [**action**](../vocabulary/glossary.md#start-here): a kind of thing a player can do; here, borrow and return.
 - [**move**](../vocabulary/glossary.md#start-here): one action a player takes, now, which the game checks and applies.
-- [**result**](../vocabulary/glossary.md#start-here): how a move was settled: refused with a reason, or admitted and then applied, queued or stale.
+- [**result**](../vocabulary/glossary.md#start-here): how a move was settled: refused with a reason, or admitted (with a warning, if any) and then applied, queued or stale.
 - [**player**](../vocabulary/glossary.md#start-here): whoever makes moves; here, a member.
 - [**bare game**](../vocabulary/glossary.md#start-here): a game with only a world model and rules, as this one is.
 - [**rig**](../vocabulary/glossary.md#start-here): a game bound to what it needs to run, as `rig()` does.
