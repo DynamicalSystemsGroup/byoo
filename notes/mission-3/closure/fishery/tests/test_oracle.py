@@ -79,14 +79,19 @@ DIFFER = "reported names that differ from the declaration"
         pytest.param(Hidden(), DIFFER, id="hidden"),
         (42, "no call"),
         (lambda: [(0.0, 0.0)], "a signature that does not take a batch"),
-        (lambda batch: [(0.0, 0.0)], "a probe output of the wrong shape"),
-        (lambda batch: [(0.0,)] * len(batch), "a probe output of the wrong shape"),
     ],
 )
 def test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle(oracle, kind):
     with pytest.raises(o.Refused) as found:
         o.assemble(oracle)
     assert found.value.kind == kind and "depletion" in str(found.value)
+
+
+def test_c_b2_3_assembly_checks_without_calling_the_oracle():
+    """His ruling of 19:30 (oracle sweep #4): the call, signature, names, version and bound are
+    checked, and the engine is never called; a wrong shape is C-B2.4's, on every real call."""
+    calls = []
+    assert o.assemble(lambda batch: calls.append(batch)).bound == o.CUSTODIAN and calls == []
 
 
 def test_c_b2_3_reported_names_or_version_that_differ_are_refused():

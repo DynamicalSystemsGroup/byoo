@@ -52,8 +52,8 @@ CUSTODIAN, DECLARED, LATE = 1.0, 0.3, 0.6
 answer comes, after the game's bound and within the custodian's (seconds)."""
 METRICS = tuple(m.name for m in d.extended().metric.metrics)
 K = len(METRICS)
-PROBE = ({"stock": 30.0}, {"stock": 12.0})
-"""The probe batch, the game author's (S10's lean; C-B2's point 19 leaves its source open)."""
+BATCH = ({"stock": 30.0}, {"stock": 12.0})
+"""A batch the signature is bound to at assembly, never given to the oracle (his ruling of 19:30)."""
 
 
 class Refused(ValueError):
@@ -122,11 +122,11 @@ def checked(n, rows, k=K):
     return tuple(_row(r, k) for r in rows)
 
 
-def assemble(oracle, probe=PROBE, custodian=CUSTODIAN, declared=None, version=d.VECTOR_VERSION):
+def assemble(oracle, batch=BATCH, custodian=CUSTODIAN, declared=None, version=d.VECTOR_VERSION):
     """C-B2.3 and C-B2.6 at assembly: ``oracle`` behind the game's bound, or the custodian's where the
     game declares none; a :class:`Refused` finding for a bound longer than the custodian's, no call, a
-    signature that does not take a batch, reported names or version that differ, or a probe output of
-    the wrong shape."""
+    signature that does not take a batch, or reported names or version that differ; the oracle is
+    not called (his ruling of 19:30, oracle sweep #4)."""
     try:
         name = str(getattr(oracle, "__name__", type(oracle).__name__))[:80]
     except Exception:  # noqa: BLE001  a name that cannot be read: its type's
@@ -137,10 +137,10 @@ def assemble(oracle, probe=PROBE, custodian=CUSTODIAN, declared=None, version=d.
     if not callable(oracle):
         raise Refused("no call", name)
     try:
-        inspect.signature(oracle).bind(probe)
+        inspect.signature(oracle).bind(batch)
     except TypeError:
         raise Refused("a signature that does not take a batch", name) from None
-    except Exception:  # noqa: BLE001, S110  no signature to read: the probe decides
+    except Exception:  # noqa: BLE001, S110  no signature to read: C-B2.4 checks each call
         pass
     reports = (
         ("names", lambda x: tuple(x) == METRICS, "reported names that differ"),
@@ -153,15 +153,7 @@ def assemble(oracle, probe=PROBE, custodian=CUSTODIAN, declared=None, version=d.
             differ = True
         if differ:
             raise Refused(f"{kind} from the declaration", name)
-    bounded = Bounded(oracle, custodian if declared is None else declared)
-    try:
-        rows = bounded(probe)
-    except Exception:  # noqa: BLE001  no output to read is no shape
-        rows = None
-    shaped = isinstance(rows, list | tuple) and len(rows) == len(probe)
-    if not (shaped and all(isinstance(r, list | tuple) and len(r) == K for r in rows)):
-        raise Refused("a probe output of the wrong shape", name)
-    return bounded
+    return Bounded(oracle, custodian if declared is None else declared)
 
 
 SEEN = []

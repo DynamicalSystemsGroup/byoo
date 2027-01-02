@@ -150,3 +150,27 @@ vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 2 passed in 0.67s
 ```
+
+## Round E: assembly checks without calling the oracle (his ruling of 19:30)
+
+From 19:39:21, on his ruling of Fri 01 Jan 2027, 19:30 (`MISSION-3-decisions.md`, oracle sweep #4: assembly checks an oracle's call, signature, names, version and bound without calling it; base defect 20 drops its "no assembly probe" clause). `assemble` no longer calls the oracle: the probe call and its shape refusal are removed, and the batch it kept (now `BATCH`) is only bound to the signature. A wrong shape is C-B2.4's, checked on every real call through the node. Test first, `test_c_b2_3_assembly_checks_without_calling_the_oracle`: a recording engine assembles and is never called. Failing on `4b0937936`:
+
+```text
+E   oracle.Refused: a probe output of the wrong shape: the oracle '<lambda>' for the metrics overcatch, depletion
+notes/mission-3/closure/fishery/oracle.py:163: oracle.Refused: a probe output of the wrong shape: the oracle '<lambda>' for the metrics overcatch, depletion
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_assembly_checks_without_calling_the_oracle
+1 failed, 27 deselected in 0.25s
+```
+
+The two tests that expected the probe's refusal are removed from `test_c_b2_3`'s parameters. The C-B2 row drops the probe, cites his ruling of 19:30, and cites base defect 20 as reworded on `dev`; the S10 row counts 26 tests and says assembly calls no oracle. The removal came to 37 changed lines, under the 30-line removal bound in code (oracle.py +9 -15), so the rows stay as they were and do not become a stand-in citing the ruling. After the fix, `test_oracle.py -q` (with the node run), 19:39:50 to 19:40:05: `26 passed in 14.82s`. The re-paste follows in its own commit.
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/closure
+16 files already formatted
+$ uv run --frozen ruff check --no-force-exclude notes/mission-3/closure
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
+vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+2 passed in 0.70s
+```
