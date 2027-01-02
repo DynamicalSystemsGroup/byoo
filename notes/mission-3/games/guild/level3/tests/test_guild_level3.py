@@ -257,8 +257,11 @@ def test_a_flagged_account_is_judged_by_a_maintainer_on_a_graduated_scale(g):
     assert guild.x["held"].sigma["bob"] == g.Pos("removed", status="closed")
     assert "not afforded" in why(flag())
     assert "not_removed" in why(guild.move("tok-bob", "claim", "i1", claimant="bob"))
+    assert {"not_removed", CANNOT} <= why(guild.move("tok-bob", "claim", "i3", claimant=None))
     assert guild.move("tok-cy", "flag", "alice", reason="x").move_state == "applied"
-    for record in (None, ("foo",), ("removal",), ("warning", "warning")):  # out of form, off scale
+    assert guild.move("tok-alice", "claim", "i2", claimant="alice").move_state == "applied"
+    # out of form (a dict's keys would read as a prefix), off scale
+    for record in (None, {"warning": 1}, ("foo",), ("removal",), ("warning", "warning")):
         guild.host.put(("alice", "sanctions"), record)
         refused = why(guild.move("tok-mia", "judge", "alice", sanction="warning"))
         assert {"graduated", CANNOT} <= refused and "code failure" not in refused
