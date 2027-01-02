@@ -185,7 +185,7 @@ invoice w1: {'status': 'posted', 'number': 1, 'total': 2100.0}
 the firm record: 15 entries
 ```
 
-The tests, `uv run --frozen pytest notes/mission-3/games/firm/level3/tests -v`, run on Fri 01 Jan 2027 at 23:17 after round B, whole from collection:
+The tests, `uv run --frozen pytest notes/mission-3/games/firm/level3/tests -v`, run on Fri 01 Jan 2027 at 23:18 after round B, whole from collection:
 
 ```text
 collecting ... collected 42 items
@@ -216,7 +216,7 @@ notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_needs_
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_assigned_hours_not_a_finite_amount_make_capacity_cannot_be_determined[-5.0] PASSED [ 57%]
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_assigned_hours_not_a_finite_amount_make_capacity_cannot_be_determined[nan] PASSED [ 59%]
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_assigned_hours_not_a_finite_amount_make_capacity_cannot_be_determined[inf] PASSED [ 61%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_assigned_hours_not_a_finite_amount_make_capacity_cannot_be_determined[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000] PASSED [ 64%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_assigned_hours_not_a_finite_amount_make_capacity_cannot_be_determined[10**400] PASSED [ 64%]
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_while_the_intake_is_down_leaves_the_move_queued_and_invents_no_receipt PASSED [ 66%]
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_two_partners_on_the_last_free_hours_one_is_refused_or_stale_never_both PASSED [ 69%]
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_committed_hours_reconcile_to_the_records_on_every_read PASSED [ 71%]
@@ -233,7 +233,7 @@ notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ben-bill-w1-params8-not permissible] PASSED [ 97%]
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_one_command_prints_level_3 PASSED [100%]
 
-============================== 42 passed in 0.65s ==============================
+============================== 42 passed in 0.56s ==============================
 ```
 
 **What level 3 still leaves out, and why (R-11).**
@@ -250,13 +250,13 @@ notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_one_comman
 - **The sketch's list kept simple**: partners' pay, up-or-out, several offices and trust accounting.
 - **The slow loop.** Recalibrating the metrics and changing the roster, the matters or the rules are revisions outside play.
 
-**The level's change (R-11).** One game file of 366 lines and a test folder of 255 (a conftest, and 25 tests run as 42 cases). No line of level 1 or level 2 is edited. `git diff --stat` of the three levels against the merge base, after round B:
+**The level's change (R-11).** One game file of 366 lines and a test folder of 257 (a conftest, and 25 tests run as 42 cases). No line of level 1 or level 2 is edited. `git diff --stat` of the three levels against the merge base, after round B:
 
 ```text
  notes/mission-3/games/firm/level3/firm3.py         | 366 +++++++++++++++++++++
  .../mission-3/games/firm/level3/tests/conftest.py  |   9 +
- .../games/firm/level3/tests/test_firm_level3.py    | 246 ++++++++++++++
- 3 files changed, 621 insertions(+)
+ .../games/firm/level3/tests/test_firm_level3.py    | 248 ++++++++++++++
+ 3 files changed, 623 insertions(+)
 ```
 
 Level 2's lifecycle is extended, not replaced: its `tau` still maps four actions. The game rewrites level 2's `Firm.__init__` (binding two sensors, the intake and two metrics) and its `identify` (a second partner's credential), since level 2 holds both inline.
