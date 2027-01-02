@@ -3,8 +3,8 @@
 Each row of ``closure/README.md``'s table whose status holds a stand-in cites, in the row, an item of
 ``notes/mission-3/design/candidate.md`` section 4: a base defect by number, an N item, or a named input
 (the ACE, ``WP36-decisions.md``, Fri 01 Jan 2027, 19:07, 19:11 and 23:45); so does each row whose status
-reads in part, for what it does not run (23:51). No row cites a number the section does not list. It starts
-no node and needs no pin.
+reads in part, and each Not run list in a row, for what it does not run (23:51; N6). No row cites a
+number the section does not list. It starts no node and needs no pin.
 """
 
 import re
@@ -21,6 +21,7 @@ STANDS_IN = re.compile(r"stand-in|stands in")
 DEFECTS = re.compile(r"base defects? (\d+(?:(?:, with |, | and )\d+)*)")
 N_ITEM = re.compile(r"(?<![\w-])N(\d+)\b")
 O_ITEM = re.compile(r"(?<![\w-])O-\d+\b")
+NOT_RUN = re.compile(r"not run\b.*?(?=\. [A-Z]|$)", re.IGNORECASE | re.DOTALL)
 
 
 def table(text: str) -> list[list[str]]:
@@ -60,6 +61,9 @@ def faults(rows: list[list[str]], items: dict[str, set[str]]) -> list[str]:
             found.append(f"{part}: a stand-in citing no section 4 item")
         elif "in part" in status and not any(cites[k] & items[k] for k in cites):
             found.append(f"{part}: in part, citing no section 4 item")
+        for unrun in NOT_RUN.findall(status):
+            if not any(cited(unrun)[k] & items[k] for k in cites):
+                found.append(f"{part}: a Not run list citing no section 4 item")
     return found
 
 
@@ -75,7 +79,7 @@ def rows():
 
 def test_section_4_lists_base_defects_1_to_36_and_the_n_items(items):
     assert items["defects"] == {str(n) for n in range(1, 37)}
-    assert items["n"] == {"1", "2", "3", "4", "5"}
+    assert items["n"] == {"1", "2", "3", "4", "5", "6"}
     assert set(NAMED) <= items["named"]
 
 
@@ -112,6 +116,8 @@ def test_the_counts_line_is_the_rows_recounted(rows):
         ),
         ("working in part: not run, C-P1.5 (base defect 33)", None),
         ("working in part: not run, C-P1.5", "in part, citing no section 4 item"),
+        ("working in part (N1). Not run: C-P1.5", "a Not run list citing no section 4 item"),
+        ("working in part (N1). Not run: C-P1.5 (N6). Also a, b", None),
         ("working in part: as WP37-N9 reads, beside G-N7", "in part, citing no section 4 item"),
     ],
 )
