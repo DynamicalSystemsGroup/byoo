@@ -1350,3 +1350,16 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Still his:** `mission-amendment.md`, the glossary entries *base* and *guard*, the new runtime dependencies and binaries of WP46 to WP48 (asked for before those scopes are approved), and M7.
 - **Sent:** PM15 drafts WP41's scope for the ACE's approval. PM16's card still waits for his click. If he starts it, WP41 passes over in the handover.
 - **Re-entry:** read this entry, the breakdown, and PM15's (or PM16's) latest message. Next act: review WP41's draft scope against the breakdown and `MISSION-3.md` (fresh review, then approve or return it), record the call, then send it.
+
+### Step-back, Sat 02 Jan 2027, 11:13 (ACE)
+
+- **The last two hours:**
+  - Phase 4 opened at 09:24 on his word, and WP41's scope was approved at 09:46.
+  - Gate pm15-46 (WP41-F1 and F2) merged with CI green, in the first CI run that builds the package.
+  - Gate pm15-47 (F3 and F3b) was in its full check at 11:13.
+  - No package accepted yet. CI is green on `d7ce4686`.
+- **Rework:** two fix rounds over the 60-line stop. F2's round A was committed at 82 lines; F3b's round A stopped at 66 before commit. Both were accepted as recorded rounds. F3 stopped at 762 lines and was split into F3 and F3b before commit. Every writer now counts additions plus deletions.
+- **Strategy:** on plan. R-18 holds: base code started only after phase 3's design was accepted and his word came. The stack stays lean: the core is 18 lines, with no runtime dependency. WP41 gives phase 4 its measure of done: 208 clauses in the registry (11 passing, 190 failing with their package, 7 the custodian's) and the inputs table (62 rows open across phase 4).
+- **Is remaining work going down?** Phase 4's scope was added at 09:24, about 30 units at the midpoint of 24 to 36. WP41's units are built but not yet all merged, so the burn-down turns when pm15-47 merges and WP41 is accepted.
+- **Cleanup:** no process of the ACE's. Worktrees are PM15's gate and F3b's, both in use.
+- **PM rotation:** PM15 is very long (about 7,700 messages in its transcript) and still holding up. WP41's acceptance is the next quiet point. PM16's card still waits for his click. If he doesn't click by then, PM15 carries on into WP42's scope.
