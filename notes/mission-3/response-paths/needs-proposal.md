@@ -41,7 +41,7 @@ degradation. The custodian's own operational safety is added as a level of its o
 | N6 | **Wind down in order** | Stop admitting, let outstanding actuations settle, close the record provably, hand off | game and custodian; the decision is the organisation's | missing |
 | N7 | **Adapt inside the game** | Bounded settings (a quota, a threshold) changed by granted moves, within bounds set from above | game | in part |
 | N8 | **Adapt onto the game (release control)** | The designer specifies a change, the custodian enacts it: versioned, with a defined boundary for moves in flight, a way back, and exact replay across it | designer and custodian | in part |
-| N9 | **Govern the designer and custodian** | Governance adopts or refuses changes and settles disputes between the two, with a record of revisions and proof that what runs is what was adopted | governance | missing as a form |
+| N9 | **Govern the designer and custodian** | Governance supervises; it adopts or refuses changes, and a dispute between the two is settled by a role the governance game declares, with a record of revisions and proof that what runs is what was adopted | governance | missing as a form |
 | N10 | **Keep operating safely as custodian** | Known behaviour when a hookup or the ledger is down; a visible posture (running, reduced, draining); the record's integrity checkable by someone other than the custodian | custodian | in part |
 | N11 | **Learn** | What incidents and analysis find feeds back into revisions | designer and governance, through N8 and N9 | in part (by name only) |
 
