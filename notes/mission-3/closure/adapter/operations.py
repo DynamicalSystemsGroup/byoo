@@ -17,6 +17,7 @@ An act goes through WP35's entry and the node as the fishery's runs send it; the
 
 import base64
 import contextlib
+import http.client
 import json
 import os
 import sys
@@ -32,6 +33,8 @@ from tendermint.abci import types_pb2 as abci
 
 carrier, compare, queries, d = ap.carrier, ap.compare, ap.queries, ap.d
 UNREACHED = [{"kinds": ["code failure"], "names": ["node"]}]  # out of reach, or unreadable (C1)
+LOST = (OSError, RuntimeError, ValueError, LookupError, TypeError, AttributeError)
+LOST += (http.client.HTTPException,)  # a reply cut short, or not in a query's form
 
 
 def drafted(name):
@@ -95,14 +98,17 @@ class Operations:
     def _query(self, operation, path, credential, data=""):
         if refused := self._identified(credential):
             return {"operation": operation, "refused": refused}
-        if not isinstance(data, str):
+        try:
+            hexed = data.encode().hex()
+        except (AttributeError, UnicodeEncodeError):  # not text, or not UTF-8 (a lone surrogate)
             return {"operation": operation, "refused": drafted(operation)}
-        ask = f"abci_query?path={urllib.parse.quote(json.dumps(path))}&data=0x{data.encode().hex()}"
+        ask = f"abci_query?path={urllib.parse.quote(json.dumps(path))}&data=0x{hexed}"
         try:
             body = json.loads(base64.b64decode(compare.rpc(self.rpc, ask)["response"]["value"]))
-        except (OSError, RuntimeError, ValueError, KeyError):
+            refused = body.pop("refused", [])
+        except LOST:
             return {"operation": operation, "refused": UNREACHED}
-        return {"operation": operation, "refused": body.pop("refused", []), "result": body}
+        return {"operation": operation, "refused": refused, "result": body}
 
     def declarations(self, credential):
         return self._query("declarations", "/declarations", credential)
@@ -123,9 +129,9 @@ class Operations:
         )
         try:
             ((o, block, index),) = carrier.on_node(self.rpc, [[tx]])
-        except (OSError, RuntimeError, ValueError, KeyError):
-            o, block, index = ["refused", [[["code failure"], ["node"]]], None, "-"], "-", "-"
-        refused = [{"kinds": k, "names": n} for k, n in o[1]] if o[0] == "refused" else []
+        except LOST:  # no decision known: the node may have taken the move (C-B5.25; read the case)
+            o, block, index = [None, [[["code failure"], ["node"]]], None, "-"], "-", "-"
+        refused = [{"kinds": k, "names": n} for k, n in o[1]] if o[0] in ("refused", None) else []
         return {
             "operation": "act",
             "decision": o[0],

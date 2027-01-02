@@ -6,6 +6,7 @@ started and stopped by its own PID (``compare.serving``). The MCP client is the 
 """
 
 import ast
+import http.client
 import json
 import secrets
 import sys
@@ -181,9 +182,35 @@ def test_s12_c1_malformed_calls_and_a_node_out_of_reach_are_refused_not_raised(r
     argv = ["act", "harvest", "--case", "bay", "--param", "haul=x"]
     assert cli(rpc, key, "tok-skipper-1", *argv) == (1, replies[-1][1])
     assert CliRunner().invoke(command.byoo, [f"--rpc={rpc}", *argv[:-1], "haul"]).exit_code == 2
+    assert cli(rpc, key, "tok-skipper-1", "case", "\udcff")[1]["refused"] == op.drafted("case")
+    assert cli(rpc, key, "tok-skipper-1", *argv[:-1], "haul=" + "[" * 10**5) == (1, replies[-1][1])
     (rpc,) = op.compare.configure.free_numbers(1)
     gone, body = op.Operations(rpc, key=key), {"operation": "state", "refused": op.UNREACHED}
-    assert gone.act("tok-warden", "survey", "bay")["refused"] == op.UNREACHED
+    lost = gone.act(
+        "tok-warden", "survey", "bay"
+    )  # no decision known: its fate is read from the case
+    assert lost["refused"] == op.UNREACHED and lost["decision"] is None
+    reads = [gone.declarations, gone.listing, gone.state, lambda c: gone.case(c, "bay")]
+    assert all(r("tok-stranger")["refused"] == NOT_VERIFIED for r in reads)  # before any RPC
     assert gone.state("tok-warden") == body == cli(rpc, key, "tok-warden", "state")[1]
     names, [(error, got)] = mcp(rpc, key, "tok-warden", ("state", {}))
     assert names == ["declarations", "listing", "case", "state"] and error and got == body
+
+
+@pytest.mark.parametrize(
+    "reply", [http.client.IncompleteRead(b"{"), {"response": {"value": None}}, None]
+)
+def test_s12_c1_a_reply_cut_or_garbled_is_the_node_s_code_failure(monkeypatch, reply):
+    """No node: the RPC's reply cut short, or not a query's form, is UNREACHED on both adapters."""
+
+    def rpc(_, path):
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+    monkeypatch.setattr(op.compare, "rpc", rpc)
+    key, body = secrets.token_bytes(32), {"operation": "state", "refused": op.UNREACHED}
+    ops = op.Operations(1, key=key)
+    assert ops.state("tok-warden") == body == cli(1, key, "tok-warden", "state")[1]
+    assert ops.act("tok-warden", "survey", "bay")["refused"] == op.UNREACHED
+    assert [t.name for t in seam.tools(ops, "tok-warden")] == [*seam.READS]  # the list falls back

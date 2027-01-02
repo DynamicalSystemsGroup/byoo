@@ -221,3 +221,29 @@ notes/mission-3/closure/image/tests/test_containerfile.py::test_s13_a_numeric_us
 
 ============================== 9 passed in 17.62s ==============================
 ```
+
+## Fix round 3: an act's lost reply, garbled replies and stray bytes, Fri 01 Jan 2027, 19:58
+
+This is PM15's round after the delta review. I read the reviewer's tested diff (`rev-e5b/e5d-fix.diff`) and probes 4 to 6; the tests and the code here are this unit's own.
+
+- **Tests first.**
+  - In the C1 test, a case of one lone surrogate (`"\udcff"`) is a malformed draft.
+  - A parameter 10^5 brackets deep gives exit 1 with MCP's body for a value that is not JSON.
+  - An act with no node answers `decision` None and the code failure.
+  - With no node, a stranger's four reads are refused `credential not verified`, which shows identification comes before any RPC.
+  - New test `test_s12_c1_a_reply_cut_or_garbled_is_the_node_s_code_failure`, parametrised over a reply cut short (`IncompleteRead`), `{"response": {"value": None}}` and `None` through a monkeypatched `compare.rpc`. Each gives UNREACHED on the operations and the command line. The tool list falls back to the four reads (`seam.tools`, in process: the monkeypatch cannot reach the seam's child process).
+- **Red**, 19:58:13: `4 failed, 5 deselected`. In the C1 test, a `JSONDecodeError` on the command line's empty output, where the lone surrogate raised. In the new test's three cases: `IncompleteRead`, `TypeError ... not 'NoneType'` and `TypeError: 'NoneType' object is not subscriptable`.
+- **Fix.**
+  - **F1** (C-B5.25): when the node's reply to an act is lost, the reply gives no decision, since the node may have taken the move; its fate is read from the case.
+  - **F2:** `LOST` (`OSError`, `RuntimeError`, `ValueError`, `LookupError`, `TypeError`, `AttributeError`, `http.client.HTTPException`) is caught in `_query` and `act`, with the `refused` pop inside the try.
+  - **F3:** `_query` hexes the data inside a try, so text that is not UTF-8 is a malformed draft. `command._value` also catches `RecursionError`.
+  - **F4:** the seam prints the traceback on standard error before replying a code failure.
+  - **README, the C-B5 row:** C-B5.2 now reads "on each of the five, a read before the node is reached", and the lost act's reply is named.
+- **Green**, 19:58:32 to 19:58:53: the adapter's and the image's tests, `12 passed in 19.10s`.
+- **Count:** 55 changed lines (code 24, tests 29, README 2); this trace beside.
+
+**The PM's defaults, left to E5b's not-run list, to be closed there:**
+- the kind for an act's unknown fate: "cannot be determined", as C-B5.25 may read, or "code failure";
+- a size bound that refuses a 2 MB act as a malformed draft;
+- `_emit` on a malformed body such as `{"refused": "x"}`;
+- a `BYOO_ENTRY_KEY` that is not hex.

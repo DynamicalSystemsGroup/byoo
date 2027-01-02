@@ -27,7 +27,7 @@ def _value(p):
         raise click.BadParameter(f"{p!r} is not name=value")
     try:
         return name, json.loads(value)
-    except ValueError:
+    except (ValueError, RecursionError):
         return name, value  # not JSON: intake judges the text, as over MCP
 
 

@@ -16,6 +16,7 @@ this file only. ``python seam.py`` serves on the node ``operations.from_env`` na
 import json
 import os
 import sys
+import traceback
 from pathlib import Path
 
 import anyio
@@ -83,6 +84,7 @@ def server(ops, credential):
         try:
             body = called(ops, credential, params.name, params.arguments)
         except Exception as err:  # noqa: BLE001 (C-B5.20: a raise reaches the actor as a failure)
+            traceback.print_exc()  # the defect stays in sight, on standard error
             body = {"operation": params.name, "refused": [{"kinds": ["code failure"]}]}
             body["refused"][0]["names"] = [type(err).__name__]
         text = [types.TextContent(type="text", text=json.dumps(body, sort_keys=True))]
