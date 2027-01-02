@@ -52,7 +52,8 @@ CARRIED = ("player", "asked", "arrival", "source", "key")
 
 class Slack:
     """An emulated Slack workspace: channels of messages, and the scopes the custodian's app grants each
-    token. Its clients' method names and replies follow the python-slack-sdk's ``WebClient``."""
+    token. Its clients' method names and replies follow the python-slack-sdk's ``WebClient``, except
+    that a refusal is returned where ``WebClient`` raises ``SlackApiError`` carrying it."""
 
     def __init__(self, channels, scopes):
         self.channels, self.scopes, self.clock = {c: [] for c in channels}, scopes, 1767225600
@@ -132,10 +133,11 @@ class Hookup:
         return tuple(dict.fromkeys((p["case"], p["fact"]) for p in self.ours()))
 
     def write(self, key, value):
-        """A new post carrying the actuation's fields (C-B1.15); one whose key is already posted is
-        not posted again (SL-1 (a), C-B5.26). A refusal by the platform raises: no receipt."""
+        """A new post carrying the actuation's fields (C-B1.15); one whose key is already posted for
+        the same case and player is not posted again (SL-1 (a), C-B5.26). A platform refusal raises."""
         asked = {f: self.asking[f] for f in CARRIED} if self.asking else {}
-        if asked and any(p.get("key") == asked["key"] for p in self.ours()):
+        same = (key[0], asked.get("player"), asked.get("key"))
+        if asked and any((p["case"], p.get("player"), p.get("key")) == same for p in self.ours()):
             return
         metadata = {"event_type": KEYED, "event_payload": {"case": key[0], "fact": key[1], **asked}}
         reply = self.acting.chat_postMessage(channel=self.channel, text=value, metadata=metadata)
@@ -203,7 +205,7 @@ def with_reports(decl):
             frozenset({"severity"}),
             ("raised",),
             lambda p: {"severity": p["severity"]},
-            valid=lambda p: p.get("severity") in (1, 2, 3),
+            valid=lambda p: type(p.get("severity")) is int and p["severity"] in (1, 2, 3),
             **shown,
         ),
         Action(
