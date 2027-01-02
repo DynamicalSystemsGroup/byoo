@@ -20,11 +20,25 @@ ROUND_TRIP = (
     "the round trip's uv run --with pins (grpcio-tools, grpcio, protobuf, websockets; "
     "a test that starts a node also needs the cached CometBFT binary)"
 )
+ADAPTER = (
+    "the closure adapter's uv run --with pins (the round trip's four, mcp and click) "
+    "and the cached CometBFT binary: it starts nodes"
+)
 ROUND_TRIP_TESTS = (
-    "app", "compare", "framing", "gaps", "latency", "profile", "server", "smoke", "worker"
+    "app",
+    "compare",
+    "framing",
+    "gaps",
+    "latency",
+    "profile",
+    "server",
+    "smoke",
+    "worker",
 )
 PINNED = {
+    "closure/adapter/tests/test_adapter.py": ADAPTER,
     "closure/fishery/tests/test_applied.py": ROUND_TRIP,
+    "closure/fishery/tests/test_ledger.py": ROUND_TRIP,
     "closure/fishery/tests/test_oracle.py": ROUND_TRIP,
     "closure/fishery/tests/test_slots.py": ROUND_TRIP,
     "response-paths/fishery": ROUND_TRIP,

@@ -64,3 +64,28 @@ $ scripts/check.sh --full                          check passed (5 min 51 s)
   notes tests  139 passed, 54 skipped, 1 xfailed in 5.56s
   lint, format, lock, attribution, crosswalk, vocabulary, identifiers: passed
 ```
+
+## Round A (Fri 01 Jan 2027, from 20:54): two new modules listed (PM15)
+
+The fresh review passed K0 with one fix: dev had moved, and two new modules that need pins were unlisted. Dev merged into the branch first (`e65e4ba29`, no conflict). Before the fix, the step on the merged tree failed at collection (20:54:41): `53 skipped, 2 errors in 0.41s`, with `test_adapter.py` raising `ModuleNotFoundError: No module named 'anyio'` and `test_ledger.py` `No module named 'google'`. `notes/mission-3/conftest.py` then gains `ADAPTER` and the two `PINNED` entries.
+
+| Folder | Sorted | Why |
+|---|---|---|
+| `closure/adapter/tests` | pinned (`ADAPTER`) | `test_adapter.py` imports the adapter's MCP side (`anyio`, with `mcp` and `click` under its `--with` pins) and starts nodes on the cached binary |
+| `closure/image/tests` | locked | `test_containerfile.py` collects and passes on the lock: 3 passed, 1 skipped by its own skip |
+| `closure/fishery/tests` | `test_ledger.py` pinned, beside `test_applied.py` | it imports `ledger` → `applied` → the round trip → `google.protobuf` |
+
+The step after the fix (20:54:54), as check.sh runs it, exit status 0:
+
+```
+$ BYOO_LOCK_ONLY=1 uv run --frozen pytest -rs -p no:cacheprovider notes/mission-3
+142 passed, 56 skipped, 1 xfailed in 1.28s
+$ uv run --frozen pytest -q -p no:cacheprovider tests/test_notes_at_the_gate.py
+4 passed in 0.53s
+```
+
+`ruff format --check` on the conftest, named explicitly (the project's `extend-exclude = ["notes"]` keeps `ruff format --check .` off it), found `ROUND_TRIP_TESTS` unformatted as committed at `f392b9523`, not only in the new lines; the file is formatted, which puts the tuple's nine names one to a line.
+
+Lines (`git diff --numstat` against the merge, the trace beside): `conftest.py` 15 added, 1 removed: 6 for the fix, 9 for the format.
+
+Checks, 20:55:32 to 20:55:38, after `git add`: the step again, `142 passed, 56 skipped, 1 xfailed in 0.69s`; `ruff format --check` on the conftest and the trace, 2 files already formatted; `ruff check --no-force-exclude` on the conftest, all checks passed; the vocabulary check with `--allow`, no listed word (43 allowed hits); `test_no_local_paths.py` and `test_notes_at_the_gate.py`, 6 passed.
