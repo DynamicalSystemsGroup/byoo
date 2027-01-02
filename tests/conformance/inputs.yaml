@@ -38,40 +38,41 @@ inputs:
   - {item: "24", package: WP42, state: open, line: 115, what: "No guidance in a listing row"}
   - {item: "25", package: WP45, state: open, line: 116, what: "byoo's own write comes back as an observed change"}
   - {item: "26", package: WP44, state: open, line: 117, what: "A refusal's text carries an unbounded type name"}
-  - {item: "27", package: WP43, state: open, line: 118, what: "No version 2 entry in `spec/`"}
+  - {item: "27", package: WP43, state: closed, commit: 177d9b2ce, line: 118, what: "No version 2 entry in `spec/`"}
   - {item: "28", package: WP44, state: open, line: 119, what: "`bind` documents neither `oracle_calls` nor `NullPartError`"}
   - {item: "29", package: WP44, state: open, line: 120, what: "An unread metric input reads None, not unknown"}
   - {item: "30", package: WP45, state: open, line: 121, what: "The base's actuator passes no decision token"}
   - {item: "31", package: WP45, state: open, line: 122, what: "An update is handed a wrong-shaped fact unchecked"}
   - {item: "32", package: WP43, state: open, line: 123, what: "No deviation in `spec/`"}
   - {item: "33", package: WP42, state: open, line: 124, what: "The kinds' fields and the blocks' forms are missing from `spec/`"}
-  - {item: "34", package: WP42, state: open, line: 125, what: "A huge integer overflows the finiteness check"}
+  - {item: "34", package: WP42, state: closed, commit: 2fa701af6, line: 125, what: "A huge integer overflows the finiteness check"}
   - {item: "35", package: WP45, state: open, line: 126, what: "`spec/` never applies a coupling's fact schema"}
   - {item: "36", package: WP45, state: open, line: 127, what: "A receipt with no request can't reach the game"}
   - {item: "37", package: WP45, state: open, line: 128, what: "An entry refusal takes a sequence index in `spec/`"}
-  - {item: "N1", package: WP44, state: open, line: 134, what: "Emulated platforms and authorities"}
-  - {item: "N2", package: WP43, state: open, line: 135, what: "Reported provenance"}
-  - {item: "N3", package: out of phase 4, state: open, line: 136, what: "The persistence rule"}
-  - {item: "N4", package: out of phase 4, state: open, line: 137, what: "Tamper-evidence beyond the hash chain"}
-  - {item: "N5", package: WP48, state: open, line: 138, what: "The image is written, not built"}
-  - {item: "N6", package: WP41, state: closed, commit: 9da7521e6, line: 139, what: "Contract test forms phase 3 did not run"}
-  - {item: "O-4", package: WP46, state: open, line: 141, what: "an engine input of WP35's observations trade"}
-  - {item: "O-5", package: WP46, state: open, line: 141, what: "an engine input of WP35's observations trade"}
-  - {item: "O-8", package: WP46, state: open, line: 141, what: "an engine input of WP35's observations trade"}
-  - {item: "O-10", package: WP46, state: open, line: 141, what: "an engine input of WP35's observations trade"}
-  - {item: "O-11", package: WP46, state: open, line: 141, what: "an engine input of WP35's observations trade"}
-  - {item: "O-13", package: WP46, state: open, line: 141, what: "an engine input of WP35's observations trade"}
-  - {item: "clock item", package: WP46, state: open, line: 141, what: "the clock item at each block's head (M5)"}
-  - {item: "O-3", package: out of phase 4, state: closed, commit: eccfb43f2, line: 141, what: "accepted observations, not design gaps"}
-  - {item: "O-15", package: out of phase 4, state: closed, commit: eccfb43f2, line: 141, what: "accepted observations, not design gaps"}
-  - {item: "G-N2", package: WP45, state: open, line: 143, what: "a lag of `spec/` (WP35's mitigations README, section 7)"}
-  - {item: "C-K4.3", package: WP42, state: open, line: 143, what: "several rules to an action, a lag of `spec/`"}
-  - {item: "M7d", package: WP45, state: open, line: 143, what: "M7d's listing gap, a lag of `spec/`"}
-  - {item: "F-4", package: WP45, state: open, line: 143, what: "a lag of `spec/` (WP35's mitigations README, section 7)"}
-  - {item: "O-21", package: WP46, state: open, line: 143, what: "O-21's bound on a game's own timestamps"}
-  - {item: "C-B5.38", package: WP45, state: open, line: 143, what: "the step bound's meter"}
-  - {item: "C8h", package: WP46, state: open, line: 143, what: "C8h's build: each coupling's answer recorded in the block"}
-  - {item: "stuck oracle call", package: WP46, state: open, line: 143, what: "the stuck oracle call's cap"}
+  - {item: "38", package: WP43, state: closed, commit: 177d9b2ce, line: 129, what: "`spec/`'s chain check refuses a valid chain of no case"}
+  - {item: "N1", package: WP44, state: open, line: 135, what: "Emulated platforms and authorities"}
+  - {item: "N2", package: WP43, state: open, line: 136, what: "Reported provenance"}
+  - {item: "N3", package: out of phase 4, state: open, line: 137, what: "The persistence rule"}
+  - {item: "N4", package: out of phase 4, state: open, line: 138, what: "Tamper-evidence beyond the hash chain"}
+  - {item: "N5", package: WP48, state: open, line: 139, what: "The image is written, not built"}
+  - {item: "N6", package: WP41, state: closed, commit: 9da7521e6, line: 140, what: "Contract test forms phase 3 did not run"}
+  - {item: "O-4", package: WP46, state: open, line: 142, what: "an engine input of WP35's observations trade"}
+  - {item: "O-5", package: WP46, state: open, line: 142, what: "an engine input of WP35's observations trade"}
+  - {item: "O-8", package: WP46, state: open, line: 142, what: "an engine input of WP35's observations trade"}
+  - {item: "O-10", package: WP46, state: open, line: 142, what: "an engine input of WP35's observations trade"}
+  - {item: "O-11", package: WP46, state: open, line: 142, what: "an engine input of WP35's observations trade"}
+  - {item: "O-13", package: WP46, state: open, line: 142, what: "an engine input of WP35's observations trade"}
+  - {item: "clock item", package: WP46, state: open, line: 142, what: "the clock item at each block's head (M5)"}
+  - {item: "O-3", package: out of phase 4, state: closed, commit: eccfb43f2, line: 142, what: "accepted observations, not design gaps"}
+  - {item: "O-15", package: out of phase 4, state: closed, commit: eccfb43f2, line: 142, what: "accepted observations, not design gaps"}
+  - {item: "G-N2", package: WP45, state: open, line: 144, what: "a lag of `spec/` (WP35's mitigations README, section 7)"}
+  - {item: "C-K4.3", package: WP42, state: open, line: 144, what: "several rules to an action, a lag of `spec/`"}
+  - {item: "M7d", package: WP45, state: open, line: 144, what: "M7d's listing gap, a lag of `spec/`"}
+  - {item: "F-4", package: WP45, state: open, line: 144, what: "a lag of `spec/` (WP35's mitigations README, section 7)"}
+  - {item: "O-21", package: WP46, state: open, line: 144, what: "O-21's bound on a game's own timestamps"}
+  - {item: "C-B5.38", package: WP45, state: open, line: 144, what: "the step bound's meter"}
+  - {item: "C8h", package: WP46, state: open, line: 144, what: "C8h's build: each coupling's answer recorded in the block"}
+  - {item: "stuck oracle call", package: WP46, state: open, line: 144, what: "the stuck oracle call's cap"}
   - {item: "S2 F2", package: WP42, state: open, line: 124, what: "S2 F2 (c): the blocks' forms"}
   - {item: "S3", package: WP42, state: open, line: 124, what: "S3's note: the metric vector's version has no form"}
   - {item: "S1 F2", package: WP42, state: open, line: 124, what: "S1 F2: the kinds' fields"}

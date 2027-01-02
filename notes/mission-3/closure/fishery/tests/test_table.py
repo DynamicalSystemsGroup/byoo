@@ -85,7 +85,7 @@ def rows():
 
 
 def test_section_4_lists_base_defects_1_to_37_and_the_n_items(items):
-    assert items["defects"] == {str(n) for n in range(1, 38)}
+    assert items["defects"] == {str(n) for n in range(1, 39)}
     assert items["n"] == {"1", "2", "3", "4", "5", "6"}
     assert set(NAMED) <= items["named"]
 

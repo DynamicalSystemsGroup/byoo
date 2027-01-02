@@ -211,7 +211,7 @@ def test_every_input_has_one_row_in_its_package():
     candidate = CANDIDATE.read_text(encoding="utf-8")
     breakdown = BREAKDOWN.read_text(encoding="utf-8")
     found, problems = items(section(candidate))
-    assert problems == [] and len(found) == 37 + 6 + 7 + 8
+    assert problems == [] and len(found) == 38 + 6 + 7 + 8
     assert problems_of(rows_of(), candidate, breakdown) == []
 
 
