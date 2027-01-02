@@ -171,7 +171,8 @@ class Repository:
     @refusing
     def write(self, key, value):
         """A commit on the blob ``sha`` seen at the count the decision read, from the actuation's
-        ``tokens`` (the latest read's if it names none), never byoo's own write's (E3c-G1, (c)): 409
+        ``tokens``, an actuation's never sent without one (it cannot say), and the latest read's for a
+        write not through the worker (``spec/``'s base), never byoo's own write's (E3c-G1, (c)): 409
         if the file changed since or no read saw it, done if the newest commit is this actuation's;
         any other refusal raises: no receipt."""
         path = f"{key[1]}/{key[0]}"
@@ -179,6 +180,8 @@ class Repository:
         message = f"byoo: the {key[1]} of {key[0]}" + (f"\n\n{json.dumps(asked)}" if asked else "")
         body, seen = {"message": message, "content": b64(str(value))}, self.shas.get(path, {})
         told = {(c, k): t for c, k, t in json.loads((self.asking or {}).get("tokens") or "[]")}
+        if asked and told.get(key) is None:  # no fallback to the latest read's (the ACE's call)
+            raise r.CannotSay(f"no decision token for {path}: not sent")
         sha = seen.get(told.get(key, max(seen, default=None)))
         status, reply = self.acting.put(f"/repos/{self.repo}/contents/{path}", body | {"sha": sha})
         if status == 409 and asked:  # a resend: done once if this actuation's commit is the newest

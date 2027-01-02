@@ -15,6 +15,7 @@ import pytest
 
 ap = h.ap
 OPEN, HAUL, SET, OVER, SKIPPER, AGAIN, ASSESS = range(7)
+TOLD = dict.fromkeys(h.CARRIED, "7") | {"tokens": json.dumps([["bay", "quota", 1]])}
 
 
 @pytest.fixture(scope="module")
@@ -145,6 +146,39 @@ def test_the_09_55_rule_a_person_s_commit_of_no_number_does_not_end_the_run(monk
     assert [s[:3] for _, s, _, _ in rows] == [warned, warned] and same
 
 
+def test_c_b1_10_a_write_with_no_decision_token_is_never_sent(monkeypatch):
+    """After ``Bounded``'s tries a decision may hold no token for the quota: the write is never sent,
+    with no fallback to the latest read's ``sha`` (the ACE's call; E3c-G1 (c)), so through the node
+    nothing reaches the repository and the move is left queued with no receipt (C-B5.16)."""
+    write = h.Repository.write
+
+    def planted(github, key, value):
+        github.asking = github.asking and {**github.asking, "tokens": json.dumps([[*key, None]])}
+        return write(github, key, value)
+
+    monkeypatch.setattr(h.Repository, "write", planted)
+    _, rows, _, same, _, source = h.proved(h.SEQUENCE[:3])
+    assert rows[SET][1][2] == "queued" and rows[SET][3] is None and same
+    assert [c["content"] for c in source.github.repos[h.REPO]["commits"]] == ["10.0", "20.0", "5.0"]
+
+
+def test_c_b1_10_a_record_that_cannot_say_at_the_write_is_never_written(monkeypatch):
+    """Through the node, the bay's quota unreadable (500) at ``set_quota``'s actuation: the world's
+    reading marks it unknown and the write is never sent, so nothing is committed and the move is
+    left queued with no receipt, never created over a read that gave up (C-B1.10)."""
+    get = h.Repository._get
+
+    def failing(github, path, params=None):
+        if path.endswith("quota/bay") and "set_quota" in str(github.asking):
+            raise ConnectionError("500 Server Error")
+        return get(github, path, params)
+
+    monkeypatch.setattr(h.Repository, "_get", failing)
+    _, rows, _, same, _, source = h.proved(h.SEQUENCE[:3])
+    assert rows[SET][1][2] == "queued" and rows[SET][3] is None and same
+    assert [c["content"] for c in source.github.repos[h.REPO]["commits"]] == ["10.0", "20.0", "5.0"]
+
+
 def test_the_09_55_rule_a_drive_reply_of_no_form_is_no_record_and_the_feed_is_read_page_by_page():
     """Returns (no case, a list case, no parents, no number) and replies of no form: no record."""
     store, catch = h.Drive(), ("bay", "catch")
@@ -170,7 +204,7 @@ def test_e3c_g1_a_resend_commits_once_and_a_write_no_read_saw_is_refused():
     hub, quota = h.GitHub(), ("bay", "quota")
     hub.seed(h.REPO, "quota/bay", "10.0")
     github = h.Repository(hub)
-    github.asking = dict.fromkeys(h.CARRIED, "7")
+    github.asking = TOLD
     with pytest.raises(ConnectionError, match="409"):
         github.write(quota, 5.0)
     github.record(quota)
@@ -208,7 +242,7 @@ def test_the_09_55_rule_a_write_side_reply_of_no_form_is_a_refusal(monkeypatch):
     hub.seed(h.REPO, "quota/bay", "10.0")
     github = h.Repository(hub)
     github.record(quota)
-    github.asking = dict.fromkeys(h.CARRIED, "7")
+    github.asking = TOLD
     for put, get in (((200, "<html>"), None), ((409, "<html>"), (200, [None])), ((500, []), None)):
         github.acting.put, github.acting.get = (lambda p, b, r=put: r), (lambda p, q, r=get: r)
         with pytest.raises(ConnectionError):
@@ -228,7 +262,7 @@ def test_e3c_g1_the_precondition_is_the_sha_at_the_decision_s_token(monkeypatch)
     """E3c-G1, traded (c): the ``sha`` seen at the count the decision read, so a commit after the stale
     test, between a read's count and content, or inside the write's own read is refused (409), through
     the node too; a resend after a read commits once (C-B5.26)."""
-    quota, told = ("bay", "quota"), {"tokens": json.dumps([["bay", "quota", 1]])}
+    quota = ("bay", "quota")
 
     def racing(hub, github):  # a person's commit between the next read's count and its content
         plain, due = github.reading.get, [1]
@@ -241,7 +275,7 @@ def test_e3c_g1_the_precondition_is_the_sha_at_the_decision_s_token(monkeypatch)
     for between in (after, lambda hub, g: (racing(hub, g), g.record(quota)), racing, None):
         (hub := h.GitHub()).seed(h.REPO, "quota/bay", "10.0")
         (github := h.Repository(hub)).record(quota)  # the decision's read, at count 1
-        github.asking = dict.fromkeys(h.CARRIED, "7") | told
+        github.asking = TOLD
         world = h.r.Hooked(h.Hookups(github, h.Folder(h.Drive())), {})
         if between is None:  # a resend after a read
             for _ in "twice":
