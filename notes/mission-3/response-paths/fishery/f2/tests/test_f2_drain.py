@@ -55,7 +55,7 @@ def test_n8_draining_refuses_each_write_with_its_reason_in_every_stage(drained):
     assert drained["cases"][8] == "shoal"
 
 
-def test_n8_reads_are_returned_while_draining_and_running_admits_each_write_again(drained):
+def test_n8_reads_are_returned_while_draining_and_running_admits_writes_again(drained):
     node = outcomes(drained)
     assert node[9][:2] == ["admitted", []] and drained["cases"][9] == "cove"  # the survey
     assert [o[:3] for o in node[15:17]] == [ADMITTED] * 2  # harvest, close_season
@@ -101,3 +101,12 @@ def test_n8_a_landing_queued_before_the_drain_settles_by_its_late_receipt(queued
     assert (says, moved) == dr.LATE
     assert node[6][:3] == ADMITTED and node[6][4] == "running"
     assert same  # a fresh application given the stored blocks gives every result again
+
+
+def test_n8_a_write_to_the_register_alone_makes_a_queued_move_stale():
+    """h1 held; the register set draining, then running; cove's open_season releases h1, and it goes
+    stale (C-B5.14). The control, with nothing moved, applies it."""
+    for steps, late in ((dr.MOVED, ("mismatch", "stale")), (dr.STILL, ("done", "applied"))):
+        base, rows, _, _, _, worker = season = dr.proved(steps)
+        assert dr.q.compare_worker.differs(base, rows) == [], "\n".join(dr.report(season, steps))
+        assert {k: v[:2] for k, v in worker.late.items()} == {"h1": late}

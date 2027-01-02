@@ -18,6 +18,8 @@ No web source opened; no private source opened; no command run in a reference cl
 6. **Test first, in part.** The tests were written before the module. The first node run turned up two wrong expectations in them: the spared restock reads no register, and the warden's listing also has an assessment row. Both tests were corrected to what the run shows. A display crash in `rows_of` on an allowed row was fixed before the pasted run.
 7. **F2's table.** N8's row keeps E4 for the replay across both version boundaries and names F2c. E3 is dropped, since the posture needed only a sensor path. N9's row names F2c. N10's row says its posture could run now but runs whole with E4's dropped entry, in F2c.
 
+8. **Fix round (Fri 01 Jan 2027, 19:17; PM15's review).** F-a: the README names both moved tokens, and says that every write to the register, a return to *running* included, makes stale each queued move that read it. A new test pins this, written first and failing first: only the register moves before cove's `open_season` releases h1, and h1 goes stale; the control applies it. `proved` and `report` take the steps (`MOVED`, `STILL`). F-b: "a landing and the close are admitted", and the test renamed. F-c: N11 waits on E3 too. Tests re-run with the four pins and re-pasted.
+
 ## Deferral, reported
 
 N10's posture (*reduced* then *draining*) is buildable now on the register sensor. It is left to F2c so that the outage runs as one scenario with E4's dropped last entry (call 7).

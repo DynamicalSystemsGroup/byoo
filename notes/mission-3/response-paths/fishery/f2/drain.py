@@ -11,7 +11,8 @@ by a move. It extends E1b's extended fishery (``notes/mission-3/closure/fishery/
 
 - **the drain**, every write guarded, with a listing as a query (F1's path): under *draining* each write is
   refused naming the guard, at every stage, and reads are returned; a register that cannot be read, or reads
-  text it does not know, refuses as cannot be determined; back to *running*, each write is admitted;
+  text it does not know, refuses as cannot be determined; back to *running*, a landing and the close are
+  admitted;
 - **a landing queued before the drain**, on the worker under (g) with F2's holding worker, the recovery move
   ``restock`` spared (the variant of the PM's default of 10:04; the synthesis, section 2): the drain refuses
   a new landing, admits the restock, and the queued landing is settled by the actuator adapter's late
@@ -118,9 +119,13 @@ DRAIN = [
     ("close_season", {}),
 ]
 """The drain, every write guarded: the office writes its register on a survey's block, as in F1."""
+H1 = (
+    "harvest",
+    {"credential": SKIPPER_1, "params": {"haul": 4.0}, "identity": "h1", "unreachable": True},
+)
 STEPS = [
     ("open_season", {}),
-    ("harvest", {"credential": SKIPPER_1, "params": {"haul": 4.0}, "identity": "h1"}),
+    H1,
     pb.outside(pb.KIND, "draining"),
     ("harvest", {"credential": SKIPPER_2, "params": {"haul": 3.0}}),
     ("restock", {"params": {"amount": 2.0}}),
@@ -130,8 +135,23 @@ STEPS = [
 ]
 """The queued landing, ``restock`` spared. The base's: h1's system of record unreachable in its call, and
 its late receipt after the restock, as F2's base gives it (``quota.py``)."""
-STEPS[1][1]["unreachable"] = True
-NODE = [(n, {k: v for k, v in a.items() if k != "unreachable"}) for n, a in STEPS if n != "receipt"]
+MOVED = [
+    ("open_season", {}),
+    H1,
+    *(pb.outside(pb.KIND, r) for r in ("draining", "running")),
+    ("open_season", {"case": "cove"}),
+    ("receipt", ("h1", "mismatch")),
+]
+"""Only the register moves before cove's ``open_season`` releases h1."""
+STILL = [("open_season", {}), H1, ("open_season", {"case": "cove"}), ("receipt", ("h1", "done"))]
+"""The control: nothing moves before the release."""
+
+
+def node_of(steps):
+    """The node's sequence: no receipt or unreachable system of record, which the worker holds."""
+    return [
+        (n, {k: v for k, v in a.items() if k != "unreachable"}) for n, a in steps if n != "receipt"
+    ]
 
 
 def played():
@@ -161,10 +181,10 @@ def rows_of(listing):
     return out
 
 
-def proved():
+def proved(steps=STEPS):
     """The queued landing through the node with F2's holding worker, then a replay of the stored blocks:
     ``(base, rows, lines, same, (first, again), worker)``, as ``quota.proved``."""
-    plan, source = [t for _, t in ap.actors.calls(KEPT, NODE, WARDEN)], KEPT.run()
+    plan, source = [t for _, t in ap.actors.calls(KEPT, node_of(steps), WARDEN)], KEPT.run()
     made, workers = [], []
 
     def make():  # the replay's system of record fails any read
@@ -184,13 +204,13 @@ def proved():
             thread.join(10)
 
     rows, lines, same = q.c8.rg.c6.replayed(make, play)
-    return ap.actors.on_base(KEPT, STEPS, WARDEN), rows, lines, same, tuple(made), workers[0]
+    return ap.actors.on_base(KEPT, steps, WARDEN), rows, lines, same, tuple(made), workers[0]
 
 
-def report(season):
+def report(season, steps=STEPS):
     """The queued run's lines: each call beside the base, the late receipt, the replay."""
     base, rows, lines, _, (first, again), w = season
-    labels = [label[:27] for label, _ in ap.actors.calls(KEPT, NODE, WARDEN)]
+    labels = [label[:27] for label, _ in ap.actors.calls(KEPT, node_of(steps), WARDEN)]
     out = ["sequence queued, option (g), restock spared, the landing h1 held"]
     out += q.c8.lines_of(labels, base, rows, set())
     out += ["", f"{len(base)} calls, {len(q.compare_worker.differs(base, rows))} differ"]

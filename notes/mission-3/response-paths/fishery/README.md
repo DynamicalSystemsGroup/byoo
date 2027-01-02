@@ -161,8 +161,8 @@ notes/mission-3/response-paths/fishery/f2/tests/test_f2_quota.py::test_n7_replay
 
 **N8, adapt onto the game, its first part: the drain guard** (`f2/drain.py`, WP37-F2b; trace `work-packages/WP37-F2b-trace.md`). A2's T-1 pick: a MUST guard `not_draining` on each write the designer chooses, reading the observed kind `regime`. By the PM's default of 10:04 that kind has one build, F1's register sensor (`path_b.register_sensor`, over the office's register outside every case), so the office writing *draining* there is the custodian's posture for a release, reaching every case by observation and by no move. The guard holds for *running*, *reduced* and *unrecorded*, fails for *draining*, and cannot be determined where the register cannot be read or reads anything else (C-B5.9). The declaration is E1a's with F2's `set_quota`, so the writes are `open_season`, `harvest`, `restock`, `close_season` and `set_quota`. Two runs on the cached CometBFT v0.38.17, one validator on 127.0.0.1, each node started and stopped by its own PID, `spec/`'s rules on both sides:
 
-- **the drain, every write guarded**, with a listing as a query, as F1's: under *draining* each of the five writes is refused, naming `not_draining`, at the open stage and, for `open_season`, where the case has none; the survey, a read, is admitted; the warden's listing names the guard in every write row of each case; a register reading `lots` or nothing refuses as cannot be determined (the 09:55 rule: a refusal line, not a crash); back to *running*, each write is admitted;
-- **a landing queued before the drain**, on the worker under (g) with F2's holding worker, the recovery move `restock` spared (the PM's default 3 of 10:04; the synthesis, section 2): under *draining* a new landing is refused and the restock admitted. The guard never reaches h1, admitted under *running*: the actuator adapter's late receipt settles it (C-B1.14, C-B5.27), and no move composes one. It comes back mismatch and h1 goes stale, since its check read the register's token, which the office's write moved (C-B1.2, C-B5.14). So every change to the register makes stale each queued move whose check read it;
+- **the drain, every write guarded**, with a listing as a query, as F1's: under *draining* each of the five writes is refused, naming `not_draining`, at the open stage and, for `open_season`, where the case has none; the survey, a read, is admitted; the warden's listing names the guard in every write row of each case; a register reading `lots` or nothing refuses as cannot be determined (the 09:55 rule: a refusal line, not a crash); back to *running*, a landing and the close are admitted;
+- **a landing queued before the drain**, on the worker under (g) with F2's holding worker, the recovery move `restock` spared (the PM's default 3 of 10:04; the synthesis, section 2): under *draining* a new landing is refused and the restock admitted. The guard never reaches h1, admitted under *running*: the actuator adapter's late receipt settles it (C-B1.14, C-B5.27), and no move composes one. It comes back mismatch and h1 goes stale: its check read the register's token, which the office's write moved, and the bay's stock, which the spared restock moved (C-B1.2, C-B5.14). Since any write moves a record's token, every write to the register, a return to *running* included, makes stale each queued move whose check read it, in every case (`test_n8_a_write_to_the_register_alone_makes_a_queued_move_stale`: only the register moves, *draining* then *running*, and h1 goes stale; with nothing moved, it is applied);
 - the replay of the second run's stored blocks gives its results, ledger and app hash again with no sensor read. The replay across both version boundaries, each event naming its version, is E4's (C-B3.3), and F2c's.
 
 ```sh
@@ -241,19 +241,20 @@ a fresh application given the node's stored blocks:
 exit status 0
 ```
 
-The tests, the run of 19:03:13 to 19:03:51:
+The tests, the run of 19:16:19 to 19:17:15 (fix round):
 
 ```text
-notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_the_drain_guard_is_a_must_on_each_write_and_no_read PASSED [ 16%]
-notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_draining_refuses_each_write_with_its_reason_in_every_stage PASSED [ 33%]
-notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_reads_are_returned_while_draining_and_running_admits_each_write_again PASSED [ 50%]
-notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_the_listing_names_the_drain_guard_in_each_write_row PASSED [ 66%]
-notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_a_register_unread_or_of_no_known_reading_refuses_as_cannot_be_determined PASSED [ 83%]
-notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_a_landing_queued_before_the_drain_settles_by_its_late_receipt PASSED [100%]
-============================== 6 passed in 37.72s ==============================
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_the_drain_guard_is_a_must_on_each_write_and_no_read PASSED [ 14%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_draining_refuses_each_write_with_its_reason_in_every_stage PASSED [ 28%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_reads_are_returned_while_draining_and_running_admits_writes_again PASSED [ 42%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_the_listing_names_the_drain_guard_in_each_write_row PASSED [ 57%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_a_register_unread_or_of_no_known_reading_refuses_as_cannot_be_determined PASSED [ 71%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_a_landing_queued_before_the_drain_settles_by_its_late_receipt PASSED [ 85%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_a_write_to_the_register_alone_makes_a_queued_move_stale PASSED [100%]
+============================== 7 passed in 55.79s ==============================
 ```
 
-**F2's other rows, not shown yet** (R-5: each names what it waits on; a later unit F2c runs them, after WP36-E4):
+**F2's other rows, not shown yet** (R-5: each names what it waits on; a later unit F2c runs them, after WP36-E4 (and E3, for N11)):
 
 | Need | What it waits on | Buildable now, and why not run here |
 |---|---|---|
