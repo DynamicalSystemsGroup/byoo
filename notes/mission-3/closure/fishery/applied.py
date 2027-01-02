@@ -125,19 +125,22 @@ class Run:
     ``rules`` (the rules and their binding) the application's rule check in place of ``spec/``'s.
     ``shaped`` turns E1a's declaration into the run's (WP36-E2's slots), and ``fills`` maps a fill's
     name to ``(declaration, spec/'s fill) -> fill``, bound in its place (E2's estimate); ``rules``
-    overrides a rule check ``fills`` names."""
+    overrides a rule check ``fills`` names. A subclass may add to what a run binds: its gauges, ledger
+    rules, event kinds, held cases and measures below, and its world (:meth:`made`; WP36-E3b)."""
+
+    GAUGES, LEDGER, EVENTS, CASES, MEASURES = d.GAUGES, LEDGER, EVENTS, d.CASES, d.MEASURES
 
     def __init__(self, rules=None, shaped=None, fills=()):
         decl = d.extended() if shaped is None else shaped(d.extended())
-        self.decl = dataclasses.replace(decl, ledger=LEDGER, events=EVENTS)
-        self.world, self.ledger, self.heads = EmulatedWorld(d.RECORDS, dynamics=regrowth), [], {}
-        sensors = [Sensor(n, self.world, r, procedure=p) for n, (r, p) in d.GAUGES.items()]
+        self.decl = dataclasses.replace(decl, ledger=self.LEDGER, events=self.EVENTS)
+        self.world, self.ledger, self.heads = self.made(), [], {}
+        sensors = [Sensor(n, self.world, r, procedure=p) for n, (r, p) in self.GAUGES.items()]
         b = emulated_bind(
             self.decl,
             sensors,
             Actuator(self.decl, self.world, alias=d.ALIAS),
             components.Custodian(AUTHORITY.identify, self.pipeline),
-            oracle_calls=components.oracle_calls(d.MEASURES),
+            oracle_calls=components.oracle_calls(self.MEASURES),
         )
         wraps = dict(fills)
         if rules is not None:
@@ -147,7 +150,11 @@ class Run:
             got = {**got, **{k: w(self.decl, got[k]) for k, w in wraps.items()}}
             b = dataclasses.replace(b, filling=dataclasses.replace(b.filling, fills=got))
         self.ev = Evaluator(b, **BASE)
-        self.x = {"world": {}, "held": ex.HeldState(dict.fromkeys(d.CASES))}
+        self.x = {"world": {}, "held": ex.HeldState(dict.fromkeys(self.CASES))}
+
+    def made(self):
+        """The run's emulated world."""
+        return EmulatedWorld(d.RECORDS, dynamics=regrowth)
 
     def pipeline(self, i):
         entries = []

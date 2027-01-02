@@ -1,0 +1,103 @@
+"""WP36-E3b: the Slack hookup on an emulated platform, and a report raised, triaged and escalated
+through it; each test names its clause or trade.
+
+One run of the cached CometBFT v0.38.17 on 127.0.0.1, the node started and stopped by its own PID
+(WP33's ``compare.started``): the report sequence through the actuator worker under (g), then a
+replay of the stored blocks. Two tests need no node: the hookup's scopes and resend, and the report's
+provenance were he to rule it in.
+"""
+
+import json
+
+import pytest
+import reporting as r
+from functional import base as ex
+
+ap = r.ap
+REPORT, SKIPPER, EARLY, TRIAGE, ESCALATE = range(5, 10)
+
+
+@pytest.fixture(scope="module")
+def played():
+    base, rows, lines, same, (first, again), source = r.proved()
+    return base, rows, lines, same, first, again, source
+
+
+def test_c_b1_the_slack_hookup_posts_through_the_worker_and_its_sensor_reads_the_post(played):
+    """Slack hookup (default 3, the platform emulated): the escalation is queued at its reply, the
+    worker posts it through the hookup's acting side once, carrying C-B1.15's fields, and its receipt
+    settles the move a block later; the reading side finds the post by byoo's key (SL-1 (a)); a replay
+    reads no sensor and rebuilds results, ledger and app hash (C-B1.4)."""
+    _, rows, lines, same, first, again, source = played
+    reply, settled, at, receipt = rows[ESCALATE]
+    assert reply[2] == "queued" and settled[:3] == ["admitted", [], "applied"] and at < receipt
+    (post,) = source.slack.channels[r.CHANNEL]
+    assert post["text"] == "severity 2: a report on the bay"
+    said = post["metadata"]["event_payload"]
+    assert said["player"] == f"{ap.ISSUER}#warden" and said["arrival"] == said["source"]
+    assert json.loads(said["asked"]) == {
+        "action": "escalate",
+        "case": "r1",
+        "params": {},
+        "identity": None,
+    }
+    assert said["key"] == str(int(said["key"])) and source.hookup.replies == [
+        (r.CHANNEL, post["ts"])
+    ]
+    assert source.hookup.record(("r1", "notice")) == (post["text"], 1)
+    assert same and again.reads == 0 and first.reads > 0
+    assert "results, ledger, app hash: same, same, same" in lines[-1]
+
+
+def test_t2_a_report_raised_triaged_and_escalated_through_the_node(played):
+    """Reporting, triage and escalation (WP36-T2, G-2 A and G-3 B): the assessor reports an exit, a
+    skipper's triage and an escalation before triage are refused, the warden triages and escalates;
+    the node agrees with ``spec/`` line by line. The case's entries link in one chain (C-B3.8), the
+    report's entry reads observed (his ruling on T2's section 6 item 2 pending), and a test-side reader
+    counts the assessments out of range in a row (G-1 B's stand-in)."""
+    base, rows, _, _, first, _, _ = played
+    node = [s for _, s, _, _ in rows]
+    assert not ap.c8.compare_worker.differs(base, rows)
+    assert node[3][4] == node[4][4] == "overcatch=0 depletion=8 out"
+    assert node[REPORT][:3] == node[TRIAGE][:3] == ["admitted", [], "applied"]
+    assert node[SKIPPER][1] == [[["not permissible to the role"], ["triage"]]]
+    assert node[EARLY][1] == [  # at raised: no grant, not afforded, and outside the stage's scope
+        [["not permissible to the role"], ["escalate"]],
+        [["not afforded", "not admissible"], ["escalate", "notice"]],
+    ]
+    chain = [z for z in first.run.ledger if z.env.case == "r1"]
+    kinds = ["reported", "refusal", "refusal", "triaged", "escalated"]
+    assert [z.env.kind for z in chain] == kinds and ex.check_chain(chain).ok
+    assert chain[0].env.provenance == "observed" and chain[0].payload["position"].stage == "raised"
+    assert chain[0].env.actor.subject == f"{ap.ISSUER}#scientist"
+    assert chain[-1].env.actor.subject == f"{ap.ISSUER}#warden"
+    assert r.lasting(first.run.ledger) == 2
+    assert r.lasting(first.run.ledger[:1]) == 0
+
+
+def test_p_3_the_hookup_s_sides_hold_one_scope_each_and_a_resend_posts_nothing():
+    """C-B1.9 and P-3: the reading side cannot post and the acting side cannot read; a channel the
+    binding does not name is refused; an actuation's key already posted is not posted again (SL-1 (a),
+    C-B5.26); a refusal by the platform raises, and no post is recorded as made."""
+    slack = r.Slack([r.CHANNEL], r.SCOPES)
+    reading, acting = slack.client(r.READER), slack.client(r.WRITER)
+    assert reading.chat_postMessage(channel=r.CHANNEL, text="x")["error"] == "missing_scope"
+    assert acting.conversations_history(channel=r.CHANNEL)["error"] == "missing_scope"
+    assert acting.chat_postMessage(channel="C-OTHER", text="x")["error"] == "channel_not_found"
+    hookup = r.Hookup(slack)
+    hookup.asking = dict.fromkeys(r.CARRIED, "7")
+    hookup.write(("r1", "notice"), "first")
+    hookup.write(("r1", "notice"), "again")
+    assert [m["text"] for m in slack.channels[r.CHANNEL]] == ["first"]
+    assert hookup.record(("r1", "notice")) == ("first", 1) and hookup.held() == (("r1", "notice"),)
+    with pytest.raises(ConnectionError, match="channel_not_found"):
+        (lost := r.Hookup(slack, "C-OTHER")).write(("r1", "notice"), "lost")
+    assert lost.replies == []
+
+
+def test_c_b3_2_ruled_in_the_report_s_entry_would_read_reported():
+    """WP36-T2's proposed reading of C-B3.2 (the packet's H18), his to rule: with it, the closure's
+    caller of ``spec/``'s ``entry`` files a report as reported; without it, observed."""
+    e = ex.Event("reported", "r1", 0, None, None, {"position": "raised"})
+    got = [r.Run(ruled=w).pipeline({"payloads": [(e, e.payload, ("ledger",))]}) for w in (0, 1)]
+    assert [x["entries"][0].env.provenance for x in got] == ["observed", "reported"]
