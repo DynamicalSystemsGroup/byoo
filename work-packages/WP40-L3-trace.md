@@ -15,7 +15,7 @@ AGENTS.md; the two briefs; the scope whole (D-3, D-4, R-5, R-6, R-11, "Good enou
 | Time | Call |
 |---|---|
 | before 23:11 | Probe in the scratchpad (`WP40-L3/`), a copy of the game: level 3's coupling with its own re-test removed, revoke on `m2` with `sub` read as `"bogus"` and as `42`. With the re-test: both *refused (cannot be determined)*. Without it: both *refused (not admissible)*; a spy on what answers shows `sub` given raw as `'bogus'`, and `42` given as `Undetermined` (the shape). So C-K7.3 holds for the shape, and the declared fact schema is never applied (row 26b) |
-| 23:11 | Rows gathered: 31 from notes 2 to 32, note 26 split into 26 and 26b, notes 1 and 19 kept out of the table as not about a contract. Note 28 said plainly (C-P3.8 requires no potential); note 30 said with effort at rung 0; note 32 a defect, base defect 13; note 11's `spec/` side read as base defect 10's simplest-game change |
+| 23:11 | Rows gathered: 31 from notes 2 to 32, note 26 split into 26 and 26b, notes 1 and 19 kept out of the table as not about a contract. Note 28 said plainly (C-P3.8 requires no potential); note 30 said with effort at rung 0; note 32 a defect, base defect 13 (corrected in round A: said with effort, a `spec/` lag under a plain contract); note 11's `spec/` side read as base defect 10's simplest-game change |
 | 23:11 | Level changes measured by `git diff --stat` and `--numstat` between `6e201ad0d`, `9c6a4584e`, `e3f1eabb7` and `696cb2530` on the game's folder (below) |
 | 23:11 | No D-4 page written: no row is *cannot be said*; rows 13 and 32 are numbered base defects; row 26b cites L1's page and goes to the PM as a case |
 
@@ -69,4 +69,22 @@ exit 0
 $ git diff --cached --numstat
 90	0	notes/mission-3/games/media_outlet/friction.md
 55	0	work-packages/WP40-L3-trace.md
+```
+
+## Round A (PM15, from the fresh review, on the ACE's ruling that the kind judges the contract)
+
+At 23:18: row 13 said plainly and row 32 said with effort, each a `spec/` lag under a plain contract (base defects 16 and 13), row 32 naming round B's wider refusals; row 26b says C-K7.4 is silent on what a fact outside its schema meets at run time; note 19 and round B's faults named; the sum 14, 16, 0, 1; the L1b sentence adds the README's 37; section 5 cites L1's page for the one defect. Counted: 19 lines of `friction.md`; the trace beside. Checks after staging:
+
+```text
+Fri Jan  1 23:18:49 EST 2027
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt
+vocabulary: no listed word in $BYOO/spec, $BYOO/tests, $BYOO/notes/mission-2/architecture/contracts, $BYOO/notes/mission-3, $BYOO/notes/directions (13 terms, 43 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+2 passed in 0.47s
+$ uv run --frozen ruff format --check notes/mission-3/games/media_outlet work-packages/WP40-L3-trace.md
+14 files already formatted
+$ git diff --cached --exit-code $(git merge-base origin/dev HEAD) -- spec tests MISSION-3.md pyproject.toml uv.lock ':!tests/guides'; echo exit $?
+exit 0
+$ git diff --cached --numstat -- notes
+8	11	notes/mission-3/games/media_outlet/friction.md
 ```
