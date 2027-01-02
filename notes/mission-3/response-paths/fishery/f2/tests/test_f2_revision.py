@@ -151,3 +151,18 @@ def test_n8_a_version_name_reused_is_told_apart_by_its_start_index(reused):
     assert node[10][0] == "admitted" and node[15][1] == [[["not admissible"], ["quota_in_bounds"]]]
     for z in reused["first"].run.ledger:
         assert rv.read(z.env.versions) == rv.started(rv.REUSED, z.env.n)[:2]
+
+
+@pytest.fixture(scope="module")
+def lost():
+    return rv.unanswered()
+
+
+def test_c_b5_16_an_enactment_whose_receipt_never_comes_stays_queued_and_unknown(lost):
+    """e1 is never answered: queued, the next enactment undetermined, nothing applied or lost."""
+    base, rows, _, same, (first, _), w = lost
+    assert not rv.q.compare_worker.differs(base, rows)
+    node = [s for _, s, _, _ in rows]
+    assert node[2][2] == "queued" and node[3][1] == [[["cannot be determined"], ["after_in_force"]]]
+    assert [m.move.identity for m in first.run.x["held"].queue[rv.DEPLOYMENT]] == ["e1"]
+    assert w.world.record((rv.DEPLOYMENT, "in_force"))[0] == "1" and same

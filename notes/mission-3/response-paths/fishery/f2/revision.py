@@ -25,6 +25,7 @@ import dataclasses
 import json
 import math
 import sys
+import threading
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -92,10 +93,11 @@ def proposal_formed(x):
 
 
 def after_in_force(x):
-    """An enactment's index is an integer after the one in force, so no two ranges overlap."""
+    """An enactment's index is an integer after the one in force, so no two ranges overlap; cannot be
+    determined while an enactment has no receipt (C-B5.16)."""
     r, at = x.observation.get((x.case, "from")), x.param("at")
     whole = isinstance(at, int) and not isinstance(at, bool)
-    return None if r is None else whole and at > r.value
+    return None if r is None or x.actuation.get(x.case) else whole and at > r.value
 
 
 def revisions():
@@ -379,6 +381,45 @@ def released(plan, holder=None):
     game = q.Game(NAME, "bay", lambda: Fishery(plan), dr.reading)
     other = holder and dataclasses.replace(game, run=lambda: Fishery(holder))
     return through(game, SEASON, dr.WARDEN, other)
+
+
+NEVER = ("e1",)
+E1 = ("enact", STEPS[3][1] | {"identity": "e1", "unreachable": True})
+LOST = [STEPS[0], STEPS[2], E1, STEPS[3]]
+"""An enactment whose system of record never answers (``NEVER``), then a second enactment."""
+
+
+class Silent(q.c8.GameWorker):
+    """C8's worker whose system of record never answers an enactment in ``NEVER``: no receipt."""
+
+    def act(self, fields):
+        return None if json.loads(fields["asked"])["identity"] in NEVER else super().act(fields)
+
+
+def unanswered(steps=LOST):
+    """``steps`` on the worker under (g) with :class:`Silent`, then a replay: as ``quota.proved``."""
+    plan = [t for _, t in ap.actors.calls(REVISIONS, dr.node_of(steps), "tok-designer")]
+    source, made, workers = REVISIONS.run(), [], []
+
+    def make():  # the replay's system of record fails any read
+        made.append(q.c8.Worked(REVISIONS, q.c8.Unread() if made else source.world))
+        return made[-1]
+
+    def play(app, home):
+        workers.append(w := Silent(REVISIONS, source, home.rpc))
+        thread = threading.Thread(target=w.run, name="actuator-worker", daemon=True)
+        thread.start()
+        try:
+            if not w.ready.wait(30) or w.errors:
+                raise RuntimeError(f"the worker did not subscribe: {w.errors}")
+            return q.c8.on_node(w, home.rpc, plan)
+        finally:
+            w.stopping.set()
+            thread.join(10)
+
+    rows, lines, same = c6.replayed(make, play)
+    base = ap.actors.on_base(REVISIONS, steps, "tok-designer")
+    return base, rows, lines, same, tuple(made), workers[0]
 
 
 def first_differing(first, again):
