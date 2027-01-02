@@ -76,3 +76,90 @@ test_crate_relay_l1.py::test_a_refusal_with_no_reason_says_refused_not_a_crash P
 ```
 
 R-4's core at level 1 is shown by four of them: an order reaching its supplier a week later and its crates two weeks after, the works' three weeks of production, a supplier out of stock backlogging so that the lead time lengthens, and a week's orders landing in any order with the same state. The last is why the base filling suffices: an order takes a week to reach its supplier, so nothing one echelon orders changes what another reads that week. How the game was deployed from an empty folder is `level1/DEPLOY.md`.
+
+## Level 2: pragmatic
+
+`level2/crate_relay_l2.py` is level 2 in one file: it imports level 1's `crate_relay` and edits nothing in it (R-11). The facts, the laws of motion, the order updates and the starting chain stay level 1's; level 2 takes level 1's declaration and adds to it, by `dataclasses.replace`, what WP40-G2 wrote and level 1 cut (commit `0886f6a07`):
+
+- **the roles**: one role per echelon, each granted only its own order action; any role opens the chain, closes the week and assesses;
+- **the guards**: one order a week (a MUST); an order that lifts the echelon's inventory position past 60 crates warns, counting the supply line (a SHOULD read on the posterior); the week closes only when every echelon has ordered (a MUST); and after the close no count is negative and every pipeline keeps its declared length (a MUST on the posterior; the length check is new, the designer's, since G2's same-length check could never fail);
+- **the metric**: the week's chain cost, 1 token a crate-week held and 3 owed, a fact the close writes, with 90 as its acceptable range;
+- **the emulated hookups** of `spike.md` section 5: the kit actuator places the orders (H1), four kit sensors read the stand-in world as four sources of record (the order desk, the ship notices, the stock ledger and the point of sale; H2 to H7), and a stand-in authority gives each credential a verified actor whose claim maps to one echelon's role. No network call and no credential.
+
+The command plays 20 weeks with level 1's policy and the same step in demand in week 4. Each row adds the week's chain cost (`!` past its range), the echelons whose orders warned, and how the close went. Run Fri 01 Jan 2027, 20:57:
+
+```sh
+PYTHONPATH=spec:tests:notes/mission-3/games/supply_chain/level1 uv run --frozen python notes/mission-3/games/supply_chain/level2/crate_relay_l2.py
+```
+
+```text
+open the chain: admitted and applied
+week demand | orders works hub depot shop | stock-backlog works hub depot shop | cost | warned | close
+   1      6 |          6   6   6   6 |    18    18    18    18 |    72 | - | admitted and applied
+   2      6 |          6   6   6   6 |    18    18    18    18 |    72 | - | admitted and applied
+   3      6 |          6   6   6   6 |    18    18    18    18 |    72 | - | admitted and applied
+   4     10 |          6   6   6  10 |    18    18    18    14 |    68 | - | admitted and applied
+   5     10 |          6   6  10  12 |    18    18    14    10 |    60 | - | admitted and applied
+   6     10 |          6  10  14  14 |    18    14     8     6 |    46 | - | admitted and applied
+   7     10 |         10  16  19  16 |    14     6     0     6 |    26 | - | admitted and applied
+   8     10 |         18  25  25  16 |     4    -7    -6     8 |    51 | hub depot shop | admitted and applied
+   9     10 |         32  38  28  15 |   -15   -22    -8    12 |  147! | works hub depot shop | admitted and applied
+  10     10 |         54  48  28  13 |   -43   -34   -11    12 |  276! | works hub depot shop | admitted and applied
+  11     10 |         78  54  28  13 |   -73   -52   -14    16 |  433! | works hub depot shop | admitted and applied
+  12     10 |        100  63  29  11 |   -95   -70   -11    18 |  546! | works hub depot shop | admitted and applied
+  13     10 |        120  73  26  10 |  -104   -81   -12    18 |  609! | works hub depot shop | admitted and applied
+  14     10 |        134  76  25  10 |   -99   -75   -12    24 |  582! | works hub depot shop | admitted and applied
+  15     10 |        134  72  25   7 |   -75   -46    -4    24 |  399! | works hub depot shop | admitted and applied
+  16     10 |        118  57  18   7 |   -27     7    21    24 |  133! | works hub depot shop | admitted and applied
+  17     10 |         80  24   6   7 |    50    89    68    32 |  239! | works hub depot shop | admitted and applied
+  18     10 |          8   0   0   3 |   160   203   132    33 |  528! | works hub depot | admitted and applied
+  19     10 |          0   0   0   2 |   278   287   147    30 |  742! | works hub depot | admitted and applied
+  20     10 |          0   0   0   4 |   358   311   151    27 |  847! | works hub depot | admitted and applied
+```
+
+The warnings start in week 8, when the orders placed while ignoring the supply line lift the positions downstream past 60, and they keep coming while the stock piles up upstream: an order of none still warns when the position is already past the target, since the guard reads the position after the order, not what the order itself adds (the designer's choice). The warnings never block, so the run is level 1's, week for week, and the cost shows the price of the amplification.
+
+The tests, `uv run --frozen pytest notes/mission-3/games/supply_chain/level2/tests -v`, run of Fri 01 Jan 2027 21:09; the header lines naming the platform and the local root folder are left out, and the test path is shortened to the file name:
+
+```text
+============================= test session starts ==============================
+collecting ... collected 23 items
+
+test_crate_relay_l2.py::test_an_order_reaches_its_supplier_a_week_later_and_its_crates_two_weeks_after PASSED [  4%]
+test_crate_relay_l2.py::test_a_supplier_out_of_stock_backlogs_and_the_lead_time_lengthens PASSED [  8%]
+test_crate_relay_l2.py::test_a_weeks_orders_land_in_any_order_with_the_same_state PASSED [ 13%]
+test_crate_relay_l2.py::test_an_echelon_orders_only_from_its_own_supplier PASSED [ 17%]
+test_crate_relay_l2.py::test_any_echelon_may_open_close_and_assess_and_the_chain_stays_in_flow_equilibrium PASSED [ 21%]
+test_crate_relay_l2.py::test_an_echelon_orders_once_a_week PASSED [ 26%]
+test_crate_relay_l2.py::test_the_week_closes_only_when_every_echelon_has_ordered PASSED [ 30%]
+test_crate_relay_l2.py::test_an_order_past_the_target_counting_the_supply_line_warns_and_is_not_blocked[24-False] PASSED [ 34%]
+test_crate_relay_l2.py::test_an_order_past_the_target_counting_the_supply_line_warns_and_is_not_blocked[25-True] PASSED [ 39%]
+test_crate_relay_l2.py::test_the_weeks_cost_is_a_metric_compared_with_its_range PASSED [ 43%]
+test_crate_relay_l2.py::test_the_point_of_sale_changes_demand_from_outside_and_the_close_reads_it PASSED [ 47%]
+test_crate_relay_l2.py::test_each_fact_is_read_through_one_hookup_with_its_procedure PASSED [ 52%]
+test_crate_relay_l2.py::test_a_stock_ledger_gone_dark_stops_the_close_and_nothing_crashes PASSED [ 56%]
+test_crate_relay_l2.py::test_a_pipeline_of_the_wrong_length_from_outside_refuses_the_close PASSED [ 60%]
+test_crate_relay_l2.py::test_a_malformed_outside_change_refuses_the_close_not_crashed[change0] PASSED [ 65%]
+test_crate_relay_l2.py::test_a_malformed_outside_change_refuses_the_close_not_crashed[change1] PASSED [ 69%]
+test_crate_relay_l2.py::test_a_malformed_order_is_refused_not_crashed[params0] PASSED [ 73%]
+test_crate_relay_l2.py::test_a_malformed_order_is_refused_not_crashed[params1] PASSED [ 78%]
+test_crate_relay_l2.py::test_a_malformed_order_is_refused_not_crashed[params2] PASSED [ 82%]
+test_crate_relay_l2.py::test_a_malformed_order_is_refused_not_crashed[params3] PASSED [ 86%]
+test_crate_relay_l2.py::test_a_malformed_order_is_refused_not_crashed[params4] PASSED [ 91%]
+test_crate_relay_l2.py::test_a_malformed_order_is_refused_not_crashed[None] PASSED [ 95%]
+test_crate_relay_l2.py::test_what_the_supplier_owes_counts_in_the_supply_line PASSED [100%]
+
+============================== 23 passed in 0.21s ==============================
+```
+
+R-4's core is all shown at level 2, with every role and guard in place: an order and its shipment resolved across their delays, and a supplier out of stock backlogging; one role per echelon (an echelon orders only from its own supplier, and any echelon opens, closes and assesses); the guards (once a week, the close only after every order, the target's warning, and the books balancing against a pipeline cut short from outside); and the hookups (the point of sale, each fact read through one source, and a stock ledger gone dark). Level 1's 18 tests still pass unchanged.
+
+**What level 2 leaves out, and why (R-11).** It models what the genre's insight needs, the delays, the roles, the order rules and the cost, and leaves these for level 3:
+
+- *The ledger* (C-P4): the cost is a fact and a metric; an account per echelon, the genre's cost per team, adds accounting no level 2 question asks.
+- *The amplification measure*, the ratio of order spreads over a window of weeks: the metric part has no window form (friction note 6), and the run's table shows the amplification already.
+- *What each role may see*: every fact is read by every role here, where the genre shows each player only its own. Limiting it needs the listing's and the sensors' reads per role, a larger change than level 2's question.
+- *The finer hookups*: the supplier's acknowledgment with partial fills and slipping dates (H2), carrier scans per shipment (H4) and visibility events (H5) are folded into one ship-notice reading of each pipeline.
+- *Random or seasonal demand, capacity limits, lost sales, order and transport costs, and a wall-clock cut-off for the week's orders* (which would need a sequencing rule, friction note 3); and the couplings, potentials, playbooks and response paths of level 3.
+
+**The level's change.** Three new files, 450 lines (the game 258, its tests 183, their `conftest.py` 9), and this section; no line of level 1 edited (`git diff --stat` against level 1, in the trace). The level 2 command puts level 1's folder on the path, because the level 2 file imports it by name.
