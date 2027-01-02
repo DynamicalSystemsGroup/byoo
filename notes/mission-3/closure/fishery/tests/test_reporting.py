@@ -93,6 +93,8 @@ def test_p_3_the_hookup_s_sides_hold_one_scope_each_and_a_resend_posts_nothing()
     hookup.asking = dict(hookup.asking, player="other")  # the same key, another player: a new move
     hookup.write(("r1", "notice"), "another's")
     assert [m["text"] for m in slack.channels[r.CHANNEL]] == ["first", "another's"]
+    hookup.write(("r2", "notice"), "another case's")  # the same key and player, another case
+    assert [m["text"] for m in slack.channels[r.CHANNEL]][-1] == "another case's"
     with pytest.raises(ConnectionError, match="channel_not_found"):
         (lost := r.Hookup(slack, "C-OTHER")).write(("r1", "notice"), "lost")
     assert lost.replies == []

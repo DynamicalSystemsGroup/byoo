@@ -189,7 +189,7 @@ notes/mission-3/closure/fishery/tests/test_slots.py::test_from_update_an_update_
 
 ## E3b: the Slack hookup and the report case
 
-`reporting.py` (trace `work-packages/WP36-E3b-trace.md`) plays one sequence through the actuator worker under (g), then replays the stored blocks, on the cached CometBFT v0.38.17, one validator on 127.0.0.1, the node started and stopped by its own PID. The base is `spec/` alone; the node runs the application's rule check. Three assessments and a survey that lowers the bay's stock to 12 put depletion out of range twice; the assessor reports it on a new case, `r1`; a skipper's triage and an escalation at *raised* are refused; the warden triages and escalates. The escalation is posted by the worker through the Slack hookup's acting side to the channel its binding names, on an emulated workspace (default 3), and its receipt settles the move. The last lines show the report case's chain, the test-side reader's count of exits in a row, and the post with its metadata. The escalation's move update reads the severity and the case concerned, which no guard or write names, so the escalation declares its Rel to name them, or the engine under (g) has no reading to compute the notice from (E3b-G1); that works only because the fishery declares a read action (`survey`), since `spec/`'s `rel_reads` is empty in a game with none.
+`reporting.py` (trace `work-packages/WP36-E3b-trace.md`) plays one sequence through the actuator worker under (g), then replays the stored blocks, on the cached CometBFT v0.38.17, one validator on 127.0.0.1, the node started and stopped by its own PID. The base is `spec/` alone; the node runs the application's rule check. Three assessments and a survey that lowers the bay's stock to 12 put depletion out of range twice; the assessor reports it on a new case, `r1`; a skipper's triage and an escalation at *raised* are refused; the warden triages and escalates. The escalation is posted by the worker through the Slack hookup's acting side to the channel its binding names, on an emulated workspace (default 3), and its receipt settles the move. E1b's `test_applied.py` gains `test_the_09_55_rule_a_case_of_no_text_is_refused_not_a_crash` (now 7 tests); the round's run of the closure's tests is in the trace (Review round). The last lines show the report case's chain, the test-side reader's count of exits in a row, and the post with its metadata. The escalation's move update reads the severity and the case concerned, which no guard or write names, so the escalation declares its Rel to name them, or the engine under (g) has no reading to compute the notice from (E3b-G1); that works only because the fishery declares a read action (`survey`), since `spec/`'s `rel_reads` is empty in a game with none.
 
 ```sh
 uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
@@ -198,7 +198,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_reporting.py -v
 ```
 
-The run of Fri 01 Jan 2027, 19:07:06 to 19:07:26, pasted whole, with its exit status, then the tests' run of 19:06:41 to 19:07:01:
+The run of Fri 01 Jan 2027, 19:36:46 to 19:37:06, after the review rounds, pasted whole, with its exit status, then the tests' run of 19:37:06 to 19:37:26:
 
 ```text
 sequence report, option (g), the application's rule check, the Slack hookup
@@ -217,20 +217,20 @@ r1 escalate                 | admitted  -            applied   9      - | queued
 
 10 calls, 0 differ
 a fresh application given the node's stored blocks:
-  first run app hash a572bf79725771c7, 10 results, 8 ledger entries, the last b709341908e43214
-  replay    app hash a572bf79725771c7, 10 results, 8 ledger entries, the last b709341908e43214
+  first run app hash badad54270c62f3d, 10 results, 8 ledger entries, the last b709341908e43214
+  replay    app hash badad54270c62f3d, 10 results, 8 ledger entries, the last b709341908e43214
   results, ledger, app hash: same, same, same
   sensor reads: first run 117, replay 0
   r1's chain: reported (observed), refusal (observed), refusal (observed), triaged (observed), escalated (observed); check_chain ok: True
   assessments out of range in a row, to the last: 2
   posts in C-WARDENS: 1
-    1767225601.000100 'severity 2: a report on the bay' {"case": "r1", "fact": "notice", "player": "https://authority.test#warden", "asked": "{\"action\": \"escalate\", \"case\": \"r1\", \"params\": {}, \"identity\": null}", "arrival": "2027-01-02T00:07:24.084683Z", "source": "2027-01-02T00:07:24.084683Z", "key": "15"}
+    1767225601.000100 'severity 2: a report on the bay' {"case": "r1", "fact": "notice", "player": "https://authority.test#warden", "asked": "{\"action\": \"escalate\", \"case\": \"r1\", \"params\": {}, \"identity\": null}", "arrival": "2027-01-02T00:37:03.516472Z", "source": "2027-01-02T00:37:03.516472Z", "key": "15"}
 exit 0
 
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_the_slack_hookup_posts_through_the_worker_and_its_sensor_reads_the_post PASSED [ 25%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_t2_a_report_raised_triaged_and_escalated_through_the_node PASSED [ 50%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_p_3_the_hookup_s_sides_hold_one_scope_each_and_a_resend_posts_nothing PASSED [ 75%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b3_2_ruled_in_the_report_s_entry_would_read_reported PASSED [100%]
-
-============================== 4 passed in 19.85s ==============================
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_the_slack_hookup_posts_through_the_worker_and_its_sensor_reads_the_post PASSED [ 20%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_t2_a_report_raised_triaged_and_escalated_through_the_node PASSED [ 40%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_p_3_the_hookup_s_sides_hold_one_scope_each_and_a_resend_posts_nothing PASSED [ 60%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b3_2_ruled_in_the_report_s_entry_would_read_reported PASSED [ 80%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_triage_s_severity_is_an_int_one_to_three PASSED [100%]
+============================== 5 passed in 19.64s ==============================
 ```

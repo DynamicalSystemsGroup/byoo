@@ -177,9 +177,8 @@ def reading(v):
         names = [x.name for x in d.extended().metric.metrics]
         shown = zip(names, m.values, m.within, strict=True)
         return " ".join(f"{n}={x:g}" + " out" * (not ok) for n, x, ok in shown)
-    if not isinstance(
-        act.case, str | None
-    ):  # a case of no text: spec/'s refusal, no reading (09:55)
+    # a case of no text: spec/'s refusal, and no reading (the 09:55 rule)
+    if not isinstance(act.case, str | None):
         return None
     seen = (v["observation.observation"] or {}).get((act.case, "stock"))
     return None if seen is None else seen.value
