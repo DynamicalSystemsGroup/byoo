@@ -106,7 +106,7 @@ A fourth WP40 finding, that `spec/` keeps no state of play apart from what is ob
 
 **Stand-ins that are not defects** (cited by the closure table; each is by design, his, or a later phase):
 
-- **N1. Emulated platforms** (WP34's conditions; WP40 default 6): the chat, repository and document-store hookups run against emulated platforms shaped by each platform's public interface, not live accounts. Connecting a live account is the custodian's, at deployment.
+- **N1. Emulated platforms and authorities** (WP34's conditions; WP40 default 6; WP36-K2): the chat, repository and document-store hookups run against emulated platforms shaped by each platform's public interface, not live accounts. The identity and role authority (C-B4) is the closure's own, because no live credential may be used. Connecting a live account or a live identity provider is the custodian's, at deployment.
 - **N2. Reported provenance** (H18, his): a report carries the provenance its reporter gives, and byoo does not verify it.
 - **N3. The persistence rule** (phase 5's template game): what a game keeps between runs is settled with the template game, not in phase 3.
 - **N4. Tamper-evidence beyond the hash chain** (PC3; WP36 default 4): the tree, a signed head and trusted time each need a new dependency or binary. A new binary is his, so the choice comes with its phase.
