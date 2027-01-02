@@ -15,6 +15,7 @@ so every child that inherits the environment has them (a child given an environm
 import logging
 import os
 import warnings
+from pathlib import Path
 
 import pytest
 
@@ -39,3 +40,32 @@ def pytest_sessionstart(session):
         inherited = os.environ.get("PYTHONPATH", "")
         kept = [entry for entry in inherited.split(os.pathsep) if inherited and entry not in roots]
         os.environ["PYTHONPATH"] = os.pathsep.join(roots + kept)
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(config, items):
+    """The conformance suite's marks, from ``tests/conformance/registry.yaml`` (WP41, default 7).
+
+    The ``conformance`` mark goes to every test the registry names and to every test under ``tests/conformance``;
+    a failing entry's written test runs strict-xfail, naming the clause and the package that closes it, unless it
+    already carries its own xfail mark. It runs first, so that ``-m conformance`` selects what it marks. A tree with
+    no registry (this file copied into a scratch tree) is marked by nothing.
+    """
+    import yaml
+
+    config.addinivalue_line(
+        "markers", "conformance: a test of the contract suite (tests/conformance)"
+    )
+    registry = Path(__file__).parent / "conformance" / "registry.yaml"
+    named = {}
+    text = registry.read_text(encoding="utf-8") if registry.exists() else "clauses: []"
+    for entry in yaml.safe_load(text)["clauses"]:
+        for test in entry.get("tests", []):
+            named[test] = entry
+    for item in items:
+        entry = named.get(item.nodeid.split("[")[0])
+        if entry or item.nodeid.startswith("tests/conformance/"):
+            item.add_marker(pytest.mark.conformance)
+        if entry and entry["status"] == "failing" and not item.get_closest_marker("xfail"):
+            why = f"{entry['id']} fails against {entry['subject']}; {entry['closes']} closes it"
+            item.add_marker(pytest.mark.xfail(strict=True, reason=why))

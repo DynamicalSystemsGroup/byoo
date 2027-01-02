@@ -1,0 +1,222 @@
+# The conformance registry (WP41, D-5): one entry per clause of the eighteen contracts, each at its contract's
+# current Version (notes/mission-2/architecture/contracts/), with its test form's status against its subject.
+#
+# - passing: `tests` names the tests under tests/ that run the clause's test form; they run as they are.
+# - failing: `closes` names the package, WP42 to WP49, that makes it pass (default 9); `tests` names any test
+#   already written for it that fails today, which the suite runs strict-xfail (tests/conftest.py); with none, a
+#   placeholder test_clause[<id>] fails by design (tests/conformance/test_conformance_clauses.py).
+# - not runnable: `phase` names what runs it and `reason` says why (default 10); its placeholder is skipped.
+# - subject: spec for every entry at WP41 (default 8); a package that builds a clause in src/byoo moves it to base.
+# - n6: the closure table's row that left the clause unrun, and that share of its test form (F3, default 11).
+#
+# The frame's checks are tests/conformance/test_conformance_registry.py; the suite's command is in
+# tests/conformance/conftest.py. Each passing entry's reasoning is in work-packages/WP41-F2-trace.md.
+clauses:
+  - {id: C-P1.1, version: "0.8", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-P1.2, version: "0.8", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-P1.3, version: "0.8", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-P1.4, version: "0.8", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-P1.5, version: "0.8", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-P1.6, version: "0.8", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-P1.7, version: "0.8", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-P1.8, version: "0.8", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-P1.9, version: "0.8", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P1.10, version: "0.8", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P1.11, version: "0.8", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P1.12, version: "0.8", status: passing, tests: [tests/logical/test_logical_world_updates.py::test_no_declaration_or_record_of_the_base_has_a_spread_weight_or_probability, tests/logical/test_logical_world_updates.py::test_a_game_keeping_a_spread_as_an_ordinary_kind_of_fact_assembles_and_runs], subject: spec, n6: null}
+  - {id: C-P1.13, version: "0.8", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P2.1, version: "0.11", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P2.2, version: "0.11", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-P2.3, version: "0.11", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-P2.4, version: "0.11", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-P2.5, version: "0.11", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P2.6, version: "0.11", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P2.7, version: "0.11", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P2.8, version: "0.11", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P2.9, version: "0.11", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-P2.10, version: "0.11", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P2.11, version: "0.11", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P3.1, version: "0.8", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P3.2, version: "0.8", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-P3.3, version: "0.8", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P3.4, version: "0.8", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-P3.5, version: "0.8", status: failing, closes: WP42, tests: [tests/contract_examples/test_contract_potentials.py::test_rule_ii_admits_a_move_exactly_when_its_change_is_at_most_minus_the_coefficient_times_the_scale], subject: spec, n6: null}
+  - {id: C-P3.6, version: "0.8", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P3.7, version: "0.8", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-P3.8, version: "0.8", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-P4.1, version: "0.11", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-P4.2, version: "0.11", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-P4.3, version: "0.11", status: not runnable, phase: "the custodian's deployment", reason: "moved to the custodian's tooling; the base keeps no store, which is C-B3.17's test", subject: spec, n6: null}
+  - {id: C-P4.4, version: "0.11", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-P4.5, version: "0.11", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-P4.6, version: "0.11", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-P4.7, version: "0.11", status: failing, closes: WP46, subject: spec, n6: null}
+  - {id: C-P4.8, version: "0.11", status: failing, closes: WP46, subject: spec, n6: null}
+  - {id: C-P4.9, version: "0.11", status: failing, closes: WP46, subject: spec, n6: null}
+  - {id: C-P4.10, version: "0.11", status: failing, closes: WP46, subject: spec, n6: null}
+  - {id: C-P4.11, version: "0.11", status: failing, closes: WP46, subject: spec, n6: null}
+  - {id: C-P4.12, version: "0.11", status: failing, closes: WP46, subject: spec, n6: null}
+  - {id: C-P4.13, version: "0.11", status: failing, closes: WP46, subject: spec, n6: null}
+  - {id: C-P5.1, version: "0.2", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-P5.2, version: "0.2", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-P5.3, version: "0.2", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-P5.4, version: "0.2", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P5.5, version: "0.2", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-P5.6, version: "0.2", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-P6.1, version: "0.1", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P6.2, version: "0.1", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P6.3, version: "0.1", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P6.4, version: "0.1", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P6.5, version: "0.1", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-P6.6, version: "0.1", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-P6.7, version: "0.1", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-P6.8, version: "0.1", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-K1.1, version: "0.2", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-K1.2, version: "0.2", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-K1.3, version: "0.2", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-K1.4, version: "0.2", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-K1.5, version: "0.2", status: passing, tests: [tests/logical/test_logical_grant_forms.py::test_a_grant_at_one_stage_allows_there_and_refuses_at_the_others, tests/logical/test_logical_grant_forms.py::test_a_grant_with_no_role_holds_for_every_declared_role, tests/logical/test_logical_grant_forms.py::test_an_identity_mapped_to_no_role_is_refused_even_under_a_grant_with_no_role], subject: spec, n6: null}
+  - {id: C-K1.6, version: "0.2", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-K1.7, version: "0.2", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-K1.8, version: "0.2", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-K2.1, version: "0.7", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-K2.2, version: "0.7", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-K2.3, version: "0.7", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-K2.4, version: "0.7", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-K2.5, version: "0.7", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-K2.6, version: "0.7", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-K2.7, version: "0.7", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-K2.8, version: "0.7", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-K2.9, version: "0.7", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-K2.10, version: "0.7", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-K3.1, version: "0.4", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-K3.2, version: "0.4", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-K3.3, version: "0.4", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-K3.4, version: "0.4", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-K3.5, version: "0.4", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-K3.6, version: "0.4", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-K3.7, version: "0.4", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-K3.8, version: "0.4", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-K4.1, version: "0.8", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-K4.2, version: "0.8", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-K4.3, version: "0.8", status: failing, closes: WP42, tests: [tests/contract_examples/test_contract_potentials.py::test_rule_i_under_both_potentials_at_once_admits_a_move_only_if_neither_rises], subject: spec, n6: null}
+  - {id: C-K4.4, version: "0.8", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-K4.5, version: "0.8", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-K4.6, version: "0.8", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-K4.7, version: "0.8", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-K4.8, version: "0.8", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-K4.9, version: "0.8", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-K5.1, version: "0.3", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-K5.2, version: "0.3", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-K5.3, version: "0.3", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-K5.4, version: "0.3", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-K5.5, version: "0.3", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-K5.6, version: "0.3", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-K5.7, version: "0.3", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-K5.8, version: "0.3", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-K6.1, version: "0.3", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-K6.2, version: "0.3", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-K6.3, version: "0.3", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-K6.4, version: "0.3", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-K6.5, version: "0.3", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-K6.6, version: "0.3", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-K6.7, version: "0.3", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-K6.8, version: "0.3", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-K7.1, version: "0.6", status: passing, tests: [tests/contract_examples/test_contract_couplings.py::test_a_coupling_reads_only_its_declared_facts_by_name_among_those_its_condition_reads], subject: spec, n6: null}
+  - {id: C-K7.2, version: "0.6", status: passing, tests: [tests/contract_examples/test_contract_couplings.py::test_each_answer_reaches_the_guard_as_given_and_each_failure_as_its_type], subject: spec, n6: null}
+  - {id: C-K7.3, version: "0.6", status: passing, tests: [tests/contract_examples/test_contract_couplings.py::test_an_unknown_fact_is_given_as_cannot_be_determined_and_that_answer_is_never_read_as_false], subject: spec, n6: null}
+  - {id: C-K7.4, version: "0.6", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-K7.5, version: "0.6", status: passing, tests: [tests/contract_examples/test_contract_couplings.py::test_a_failure_refuses_a_must_and_warns_a_should_with_its_type_naming_the_coupling, tests/contract_examples/test_contract_couplings.py::test_what_answers_and_times_out_or_cannot_be_reached_gives_cannot_be_determined, tests/contract_examples/test_contract_couplings.py::test_a_malformed_declaration_is_a_conformance_finding_naming_the_coupling_and_no_value], subject: spec, n6: null}
+  - {id: C-K7.6, version: "0.6", status: passing, tests: [tests/contract_examples/test_contract_couplings.py::test_one_couplings_failure_does_not_stop_the_others], subject: spec, n6: null}
+  - {id: C-K7.7, version: "0.6", status: passing, tests: [tests/contract_examples/test_contract_couplings.py::test_a_coupling_is_given_its_facts_alone_and_its_answer_has_no_wire_of_its_own], subject: spec, n6: null}
+  - {id: C-K7.8, version: "0.6", status: passing, tests: [tests/contract_examples/test_contract_couplings.py::test_a_coupling_in_the_slot_adds_no_join_and_changes_no_refusal_of_the_matrix], subject: spec, n6: null}
+  - {id: C-B1.1, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B1.2, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B1.3, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B1.4, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B1.5, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B1.6, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B1.7, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B1.8, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B1.9, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B1.10, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B1.11, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B1.12, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B1.13, version: "0.9", status: passing, tests: [tests/logical/test_logical_reading_procedure.py::test_a_sensor_declaring_no_procedure_is_refused_at_assembly_naming_it, tests/logical/test_logical_reading_procedure.py::test_a_sensor_declaring_a_procedure_assembles_and_one_among_others_is_still_named], subject: spec, n6: null}
+  - {id: C-B1.14, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B1.15, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B1.16, version: "0.9", status: failing, closes: WP46, subject: spec, n6: null}
+  - {id: C-B1.17, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B1.18, version: "0.9", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-B2.1, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B2.2, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B2.3, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B2.4, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B2.5, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B2.6, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B2.7, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B2.8, version: "0.9", status: passing, tests: [tests/logical/test_logical_oracle_answer.py::test_no_path_leads_from_the_answer_to_the_observation_or_the_actuator, tests/logical/test_logical_oracle_answer.py::test_an_oracle_offered_as_a_sensor_cannot_be_bound, tests/logical/test_logical_oracle_answer.py::test_an_oracle_offered_as_an_actuator_cannot_be_bound, tests/logical/test_logical_oracle_answer.py::test_an_oracle_that_writes_to_a_system_of_record_on_its_own_is_neither_seen_nor_refused], subject: spec, n6: null}
+  - {id: C-B3.1, version: "0.11", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-B3.2, version: "0.11", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-B3.3, version: "0.11", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-B3.4, version: "0.11", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-B3.5, version: "0.11", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-B3.6, version: "0.11", status: not runnable, phase: "the custodian's deployment", reason: "moved to the custodian's tooling; the base keeps no store, which is C-B3.17's test", subject: spec, n6: null}
+  - {id: C-B3.7, version: "0.11", status: not runnable, phase: "the custodian's deployment", reason: "moved to the custodian's tooling; the base keeps no store, which is C-B3.17's test", subject: spec, n6: null}
+  - {id: C-B3.8, version: "0.11", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-B3.9, version: "0.11", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-B3.10, version: "0.11", status: not runnable, phase: "the custodian's deployment", reason: "moved to the custodian's tooling; the base keeps no store, which is C-B3.17's test", subject: spec, n6: null}
+  - {id: C-B3.11, version: "0.11", status: not runnable, phase: "the custodian's deployment", reason: "moved to the custodian's tooling; the base keeps no store, which is C-B3.17's test", subject: spec, n6: null}
+  - {id: C-B3.12, version: "0.11", status: not runnable, phase: "the custodian's deployment", reason: "moved to the custodian's tooling; the base keeps no store, which is C-B3.17's test", subject: spec, n6: null}
+  - {id: C-B3.13, version: "0.11", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-B3.14, version: "0.11", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-B3.15, version: "0.11", status: not runnable, phase: "the custodian's deployment", reason: "moved to the custodian's tooling; the base keeps no store, which is C-B3.17's test", subject: spec, n6: null}
+  - {id: C-B3.16, version: "0.11", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-B3.17, version: "0.11", status: failing, closes: WP43, subject: spec, n6: null}
+  - {id: C-B3.18, version: "0.11", status: failing, closes: WP46, subject: spec, n6: null}
+  - {id: C-B4.1, version: "0.2", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B4.2, version: "0.2", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B4.3, version: "0.2", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B4.4, version: "0.2", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B4.5, version: "0.2", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B4.6, version: "0.2", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B4.7, version: "0.2", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B4.8, version: "0.2", status: failing, closes: WP44, subject: spec, n6: null}
+  - {id: C-B5.1, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.2, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.3, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.4, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.5, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.6, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.7, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.8, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.9, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.10, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.11, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.12, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.13, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.14, version: "0.25", status: failing, closes: WP45, tests: [tests/physical/test_physical_staleness_limits.py::test_remedy_p1_a_clock_guarded_permissible_decision_that_a_serial_check_would_refuse_is_stale_at_actuation, tests/physical/test_physical_staleness_limits.py::test_remedy_p2_under_drift_at_every_resolution_an_inform_only_write_actuates, tests/physical/test_physical_staleness_limits.py::test_remedy_p1_a_clock_that_cannot_be_read_at_actuation_makes_a_clock_guarded_permissible_decision_cannot_be_determined, tests/physical/test_physical_staleness_limits.py::test_remedy_p1_a_should_not_warning_that_appears_by_actuation_makes_the_permissible_decision_stale, tests/physical/test_physical_staleness_limits.py::test_remedy_p1_a_should_warning_that_disappears_by_actuation_makes_the_permissible_decision_stale, tests/physical/test_physical_staleness_limits.py::test_remedy_p1_a_guard_that_goes_undetermined_by_actuation_makes_the_permissible_decision_stale], subject: spec, n6: null}
+  - {id: C-B5.15, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.16, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.17, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.18, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.19, version: "0.25", status: failing, closes: WP47, subject: spec, n6: null}
+  - {id: C-B5.20, version: "0.25", status: failing, closes: WP47, subject: spec, n6: null}
+  - {id: C-B5.21, version: "0.25", status: failing, closes: WP47, subject: spec, n6: null}
+  - {id: C-B5.22, version: "0.25", status: failing, closes: WP47, subject: spec, n6: null}
+  - {id: C-B5.23, version: "0.25", status: failing, closes: WP48, subject: spec, n6: null}
+  - {id: C-B5.24, version: "0.25", status: passing, tests: [tests/logical/test_logical_undetermined_guard.py::test_the_declaration_names_no_handler_and_one_game_assembles_under_every_binding, tests/logical/test_logical_undetermined_guard.py::test_a_handler_that_warns_leaves_a_should_warned_and_a_must_refused, tests/logical/test_logical_undetermined_guard.py::test_a_handler_that_holds_the_move_for_a_person_refuses_it_as_cannot_be_determined_under_both_strengths, tests/logical/test_logical_undetermined_guard.py::test_a_handler_that_would_let_a_move_through_past_a_must_that_was_not_true_is_refused, tests/logical/test_logical_undetermined_guard.py::test_a_binding_names_the_handler_and_the_desk_is_played_under_it], subject: spec, n6: null}
+  - {id: C-B5.25, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.26, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.27, version: "0.25", status: failing, closes: WP46, subject: spec, n6: null}
+  - {id: C-B5.28, version: "0.25", status: failing, closes: WP46, subject: spec, n6: null}
+  - {id: C-B5.29, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.30, version: "0.25", status: failing, closes: WP46, subject: spec, n6: null}
+  - {id: C-B5.31, version: "0.25", status: failing, closes: WP46, subject: spec, n6: null}
+  - {id: C-B5.32, version: "0.25", status: failing, closes: WP46, subject: spec, n6: null}
+  - {id: C-B5.33, version: "0.25", status: failing, closes: WP46, subject: spec, n6: null}
+  - {id: C-B5.34, version: "0.25", status: failing, closes: WP46, subject: spec, n6: null}
+  - {id: C-B5.35, version: "0.25", status: failing, closes: WP46, subject: spec, n6: null}
+  - {id: C-B5.36, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
+  - {id: C-B5.37, version: "0.25", status: failing, closes: WP46, subject: spec, n6: null}
+  - {id: C-B5.38, version: "0.25", status: failing, closes: WP45, subject: spec, n6: null}
