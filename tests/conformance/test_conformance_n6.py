@@ -5,47 +5,36 @@ test form phase 3 did not run. Each such clause's entry in ``registry.yaml`` car
 row: the row, the share of the test form that row names (``all`` for the whole, default 11) and, where a share needs a
 live platform, ``n1`` naming it (N1's). The entry's closing package is the package that runs it.
 
-A cell's ids are read as ``trade_study_checks``' ``expand`` reads a run. Two cells name no id, and one share in C-K1's
-names none: each is entered against the clauses it names, as data here; two ids are cited in the cells as run or as context, and are left out.
+A cell's ids are read as ``trade_study_checks``' ``expand`` reads a run. Shares that name no id are entered by hand
+against the clauses their text names, as data here; two ids are cited as run or as context, each left out of its cell.
 """
 
 from __future__ import annotations
 
-import importlib.util
 from pathlib import Path
 
 import pytest
-import yaml
+from test_conformance_registry import CHECKS, entries
 
 ROOT = Path(__file__).resolve().parents[2]
-REGISTRY = ROOT / "tests" / "conformance" / "registry.yaml"
 CLOSURE = ROOT / "notes" / "mission-3" / "closure" / "README.md"
-CONTEXT = {"C-K4.3", "C-B5.29"}
+CONTEXT = {"C-K4 process and metric": {"C-K4.3"}, "C-B5 adapter and action contract": {"C-B5.29"}}
 """C-K4.3's refusals at assembly are cited as run in process; C-B5.29 is cited for why no adapter call carries a
 signal's finding."""
 NAMED = {"S9 actuator": {"C-B5.16"}, "C-K1 role and process": {"C-K1.6"}}
-"""Shares named with no clause id, entered by hand: S9's store behind ``HeldState`` (how a case's position is held and
-established after a restart), and C-K1's "its confirm steps' grants" (every confirm step has a role granted)."""
+NAMED["C-B1 domain adapter"] = {"C-B1.1", "C-B1.15"}
+"""Shares named with no clause id, entered by hand: S9's store behind ``HeldState`` (C-B5.16), C-K1's "its confirm
+steps' grants" (C-K1.6), and, in the hookup rows C-B1's cell points to, a token moved by an edit in place or surviving
+a history rewrite (C-B1.1) and C-B1.15's fields kept within the 124-byte bound."""
 POINTERS = {"S5 ledger": ("C-B3 ledger and event schema", "C-P4 ledger slot")}
 """S5's cell reads "as the C-B3 and C-P4 rows"."""
-
-
-def _trade_study_checks():
-    path = ROOT / "tests" / "scripts" / "trade_study_checks.py"
-    spec = importlib.util.spec_from_file_location("trade_study_checks", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-CHECKS = _trade_study_checks()
 
 
 def not_run(text: str) -> tuple[dict[str, set[str]], list[str]]:
     """Each clause a *Not run* cell names, with the rows that name it; and each cell with no id and no entry here."""
     found = CHECKS.tables(CHECKS.block(text, "The table") or [])
     cells = {r[0]: r[4][r[4].index("Not run") :] for r in found[0][2:] if "Not run" in r[4]}
-    named = {row: CHECKS.expand(cell) - CONTEXT for row, cell in cells.items()}
+    named = {row: CHECKS.expand(cell) - CONTEXT.get(row, set()) for row, cell in cells.items()}
     named |= {row: named.get(row, set()) | ids for row, ids in NAMED.items()}
     named |= {row: set().union(*(named.get(p, set()) for p in to)) for row, to in POINTERS.items()}
     problems = [f"{row}: a Not run cell that names no clause" for row in cells if not named[row]]
@@ -86,10 +75,6 @@ def n6_problems(rows: list[dict], want: dict[str, set[str]]) -> list[str]:
     ]
 
 
-def entries() -> list[dict]:
-    return yaml.safe_load(REGISTRY.read_text(encoding="utf-8"))["clauses"]
-
-
 SAMPLE = """## The table
 
 | Part | Contract | Component | Trade | Status now | Test |
@@ -97,14 +82,21 @@ SAMPLE = """## The table
 | S1 world model | C-P1 | x | x | working in part: C-P1.2 runs. Not run: C-P1.1, C-P1.3's refusal (N6) | x |
 | S5 ledger | C-P4 | x | x | working in part. Not run: as the C-P4 row (N6) | x |
 | S9 actuator | C-B5 | x | x | working in part. Not run: the store (N6) | x |
-| C-P4 ledger slot | C-P4 | x | x | Not run: C-P4.9 to C-P4.10 (N6); C-K4.3's refusals run in process | x |
+| C-P4 ledger slot | C-P4 | x | x | Not run: C-P4.9 to C-P4.10 (N6) | x |
+| C-K4 process and metric | C-K4 | x | x | Not run: C-K4.1 (N6); C-K4.3's refusals run in process | x |
 | C-K1 role and process | C-K1 | x | x | Not run: its confirm steps' grants (N6) | x |
+| C-B1 domain adapter | C-B1 | x | x | Not run: what the hookup rows name as not built (N6) | x |
 """
 E = {"version": "0.8", "status": "failing", "closes": "WP42", "subject": "spec"}
 ROWS = [
     {"id": "C-P1.1", **E, "n6": [{"row": "S1 world model", "share": "all"}]},
     {"id": "C-P1.2", **E, "n6": None},
     {"id": "C-P1.3", **E, "n6": [{"row": "S1 world model", "share": "its refusal"}]},
+    *(
+        {"id": i, **E, "n6": [{"row": "C-B1 domain adapter", "share": "x"}]}
+        for i in ("C-B1.1", "C-B1.15")
+    ),
+    {"id": "C-K4.1", **E, "n6": [{"row": "C-K4 process and metric", "share": "all"}]},
     {"id": "C-K1.6", **E, "n6": [{"row": "C-K1 role and process", "share": "its grants"}]},
     {
         "id": "C-B5.16",
@@ -133,6 +125,9 @@ def test_the_planted_table_reads_each_cell_and_the_registry_agrees():
         "C-P1.3": {"S1 world model"},
         "C-B5.16": {"S9 actuator"},
         "C-K1.6": {"C-K1 role and process"},
+        "C-K4.1": {"C-K4 process and metric"},
+        "C-B1.1": {"C-B1 domain adapter"},
+        "C-B1.15": {"C-B1 domain adapter"},
         "C-P4.9": {"C-P4 ledger slot", "S5 ledger"},
         "C-P4.10": {"C-P4 ledger slot", "S5 ledger"},
     }
@@ -167,6 +162,8 @@ def test_a_planted_missing_or_stale_n6_row_fails(change, found):
 def test_a_planted_clause_missing_from_the_registry_or_a_cell_with_no_clause_fails():
     want, _ = not_run(SAMPLE)
     assert n6_problems(ROWS[1:], want) == ["C-P1.1: Not run, and not in the registry"]
+    cited = SAMPLE.replace("C-P4.9 to C-P4.10 (N6)", "C-P4.9 to C-P4.10, C-K4.3 (N6)")
+    assert n6_problems(ROWS, not_run(cited)[0]) == ["C-K4.3: Not run, and not in the registry"]
     bare = SAMPLE.replace("C-P4.9 to C-P4.10 (N6)", "nothing named (N6)")
     assert not_run(bare)[1] == [
         "S5 ledger: a Not run cell that names no clause",
@@ -177,5 +174,5 @@ def test_a_planted_clause_missing_from_the_registry_or_a_cell_with_no_clause_fai
 def test_every_clause_the_closure_left_unrun_has_its_n6_rows():
     want, problems = not_run(CLOSURE.read_text(encoding="utf-8"))
     assert problems == []
-    assert len(want) == 72 and len(set(want) - {"C-B5.16", "C-K1.6"}) == 70
+    assert len(want) == 74 and len(set(want) - {"C-B5.16", "C-K1.6", "C-B1.1", "C-B1.15"}) == 70
     assert n6_problems(entries(), want) == []

@@ -62,8 +62,8 @@ inputs:
   - {item: "O-11", package: WP46, state: open, line: 141, what: "an engine input of WP35's observations trade"}
   - {item: "O-13", package: WP46, state: open, line: 141, what: "an engine input of WP35's observations trade"}
   - {item: "clock item", package: WP46, state: open, line: 141, what: "the clock item at each block's head (M5)"}
-  - {item: "O-3", package: out of phase 4, state: closed, commit: WP41-F3b, line: 141, what: "accepted observations, not design gaps"}
-  - {item: "O-15", package: out of phase 4, state: closed, commit: WP41-F3b, line: 141, what: "accepted observations, not design gaps"}
+  - {item: "O-3", package: out of phase 4, state: closed, commit: eccfb43f2, line: 141, what: "accepted observations, not design gaps"}
+  - {item: "O-15", package: out of phase 4, state: closed, commit: eccfb43f2, line: 141, what: "accepted observations, not design gaps"}
   - {item: "G-N2", package: WP45, state: open, line: 143, what: "a lag of `spec/` (WP35's mitigations README, section 7)"}
   - {item: "C-K4.3", package: WP42, state: open, line: 143, what: "several rules to an action, a lag of `spec/`"}
   - {item: "M7d", package: WP45, state: open, line: 143, what: "M7d's listing gap, a lag of `spec/`"}

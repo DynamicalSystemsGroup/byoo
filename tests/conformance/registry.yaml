@@ -133,7 +133,9 @@ clauses:
   - {id: C-K7.6, version: "0.6", status: passing, tests: [tests/contract_examples/test_contract_couplings.py::test_one_couplings_failure_does_not_stop_the_others], subject: spec, n6: null}
   - {id: C-K7.7, version: "0.6", status: passing, tests: [tests/contract_examples/test_contract_couplings.py::test_a_coupling_is_given_its_facts_alone_and_its_answer_has_no_wire_of_its_own], subject: spec, n6: null}
   - {id: C-K7.8, version: "0.6", status: passing, tests: [tests/contract_examples/test_contract_couplings.py::test_a_coupling_in_the_slot_adds_no_join_and_changes_no_refusal_of_the_matrix], subject: spec, n6: [{row: S7 coupling slot, share: "the matrix"}]}
-  - {id: C-B1.1, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
+  # Entered by hand: the C-B1 cell points to the hookup rows' "not built on byoo's side", which name "a token moved by
+  # an edit in place" and "a token that survives a history rewrite", C-B1.1's token cases.
+  - {id: C-B1.1, version: "0.9", status: failing, closes: WP44, subject: spec, n6: [{row: C-B1 domain adapter, share: "a token moved by an edit in place or surviving a history rewrite, against a reference hookup on an emulated platform", n1: "the Events API, webhooks, push channels and the custodian's credentials"}]}
   - {id: C-B1.2, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
   - {id: C-B1.3, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
   - {id: C-B1.4, version: "0.9", status: failing, closes: WP44, subject: spec, n6: [{row: C-B1 domain adapter, share: "a deletion in a gap read as cannot be determined, against a reference hookup on an emulated platform", n1: "the Events API, webhooks, push channels and the custodian's credentials"}]}
@@ -147,7 +149,9 @@ clauses:
   - {id: C-B1.12, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
   - {id: C-B1.13, version: "0.9", status: passing, tests: [tests/logical/test_logical_reading_procedure.py::test_a_sensor_declaring_no_procedure_is_refused_at_assembly_naming_it, tests/logical/test_logical_reading_procedure.py::test_a_sensor_declaring_a_procedure_assembles_and_one_among_others_is_still_named], subject: spec, n6: null}
   - {id: C-B1.14, version: "0.9", status: failing, closes: WP46, subject: spec, n6: [{row: C-B1 domain adapter, share: "a platform refusal through the worker read as cannot be determined, against a reference hookup on an emulated platform", n1: "the Events API, webhooks, push channels and the custodian's credentials"}]}
-  - {id: C-B1.15, version: "0.9", status: failing, closes: WP46, subject: spec, n6: null}
+  # Entered by hand: the Google Drive row, to which the C-B1 cell points, names "C-B1.15's fields kept within the
+  # 124-byte bound" as not built on byoo's side.
+  - {id: C-B1.15, version: "0.9", status: failing, closes: WP46, subject: spec, n6: [{row: C-B1 domain adapter, share: "its fields kept within the 124-byte bound, against a reference hookup on an emulated platform", n1: "the Events API, webhooks, push channels and the custodian's credentials"}]}
   - {id: C-B1.16, version: "0.9", status: failing, closes: WP46, subject: spec, n6: null}
   - {id: C-B1.17, version: "0.9", status: failing, closes: WP44, subject: spec, n6: null}
   - {id: C-B1.18, version: "0.9", status: failing, closes: WP42, subject: spec, n6: null}

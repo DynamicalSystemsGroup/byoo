@@ -11,7 +11,7 @@ The inputs table and its check (D-6, R-10; defaults 14 and 19), split from F3 by
 
 1. **O-3 and O-15** each have a row *out of phase 4*, with the breakdown's reason ("accepted observations, not design gaps"), closed at this unit's commit (the ACE). The check reads an entry in a sentence of the table that says "not design gaps" as out of phase 4, so it keeps no exception list.
 2. **C8h and C-B5.38**, which no cell of the table names, sit under WP46 and WP45, whose goals name them; the check requires the goal to name each.
-3. **N6's row** cites F3's commit, `9da7521e6` (default 19). O-3's and O-15's rows read `commit: WP41-F3b`, since a commit cannot hold its own hash.
+3. **N6's row** cites F3's commit, `9da7521e6` (default 19). O-3's and O-15's rows cite this unit's commit, `eccfb43f2`, filled in by round A's follow-up, since a commit cannot hold its own hash.
 
 ## Runs
 
@@ -23,13 +23,15 @@ The inputs table and its check (D-6, R-10; defaults 14 and 19), split from F3 by
 | 10:53:42 | O-3's and O-15's rows removed | red: "O-15: in out of phase 4's row of the breakdown's table, with no row there", and O-3's; restored byte for byte |
 | 10:53:48, 10:56:29 (after the trim) | the suite command; `test_vocabulary_renames.py` and `test_module_state_given_back.py`; ruff; the vocabulary steps | green, no XPASS; 34 passed; clean |
 
-## Inputs
+## Round A (the fresh review's fixes)
+
+`test_conformance_n6.py` imports F2's `CHECKS` and `entries`, no copy. C-K4.3 and C-B5.29 are left out only in the C-K4 and C-B5 cells that cite them as run or as context (red at 11:08:25 under the old global exclusion, on a sample citing C-K4.3 in another cell). C-B1.1 and C-B1.15 are entered by hand for C-B1's cell, under the ACE's 10:49 ruling, each with a comment quoting the hookup rows (WP44 and WP46, unchanged). Slack's resend search names no clause and is not entered. O-3's and O-15's hash filled in. The conformance summary prints the open inputs by package. 11:08:32: tests/conformance 36 passed; the suite below; the renames and module-state tests 34 passed; ruff and the vocabulary steps clean.
 
 67 rows: 62 open in phase 4 (WP42 10, WP43 5, WP44 11, WP45 24, WP46 11, WP48 1); N3, N4, O-3 and O-15 out of phase 4; N6 closed at `9da7521e6`. WP49 brings the 62 to zero.
 
 ## The suite and the count
 
-`uv run --frozen pytest -q -rxs -m conformance tests` at 10:53, WP41's last summary (R-11):
+`uv run --frozen pytest -q -rxs -m conformance tests` at 11:08, after round A, WP41's last summary (R-11):
 
 ```
 ================================= conformance ==================================
@@ -37,6 +39,7 @@ The inputs table and its check (D-6, R-10; defaults 14 and 19), split from F3 by
 by status: failing 190, not runnable 7, passing 11
 by closing package or phase: WP42 41, WP43 30, WP44 34, WP45 51, WP46 29, WP47 4, WP48 1, custodian 7
 by subject: spec 208
+by package, of the inputs open in phase 4 (R-10): WP42 10, WP43 5, WP44 11, WP45 24, WP46 11, WP48 1
 75 passed, 7 skipped, 4317 deselected, 207 xfailed
 ```
 
