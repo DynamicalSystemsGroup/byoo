@@ -141,3 +141,90 @@ notes/mission-3/games/firm/level2/tests/test_firm_level2.py::test_the_one_comman
 - **The slow loop.** Recalibrating utilisation, and changing the roster or the rules, are revisions outside play.
 
 **The level's change (R-11).** One game file of 305 lines and a test folder of 166 (a conftest, and 17 tests run as 31 cases); no line of level 1 edited (`git diff --stat` against level 1 shows only `level2/` and this README). Level 1's stage per person (`with ben`) is replaced, not extended: with the practice records the holder is a fact, and capacity is read from the records' derived `staff`, since a metric binds domain kinds and names no stage (C-K3.1, C-K3.3). The reply's line is written again in level 2 (8 lines), since level 1 keeps it inside `rig()`.
+
+## Level 3: exhaustive
+
+[`level3/firm3.py`](level3/firm3.py) adds to level 2 without editing it or level 1. It takes level 2's declaration and replaces two actions (`open_item`, `assign`), adds two (`release`, `bill`) and keeps the rest and all three of level 2's conditions. It draws on the spike's sources:
+- **Money and relationships.** Each item carries its engagement: the client, the parties adverse to it and the hourly rate, the fee basis. One engagement per item is the designer's choice: a guard reads its own move's case only (base defect 15), so an engagement on a case of its own could not be read by an item's guards.
+- **The conflict check (H5)** is a coupling (C-K7). It answers `conflict_free`, a MUST on `open_item`, over the move's client and parties and over the firm's matters, which the records derive on every item. An opening for a party adverse to a client, or against a client, is refused. Matters that cannot be read give cannot be determined, which refuses the opening.
+- **Licences (H4)** are read from a second system of record, the licensing board, through a sensor of their own. `licensed` is a MUST on `assign`: sealed work goes only to a person the board lists as active.
+- **Deadlines (H3) and the cost of inaction.** The records keep the calendar's date. A second metric, `inaction`, weights each open or assigned item's hours by how near its deadline is, rising over 14 days and doubled once the deadline has passed (the designer's weights).
+- **Billing (H2).** `bill` is a partner's move on an accepted item, a MUST on time recorded in the records (`billable`). It sends a line (time recorded at the item's rate) to the emulated e-billing intake, and the intake's receipt becomes the item's `invoice`. If the intake is down, no receipt is invented and the move stays queued (C-B1.14).
+- **Playbook and response path.** The staffing and deadline plays are restored from `a7796a41f`, and a third play says what to do inside the deadline band (C-P6). The band is a SHOULD NOT on `assign` (`near_deadline`, within three days). The response inside the game is `release`: a partner takes an assigned item back to open, and its hours are given back. The listing shows the plays to a partner and none to staff.
+- **An override with its reason.** `suits_level` (S20's grinders and finders) is a SHOULD on `assign`. A partner can pass it with a `reason`, which rides in the firm record with the move.
+- **Reconciliation (the spike's question 6).** The records derive committed hours from the items on every read, so no running total can drift. An estimate corrected in the records is read at once. Hours that are not a number make capacity cannot be determined until the item is accepted, which gives its hours back.
+- **Sequencing (question 5): the base filling, with no sequencing rule declared.** Two partners assigning the same last free hours are played in arrival order, so the second is refused for capacity. Where the first write lands between the second's check and its write, the second is stale and the records win (C-B1.2). The hours are never committed twice, so no node is needed.
+
+The command, from the repository's root:
+
+```sh
+PYTHONPATH=spec:tests uv run --frozen python notes/mission-3/games/firm/level3/firm3.py
+```
+
+Its output, whole, run on Fri 01 Jan 2027 at 22:30:
+
+```text
+ann opens w1: admitted and applied
+ann opens w2: admitted and applied
+ann opens w3: admitted and applied
+ann opens w4 for bolt: refused (not admissible: conflict_free)
+ann assigns w1 to ben: admitted and applied
+ann assigns w2 to ben: refused (not admissible: qualified, licensed)
+ann assigns w3 to ben: refused (not admissible: has_capacity)
+ben assigns w3 to ben: refused (not permissible to the role: assign)
+dan assigns w2 to cal: admitted and applied
+ben delivers w1: admitted and applied
+cal accepts w1, 14h recorded: admitted and applied
+ann bills w1; the calendar moves to 27 Jan: admitted and applied
+ann assigns w3 to ben, due in 2 days: admitted with a warning (not met: near_deadline) and applied
+ann releases w3: admitted and applied
+ann assesses: admitted and applied; utilisation 0.13, cost of inaction 37.43 hours
+free hours: {'ann': 10.0, 'ben': 30.0, 'cal': 12.0}
+stages: {'w1': 'billed', 'w2': 'assigned', 'w3': 'open', 'w4': None}
+invoice w1: {'status': 'posted', 'number': 1, 'total': 2100.0}
+the firm record: 15 entries
+```
+
+The tests, `uv run --frozen pytest notes/mission-3/games/firm/level3/tests -v`, run on Fri 01 Jan 2027 at 22:30, whole from collection:
+
+```text
+collecting ... collected 24 items
+
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_core_holds_at_level_3 PASSED [  4%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_conflict_check_refuses_an_opening_for_a_party_adverse_to_a_client PASSED [  8%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_conflict_check_with_the_matters_unreadable_refuses_never_a_crash PASSED [ 12%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_sealed_work_needs_an_active_licence_on_the_boards_record PASSED [ 16%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_senior_on_routine_work_warns_and_the_override_reason_rides_in_the_firm_record PASSED [ 20%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_an_item_due_inside_the_band_warns_and_a_partner_releases_it_to_reassign PASSED [ 25%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_playbook_gives_a_partner_the_staffing_and_deadline_plays_and_staff_none PASSED [ 29%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_cost_of_inaction_rises_as_deadlines_near_and_falls_due_when_one_passes PASSED [ 33%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_posts_the_time_recorded_at_the_items_rate_and_closes_the_item PASSED [ 37%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_with_no_time_recorded_cannot_be_determined PASSED [ 41%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_while_the_intake_is_down_leaves_the_move_queued_and_invents_no_receipt PASSED [ 45%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_two_partners_on_the_last_free_hours_one_is_refused_or_stale_never_both PASSED [ 50%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_committed_hours_reconcile_to_the_records_on_every_read PASSED [ 54%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_gap_the_assignee_can_accept_their_own_work_by_naming_another_reviewer PASSED [ 58%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_gap_a_staff_member_other_than_the_assignee_can_deliver PASSED [ 62%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params0-malformed] PASSED [ 66%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params1-malformed] PASSED [ 70%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params2-malformed] PASSED [ 75%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params3-malformed] PASSED [ 79%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-assign-w1-params4-malformed] PASSED [ 83%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-bill-w1-params5-malformed] PASSED [ 87%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-release-w1-params6-not permissible] PASSED [ 91%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ben-bill-w1-params7-not permissible] PASSED [ 95%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_one_command_prints_level_3 PASSED [100%]
+
+============================== 24 passed in 0.18s ==============================
+```
+
+**What level 3 still leaves out, and why (R-11).**
+- **The two actor guards and granted scopes.** These are as at level 2: the guard does not see the actor until `spec/` follows C-P2.6 0.9 (base defect 18), so the two `gap` tests are carried. C-P5 has no delegation (C-P5.5), so an agent's granted scope cannot be said as a grant.
+- **Realisation and collection** (S13). The intake's receipt gives posting only, and no hookup reads payment.
+- **The intake's numbered posting errors** (S16). The kit's actuator has no declined receipt that carries a reason. The `billable` guard and the computed total leave no such error reachable here.
+- **A potential.** C-P3.8 allows one but does not require it. The firm's two metrics pull against each other, and the sources keep them apart, as a scorecard with judgement beside it (S21; the 16:50 row's third concept).
+- **The client as a player** (question 7). Acceptance stays the reviewer's move.
+- **The sketch's list kept simple**: partners' pay, up-or-out, several offices and trust accounting.
+- **The slow loop.** Recalibrating the metrics and changing the roster, the matters or the rules are revisions outside play.
+
+**The level's change (R-11).** One game file of 344 lines and a test folder of 184 (a conftest, and 17 tests run as 24 cases). No line of level 1 or level 2 is edited: `git diff --stat` against the merge base shows only `level3/` and this README. Level 2's lifecycle is extended, not replaced: its `tau` still maps four actions. The game rewrites level 2's `Firm.__init__` (binding two sensors, the intake and two metrics) and its `identify` (a second partner's credential), since level 2 holds both inline.
