@@ -120,3 +120,104 @@ PM15's round after the fresh review: the seam catches every raise and replies `i
 - **Fix:** `operations.py`: `UNREACHED` and `drafted`; `_query` refuses data that is not text as a malformed draft, and replies `UNREACHED` when the RPC or the reply's decoding raises `OSError`, `RuntimeError`, `ValueError` or `KeyError`; `act` does the same around `carrier.on_node`, as a refused decision with no move and `-` for n, block and index (this also covers the reviewer's 2 MB parameter, a broken pipe, an `OSError`). `seam.py`: a read whose arguments are not exactly its declared ones, or are not text, is a malformed draft; `on_call_tool` catches any raise and replies a code failure naming the exception's type. `command.py`: `_value` refuses a parameter with no `=` (exit 2) and passes a value that is not JSON on as text, for intake to refuse as it does over MCP.
 - **Green**, 19:42:20 to 19:42:39: the adapter's and the image's tests, `8 passed in 18.34s`.
 - **Count:** 55 changed lines (code 37, tests 18); this trace beside.
+
+Corrections to round 1's notes: the first red run's time was not read from `date` (it came before 19:42:07), so no time is given for it; the count splits as code 38 and tests 17 (55 in all).
+
+## Fix round 2: untested claims, the image and the records, Fri 01 Jan 2027, 19:43
+
+The ACE's calls, relayed by PM15: S13's reason is **N5** in the candidate's section 4, and E5-G1 is **base defect 24**.
+
+- **Tests first.** In the C-B5.20 test, the stranger over the four reads gets `credential not verified` with the same body on both adapters, beside the act refused at entry: each of the five (C-B5.2). A new test needs no node: `test_c_b5_22_the_tool_list_is_the_listing_less_the_first_stage_s_refusals` runs `seam.tools` over a stub with three rows. The not-admissible row is left off, the cannot-be-determined row is kept with its reason in the description, and `a_y` of no case is named by its action: `["harvest.bay", "a_y", *READS]`. The MCP test asserts that the rig's state holds `cases`, `n` and `vector_version` only (C-B5.5, no fact). The image's test asserts `--platform=linux/amd64` on both stages, and a user that is not 0 by its number.
+- **Red**, 19:43:27, before the Containerfile's change: `1 failed, 8 passed`, the platform assertion (`assert False`, `all(...)` over the stages). The tests of the untested claims passed on arrival, since no code is behind them. Their power was shown by a planted fault: with `HIDDEN = set()` the C-B5.22 stub test failed (`1 failed, 5 deselected`), and `seam.py` was restored from a copy.
+- **Fix.** The Containerfile names its platform on both stages, the one WP33's SHA-256 is recorded for. It drops the unpinned `syntax` line and states the minimum builder instead, BuildKit's Dockerfile frontend 1.6 or later, which reads `ADD --checksum`. README: S13 cites N5 ("names this reason"). The C-B5 row's not-run list gains C-B5.2's no identity kept between calls and C-B5.3's guidance (E5-G1, base defect 24); C-B5.22's filter is now run by the stub test, so it is not added. E5-G1 joins "Base defects for phase 4", citing 24.
+- **Green**, 19:44:03 to 19:44:22: `9 passed in 17.62s`, pasted whole below.
+- **Count:** 46 changed lines (tests 35, Containerfile 6, README 5); this trace beside.
+
+**C-B5's clauses not run, in full, after both rounds:**
+- C-B5.1's whole example run through the five;
+- C-B5.2's unreachable authority on each of the five, and no identity or session kept between calls (two identities, then the rig holds neither);
+- C-B5.3's guidance per row, which `spec/` lacks (E5-G1, base defect 24);
+- C-B5.5's declared fact read, and an execute's answer by identity;
+- C-B5.20 across every refusal type;
+- C-B5.21's wire checks: the Streamable HTTP wire on 127.0.0.1, Origin, Host, the token's audience, and a signed request's digest;
+- C-B5.22's oracle and coupling counts;
+- C-B5.23's two rigs, the supervisor's stop and start, and the build, which S13 stands in for.
+
+The run of round 2, Fri 01 Jan 2027, 19:44:03 to 19:44:22, exit status 0, pasted whole; it supersedes the run above:
+
+```text
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0 -- ~/.cache/uv/builds-v0/.tmpQELRap/bin/python
+cachedir: .pytest_cache
+rootdir: ~/Documents/GitHub/byoo-wt/WP36-E5
+configfile: pyproject.toml
+plugins: anyio-4.17.0
+collecting ... collected 9 items
+
+notes/mission-3/closure/adapter/tests/test_adapter.py::test_c_b5_1_and_c_b5_19_five_operations_and_one_file_touches_the_sdk PASSED
+notes/mission-3/closure/adapter/tests/test_adapter.py::test_s12_an_mcp_client_plays_a_move_and_reads_the_listing_through_the_node mcp tok-warden: tools ['open_season.bay', 'open_season.cove', 'open_season.shoal', 'a_y', 'declarations', 'listing', 'case', 'state']
+  open_season.bay {} -> isError False {"block": 2, "decision": "admitted", "index": 0, "move": "applied", "n": 0, "operation": "act", "refused": []}
+mcp tok-skipper-1: tools ['harvest.bay', 'restock.bay', 'declarations', 'listing', 'case', 'state']
+  harvest.bay {"haul": 4.0} -> isError False {"block": 3, "decision": "admitted", "index": 1, "move": "applied", "n": 1, "operation": "act", "refused": []}
+  listing {} -> isError False {"operation": "listing", "refused": [], "result": {"actor": "https://authority.test#skipper-1", "n": 2, "rows": [["harvest", "bay", [[["cannot be determined"], ["under_quota"]]], [], {"under_quota": "no posterior state is given here: a listing row has none, and a condition reads it only where it declares so"}, ["metric evaluation", "rule check"], {"catch": 4.0, "quota": 10.0, "stock": 36.0, "stock_sonar": 36.0, "stock_trawl": 36.0, "\u03c3": "open"}, null, []], ["restock", "bay", [[["cannot be determined"], ["room_to_grow"]]], [], {"room_to_grow": "no posterior state is given here: a listing row has none, and a condition reads it only where it declares so"}, ["metric evaluation", "rule check"], {"stock": 36.0, "stock_sonar": 36.0, "stock_trawl": 36.0, "\u03c3": "open"}, null, []]]}}
+  case {"case": "bay"} -> isError False {"operation": "case", "refused": [], "result": {"case": "bay", "position": {"stage": "open", "status": "open", "step": null}, "status": null}}
+  state {} -> isError False {"operation": "state", "refused": [], "result": {"cases": {"bay": {"stage": "open", "status": "open", "step": null}, "cove": null, "shoal": null}, "n": 2, "vector_version": "1"}}
+mcp tok-stranger: tools ['declarations', 'listing', 'case', 'state']
+  listing {} -> isError True {"operation": "listing", "refused": [{"kinds": ["credential not verified"], "names": ["credential"]}]}
+PASSED
+notes/mission-3/closure/adapter/tests/test_adapter.py::test_s12_the_command_line_plays_a_move_and_reads_the_listing_through_the_node cli tok-warden: act open_season --case cove -> exit 0 {"block": 2, "decision": "admitted", "index": 0, "move": "applied", "n": 0, "operation": "act", "refused": []}
+cli tok-skipper-2: act harvest --case cove --param haul=6 -> exit 0 {"block": 3, "decision": "admitted", "index": 1, "move": "applied", "n": 1, "operation": "act", "refused": []}
+cli tok-skipper-2: listing -> exit 0 {"operation": "listing", "refused": [], "result": {"actor": "https://authority.test#skipper-2", "n": 2, "rows": [["harvest", "cove", [[["cannot be determined"], ["under_quota"]]], [], {"under_quota": "no posterior state is given here: a listing row has none, and a condition reads it only where it declares so"}, ["metric evaluation", "rule check"], {"catch": 6.0, "quota": 20.0, "stock": 64.0, "stock_sonar": 64.0, "stock_trawl": 64.0, "\u03c3": "open"}, null, []], ["restock", "cove", [[["cannot be determined"], ["room_to_grow"]]], [], {"room_to_grow": "no posterior state is given here: a listing row has none, and a condition reads it only where it declares so"}, ["metric evaluation", "rule check"], {"stock": 64.0, "stock_sonar": 64.0, "stock_trawl": 64.0, "\u03c3": "open"}, null, []]]}}
+cli tok-skipper-2: case cove -> exit 0 {"operation": "case", "refused": [], "result": {"case": "cove", "position": {"stage": "open", "status": "open", "step": null}, "status": null}}
+cli tok-visitor: case cove -> exit 0 {"operation": "case", "refused": [], "result": {"case": "cove", "position": {"stage": "open", "status": "open", "step": null}, "status": null}}
+cli tok-stranger: listing -> exit 1 {"operation": "listing", "refused": [{"kinds": ["credential not verified"], "names": ["credential"]}]}
+  stderr: refused: credential not verified
+PASSED
+notes/mission-3/closure/adapter/tests/test_adapter.py::test_c_b5_20_both_adapters_give_the_same_body_for_the_same_call mcp tok-skipper-1: tools ['harvest.bay', 'restock.bay', 'declarations', 'listing', 'case', 'state']
+  declarations {} -> isError False {"operation": "declarations", "refused": [], "result": {"actions": [{"action": "open_season", "kind": "write", "params": []}, {"action": "harvest", "kind": "write", "params": ["haul"]}, {"action": "restock", "kind": "write", "params": ["amount"]}, {"action": "close_season", "kind": "write", "params": []}, {"action": "survey", "kind": "read", "params": []}], "cases": ["bay", "cove", "shoal"], "game": "extended fishery", "metrics": ["overcatch", "depletion"], "plays": [], "roles": ["warden", "skipper", "assessor"], "vector_version": "1"}}
+  listing {} -> isError False {"operation": "listing", "refused": [], "result": {"actor": "https://authority.test#skipper-1", "n": 1, "rows": [["harvest", "bay", [[["cannot be determined"], ["under_quota"]]], [], {"under_quota": "no posterior state is given here: a listing row has none, and a condition reads it only where it declares so"}, ["metric evaluation", "rule check"], {"catch": 0.0, "quota": 10.0, "stock": 40.0, "stock_sonar": 40.0, "stock_trawl": 40.0, "\u03c3": "open"}, null, []], ["restock", "bay", [[["cannot be determined"], ["room_to_grow"]]], [], {"room_to_grow": "no posterior state is given here: a listing row has none, and a condition reads it only where it declares so"}, ["metric evaluation", "rule check"], {"stock": 40.0, "stock_sonar": 40.0, "stock_trawl": 40.0, "\u03c3": "open"}, null, []]]}}
+  case {"case": "bay"} -> isError False {"operation": "case", "refused": [], "result": {"case": "bay", "position": {"stage": "open", "status": "open", "step": null}, "status": null}}
+  state {} -> isError False {"operation": "state", "refused": [], "result": {"cases": {"bay": {"stage": "open", "status": "open", "step": null}, "cove": null, "shoal": null}, "n": 1, "vector_version": "1"}}
+  case {"case": "reef"} -> isError True {"operation": "case", "refused": [{"kinds": ["case not held"], "names": ["reef"]}], "result": {}}
+cli tok-skipper-1: declarations -> exit 0 {"operation": "declarations", "refused": [], "result": {"actions": [{"action": "open_season", "kind": "write", "params": []}, {"action": "harvest", "kind": "write", "params": ["haul"]}, {"action": "restock", "kind": "write", "params": ["amount"]}, {"action": "close_season", "kind": "write", "params": []}, {"action": "survey", "kind": "read", "params": []}], "cases": ["bay", "cove", "shoal"], "game": "extended fishery", "metrics": ["overcatch", "depletion"], "plays": [], "roles": ["warden", "skipper", "assessor"], "vector_version": "1"}}
+cli tok-skipper-1: listing -> exit 0 {"operation": "listing", "refused": [], "result": {"actor": "https://authority.test#skipper-1", "n": 1, "rows": [["harvest", "bay", [[["cannot be determined"], ["under_quota"]]], [], {"under_quota": "no posterior state is given here: a listing row has none, and a condition reads it only where it declares so"}, ["metric evaluation", "rule check"], {"catch": 0.0, "quota": 10.0, "stock": 40.0, "stock_sonar": 40.0, "stock_trawl": 40.0, "\u03c3": "open"}, null, []], ["restock", "bay", [[["cannot be determined"], ["room_to_grow"]]], [], {"room_to_grow": "no posterior state is given here: a listing row has none, and a condition reads it only where it declares so"}, ["metric evaluation", "rule check"], {"stock": 40.0, "stock_sonar": 40.0, "stock_trawl": 40.0, "\u03c3": "open"}, null, []]]}}
+cli tok-skipper-1: case bay -> exit 0 {"operation": "case", "refused": [], "result": {"case": "bay", "position": {"stage": "open", "status": "open", "step": null}, "status": null}}
+cli tok-skipper-1: state -> exit 0 {"operation": "state", "refused": [], "result": {"cases": {"bay": {"stage": "open", "status": "open", "step": null}, "cove": null, "shoal": null}, "n": 1, "vector_version": "1"}}
+cli tok-skipper-1: case reef -> exit 1 {"operation": "case", "refused": [{"kinds": ["case not held"], "names": ["reef"]}], "result": {}}
+  stderr: refused: case not held
+mcp tok-stranger: tools ['declarations', 'listing', 'case', 'state']
+  declarations {} -> isError True {"operation": "declarations", "refused": [{"kinds": ["credential not verified"], "names": ["credential"]}]}
+  listing {} -> isError True {"operation": "listing", "refused": [{"kinds": ["credential not verified"], "names": ["credential"]}]}
+  case {"case": "bay"} -> isError True {"operation": "case", "refused": [{"kinds": ["credential not verified"], "names": ["credential"]}]}
+  state {} -> isError True {"operation": "state", "refused": [{"kinds": ["credential not verified"], "names": ["credential"]}]}
+  harvest.bay {"haul": 1} -> isError True {"block": "entry", "decision": "refused", "index": "-", "move": null, "n": "-", "operation": "act", "refused": [{"kinds": ["credential not verified"], "names": ["credential"]}]}
+cli tok-stranger: declarations -> exit 1 {"operation": "declarations", "refused": [{"kinds": ["credential not verified"], "names": ["credential"]}]}
+  stderr: refused: credential not verified
+cli tok-stranger: listing -> exit 1 {"operation": "listing", "refused": [{"kinds": ["credential not verified"], "names": ["credential"]}]}
+  stderr: refused: credential not verified
+cli tok-stranger: case bay -> exit 1 {"operation": "case", "refused": [{"kinds": ["credential not verified"], "names": ["credential"]}]}
+  stderr: refused: credential not verified
+cli tok-stranger: state -> exit 1 {"operation": "state", "refused": [{"kinds": ["credential not verified"], "names": ["credential"]}]}
+  stderr: refused: credential not verified
+cli tok-stranger: act harvest --case bay --param haul=1 -> exit 1 {"block": "entry", "decision": "refused", "index": "-", "move": null, "n": "-", "operation": "act", "refused": [{"kinds": ["credential not verified"], "names": ["credential"]}]}
+  stderr: refused: credential not verified
+PASSED
+notes/mission-3/closure/adapter/tests/test_adapter.py::test_c_b5_22_the_tool_list_is_the_listing_less_the_first_stage_s_refusals PASSED
+notes/mission-3/closure/adapter/tests/test_adapter.py::test_s12_c1_malformed_calls_and_a_node_out_of_reach_are_refused_not_raised mcp tok-skipper-1: tools ['declarations', 'listing', 'case', 'state']
+  listing {"x": 1} -> isError True {"operation": "listing", "refused": [{"kinds": ["malformed draft"], "names": ["listing"]}]}
+  case {} -> isError True {"operation": "case", "refused": [{"kinds": ["malformed draft"], "names": ["case"]}]}
+  case {"case": 5} -> isError True {"operation": "case", "refused": [{"kinds": ["malformed draft"], "names": ["case"]}]}
+  harvest.bay {"haul": "x"} -> isError True {"block": "CheckTx", "decision": "refused", "index": "-", "move": null, "n": "-", "operation": "act", "refused": [{"kinds": ["malformed draft"], "names": ["harvest"]}]}
+cli tok-skipper-1: act harvest --case bay --param haul=x -> exit 1 {"block": "CheckTx", "decision": "refused", "index": "-", "move": null, "n": "-", "operation": "act", "refused": [{"kinds": ["malformed draft"], "names": ["harvest"]}]}
+  stderr: refused: malformed draft
+cli tok-warden: state -> exit 1 {"operation": "state", "refused": [{"kinds": ["code failure"], "names": ["node"]}]}
+  stderr: refused: code failure
+mcp tok-warden: tools ['declarations', 'listing', 'case', 'state']
+  state {} -> isError True {"operation": "state", "refused": [{"kinds": ["code failure"], "names": ["node"]}]}
+PASSED
+notes/mission-3/closure/image/tests/test_containerfile.py::test_r_3_the_containerfile_parses_and_names_the_pinned_engine_release PASSED
+notes/mission-3/closure/image/tests/test_containerfile.py::test_s13_two_stages_pinned_by_digest_and_the_lock_installed_as_locked PASSED
+notes/mission-3/closure/image/tests/test_containerfile.py::test_s13_a_numeric_user_one_volume_and_exec_forms PASSED
+
+============================== 9 passed in 17.62s ==============================
+```

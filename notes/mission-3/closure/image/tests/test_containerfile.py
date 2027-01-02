@@ -45,6 +45,9 @@ def test_s13_two_stages_pinned_by_digest_and_the_lock_installed_as_locked():
     got = parsed()
     stages = [x for w, x in got if w == "FROM"]
     assert len(stages) == 2 and stages[0].endswith(" AS build")
+    assert all(
+        s.startswith("--platform=linux/amd64 ") for s in stages
+    )  # the engine's recorded build
     assert all(re.search(DIGEST, s) for s in stages) and "latest" not in str(got)
     (uv,) = [x for w, x in got if w == "COPY" and "astral-sh/uv" in x]
     assert re.search(r"uv:\d+\.\d+\.\d+" + DIGEST, uv)
@@ -58,7 +61,7 @@ def test_s13_a_numeric_user_one_volume_and_exec_forms():
     got = parsed()
     final = got[[w for w, _ in got].index("FROM", 1) :]
     words = dict(final)
-    assert re.fullmatch(r"\d+:\d+", words["USER"]) and words["USER"] != "0:0"
+    assert re.fullmatch(r"\d+:\d+", words["USER"]) and words["USER"].split(":")[0] != "0"
     assert [w for w, _ in got].count("VOLUME") == 1 and json.loads(words["VOLUME"])
     assert words["HEALTHCHECK"].startswith("CMD [") and json.loads(words["HEALTHCHECK"][4:])
     entry = json.loads(words["ENTRYPOINT"])

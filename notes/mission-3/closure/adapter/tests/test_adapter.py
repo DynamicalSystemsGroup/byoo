@@ -10,6 +10,7 @@ import json
 import secrets
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import anyio
 import pytest
@@ -21,6 +22,7 @@ sys.path.insert(0, str(ADAPTER))
 
 import command
 import operations as op
+import seam
 
 CLOSURE = ADAPTER.parent
 NOT_VERIFIED = [{"kinds": ["credential not verified"], "names": ["credential"]}]
@@ -101,6 +103,7 @@ def test_s12_an_mcp_client_plays_a_move_and_reads_the_listing_through_the_node(r
         "bay",
     ]
     assert case["result"]["position"]["stage"] == "open" and state["result"]["n"] == 2
+    assert set(state["result"]) == {"cases", "n", "vector_version"}  # no fact copied (C-B5.5)
     names, [(error, body)] = mcp(rpc, key, "tok-stranger", ("listing", {}))
     assert names == ["declarations", "listing", "case", "state"]
     assert error and body["refused"] == NOT_VERIFIED
@@ -138,10 +141,35 @@ def test_c_b5_20_both_adapters_give_the_same_body_for_the_same_call(rig):
         cli(rpc, key, "tok-skipper-1", *a) for a in argv
     ]
     assert replies[-1][1]["refused"] == [{"kinds": ["case not held"], "names": ["reef"]}]
-    _, [(error, body)] = mcp(rpc, key, "tok-stranger", ("harvest.bay", {"haul": 1.0}))
+    _, [*said, (error, body)] = mcp(
+        rpc, key, "tok-stranger", *reads[:4], ("harvest.bay", {"haul": 1})
+    )
+    assert [(1, b) for e, b in said if e] == [cli(rpc, key, "tok-stranger", *a) for a in argv[:4]]
+    assert all(b["refused"] == NOT_VERIFIED for _, b in said)  # each of the five (C-B5.2)
     again = cli(rpc, key, "tok-stranger", "act", "harvest", "--case", "bay", "--param", "haul=1")
     assert error and again == (1, body) and body["refused"] == NOT_VERIFIED
     assert (body["block"], body["index"]) == (op.carrier.ENTRY, "-")
+
+
+def test_c_b5_22_the_tool_list_is_the_listing_less_the_first_stage_s_refusals():
+    """No node: a stub's rows; not admissible is left off, cannot be determined kept with its reason."""
+    rows = [["restock", "bay", [[["not admissible"], ["room_to_grow"]]], [], {}]]
+    rows += [
+        [
+            "harvest",
+            "bay",
+            [[["cannot be determined"], ["under_quota"]]],
+            [],
+            {"under_quota": "no posterior"},
+        ]
+    ]
+    said = {"result": {"actions": [{"action": "harvest", "params": ["haul"]}]}}
+    ops = SimpleNamespace(
+        listing=lambda c: {"result": {"rows": [*rows, ["a_y", None, "allowed", [], {}]]}}
+    )
+    got = seam.tools(SimpleNamespace(**vars(ops), declarations=lambda c: said), "tok-skipper-1")
+    assert [t.name for t in got] == ["harvest.bay", "a_y", *seam.READS]
+    assert "under_quota: no posterior" in got[0].description
 
 
 def test_s12_c1_malformed_calls_and_a_node_out_of_reach_are_refused_not_raised(rig):
