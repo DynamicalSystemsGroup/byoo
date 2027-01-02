@@ -248,6 +248,7 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 | WP40-decisions.md | Fri 01 Jan 2027, 23:20 | C-K7.4 0.6: a fact its schema does not pass is given to a coupling as cannot be determined (fills a silence; the ACE's call) | not yet: for his sight |
 | WP36-decisions.md | Fri 01 Jan 2027, 23:51 | What closed means for the fishery's table: no row missing; an in-part row names what is not run and cites its phase 4 item (revises the stricter 02:39 reading) | not yet: for his sight, in the design review |
 | WP36-decisions.md | Fri 01 Jan 2027, 23:56 | N6: the contract test forms phase 3 did not run, cited by each in-part row with its exact list, for phase 4's conformance suite | not yet: for his sight, in the design review |
+| WP40-decisions.md | Sat 02 Jan 2027, 00:00 | WP40 accepted; its zero cannot-be-said rests on the rule that keeps that kind for rungs 2 and 3, and C-K7.4 0.6 is the ACE's filled silence | not yet: for his sight, in the design review |
 
 ### Physical choices
 
