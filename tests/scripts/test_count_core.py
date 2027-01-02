@@ -524,3 +524,59 @@ def test_no_entry_package_figure_is_read_or_reported(tmp_path, ref):
     plain = _run("--repo", str(repo), *ref)
     assert not [l for l in plain.stdout.splitlines() if l.startswith(("package ", "process "))]
     assert "PROCESS_MODULES" not in SCRIPT.read_text()
+
+
+# ---- WP41: the thin core and the outside-core parts, each beside the limit ----
+
+PARTS = {"src/byoo/adapters/a.py": 4, "src/byoo/stores/s.py": 3, "src/byoo/engines/e.py": 5}
+
+
+@pytest.mark.parametrize("ref", [[], ["--ref", "HEAD"]], ids=["tree", "ref"])
+def test_the_thin_core_and_each_outside_part_are_counted_beside_the_limit(tmp_path, ref):
+    """All of src/byoo keeps its key; the core is src/byoo less the outside-core parts."""
+    repo = tmp_path / "repo"
+    _full_repo(repo)  # two core lines
+    for path, n in PARTS.items():
+        (repo / path).parent.mkdir(parents=True)
+        (repo / path).write_text("x = 1\n" * n)
+    if ref:
+        _git(repo, "init", "-q")
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-q", "-m", "fixture")
+    data = json.loads(_run("--repo", str(repo), *ref, "--json").stdout)
+    assert data["core_lines"] == 14
+    assert data["thin_core_lines"] == 2
+    assert data["outside_core_lines"] == {"adapters": 4, "stores": 3, "engines": 5}
+    lines = _run("--repo", str(repo), *ref).stdout.splitlines()
+    assert "core_lines 14" in lines
+    assert f"thin_core_lines 2 of {LIMIT}" in lines
+    for part, n in (("adapters", 4), ("stores", 3), ("engines", 5)):
+        assert f"outside_core_lines {part} {n} of {LIMIT}" in lines
+
+
+def test_no_core_yet_counts_the_thin_core_and_the_parts_as_zero(tmp_path):
+    _bare_tree(tmp_path / "repo")
+    data = json.loads(_run("--repo", str(tmp_path / "repo"), "--json").stdout)
+    assert data["thin_core_lines"] == 0
+    assert set(data["outside_core_lines"].values()) == {0}
+
+
+def test_the_outside_core_parts_are_the_import_graphs():
+    """The parts the count leaves out of the core are the import-graph test's data, in one order."""
+    import ast
+
+    graph = ROOT / "tests" / "physical" / "test_phys_unit_import_graph.py"
+    found = [
+        ast.literal_eval(node.value)
+        for node in ast.parse(graph.read_text()).body
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "OUTSIDE_CORE"
+    ]
+    data = json.loads(_run("--json").stdout)
+    assert found and list(data["outside_core_lines"]) == list(found[0])
+
+
+def test_check_sh_prints_the_count_in_every_tier():
+    text = (ROOT / "scripts" / "check.sh").read_text()
+    line = 'step "count (scripts/count_core.py)" uv run --frozen python scripts/count_core.py'
+    assert line in text
+    assert text.index("phase=checks") < text.index(line)

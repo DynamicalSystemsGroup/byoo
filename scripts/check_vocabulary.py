@@ -3,12 +3,12 @@
     uv run python scripts/check_vocabulary.py [--words] --terms FILE --allow FILE   the prose check
     uv run python scripts/check_vocabulary.py --identifiers --terms FILE --allow FILE
                                                           the identifier check only (see below)
-    options: --base DIR... (default spec/, tests/, notes/mission-2/architecture/contracts/,
+    options: --base DIR... (default spec/, tests/, src/, notes/mission-2/architecture/contracts/,
     notes/mission-3/ and notes/directions/),
     --terms FILE (the words to scan for, default none), --allow FILE (the allow table, default none)
 
 The prose check. It reads every file under the roots, prose and code alike, and fails when a root holds no
-file: a scan of nothing never passes. The roots are the specification, the tests, the contracts, the current
+file: a scan of nothing never passes. The roots are the specification, the tests, the base (`src/`), the contracts, the current
 mission's formal records (`notes/mission-3/`) and the future directions (`notes/directions/`). Left unscanned,
 each for its reason: `notes/inputs/` (the chief engineer's words, verbatim); `work-packages/` (records that quote
 approvals verbatim); `notes/mission-2/` outside its contracts (a closed mission's records); and
@@ -16,8 +16,8 @@ approvals verbatim); `notes/mission-2/` outside its contracts (a closed mission'
 (`scripts/vocabulary-prose-terms.txt`) come in one unit at a time, each with its fixes or with allow rows that
 give their reasons (the allow table is the identifier check's, below).
 
-The import rule is gone. It guarded `src/byoo`, which does not exist, so it scanned nothing and passed;
-no other tree holds the base.
+The import rule is gone. It guarded `src/byoo` before the base existed, so it scanned nothing and passed; the
+import-graph test (`tests/physical/test_phys_unit_import_graph.py`) now holds the base's import rules.
 
 The vocabulary. The first mission's word lists (SCAT's, ANT's, the agentic process's and the glossary's, read
 from the entry packages) are dropped, and with them the reading of `packages/*`; the check that fails on
@@ -37,8 +37,8 @@ carries as its licence file) is not scanned: it is legal text, not the scanned p
 copy, or any other file of any name (a `NOTICE`), is scanned like the rest.
 
 The identifier check. The terms file names the code names retired in every sense (`scripts/vocabulary-terms.txt`);
-this check reads names, not prose. It reads each `.py` file under the roots (`--roots`, default `spec/` and
-`tests/`; the documentation's paths are added to `SCANNED` when the documentation is written) by its syntax tree
+this check reads names, not prose. It reads each `.py` file under the roots (`--roots`, default `spec/`,
+`tests/` and `src/`; the documentation's paths are added to `SCANNED` when the documentation is written) by its syntax tree
 and each `.yaml` file by a safe loader walk, and yields (file, line, kind, name) for: module, file and folder
 names; classes, functions and test names; parameters of every kind (lambdas too); keyword arguments at calls;
 attributes; names (variables, constants, except-handler names); class fields (annotated names); imported
@@ -84,6 +84,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BASES = (
     ROOT / "spec",
     ROOT / "tests",
+    ROOT / "src",
     ROOT / "notes" / "mission-2" / "architecture" / "contracts",
     ROOT / "notes" / "mission-3",
     ROOT / "notes" / "directions",
@@ -283,7 +284,7 @@ def scan_vocabulary(
 # ---- the identifiers ----
 
 _WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+")
-SCANNED = ("spec", "tests")
+SCANNED = ("spec", "tests", "src")
 """The roots the identifier check reads by default; a later package adds the documentation's paths."""
 
 
@@ -648,7 +649,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--words", action="store_true", help="the prose check (the default)")
     ap.add_argument("--identifiers", action="store_true", help="the identifier check only")
     ap.add_argument("--allow", type=Path, default=None, help="the allow table")
-    ap.add_argument("--roots", type=Path, nargs="+", default=None, help="default: spec/ and tests/")
+    ap.add_argument(
+        "--roots", type=Path, nargs="+", default=None, help="default: spec/, tests/ and src/"
+    )
     ap.add_argument("--relative-to", type=Path, default=ROOT, help="the paths of hits start here")
     ap.add_argument("--seed-allow", action="store_true", help="print an allow table for the hits")
     args = ap.parse_args(argv)
