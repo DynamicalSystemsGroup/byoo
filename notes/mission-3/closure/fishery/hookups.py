@@ -128,10 +128,12 @@ class Repository:
     def record(self, key):
         """The quota, its token the commits counted before the content is read (a commit between
         leaves it stale); a reply of no form is no record: cannot be determined (the 09:55 rule)."""
-        path, count, page, ask = f"{key[1]}/{key[0]}", 0, 1, {"per_page": 100}
+        path, count, page, ask, last = f"{key[1]}/{key[0]}", 0, 1, {"per_page": 100}, None
         try:
             while type(got := self._get("commits", ask | {"path": path, "page": page})) is list:
-                count, page = count + len(got), page + 1
+                if got == last:  # a page given twice would count forever
+                    return None
+                count, page, last = count + len(got), page + 1, got
                 if len(got) < 100:  # the last page
                     break
             got = self._get(f"contents/{path}")
@@ -256,14 +258,17 @@ class Folder:
     def caught_up(self):
         """The changes since the saved page token, each return indexed by its case and fact; the
         page token saved, pages followed by ``nextPageToken`` to the one naming a start token."""
-        token = self.page
+        token, seen = self.page, set()
         while token:
+            if token in seen:  # a page token given twice would read forever
+                raise ConnectionError(f"the page token {token!r} given twice")
+            seen.add(token)
             page = self._ok(self.reading.get("/drive/v3/changes", {"pageToken": token}))
             for c in page["changes"]:
                 f = c.get("file") or {}
-                p, at = f.get("properties") or {}, f.get("parents") or ()
+                p, at = f.get("properties") or {}, f.get("parents")
                 named = all(type(p.get(k)) is str for k in ("case", "fact"))
-                if named and self.folder in at and not c.get("removed"):
+                if named and type(at) is list and self.folder in at and not c.get("removed"):
                     got = self.index.setdefault((p["case"], p["fact"]), [])
                     got += [] if c["fileId"] in got else [c["fileId"]]
             token, self.page = page.get("nextPageToken"), page.get("newStartPageToken", self.page)

@@ -174,3 +174,20 @@ def test_e3c_g1_a_resend_commits_once_and_a_write_no_read_saw_is_refused():
     drive.asking = dict.fromkeys(h.CARRIED, "7") | {"asked": "x" * 120}
     with pytest.raises(ConnectionError, match="400"):
         drive.write(("bay", "catch"), 1.0)
+
+
+def test_the_09_55_rule_a_page_given_twice_ends_the_read():
+    """A commits page repeated, a page token given again, and parents not a list (a text naming the
+    folder): no record, never an endless read or a return from outside the folder."""
+    hub, quota = h.GitHub(), ("bay", "quota")
+    hub.seed(h.REPO, "quota/bay", "10.0")
+    github, full = h.Repository(hub), [{"sha": "s", "commit": {"message": "m"}}] * 100
+    plain = github.reading.get
+    github.reading.get = lambda p, q: (200, full) if "commits" in p else plain(p, q)
+    assert github.record(quota) is None
+    drive, again = h.Folder(store := h.Drive()), {"changes": [], "nextPageToken": "1"}
+    store.seed("text", "1.0", {"case": "bay", "fact": "catch"}, parent=None)
+    store.files["seed-0"]["parents"] = store.changes[0]["file"]["parents"] = h.FOLDER
+    assert drive.record(("bay", "catch")) is None and drive.held() == ()
+    drive.reading.get = lambda p, q: (200, again)
+    assert drive.record(("bay", "catch")) is None and drive.held() == ()

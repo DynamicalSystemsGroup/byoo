@@ -32,6 +32,13 @@ The branch first merged `WP36-E3b` at `104487432` (`git merge --no-ff`, the clos
 - **A2, the Drive crashes.** `_ok` takes an error body of any shape; `caught_up` follows `nextPageToken` (the emulator now pages, `Drive.size`) and keeps its start token when a page names none; `record` and `held` read a return of no case, a list case, no parents or no number, and a feed of no form, as no record.
 - **B, E3c-G1 traded.** Options: (a) the hookup's precondition is the `sha` a read saw, the worker's stale test having read the decision's tokens just before `put`; (b) the kit's `Actuator` passes the decision's tokens to `put` (a change to `tests/support/world.py`, the harness, and GitHub's count token still needs a listing of commits to map to a `sha`); (c) the worker passes C-B1.15's `tokens` field to the hookup (a change to WP33's worker and to `c8.GameWorker`, with the same mapping, and a history rewrite breaks it). (a) costs a read's window: a write to a file the decision did not read rests on the hookup's last read, or is refused (409) if none. Pick (a), made sound: byoo's own write's `sha` is never kept, so a resend carries no fresh `sha` and cannot commit twice (C-B5.26, GH-2 (a)'s "acts once"), and its 409 reads as done when the newest commit carries this actuation's message. No contract's meaning changes. Drive's emulator refuses a property past 124 bytes (400), as Drive documents.
 
+## The delta review's rounds (PM15)
+
+The branch merged `WP36-E3b`'s tip, `5e99fc4ab` (the Slack guard), `--no-ff`; the one hunk, the Slack row, took E3b's row and E3c's GitHub and Drive rows. Each round was written test first, and each test was red before its fix.
+
+- **C, Slack's reading side** (in `reporting.py`, E3b's module, on the PM's direction; a line added to E3b's trace): `Hookup.read()` gives no reading on a refusal, a page of no form or a repeated cursor. The test failed with `ConnectionError: ratelimited`.
+- **D, repeated pages and Drive's parents**: a commits page equal to the one before, or a page token given again, ends the read with no record; Drive's `parents` must be a list. The test hung (an endless count) until the fix.
+
 ## Checks
 
 Pasted in `fishery/README.md`, after round B: the run of 19:49:50 to 19:50:05 (7 calls, 0 differ; replay the same; exit 0) and `test_hookups.py -v`, 19:50:05 to 19:50:26 (`7 passed in 20.63s`). Each node was started and stopped by `compare.serving`, by its own PID; the CometBFT processes seen at 19:18:50 belonged to other units and none was touched.
