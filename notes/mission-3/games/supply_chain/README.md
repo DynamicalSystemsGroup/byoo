@@ -117,48 +117,49 @@ week demand | orders works hub depot shop | stock-backlog works hub depot shop |
   20     10 |          0   0   0   4 |   358   311   151    27 |  847! | works hub depot | admitted and applied
 ```
 
-The warnings start in week 8, when the orders placed while ignoring the supply line lift the positions downstream past 60, and they keep coming while the stock piles up upstream: an order of none still warns when the position is already past the target, since the guard reads the position after the order, not the order's own effect (the designer's choice). The warnings never block, so the run is level 1's, week for week, and the cost shows the price of the amplification.
+The warnings start in week 8, when the orders placed while ignoring the supply line lift the positions downstream past 60, and they keep coming while the stock piles up upstream: an order of none still warns when the position is already past the target, since the guard reads the position after the order, not what the order itself adds (the designer's choice). The warnings never block, so the run is level 1's, week for week, and the cost shows the price of the amplification.
 
-The tests, `uv run --frozen pytest notes/mission-3/games/supply_chain/level2/tests -v`, run of Fri 01 Jan 2027 20:57; the header lines naming the platform and the local root folder are left out, and the test path is shortened to the file name:
+The tests, `uv run --frozen pytest notes/mission-3/games/supply_chain/level2/tests -v`, run of Fri 01 Jan 2027 21:09; the header lines naming the platform and the local root folder are left out, and the test path is shortened to the file name:
 
 ```text
 ============================= test session starts ==============================
-collecting ... collected 22 items
+collecting ... collected 23 items
 
 test_crate_relay_l2.py::test_an_order_reaches_its_supplier_a_week_later_and_its_crates_two_weeks_after PASSED [  4%]
-test_crate_relay_l2.py::test_a_supplier_out_of_stock_backlogs_and_the_lead_time_lengthens PASSED [  9%]
+test_crate_relay_l2.py::test_a_supplier_out_of_stock_backlogs_and_the_lead_time_lengthens PASSED [  8%]
 test_crate_relay_l2.py::test_a_weeks_orders_land_in_any_order_with_the_same_state PASSED [ 13%]
-test_crate_relay_l2.py::test_an_echelon_orders_only_from_its_own_supplier PASSED [ 18%]
-test_crate_relay_l2.py::test_any_echelon_may_open_close_and_assess_and_the_chain_stays_in_flow_equilibrium PASSED [ 22%]
-test_crate_relay_l2.py::test_an_echelon_orders_once_a_week PASSED [ 27%]
-test_crate_relay_l2.py::test_the_week_closes_only_when_every_echelon_has_ordered PASSED [ 31%]
-test_crate_relay_l2.py::test_an_order_past_the_target_counting_the_supply_line_warns_and_is_not_blocked[24-False] PASSED [ 36%]
-test_crate_relay_l2.py::test_an_order_past_the_target_counting_the_supply_line_warns_and_is_not_blocked[25-True] PASSED [ 40%]
-test_crate_relay_l2.py::test_the_weeks_cost_is_a_metric_compared_with_its_range PASSED [ 45%]
-test_crate_relay_l2.py::test_the_point_of_sale_changes_demand_from_outside_and_the_close_reads_it PASSED [ 50%]
-test_crate_relay_l2.py::test_each_fact_is_read_through_one_hookup_with_its_procedure PASSED [ 54%]
-test_crate_relay_l2.py::test_a_stock_ledger_gone_dark_stops_the_close_and_nothing_crashes PASSED [ 59%]
-test_crate_relay_l2.py::test_a_pipeline_of_the_wrong_length_from_outside_refuses_the_close PASSED [ 63%]
-test_crate_relay_l2.py::test_a_malformed_outside_change_refuses_the_close_not_crashed[change0] PASSED [ 68%]
-test_crate_relay_l2.py::test_a_malformed_outside_change_refuses_the_close_not_crashed[change1] PASSED [ 72%]
-test_crate_relay_l2.py::test_a_malformed_order_is_refused_not_crashed[params0] PASSED [ 77%]
-test_crate_relay_l2.py::test_a_malformed_order_is_refused_not_crashed[params1] PASSED [ 81%]
-test_crate_relay_l2.py::test_a_malformed_order_is_refused_not_crashed[params2] PASSED [ 86%]
-test_crate_relay_l2.py::test_a_malformed_order_is_refused_not_crashed[params3] PASSED [ 90%]
-test_crate_relay_l2.py::test_a_malformed_order_is_refused_not_crashed[params4] PASSED [ 95%]
-test_crate_relay_l2.py::test_a_malformed_order_is_refused_not_crashed[None] PASSED [100%]
+test_crate_relay_l2.py::test_an_echelon_orders_only_from_its_own_supplier PASSED [ 17%]
+test_crate_relay_l2.py::test_any_echelon_may_open_close_and_assess_and_the_chain_stays_in_flow_equilibrium PASSED [ 21%]
+test_crate_relay_l2.py::test_an_echelon_orders_once_a_week PASSED [ 26%]
+test_crate_relay_l2.py::test_the_week_closes_only_when_every_echelon_has_ordered PASSED [ 30%]
+test_crate_relay_l2.py::test_an_order_past_the_target_counting_the_supply_line_warns_and_is_not_blocked[24-False] PASSED [ 34%]
+test_crate_relay_l2.py::test_an_order_past_the_target_counting_the_supply_line_warns_and_is_not_blocked[25-True] PASSED [ 39%]
+test_crate_relay_l2.py::test_the_weeks_cost_is_a_metric_compared_with_its_range PASSED [ 43%]
+test_crate_relay_l2.py::test_the_point_of_sale_changes_demand_from_outside_and_the_close_reads_it PASSED [ 47%]
+test_crate_relay_l2.py::test_each_fact_is_read_through_one_hookup_with_its_procedure PASSED [ 52%]
+test_crate_relay_l2.py::test_a_stock_ledger_gone_dark_stops_the_close_and_nothing_crashes PASSED [ 56%]
+test_crate_relay_l2.py::test_a_pipeline_of_the_wrong_length_from_outside_refuses_the_close PASSED [ 60%]
+test_crate_relay_l2.py::test_a_malformed_outside_change_refuses_the_close_not_crashed[change0] PASSED [ 65%]
+test_crate_relay_l2.py::test_a_malformed_outside_change_refuses_the_close_not_crashed[change1] PASSED [ 69%]
+test_crate_relay_l2.py::test_a_malformed_order_is_refused_not_crashed[params0] PASSED [ 73%]
+test_crate_relay_l2.py::test_a_malformed_order_is_refused_not_crashed[params1] PASSED [ 78%]
+test_crate_relay_l2.py::test_a_malformed_order_is_refused_not_crashed[params2] PASSED [ 82%]
+test_crate_relay_l2.py::test_a_malformed_order_is_refused_not_crashed[params3] PASSED [ 86%]
+test_crate_relay_l2.py::test_a_malformed_order_is_refused_not_crashed[params4] PASSED [ 91%]
+test_crate_relay_l2.py::test_a_malformed_order_is_refused_not_crashed[None] PASSED [ 95%]
+test_crate_relay_l2.py::test_what_the_supplier_owes_counts_in_the_supply_line PASSED [100%]
 
-============================== 22 passed in 0.23s ==============================
+============================== 23 passed in 0.21s ==============================
 ```
 
 R-4's core is all shown at level 2, with every role and guard in place: an order and its shipment resolved across their delays, and a supplier out of stock backlogging; one role per echelon (an echelon orders only from its own supplier, and any echelon opens, closes and assesses); the guards (once a week, the close only after every order, the target's warning, and the books balancing against a pipeline cut short from outside); and the hookups (the point of sale, each fact read through one source, and a stock ledger gone dark). Level 1's 18 tests still pass unchanged.
 
 **What level 2 leaves out, and why (R-11).** It models what the genre's insight needs, the delays, the roles, the order rules and the cost, and leaves these for level 3:
 
-- *The ledger* (C-P4): the cost is a fact and a metric; an account per echelon, the genre's team scoring, adds accounting no level 2 question asks.
+- *The ledger* (C-P4): the cost is a fact and a metric; an account per echelon, the genre's cost per team, adds accounting no level 2 question asks.
 - *The amplification measure*, the ratio of order spreads over a window of weeks: the metric part has no window form (friction note 6), and the run's table shows the amplification already.
 - *What each role may see*: every fact is read by every role here, where the genre shows each player only its own. Limiting it needs the listing's and the sensors' reads per role, a larger change than level 2's question.
 - *The finer hookups*: the supplier's acknowledgment with partial fills and slipping dates (H2), carrier scans per shipment (H4) and visibility events (H5) are folded into one ship-notice reading of each pipeline.
 - *Random or seasonal demand, capacity limits, lost sales, order and transport costs, and a wall-clock cut-off for the week's orders* (which would need a sequencing rule, friction note 3); and the couplings, potentials, playbooks and response paths of level 3.
 
-**The level's change.** Three new files, 434 lines (the game 254, its tests 171, their `conftest.py` 9), and this section; no line of level 1 edited (`git diff --stat` against level 1, in the trace). The level 2 command puts level 1's folder on the path, because the level 2 file imports it by name.
+**The level's change.** Three new files, 450 lines (the game 258, its tests 183, their `conftest.py` 9), and this section; no line of level 1 edited (`git diff --stat` against level 1, in the trace). The level 2 command puts level 1's folder on the path, because the level 2 file imports it by name.

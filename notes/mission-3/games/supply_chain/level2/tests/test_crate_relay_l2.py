@@ -67,6 +67,8 @@ def test_an_echelon_orders_only_from_its_own_supplier():
     assert run.act("shop", "order_works", {"crates": 6}).decision.refusals[0][:2] == role
     assert run.act("stranger", "order_shop", {"crates": 6}).decision.refusals[0][:2] == role
     assert run.facts()["works_order"] is None and run.facts()["shop_order"] is None
+    assert g.said(run.act("stranger", "close_week")) == "refused (not permissible to the role)"
+    assert g.said(run.assess("stranger")) == "refused (not permissible to the role)"
 
 
 def test_any_echelon_may_open_close_and_assess_and_the_chain_stays_in_flow_equilibrium():
@@ -141,6 +143,7 @@ def test_a_stock_ledger_gone_dark_stops_the_close_and_nothing_crashes():
     *orders, close = week(run, STEADY)
     assert set(orders) == {"admitted with a warning (cannot be determined) and stale"}
     assert close.startswith("refused") and run.facts()["week"] == 1
+    assert g.said(run.assess()) == "refused (cannot be determined)"
 
 
 def test_a_pipeline_of_the_wrong_length_from_outside_refuses_the_close():
@@ -169,3 +172,12 @@ def test_a_malformed_order_is_refused_not_crashed(params):
     before = run.facts()
     assert g.said(run.act("shop", "order_shop", params)).startswith("refused")
     assert run.facts() == before
+
+
+def test_what_the_supplier_owes_counts_in_the_supply_line():
+    """18 on hand, 30 on the road, 6 in the depot's mail and 16 in its backlog: an order of none already warns."""
+    run = opened()
+    week(run, STEADY | {"shop": 40})
+    week(run, STEADY)
+    reply = run.act("shop", "order_shop", {"crates": 0})
+    assert reply.decision.warnings == (("not met", "shop_within_target"),)

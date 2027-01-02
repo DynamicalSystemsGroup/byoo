@@ -112,10 +112,12 @@ def books_balance(x: base.Belief) -> bool:
     return l1.books_balance(x) and all(len(x.after(k)) == n for k, n in LAG.items())
 
 
-def chain_cost(cases: Mapping[str, Mapping[str, object]]) -> float | None:
-    """The measure: the week's chain cost, the worst over the chains; none if a value is unobserved."""
+def chain_cost(cases: Mapping[str, Mapping[str, object]]) -> float | base.UnknownFact:
+    """The measure: the week's chain cost, the worst over the chains; the unknown mark if a value is unobserved."""
     costs = [c.get("week_cost") for c in cases.values()]
-    return None if None in costs or not costs else float(max(costs))
+    if None in costs or not costs:  # None never stands for an unknown fact (C-P2.6)
+        return base.UnknownFact("no reading of 'week_cost'")
+    return float(max(costs))
 
 
 MU = {f"{e}-planner": frozenset({e}) for e in ECHELONS}
@@ -227,8 +229,10 @@ class Run:
         self.world.apply(Shock({(case, "demand"): crates}))
 
     def assess(self, who: str = "shop"):
-        """The assessment: the metric vector, each metric against its range."""
-        return self._seen(who, Act(A_Y, None, {}))["metric evaluation.metrics"]
+        """The assessment: the metric vector, each metric against its range; the reply if it is refused."""
+        seen = self._seen(who, Act(A_Y, None, {}))
+        reply = seen["reply.result"]
+        return reply if reply.decision_state == "refused" else seen["metric evaluation.metrics"]
 
     def facts(self, case: str = CHAIN) -> dict:
         return l1.facts(self.world, case)
