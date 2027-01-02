@@ -70,7 +70,10 @@ READS = (*OPENINGS["w1"], "assignee", "done", "time", "invoice", *DERIVED[:3])
 
 
 def _amount(v: object) -> bool:
-    return _hours(v) and math.isfinite(v) and v >= 0  # type: ignore[arg-type,operator]
+    try:
+        return _hours(v) and math.isfinite(v) and v >= 0  # type: ignore[arg-type,operator]
+    except OverflowError:  # an int past float range: not an amount
+        return False
 
 
 def _names(v: object) -> bool:

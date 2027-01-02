@@ -161,6 +161,7 @@ def test_billing_zero_time_is_not_admissible(f):
         {("w1", "time"): float("inf")},
         {("w1", "time"): float("nan")},
         {("w1", "rate"): float("nan")},
+        {("w1", "time"): 10**400},
     ],
 )
 def test_billing_needs_a_finite_time_and_rate(f, entry):
@@ -170,7 +171,7 @@ def test_billing_needs_a_finite_time_and_rate(f, entry):
     assert f.intake.lines == []
 
 
-@pytest.mark.parametrize("hours", [-5.0, float("nan"), float("inf")])
+@pytest.mark.parametrize("hours", [-5.0, float("nan"), float("inf"), 10**400])
 def test_assigned_hours_not_a_finite_amount_make_capacity_cannot_be_determined(f, hours):
     f.play("ann", "assign", "w1", assignee="ben")
     f.play("ben", "a_y", outside={("w1", "hours"): hours})
