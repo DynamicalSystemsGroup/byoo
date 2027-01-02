@@ -364,7 +364,7 @@ notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_a_writ
 
 **N8's release and return, N9's second game and N10's outage, on E4's ledger** (`f2/revision.py`, WP37-F2c; trace `work-packages/WP37-F2c-trace.md`). A2's sample organisation, a fishing association: its designer, governance (the council) and custodian. Three runs on the cached CometBFT v0.38.17, one validator on 127.0.0.1, each node started and stopped by its own PID, each on the carrier beside `spec/` and then given whole to a fresh application from the node's stored blocks:
 
-- **the second game** (N9; A2's T-2, R1): a game declared with `spec/` as built over the fishery's deployment. Its one case holds the version proposed with its content (the quota's upper bound) and the version in force with the resolution index it starts at. The designer proposes, governance adopts or refuses, the custodian enacts, each at its stage (C-K1.3): the designer's own adoption is not permissible to the role, enacting a version not adopted is not admissible (`as_adopted`, C-P2.5), and after a refusal nothing is enacted. Its chain is the record of revisions (C-B3.8), and the fishery's plan is read from it, so the two ledgers join by version. A malformed proposal is refused naming `proposal_formed`, and an enactment whose index is no integer or not after the one in force naming `after_in_force`. The custodian's enactment is the emulated actuator's and settles in its call. Not shown yet, buildable now and waiting on nothing: a dispute taken to adjudication (N9's need; the synthesis's scenario row) and an enactment whose receipt never comes (C-B5.16; the second game's row). F2c's brief listed neither; both run in WP37-F2d;
+- **the second game** (N9; A2's T-2, R1): a game declared with `spec/` as built over the fishery's deployment. Its one case holds the version proposed with its content (the quota's upper bound) and the version in force with the resolution index it starts at. The designer proposes, governance adopts or refuses, the custodian enacts, each at its stage (C-K1.3): the designer's own adoption is not permissible to the role, enacting a version not adopted is not admissible (`as_adopted`, C-P2.5), and after a refusal nothing is enacted. Its chain is the record of revisions (C-B3.8), and the fishery's plan is read from it, so the two ledgers join by version. A malformed proposal is refused naming `proposal_formed`, and an enactment whose index is no integer or not after the one in force naming `after_in_force`. The custodian's enactment is the emulated actuator's and settles in its call. A dispute goes to adjudication, where only the adjudicator rules, an entry naming the version it settles (WP37-F2d). On the worker under (g), an enactment whose receipt never comes stays queued with its status unknown, a second enactment cannot be determined, and nothing is applied or lost (C-B5.16; F2d);
 - **the fishery at each version** (N8, N10): a version is F2b's drain with F1's `running` on `harvest` and the revision's upper bound on the quota. The evaluator at each resolution index is the plan's, and every entry names the version in force (C-B3.3). The outage reads *reduced* (the landing refused naming `running`, the restock admitted), then *draining* (each write refused naming `not_draining`). Version 2 starts at index 9, and its wrong bound of 200 admits the quota of 40 that version 1 refused, an entry naming version 2. Drained again, the fix is the return to version 1 at index 14 (A2's fix and return read as one release: the known-good version held ready, A1's kind 5): 40 is refused, and the warden sets 8, since a return restores the rules, not the state. On the carrier each write settles in its call, so the drain is quiet at once; the landing settled by its late receipt is F2b's. The replay across both boundaries gives every result, entry and version again;
 - **the anchoring pipeline** (A2's T-3, R1): E4's pipeline, handing each entry's hash to governance's holder as it is appended (C-B3.9, C-P4.4). The bay's last entry dropped from the export passes the check without an anchor and fails at the holder's. A custodian who never returned is found by the holder: replaying the stored blocks under the adopted plan, the first result unlike the recorded one is at index 15, and the node itself halts on the app hash the next block. An unreachable pipeline's cannot be determined (C-B3.13) is WP36-E4b's, not on `dev`.
 
@@ -377,7 +377,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     --with websockets==17.4 pytest notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py -v
 ```
 
-The second game's `gauges` column reads nothing, since no check reads the version in force; the fishery's shows the register each call read. The run of Fri 01 Jan 2027, 21:11:16 to 21:12:20 (round A), pasted whole, with its exit status:
+The second game's `gauges` column reads nothing, since no check reads the version in force; the fishery's shows the register each call read. The run of Fri 01 Jan 2027, 21:31:03 to 21:32:17 (WP37-F2d), pasted whole, with its exit status:
 
 ```text
 sequence revisions (N9), the second game
@@ -398,8 +398,8 @@ tok-custodian enact 3 18            | refused   enact/enact  -        10      - 
 11 calls, 0 differ
 
 a fresh application given the node's stored blocks:
-  first run app hash 29ecf56f3168235b, 11 results, 16 ledger entries, the last 413ee21b873f715d
-  replay    app hash 29ecf56f3168235b, 11 results, 16 ledger entries, the last 413ee21b873f715d
+  first run app hash 9af34dd90e68b6ad, 11 results, 16 ledger entries, the last 413ee21b873f715d
+  replay    app hash 9af34dd90e68b6ad, 11 results, 16 ledger entries, the last 413ee21b873f715d
   results, ledger, app hash: same, same, same
 the record of revisions, 16 entries, each with its index:
    0 staged fishery actuated 468c6c<- stage=proposed
@@ -446,8 +446,8 @@ tok-skipper-1 harvest 2             | admitted  -            applied  17 running
 18 calls, 0 differ
 
 a fresh application given the node's stored blocks:
-  first run app hash a8df2b311fcaf25f, 23 results, 20 ledger entries, the last 180d539801ad1a92
-  replay    app hash a8df2b311fcaf25f, 23 results, 20 ledger entries, the last 180d539801ad1a92
+  first run app hash 93480d9418e2beb3, 23 results, 20 ledger entries, the last 50939c21e0b38a72
+  replay    app hash 93480d9418e2beb3, 23 results, 20 ledger entries, the last 50939c21e0b38a72
   results, ledger, app hash: same, same, same
   versions the entries name, by index: [(0, 8, '1'), (10, 13, '2'), (15, 17, '1')]
   the holder's check: {'bay': Chain(ok=True, position=None, anchored=True)}
@@ -456,26 +456,42 @@ a fresh application given the node's stored blocks:
 sequence season at ((0, '1', 20.0), (9, '2', 200.0)), replayed by the holder at the adopted plan
 
 a fresh application given the node's stored blocks:
-  first run app hash 6c715caf98480555, 23 results, 20 ledger entries, the last 2df05192164b34df
-  replay    app hash 9d01bb7136780979, 21 results, 17 ledger entries, the last 41bef0faca829cbf
-  the node halts at sequence index 16 of 18: panic: block.AppHash does not match AppHash after replay. Got 9D01BB7136780979C7BBF105629DD8502E0386E048D60C191F095F266B2A7B41, expected 2E7A6FBB1E2DB776A64887974DCC4D574758707C923BCB3C55F8564D4C39733F.
+  first run app hash 9cf912c942841d42, 23 results, 20 ledger entries, the last ffa3fcdcd6b48171
+  replay    app hash 60350df550a2c7c3, 21 results, 17 ledger entries, the last 244bcf2a5723e872
+  the node halts at sequence index 16 of 18: panic: block.AppHash does not match AppHash after replay. Got 60350DF550A2C7C34ABA6558B8CE8A0F299B5C9534BE35F90685BB90EFCFD06A, expected A575ED68029D77430DD0DFDB43B42DD7D8BF9E4891BE3B4F5AE9E61653C3D4E8.
   results, ledger, app hash: DIFFER, DIFFER, DIFFER
   the first result unlike the recorded one: index 15
+
+sequence lost (N9, C-B5.16), the enactment e1 never answered
+call                        | base (spec/)                             | reply   | settled through the worker
+                            | decision  refused by   move      n gauges | move    | decision  refused by   move      n gauges |
+propose 2 200               | admitted  -            applied   0      - | queued  | admitted  -            applied   0      - | same    block 2, receipt 3
+tok-council adopt           | admitted  -            applied   1      - | queued  | admitted  -            applied   1      - | same    block 4, receipt 5
+tok-custodian enact 2 9 e1  | admitted  -            queued    2      - | queued  | admitted  -            queued    2      - | same    block 6
+tok-custodian enact 2 9     | refused   after_in_force -         3      - | -       | refused   after_in_force -         3      - | same    block 7
+a fresh application given the node's stored blocks:
+  first run app hash 849800f5bf07eac8, 4 results, 4 ledger entries, the last 38ad2081934e3e51
+  replay    app hash 849800f5bf07eac8, 4 results, 4 ledger entries, the last 38ad2081934e3e51
+  results, ledger, app hash: same, same, same
+  queued, no receipt: ['e1']; in force: ('1', 1)
 exit status 0
 ```
 
-The tests, the run of 21:12:27 to 21:13:41 (round A):
+The tests, the run of 21:32:22 to 21:34:18 (WP37-F2d):
 
 ```text
-notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n9_the_designer_proposes_governance_adopts_or_refuses_the_custodian_enacts PASSED [ 12%]
-notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n9_the_record_of_revisions_is_one_chain_at_the_holder_and_gives_the_plan PASSED [ 25%]
-notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n10_reduced_then_draining_each_refusal_naming_the_posture PASSED [ 37%]
-notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n8_the_wrong_bound_the_return_and_each_entry_naming_its_version PASSED [ 50%]
-notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n8_the_replay_is_exact_across_both_version_boundaries PASSED [ 62%]
-notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n10_a_dropped_last_entry_shows_against_the_holders_anchor_not_without_it PASSED [ 75%]
-notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n9_a_custodian_running_another_declaration_is_found_by_the_holders_replay PASSED [ 87%]
-notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n9_a_malformed_revision_is_refused_not_a_crash PASSED [100%]
-========================= 8 passed in 73.55s (0:01:13) =========================
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n9_the_designer_proposes_governance_adopts_or_refuses_the_custodian_enacts PASSED [  9%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n9_the_record_of_revisions_is_one_chain_at_the_holder_and_gives_the_plan PASSED [ 18%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n10_reduced_then_draining_each_refusal_naming_the_posture PASSED [ 27%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n8_the_wrong_bound_the_return_and_each_entry_naming_its_version PASSED [ 36%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n8_the_replay_is_exact_across_both_version_boundaries PASSED [ 45%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n10_a_dropped_last_entry_shows_against_the_holders_anchor_not_without_it PASSED [ 54%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n9_a_custodian_running_another_declaration_is_found_by_the_holders_replay PASSED [ 63%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n9_a_malformed_revision_is_refused_not_a_crash PASSED [ 72%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n9_a_dispute_is_settled_by_the_adjudicator_alone_and_recorded PASSED [ 81%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n8_a_version_name_reused_is_told_apart_by_its_start_index PASSED [ 90%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_c_b5_16_an_enactment_whose_receipt_never_comes_stays_queued_and_unknown PASSED [100%]
+======================== 11 passed in 115.17s (0:01:55) ========================
 ```
 
 **F2's rows shown:**
@@ -484,8 +500,8 @@ notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n9_a_m
 |---|---|---|
 | **N7**, adapt inside the game (F2) | **shown**, above | `test_f2_quota.py`, five tests |
 | **N8**, the drain guard (F2b) | **shown**, above | `test_f2_drain.py`, seven tests |
-| **N8**, the release and its replay (F2c) | **shown**: a wrong bound released at index 9, the return at 14; each entry names its version; the replay exact across both boundaries | `test_n8_the_wrong_bound_the_return_and_each_entry_naming_its_version`; `test_n8_the_replay_is_exact_across_both_version_boundaries` |
-| **N9**, govern the designer and custodian (F2c) | **shown in part**: propose, adopt and refuse, each role at its stage; the record of revisions one chain at the holder, giving the plan; another declaration found by the holder's replay; a malformed revision refused, not a crash. Not shown yet, buildable now and waiting on nothing: a dispute taken to adjudication, and an enactment whose receipt never comes (C-B5.16); both in WP37-F2d | `test_n9_the_designer_proposes_governance_adopts_or_refuses_the_custodian_enacts`; `test_n9_the_record_of_revisions_is_one_chain_at_the_holder_and_gives_the_plan`; `test_n9_a_custodian_running_another_declaration_is_found_by_the_holders_replay`; `test_n9_a_malformed_revision_is_refused_not_a_crash` |
+| **N8**, the release and its replay (F2c) | **shown**: a wrong bound released at index 9, the return at 14; each entry names its version and its start index, so a reused name is told apart (F2d); the replay exact across both boundaries | `test_n8_the_wrong_bound_the_return_and_each_entry_naming_its_version`; `test_n8_the_replay_is_exact_across_both_version_boundaries`; `test_n8_a_version_name_reused_is_told_apart_by_its_start_index` |
+| **N9**, govern the designer and custodian (F2c, F2d) | **shown**: propose, adopt and refuse, each role at its stage; the record of revisions one chain at the holder, giving the plan; another declaration found by the holder's replay; a malformed revision refused, not a crash; a dispute settled by the adjudicator alone; an enactment whose receipt never comes, queued and unknown | `test_n9_the_designer_proposes_governance_adopts_or_refuses_the_custodian_enacts`; `test_n9_the_record_of_revisions_is_one_chain_at_the_holder_and_gives_the_plan`; `test_n9_a_custodian_running_another_declaration_is_found_by_the_holders_replay`; `test_n9_a_malformed_revision_is_refused_not_a_crash`; `test_n9_a_dispute_is_settled_by_the_adjudicator_alone_and_recorded`; `test_c_b5_16_an_enactment_whose_receipt_never_comes_stays_queued_and_unknown` |
 | **N10**, the custodian's part (F2c) | **shown**: *reduced* then *draining*, each refusal naming the posture; the dropped last entry shown against the holder's anchor, not without one | `test_n10_reduced_then_draining_each_refusal_naming_the_posture`; `test_n10_a_dropped_last_entry_shows_against_the_holders_anchor_not_without_it` |
 
 **F2's other row, not shown yet** (R-5):

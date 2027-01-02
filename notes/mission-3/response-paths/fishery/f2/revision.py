@@ -473,6 +473,13 @@ def main():
     ok = not rev["status"] and rev["same"] and plan == PLAN and not run["status"] and run["same"]
     ok = ok and all(v.anchored for v in lg.checked(zs, held).values()) and gone[0].ok
     ok = ok and gone[1].anchored is False and not other["status"] and at == 15
+    base, rows, lines, same, (first, _), w = unanswered()
+    calls = ap.actors.calls(REVISIONS, dr.node_of(LOST), "tok-designer")
+    print("\nsequence lost (N9, C-B5.16), the enactment e1 never answered")
+    print(*q.c8.lines_of([c[:27] for c, _ in calls], base, rows, set()), *lines[1:], sep="\n")
+    held = [m.move.identity for m in first.run.x["held"].queue[DEPLOYMENT]]
+    print(f"  queued, no receipt: {held}; in force: {w.world.record((DEPLOYMENT, 'in_force'))}")
+    ok = ok and not q.compare_worker.differs(base, rows) and same and held == list(NEVER)
     print(f"exit status {int(not ok)}")
     return int(not ok)
 
