@@ -247,6 +247,7 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 22:19 | The design packet re-sorted: the C-K4.7 clause is the ACE's; H20, locking the pins and the open-circuit check's two new refusals are his | his word: H20 needs no rule (physical coupling decides), the candidate's H20 line and the packet's H20 row reworded (WP28-T5); the pins are the ACE's ("too in the weeds"); refuse both, carried in C-B1 (Version 0.9) (WP28-T5) |
 | WP40-decisions.md | Fri 01 Jan 2027, 23:20 | C-K7.4 0.6: a fact its schema does not pass is given to a coupling as cannot be determined (fills a silence; the ACE's call) | not yet: for his sight |
 | WP36-decisions.md | Fri 01 Jan 2027, 23:51 | What closed means for the fishery's table: no row missing; an in-part row names what is not run and cites its phase 4 item (revises the stricter 02:39 reading) | not yet: for his sight, in the design review |
+| WP36-decisions.md | Fri 01 Jan 2027, 23:56 | N6: the contract test forms phase 3 did not run, cited by each in-part row with its exact list, for phase 4's conformance suite | not yet: for his sight, in the design review |
 
 ### Physical choices
 
