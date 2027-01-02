@@ -90,6 +90,9 @@ def test_p_3_the_hookup_s_sides_hold_one_scope_each_and_a_resend_posts_nothing()
     hookup.write(("r1", "notice"), "again")
     assert [m["text"] for m in slack.channels[r.CHANNEL]] == ["first"]
     assert hookup.record(("r1", "notice")) == ("first", 1) and hookup.held() == (("r1", "notice"),)
+    hookup.asking = dict(hookup.asking, player="other")  # the same key, another player: a new move
+    hookup.write(("r1", "notice"), "another's")
+    assert [m["text"] for m in slack.channels[r.CHANNEL]] == ["first", "another's"]
     with pytest.raises(ConnectionError, match="channel_not_found"):
         (lost := r.Hookup(slack, "C-OTHER")).write(("r1", "notice"), "lost")
     assert lost.replies == []
@@ -101,3 +104,11 @@ def test_c_b3_2_ruled_in_the_report_s_entry_would_read_reported():
     e = ex.Event("reported", "r1", 0, None, None, {"position": "raised"})
     got = [r.Run(ruled=w).pipeline({"payloads": [(e, e.payload, ("ledger",))]}) for w in (0, 1)]
     assert [x["entries"][0].env.provenance for x in got] == ["observed", "reported"]
+
+
+def test_triage_s_severity_is_an_int_one_to_three():
+    """A severity of True or 2.0 is no severity: the draft is malformed, in process."""
+    for odd in (True, 2.0):
+        steps = [*r.SEQUENCE[:6], ("triage", {"case": "r1", "params": {"severity": odd}})]
+        got = ap.actors.on_base(r.GAME, steps, ap.CREDENTIAL)
+        assert got[-1][1] == [[["malformed draft"], ["triage"]]]

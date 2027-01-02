@@ -11,7 +11,7 @@ The Slack hookup on an emulated platform, and WP36-T2's report case, through the
 - **Slack hookup**: missing to **stand-in** on its platform side (default 3: no live workspace, no credential), byoo's side working through the worker, by `test_c_b1_the_slack_hookup_posts_through_the_worker_and_its_sensor_reads_the_post`; the real component's needs are in the row.
 - **Reporting, triage and escalation (T2)**: missing to **stand-in in three parts** (the provenance *reported*, his; the persistence rule, phase 5's; the platform, default 3), byoo's side working, by `test_t2_a_report_raised_triaged_and_escalated_through_the_node`. Nothing in the row is missing, so it counts as stand-in.
 - Counts move from 5/18/2/3/13 to **5/18/2/5/11** of 41. Of the 11 missing, four read stand-in at the close by default (S13, PC3, the GitHub and Drive hookups, E3c's).
-- **Phase 4 citations (the standing addition).** No item of `candidate.md` section 4 covers either row's stand-in causes: the emulated platform (default 3), his ruling on the provenance (H18), and the persistence rule in phase 5's template game (R-19). The rows say so, and these causes are reported to the PM.
+- **Phase 4 citations (the standing addition).** Each stand-in reason cites `candidate.md` section 4: the emulated platform (default 3) N1, his ruling on the provenance (H18) N2, and the persistence rule in phase 5's template game (R-19) N3.
 
 ## Calls, each with its reason
 
@@ -32,9 +32,15 @@ The Slack hookup on an emulated platform, and WP36-T2's report case, through the
 6. **Test first, in part.** The module ran before its tests were written. That first run showed the escalation left queued on the node (E3b-G1, call 7), and the tests were then written against the fixed run. One test failed at first on the refusals' form, and was corrected to the form `spec/` gives.
 7. **E3b-G1, a new gap, reported to the PM (02:22 (1)).**
    - What happens: under (g) with WP35-C8b's option (a), the engine computes an actuation's write values from the readings attached at its index. Those readings are the records `spec/`'s sensor reads for the move (`GameDeclaration.records`: the guards' reads, the metrics, C-K6's observation variables, Rel). They leave out `Updates.reads` unless a guard, a write or a declared Rel names them. The values then cannot be determined, the worker sends no receipt, and the move stays queued. `spec/`'s actuator reads the live world, so it applies the same move.
-   - Alternatives: (a) the declaration names the facts in the action's Rel, which is the workaround used here; (b) `spec/`'s `records` adds the move update's declared reads (C-P1.9, C-P2.6; a phase 4 change, and a candidate base defect); (c) the worker reads them at actuation, which gives up the replay from attachments.
+   - Alternatives: (a) the declaration names the facts in the action's Rel, which is the workaround used here, and works only because the fishery declares a read action (`survey`), since `spec/`'s `rel_reads` is empty in a game with none; (b) `spec/`'s `records` adds the move update's declared reads (C-P1.9, C-P2.6; a phase 4 change, and a candidate base defect); (c) the worker reads them at actuation, which gives up the replay from attachments.
    - It bears on WP35-M7e's (g) and C8b's option (a), which the PM may reopen. It is not traded here, because of the line bound.
 8. **Not done.** The Events API side of readings (SL-2 (b)); a deletion in a gap, read as cannot be determined (C-B1.4); a platform refusal through the worker, which would stop WP33's worker run; H6's reading. The C-B1 row still names E3 for the platforms' adapters.
+
+## Review round (PM15's F1 to F6)
+
+F1, the citations N1 to N3. F2, the resend matched on case, player and key, not the key alone (C-B5.26, C-B1.15). F3, a severity is an int, so True and 2.0 are malformed. F4, the Slack row names four things byoo's side does not yet do, and the emulated client returns a refusal where `WebClient` raises it. F5, the Rel workaround's reliance on a read action, in both READMEs and item 7. F6, `applied.reading` gives no reading for a case of no text, where it raised `TypeError` (the 09:55 rule). Each code fix was test first: the three new tests failed, then passed.
+
+The round's run, 19:19:29 to 19:20:58: `test_reporting.py`, `test_applied.py`, `test_slots.py` and `test_declaration.py`, `59 passed in 88.63s`. Then ruff format and check clean, vocabulary clean (13 terms, 0 allowed hits), and `test_no_local_paths` 2 passed after staging.
 
 ## Checks
 
