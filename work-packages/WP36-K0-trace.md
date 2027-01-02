@@ -89,3 +89,33 @@ $ uv run --frozen pytest -q -p no:cacheprovider tests/test_notes_at_the_gate.py
 Lines (`git diff --numstat` against the merge, the trace beside): `conftest.py` 15 added, 1 removed: 6 for the fix, 9 for the format.
 
 Checks, 20:55:32 to 20:55:38, after `git add`: the step again, `142 passed, 56 skipped, 1 xfailed in 0.69s`; `ruff format --check` on the conftest and the trace, 2 files already formatted; `ruff check --no-force-exclude` on the conftest, all checks passed; the vocabulary check with `--allow`, no listed word (43 allowed hits); `test_no_local_paths.py` and `test_notes_at_the_gate.py`, 6 passed.
+
+## Round B (Fri 01 Jan 2027, from 20:57): lint and format reach the tested notes folders (PM15, the ACE's approval)
+
+check.sh's `lint` (`ruff check .`) and `format` (`ruff format --check .`) skip `notes/` through `extend-exclude`, which is how round A's unformatted tuple passed the gate. check.sh now names, in `NOTES_TESTED`, every `notes/mission-3` folder that holds a test module the notes step collects, with the notes conftest, and runs `ruff check` and `ruff format --check` on them with `--no-force-exclude`, one step each. `notes/inputs/` and the rest stay excluded.
+
+| Named | Test modules | Python files | Lint and format today |
+|---|---|---|---|
+| `notes/mission-3/conftest.py` | the notes conftest | 1 | pass |
+| `closure` | adapter, fishery, image | 16 | pass |
+| `games` | the four level 1 games | 11 | pass |
+| `identity` | `identity/proofs/tests` | 8 | pass |
+| `response-paths` | `fishery/tests`, `fishery/f2` | 10 | pass |
+| `research/mitigations/proofs` | the nine `*_test.py` | 19 | pass |
+| `research/reuse/roundtrip` | `tests`, `coverage/tests` | 87 | pass |
+
+The folders were found by the test modules under `notes/mission-3` (`test_*.py`, `*_test.py`). `ruff format --check` counts the Markdown files' Python blocks too: 226 files in all, 85 of them the four folders the ACE named. No folder fails today, so none comes back before it is named.
+
+**Red first:** `tests/test_notes_at_the_gate.py` gains a test that check.sh's two steps run on `NOTES_TESTED` and that every notes test module and the conftest lie under a named path. Before check.sh's change (20:58:07): `1 failed, 4 passed`; after: `5 passed`. A planted unformatted file in `games` (20:58:31) made the format step's command fail, `1 file would be reformatted, 226 files already formatted`, exit 1; it was removed. Without it: `All checks passed!` and `226 files already formatted`.
+
+**check.sh's quick tier.** The first run (20:58:35 to 21:04:41) stopped at `format`: the new test's pattern line was over the line length (`tests/test_notes_at_the_gate.py`, 1 file would be reformatted). Before that it gave tests `4286 passed, 4 skipped, 20 xfailed`, the notes step `142 passed, 56 skipped, 1 xfailed` and lint `All checks passed!`. The test was formatted and the tier run again:
+
+```
+$ scripts/check.sh                                  check passed (21:05:02 to 21:11:03)
+  tests                                  4286 passed, 4 skipped, 20 xfailed in 341.98s
+  notes tests                            142 passed, 56 skipped, 1 xfailed in 4.29s
+  lint; format                           All checks passed!; 525 files already formatted
+  lint (notes/mission-3's tested folders)    All checks passed!
+  format (notes/mission-3's tested folders)  226 files already formatted
+  lock, attribution, crosswalk, vocabulary (43 allowed hits), identifiers: passed
+```

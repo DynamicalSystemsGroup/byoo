@@ -55,3 +55,20 @@ def test_a_pinned_module_skips_with_its_pins_and_is_not_imported_and_a_locked_on
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert re.search(r"\d+ passed, 1 skipped", proc.stdout), proc.stdout
     assert re.search(r"SKIPPED .*grpcio.*protobuf", proc.stdout), proc.stdout
+
+
+def test_lint_and_format_name_every_notes_folder_that_holds_a_test():
+    # ruff's extend-exclude skips notes/, so check.sh names these folders past it (K0, round B)
+    text = (ROOT / "scripts" / "check.sh").read_text()
+    named = re.search(r"^NOTES_TESTED=\(([^)]*)\)", text, re.MULTILINE)
+    assert named, "check.sh names no NOTES_TESTED"
+    paths = named.group(1).split()
+    for tool in ("ruff check", "ruff format --check"):
+        line = (
+            rf'^step "[^"]*" uv run --frozen {tool} --no-force-exclude "\$\{{NOTES_TESTED\[@\]\}}"$'
+        )
+        assert re.search(line, text, re.MULTILINE), tool
+    tested = [*NOTES.rglob("test_*.py"), *NOTES.rglob("*_test.py"), NOTES / "conftest.py"]
+    for t in tested:
+        rel = t.relative_to(ROOT).as_posix()
+        assert any(rel == p or rel.startswith(p + "/") for p in paths), rel
