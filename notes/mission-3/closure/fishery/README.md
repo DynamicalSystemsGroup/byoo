@@ -372,6 +372,20 @@ notes/mission-3/closure/fishery/tests/test_hookups.py::test_e3c_g1_the_precondit
 ============================= 13 passed in 51.57s ==============================
 ```
 
+## E4: the ledger and the logs
+
+`ledger.py` (trace `work-packages/WP36-E4-trace.md`) runs on the cached CometBFT v0.38.17, one validator on 127.0.0.1, each node started and stopped by its own PID:
+
+- **ledger**, on the carrier with each call's line handed to a sink: nine calls on the bay under the ledger slot's process rules (a stage change, a landing, a restock), its domain rule (the stock, written or reported by the census) and the base's own events (each refusal, each assessment's measurement). The four lines that differ are F-4's known gap: the refusal at entry takes no index, so the later calls' n is one less than the base's. Its twelve entries form two chains, the bay's and the chain of no case (the assessment and the refusal at entry's record); each holds, and the export's reader agrees. A stock entry marked observed after a write is the census reading the changed record at the next move; the one of 12 is the outside change;
+- **season**: E1b's season through the worker under (g) and its replay; each chain of its ten entries holds, and the two exports are the same.
+
+```sh
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 python notes/mission-3/closure/fishery/ledger.py
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_ledger.py -v
+```
+
 The run of Fri 01 Jan 2027, 19:36:14 to 19:36:56, pasted whole, with its exit status:
 
 ```text
