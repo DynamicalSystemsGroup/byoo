@@ -6,6 +6,8 @@ second game, the fishery under the plan its record gives, and the fishery under 
 by governance's holder under the adopted one. Each call is compared with ``spec/``'s line by line.
 """
 
+from types import SimpleNamespace
+
 import pytest
 import revision as rv
 from functional import base as ex
@@ -122,6 +124,12 @@ def test_n9_a_malformed_revision_is_refused_not_a_crash():
     after = [[["not admissible"], ["after_in_force"]]]
     assert [o[1] for o in node] == [formed, formed, [], [], after, after, []]
     assert rv.plan_of(run["first"].run.ledger) == rv.PLAN[:2] and run["same"]
+
+
+def test_n9_a_bound_no_float_holds_is_refused_not_a_crash():
+    """The 09:55 rule: a bound of 10**400 overflows a float, so it is not finite, not an OverflowError."""
+    x = SimpleNamespace(param={"version": "2", "bound": 10**400}.get)
+    assert rv.proposal_formed(x) is False
 
 
 def test_n9_a_dispute_is_settled_by_the_adjudicator_alone_and_recorded():
