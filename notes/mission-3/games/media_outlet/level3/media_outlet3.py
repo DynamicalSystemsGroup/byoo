@@ -197,7 +197,11 @@ class Outlets(two.Outlets):
     demotions, which no record shows."""
 
     def __init__(self, state: Mapping) -> None:
-        self.failing, self.attempts, self.ids, self.last, self.demoted = False, [], set(), {}, set()
+        # whether the list's sends fail, and each send it is asked for
+        self.failing, self.attempts = False, []
+        # the endpoint's memory: the event ids seen, and each member's last event time (S19)
+        self.ids, self.last = set(), {}
+        self.demoted = set()  # the posts the feed has demoted, which no record shows (S14)
         super().__init__(state)
 
     def record(self, key: tuple[str, str]) -> tuple[object, int] | None:
@@ -220,7 +224,7 @@ class Outlets(two.Outlets):
             self.put((e["member"], "sub"), e["status"])
 
     def reach(self, case: str, views: int) -> None:
-        """Readers' views of a post; a demoted one reaches a tenth of them (S14)."""
+        """Readers' views of a post; a demoted one reaches fewer (S14), a tenth as the designer's number."""
         cut = case in self.demoted and type(views) is int
         self.put((case, "views"), views // 10 if cut else views)
 
@@ -231,7 +235,8 @@ def supply(w: Outlets, case: str, action: str, params: Mapping) -> dict:
     if action == "send":
         w.attempts.append(case)
         seg = params["segment"]
-        counts = [w.values().get(("list", s)) for s in (("paid", "free"), (seg,))[seg != "all"]]
+        held = ("paid", "free") if seg == "all" else (seg,)
+        counts = [w.values().get(("list", s)) for s in held]
         if w.failing or not all(type(n) is int for n in counts):
             raise ConnectionError("the email's status is failed")
         return {"email_status": "sent", "delivered": sum(counts)}
@@ -298,8 +303,14 @@ class Outlet(two.Outlet):
         custodian = components.Custodian(identify, self.log.pipeline)
         self.bound = emulated_bind(self.decl, sensors(self.world), actuator, custodian, **fill)
         resolve = Evaluator(self.bound, **BASE).resolve
-        take = lambda: tuple(self.owed.pop() for _ in list(self.owed))[::-1]
-        self.resolve = lambda s, given: resolve(s, {**given, "receipt input": {"receipts": take()}})
+        self.resolve = lambda s, given: resolve(
+            s, {**given, "receipt input": {"receipts": self.take()}}
+        )
+
+    def take(self) -> tuple[Receipt, ...]:
+        """The receipts owed, each given once."""
+        taken, self.owed[:] = tuple(self.owed), []
+        return taken
 
     def retry(self, case: str) -> None:
         """The system's own retry of each queued write on the case (S17; S20 once the window refills): done, with the

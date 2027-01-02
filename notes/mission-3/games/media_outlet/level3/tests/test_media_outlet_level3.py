@@ -45,8 +45,10 @@ def test_no_receipt_is_invented_a_failed_retry_stays_queued_and_a_stray_receipt_
     reviewed(o)
     assert o.move("tok-ed", "send", "i1", segment="paid") == "admitted and queued; i1 is reviewed"
     o.retry("i1")  # fails again: declined as deferred (C-B5.15)
+    assert [(r.case, r.kind, r.declared) for r in o.owed] == [("i1", "declined", "deferred")]
     o.owed.append(m.Receipt("i2", "no such move", "done"))
     o.move("tok-mar", "post", "p1", text="A post")
+    assert not o.owed  # each receipt given once
     assert o.state["held"].sigma["i1"].stage == "reviewed" and o.state["held"].queue["i1"]
     assert o.state["held"].sigma["i2"] is None and ("i1", "delivered") not in o.world.values()
 
@@ -89,9 +91,17 @@ def test_payment_events_out_of_order_and_twice_settle_to_the_latest_status_and_c
     o = m.Outlet()
     o.world.deliver(m.EVENTS)
     o.world.deliver([m.EVENTS[1], {"id": "evt_x"}, "not an event", {**m.EVENTS[0], "created": "x"}])
+    o.world.deliver([{"id": "evt_0", "member": "m1", "status": "active", "created": 2}])  # older
     o.world.deliver(None)  # not events: dropped
     assert o.world.values()[("m1", "sub")] == "canceled"
     assert o.world.values()[("list", "churned")] == m.two.CHURNED + 1
+    ev = lambda i, who, s, t: {"id": i, "member": who, "status": s, "created": t}
+    o.world.deliver(
+        [ev("e5", "m2", "active", 5), ev("e4", "m2", "unpaid", 4), ev("e3", "m1", "active", 3)]
+    )
+    v = o.world.values()  # one batch taken in time order; a fresh id at m1's last time is taken
+    assert v[("m2", "sub")] == v[("m1", "sub")] == "active"
+    assert v[("list", "churned")] == m.two.CHURNED + 2
 
 
 def test_each_member_is_read_through_both_systems_and_a_coupling_reconciles_them_to_revoke():
@@ -104,6 +114,7 @@ def test_each_member_is_read_through_both_systems_and_a_coupling_reconciles_them
     o.world.deliver(m.EVENTS)
     assert o.move("tok-mar", "revoke", "m1") == "admitted and applied"
     assert o.world.values()[("m1", "status")] == "free"
+    assert o.move("tok-mar", "revoke", "m1") == "refused (not admissible)"  # the list: already free
     o.readers({("m2", "sub"): 42})
     said = o.move("tok-mar", "revoke", "m2")
     assert said == "refused (cannot be determined)"
@@ -115,7 +126,7 @@ def test_each_member_is_read_through_both_systems_and_a_coupling_reconciles_them
 
 def test_the_spam_band_warns_past_target_and_refuses_past_the_limit():
     said = []
-    for rate in (0.002, 0.004, "high"):
+    for rate in (0.001, 0.003, "high"):  # each at its threshold (S12)
         o = m.Outlet()
         o.readers({("list", "spam_rate"): rate})
         reviewed(o)
@@ -136,14 +147,28 @@ def test_the_forecast_runs_only_for_the_price_and_warns_of_a_rise_into_falling_p
     assert o.world.values()[("list", "price")] == 12.0
     (z,) = o.log.entries("offered")
     assert z.payload["terms"] == "annual plan at $120" and z.env.provenance == "reported"
+    o.move("tok-pub", A_Y, None)  # revenue at the price held, 180 at $12: no shortfall
+    assert o.seen["metric evaluation.metrics"].values[2] == 0.0
     o.readers({("list", "churned"): 40})
     said = o.move("tok-pub", "price", "list", price=15.0, terms="a rise")
     assert said == "admitted with a warning (not met) and applied"
+    for price in (15.0, 9.0):  # an equal price and a cut, while paid readers are forecast to fall
+        assert o.move("tok-pub", "price", "list", price=price, terms="t") == "admitted and applied"
     o.readers({("list", "churned"): 0, ("list", "paid"): 0})
     said = o.move("tok-pub", "price", "list", price=16.0, terms="again")
     assert said == "admitted with a warning (cannot be determined) and applied"
     reviewed(o)
     assert "forecasts" not in o.seen["reply.result"].decision.reads
+
+
+def test_a_price_note_or_terms_not_well_formed_is_a_malformed_draft():
+    o = m.Outlet()
+    o.move("tok-mar", "post", "p1", text="A post")
+    prices = (float("nan"), float("inf"), 0, True, "12")
+    bad = [o.move("tok-pub", "price", "list", price=v, terms="t") for v in prices]
+    bad += [o.move("tok-pub", "price", "list", price=12.0, terms=" ")]
+    bad += [o.move("tok-mar", "note", "p1", note=3)]
+    assert all(s.startswith("refused (malformed draft)") for s in bad), bad
 
 
 def test_a_spam_rate_or_a_price_held_out_of_range_cannot_be_determined():
