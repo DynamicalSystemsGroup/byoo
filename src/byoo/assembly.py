@@ -35,6 +35,13 @@ def check(declaration: object) -> tuple[Refusal, ...]:
     if not is_name(declaration.name):
         refusals.append(Refusal("a declared name is exact text", GAME, ("name",)))
     names = _names(declaration)
+    # WP42-W3b: a game has a world model and rules (the ACE's ruling); either left out is refused, naming it.
+    for part, value, said in (
+        ("world model", declaration.world, "a world model"),
+        ("rules", declaration.rules, "its rules"),
+    ):
+        if value is None:
+            refusals.append(Refusal(f"a game declares {said}", part))
     refusals.extend(world_refusals(declaration.world, names))  # the world model (WP42-W2)
     checks = declaration.checks if type(declaration.checks) is tuple else ()
     if type(declaration.checks) is not tuple:

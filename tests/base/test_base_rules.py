@@ -9,6 +9,7 @@ are hand-built positions, standing in for the cases WP45 holds.
 import dataclasses
 
 import pytest
+from base_minimal import WORLD
 
 from byoo.assembly import assemble, check
 from byoo.declared import AssemblyRefused, DeclaredNames
@@ -50,12 +51,17 @@ def refused(rules, names=NONE):
     return [str(r) for r in refusals_of(rules, names)]
 
 
+def declaring(rules, name="fishery"):
+    """A declaration of `rules` with the least world model (the ACE: a game has both)."""
+    return Declaration(name, world=WORLD, rules=rules)
+
+
 def but(**changes):
     return dataclasses.replace(GOOD, **changes)
 
 
 def test_the_rules_assemble_and_the_game_object_holds_them_with_their_names():
-    game = assemble(Declaration("fishery", rules=GOOD))
+    game = assemble(declaring(GOOD))
     assert game.declaration.rules is GOOD
     assert game.names == DeclaredNames(
         stages=frozenset({"open", "closed"}),
@@ -70,7 +76,7 @@ def test_the_rules_assemble_and_the_game_object_holds_them_with_their_names():
 
 def test_c_p2_1_a_third_block_form_is_refused_at_assembly():
     with pytest.raises(AssemblyRefused) as caught:
-        assemble(Declaration("fishery", rules=but(blocks=(*GOOD.blocks, ("tree", "of", "stages")))))
+        assemble(declaring(but(blocks=(*GOOD.blocks, ("tree", "of", "stages")))))
     assert [str(r) for r in caught.value.refusals] == [
         "a block is a lifecycle or an AICC loop (C-P2.1): rules (blocks[2])"
     ]
@@ -99,8 +105,8 @@ def test_c_p2_2_two_games_joined_by_a_guard_on_the_other_games_state_each_assemb
         event_kinds=(EventKind("survey_reported", ("stock_estimate",)),),
     )
     joined = Action("close", (Position("open"),), (Guidance("MUST", "survey_done"),))
-    assert check(Declaration("survey", rules=survey)) == ()
-    assert check(Declaration("fishery", rules=but(actions=(*GOOD.actions[:2], joined)))) == ()
+    assert check(declaring(survey, "survey")) == ()
+    assert check(declaring(but(actions=(*GOOD.actions[:2], joined)))) == ()
 
 
 def test_c_p2_3_a_case_position_is_a_stage_its_aicc_place_and_status_and_no_per_record_status_is_declared():
@@ -190,11 +196,7 @@ def test_c_p2_9_c_p2_4_a_duplicate_event_kind_and_a_trigger_field_are_each_refus
         "a declared name is declared once: rules (x)",
     ]
     with pytest.raises(AssemblyRefused) as caught:
-        assemble(
-            Declaration(
-                "fishery", rules=but(event_kinds=(TRIGGERED("season_closed", (), "close"),))
-            )
-        )
+        assemble(declaring(but(event_kinds=(TRIGGERED("season_closed", (), "close"),))))
     assert [str(r) for r in caught.value.refusals] == [
         "an event kind is a name and a payload shape, with no trigger (C-P2.9): rules (event_kinds[0])"
     ]
@@ -220,9 +222,7 @@ def test_defect_24_each_action_carries_its_guidance_with_a_strength_and_an_unkno
     every = tuple(Guidance(s, "quota_left") for s in STRENGTHS)
     assert STRENGTHS == ("MUST", "MUST NOT", "SHOULD", "SHOULD NOT", "MAY", "MAY NOT")
     rules = but(actions=(dataclasses.replace(START, guidance=every), *GOOD.actions[1:]))
-    assert (
-        assemble(Declaration("fishery", rules=rules)).declaration.rules.actions[0].guidance == every
-    )
+    assert assemble(declaring(rules)).declaration.rules.actions[0].guidance == every
     bad = (Guidance("SHALL", "quota_left"), Guidance("MUST", ""), ("MUST", "quota_left"))
     assert refused(but(actions=(dataclasses.replace(START, guidance=bad),))) == [
         f"a guidance's strength is {', '.join(STRENGTHS[:-1])} or MAY NOT (C-P2.5): rules (actions[0].guidance[0])",
@@ -251,7 +251,7 @@ def test_defect_24_each_action_carries_its_guidance_with_a_strength_and_an_unkno
     ],
 )
 def test_a_malformed_part_of_the_rules_is_refused_never_raised_nor_shown(rules, wanted):
-    assert [str(r) for r in check(Declaration("fishery", rules=rules))] == [wanted]
+    assert [str(r) for r in check(declaring(rules))] == [wanted]
 
 
 def test_every_refusal_of_the_rules_is_reported_at_once_and_no_value_is_shown():

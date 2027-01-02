@@ -134,3 +134,45 @@ by package, of the inputs open in phase 4 (R-10): WP42 7, WP43 4, WP44 11, WP45 
 ## Size
 
 603, counted as additions plus deletions over code, tests and data: `rules.py` 305, the test 279, `game.py` 3, `assembly.py` 4, `registry.yaml` 8, `inputs.yaml` 4. PM15 took it as within "about 600".
+
+## The merge of W2 (PM15's go)
+
+`f4bfb6de5` merges `012641d45` (WP42-W2) with `--no-ff`. It had two conflicts, both resolved by keeping both sides:
+
+- **`game.py`:** both imports kept. `Declaration` holds `world` (W2's block) and then `rules` (W3's block).
+- **`assembly.py`:** `_names` now builds the rules' names, `DeclaredNames(**names_of(rules))`, and passes them through W2's `with_world`. Both `refusals.extend` lines stay where each unit put them.
+
+`registry.yaml` and `inputs.yaml` merged with no conflict. After the merge, `tests/base`, `tests/conformance` and the import graph gave 411 passed, 7 skipped, 171 xfailed (12:51:58), and ruff and the identifier check were clean.
+
+## W3b: a game has a world model and rules (the ACE's ruling; PM15's unit on this branch)
+
+- **`assembly.py`:** one marked block after the names are read. A declaration with no world model is refused as "a game declares a world model", naming the part `world model`. One with no rules is refused as "a game declares its rules", naming the part `rules`. Both are reported together. W2's review round leaves the no-world refusal here (PM15).
+- **`tests/base/base_minimal.py`:** the shared least parts, as test support.
+  - `WORLD`: a world model of no kinds, at version 1.
+  - `RULES`: one lifecycle of one stage and the start action afforded at it.
+  - Test modules in `tests/base` import it by basename, as `tests/logical` imports its helpers. It adds no `__init__.py` or `conftest.py` (default 4).
+- **The tests:**
+  - every declaration in `test_base_assembly.py`, `test_base_world.py` and `test_base_rules.py` carries both parts;
+  - `test_base_rules.py` declares through `declaring(rules)`;
+  - W1's first test, renamed `test_a_declaration_of_the_least_parts_assembles_to_a_frozen_game_object`, and its check-call test now expect the least rules' names.
+- **New tests:** `test_a_declaration_with_no_world_model_is_refused_naming_the_part` and `test_a_declaration_with_no_rules_is_refused_naming_the_part` (both missing: both refusals).
+
+| Time | Run | Result |
+|---|---|---|
+| 12:53:22 | the two new tests, with every other declaration given both parts | red: 2 failed, 280 passed |
+| 12:53:29 | the refusal block | green except one declaration the rewrite had missed (a wrapped call): 1 failed |
+| 12:53:44 | that declaration through `declaring` | green: `tests/base` 282 passed |
+| 12:54 | the suite; `tests/conformance`, the import graph, renames, module state and unique basenames; ruff; the vocabulary and identifier steps; the count; the records tests | green: 168 passed, 7 skipped, 171 xfailed; clean |
+
+The suite at 12:54, on the merged branch:
+
+```
+208 clauses
+by status: failing 174, not runnable 7, passing 27
+by closing package or phase: WP42 30, WP43 12, WP44 35, WP45 63, WP46 29, WP47 4, WP48 1, custodian 7
+by subject: base 16, spec 192
+by package, of the inputs open in phase 4 (R-10): WP42 6, WP43 4, WP44 11, WP45 24, WP46 11, WP48 1
+168 passed, 7 skipped, 4510 deselected, 191 xfailed
+```
+
+Count: `thin_core_lines 1299 of 14998` (1292 at the merge), no dependencies. W3b's size is 97, in the numstat sent to PM15 before its commit.

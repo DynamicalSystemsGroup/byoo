@@ -10,6 +10,7 @@ import importlib
 import pkgutil
 
 import pytest
+from base_minimal import RULES
 
 import byoo
 from byoo.assembly import assemble, check
@@ -47,7 +48,7 @@ def but(which, /, **changed):
 
 
 def test_the_fishery_world_model_assembles_and_its_names_join_the_declared_names():
-    game = assemble(Declaration("fishery", world=WORLD))
+    game = assemble(Declaration("fishery", rules=RULES, world=WORLD))
     assert game.names.kinds == {"stock", "catch", "quota", "stock_sonar", "headroom"}
     assert game.names.world_event_kinds == {"harvested"}
     sounding = Update("sounded", writes=("headroom",))  # an observation may touch a derived kind
@@ -56,9 +57,9 @@ def test_the_fishery_world_model_assembles_and_its_names_join_the_declared_names
 
 def test_c_p1_1_two_world_models_in_one_game_are_refused():
     for two in ((WORLD, WORLD), [WORLD, dataclasses.replace(WORLD, name="other")]):
-        got = [str(r) for r in check(Declaration("fishery", world=two))]
+        got = [str(r) for r in check(Declaration("fishery", rules=RULES, world=two))]
         assert got == ["a game holds exactly one world model: game (world)"]
-    got = [str(r) for r in check(Declaration("fishery", world="fishery"))]
+    got = [str(r) for r in check(Declaration("fishery", rules=RULES, world="fishery"))]
     assert got == ["a world model is declared as a World: game (world)"]
 
 
@@ -66,7 +67,7 @@ def test_c_p1_1_one_world_model_bound_to_two_adapters_assembles():
     # Two name bindings, each the kinds of fact its systems of record hold.
     registry = {"registry": ("stock", "catch", "quota")}
     gauges = {"sonar": ("stock_sonar",), "tally": ("headroom",)}
-    game = assemble(Declaration("fishery", world=WORLD))
+    game = assemble(Declaration("fishery", rules=RULES, world=WORLD))
     assert game.declaration.world is WORLD
     assert {k.authority[0] for k in WORLD.kinds} == registry.keys() | gauges.keys()
     held = {k for binding in (registry, gauges) for kinds in binding.values() for k in kinds}
@@ -163,7 +164,9 @@ def test_c_p1_5_an_event_kinds_name_is_unique_in_the_world_model_and_its_payload
 
 def test_c_p1_6_the_same_world_model_at_two_versions_is_reported_at_each():
     for version in (1, (2, 0)):
-        game = assemble(Declaration("fishery", world=dataclasses.replace(WORLD, version=version)))
+        game = assemble(
+            Declaration("fishery", rules=RULES, world=dataclasses.replace(WORLD, version=version))
+        )
         assert game.declaration.world.version == version
 
 
@@ -208,7 +211,7 @@ def test_every_fault_is_reported_at_once_and_no_value_is_ever_shown():
         forecast=secret,
     )
     with pytest.raises(AssemblyRefused) as refused:
-        assemble(Declaration("fishery", world=planted))
+        assemble(Declaration("fishery", rules=RULES, world=planted))
     assert [str(r) for r in refused.value.refusals] == [
         "the world model carries a comparable version: world model (version)",
         "a write declares a refused-confirm status of deferred, staged or compensated: world model (stock)",
@@ -271,5 +274,5 @@ def test_c_p1_12_a_game_keeping_a_spread_or_a_probability_as_an_ordinary_kind_as
         Kind("closure_probability", ("tally",), "observation", derived_from=("stock_spread",)),
     )
     world = dataclasses.replace(WORLD, kinds=WORLD.kinds + kept)
-    game = assemble(Declaration("fishery", world=world))
+    game = assemble(Declaration("fishery", rules=RULES, world=world))
     assert {"stock_spread", "closure_probability"} <= game.names.kinds
