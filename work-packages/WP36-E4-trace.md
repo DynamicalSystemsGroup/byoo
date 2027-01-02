@@ -81,3 +81,25 @@ vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 2 passed in 0.63s
 ```
+
+## Fix round 3 (Fri 01 Jan 2027, 19:52 to 19:58): the delta review's six fixes (PM15)
+
+1. **F1.** `check_export` reads an anchor of None as no anchor, as `check_chain` does.
+2. **F2.** The line's id, hash and predecessor are read before a failed chain's line is skipped, so a line with none in a failed chain is refused as `("export",)`.
+3. **F3.** `_refusals` refuses fields or observation variables given as a string (or bytes).
+4. **F4.** A rule with fields None over a kind that derives its payload is refused as outside the check (F-3).
+5. **F5.** `BASE_KINDS`, the base's own event kinds: a rule among the ledger slot's own naming another kind is refused (E4-G2).
+6. **F6** (`closure/README.md`): E4-G3 restated in the C-K6 row, gap 22 and the E4 section as `spec/`'s observation reporting every record a sensor returns as changed (C-B1.4), the base's own write included, a `spec/` and contract gap to the ACE as a candidate item; the citation names `mitigations/worker.md` section 6, since the page has four options (c). The C-P4 row gives C-P4.5's closure, C-P4.7 and C-P4.13 to E4b, and lists C-P4.13 apart from the rules closed by time.
+
+Tests first, each red before its fix: the whole file (19:52:36 to 19:53:18), `4 failed, 35 passed`; F1's anchor of None (`{None: …} == {'bay': …}`), F5's `refusals` and F3's and F4's plants (`DID NOT RAISE ValueError`). F2's assertion follows F1's in the export's test, so it ran red after F1's fix alone (19:53:24 to 19:53:38): `KeyError: ('export',)`. After (19:53:47 to 19:54:29): `39 passed in 41.46s`. The tests re-pasted in `fishery/README.md`, the run of 19:54:59 to 19:55:41, `39 passed in 41.47s`; `ledger.py`'s run (19:55:41 to 19:56:22) gave output the same as round 2's line for line, so its paste stands. E1b's, E2's and E1a's tests (19:56:29 to 19:57:35): `53 passed in 65.63s`.
+
+Lines (`git diff --numstat`, the trace and the re-paste beside): `ledger.py` 13 added, 4 removed; `test_ledger.py` 13 added; `closure/README.md` 4 rewritten: 30 against the 60 stop. The re-paste adds 36 and removes 33.
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/closure
+16 files already formatted
+$ uv run --frozen ruff check --no-force-exclude notes/mission-3/closure
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
+vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
+```

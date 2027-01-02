@@ -71,9 +71,12 @@ def test_c_b3_9_the_export_checked_with_no_byoo_code_names_the_first_failure(run
     assert lg.check_export(last, anchor)["bay"] == ex.Chain(False, 9, False)
     at = {c: v[-1].env.hash for c, v in lg.chains(zs).items()}
     assert lg.check_export(export, at) == lg.checked(zs, at)
+    assert lg.check_export(export, {**at, "bay": None}) == lg.checked(zs, {**at, "bay": None})
     assert lg.check_export([export[k] for k in bay], at)[None] == ex.check_chain([], at[None])
     bent = [*zs[:3], dataclasses.replace(zs[3], payload={}), *zs[4:]]
     assert lg.check_export(altered, at)["bay"] == lg.checked(bent, at)["bay"]
+    gone = [*altered[: bay[4]], altered[bay[4]].replace('"id"', '"ids"'), *altered[bay[4] + 1 :]]
+    assert lg.check_export(gone)[("export",)] == ex.Chain(False, bay[4])  # after a failure too
 
 
 BAD = {  # a line the reader cannot read; "shown": a kind, case or provenance unlike its text
@@ -168,6 +171,7 @@ def test_s11_answer_4_a_failing_sink_changes_no_result():
         ("domain", ap.LogRule("stock_seen", "ledger", sigma=True), r"names \['position'\]"),
         ("domain", ap.LogRule("stock_seen", "ledger", ("provenance",)), "'provenance'"),
         ("own", ap.LogRule("landed", "ledger"), r"names the process event 'landed' \(C-P4.2\)"),
+        ("own", ap.LogRule("refusals", "ledger"), r"no event of the base's \(E4-G2\)"),
     ],
 )
 def test_c_k5_c_k6_c_p4_2_refused_at_assembly(part, planted, says):
@@ -191,6 +195,15 @@ PLANTS = {  # each slot a round 2 refusal names
     "None rules": ({"process": None}, "the ledger slot is malformed"),
     "None events": ({"events": None}, "the ledger slot is malformed"),
     "an unhashable kind": ({"own": (ap.LogRule(["x"], "ledger"),)}, "the ledger slot is malformed"),
+    "observation variables as a string": (
+        {"process": (ap.LogRule("landed", "ledger", ("haul",), observation_variables="stock"),)},
+        "as a string",
+    ),
+    "a derived payload": (
+        {"events": (*lg.EVENTS[:-1], ap.EventKind("stock_seen", variable="stock", derive=dict))}
+        | {"domain": (ap.LogRule("stock_seen", "ledger", None),)},
+        r"derived payload, outside .* \(F-3\)",
+    ),
     "an unhashable field": ({"domain": (ap.LogRule("stock_seen", "ledger", ([],)),)}, "malformed"),
 }
 

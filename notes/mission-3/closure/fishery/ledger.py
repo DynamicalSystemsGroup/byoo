@@ -142,16 +142,17 @@ def check_export(lines, anchors=None):
     SHA-256 over its text, each id its first 16 digits, and each entry's predecessor, read from the
     text, the chain's entry before; the case is read from the text too. A failure names the chain's
     position, never the content; the fields shown must be the text's; a bad line is ``("export",)``."""
-    held, heads, last, out = anchors or {}, {}, {}, {}
+    held = {c: a for c, a in (anchors or {}).items() if a is not None}  # None is no anchor
+    heads, last, out = {}, {}, {}
     for j, line in enumerate(lines):
         try:
             r = json.loads(line)
             covered = dict(pair for _, pair in json.loads(r["text"])[1][0][1])
             k = heads.setdefault(c := covered["case"], [])
             h, last[c] = hashlib.sha256(r["text"].encode()).hexdigest(), r["hash"]
+            want = (r["hash"], r["id"], covered["predecessor"])
             if c in out:
                 continue
-            want = (r["hash"], r["id"], covered["predecessor"])
             fine = (h, f"z-{h[:16]}", (k or [None])[-1]) == want
             fine = fine and all(r.get(f) == covered.get(f) for f in ("case", "kind", "provenance"))
         except (ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError):
@@ -169,6 +170,7 @@ def check_export(lines, anchors=None):
 
 BUNDLE = ("id", "case", "n", "actor", "roles", "versions", "kind", "hash", "provenance")
 BUNDLE += ("predecessor", "schema")
+BASE_KINDS = ("decision", "actuation", "measurement", "refusal", "deviation", ex.UNMATCHED)
 
 
 def check_slot(decl, process=PROCESS, domain=DOMAIN, own=OWN):
@@ -185,10 +187,11 @@ def _refusals(decl, process, domain, own):
     for r in (*process, *domain, *own):
         if r.derive is not None:
             raise ValueError(f"the ledger slot's {r.kind!r} derives, outside this check (F-3)")
-        if isinstance(r.fields, str):
-            raise TypeError(f"{r.kind!r} gives its fields as a string")
+        if any(isinstance(x, str | bytes) for x in (r.fields, r.observation_variables)):
+            raise TypeError(f"{r.kind!r} gives its fields or observation variables as a string")
     kinds = {k.kind: "domain" if k.variable else "process" for k in decl.events}
     fields = {k.kind: k.fields for k in decl.events}  # a rule with none logs all its kind's
+    derives = {k.kind for k in decl.events if k.derive is not None}
     roles = {r for rs in (decl.roles.mu if decl.roles else {}).values() for r in rs}
     metrics = {m.name for m in decl.metric.metrics} if decl.metric else set()
     stages = {s[0] if isinstance(s, tuple) else s for a in decl.actions for s in a.at} - {None}
@@ -202,6 +205,10 @@ def _refusals(decl, process, domain, own):
             if kinds.get(r.kind) != side:
                 raise ValueError(f"{part}: the trigger {r.kind!r} names no declared {side} kind")
             given = fields[r.kind] if r.fields is None else r.fields
+            if r.fields is None and r.kind in derives:
+                raise ValueError(
+                    f"{part}: {r.kind!r} logs its kind's derived payload, outside this check (F-3)"
+                )
             named = {*given, *r.observation_variables, *["position"] * r.sigma}
             bad = named & barred[part]
             if side == "domain":  # an undeclared kind of fact (C-K6.4)
@@ -211,6 +218,8 @@ def _refusals(decl, process, domain, own):
     for r in own:
         if r.kind in kinds:
             raise ValueError(f"the ledger slot names the {kinds[r.kind]} event {r.kind!r} (C-P4.2)")
+        if r.kind not in BASE_KINDS:
+            raise ValueError(f"the ledger slot names {r.kind!r}, no event of the base's (E4-G2)")
 
 
 def season():
