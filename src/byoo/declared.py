@@ -28,8 +28,6 @@ TEXT_BOUND = 4000
 NAME_SHOWN = 200
 """The most characters of a name shown whole; a longer one is cut and its length given."""
 
-_COLLECTIONS = (tuple, list)
-
 
 def _shown(name: str, bound: int = NAME_SHOWN) -> str:
     """`name` cut to `bound` characters, each character `str.isprintable` rejects written as ``ascii`` writes it."""
@@ -116,11 +114,11 @@ class AssemblyCheck(Protocol):
 
 
 def read_names(part: str, place: str, values: object) -> tuple[frozenset[str], tuple[Refusal, ...]]:
-    """The names `part` declares at `place`, exactly a tuple or a list, and a refusal per fault in the
+    """The names `part` declares at `place`, exactly a tuple (a list is mutable), and a refusal per fault in the
     order read: a collection of another kind, an entry not a name (by its place, ``place[k]``), a name declared twice
     (by the name). After the first mission's ``Names``, simplified."""
-    if not any(type(values) is kind for kind in _COLLECTIONS):
-        return frozenset(), (Refusal("names are a tuple or a list", part, (place,)),)
+    if type(values) is not tuple:
+        return frozenset(), (Refusal("names are a tuple", part, (place,)),)
     seen: set[str] = set()
     refusals: list[Refusal] = []
     for k, value in enumerate(values):  # type: ignore[arg-type]
