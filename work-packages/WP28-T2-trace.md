@@ -64,6 +64,15 @@ The fresh review passed with fixes; T5's (a) was found word for word. Each quote
 
 WP40-T5's page, Status row: "in section 5 and applied nowhere." becomes "in section 5 and applied in WP28-T2 by his ruling of 19:30."
 
+## Fourth item of the fix round (the ACE's call, WP28-decisions, Fri 01 Jan 2027, 19:50), relayed by PM15
+
+C-P2.6's ruled text says a listing row is unchanged, and C-B5.9's inserted read set had no row exemption. The inserted text was checked first and matched. Wording, the ACE's; no meaning moves. C-B5 stays at 0.25 and its Revision line names the scoping.
+
+| # | Clause | Old text | New text | Source |
+|---|---|---|---|---|
+| 34 | C-B5.9 (`adapter.md`) | "with the facts the action's move update declares it reads (C-P1.9, C-P2.6)," | "with, at a decision, the facts the action's move update declares it reads (C-P1.9, C-P2.6; a listing row reads none, C-B5.4)," | The ACE's call, WP28-decisions, 19:50 |
+| 35 | C-B5, Revision 0.24 to 0.25 | "C-B5.9 (the prior holds the update's reads)" | "C-B5.9 (the prior holds the update's reads; scoped to a decision by the ACE's call, WP28-decisions, 19:50, no meaning moved)" | The ACE's call, WP28-decisions, 19:50 |
+
 ## Checks
 
 All run in the worktree after `git add` of the six files, on Fri 01 Jan 2027, 19:41:
@@ -73,3 +82,4 @@ All run in the worktree after `git add` of the six files, on Fri 01 Jan 2027, 19
 - `scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt`: no listed word.
 - Second commit, after `git add` of its four files, on Fri 01 Jan 2027, 19:43: the same tests with `test_record_pointers.py`, 352 passed, 14 xfailed; `ruff format --check` clean; the vocabulary check finds no listed word.
 - Third commit, after `git add` of its five files, on Fri 01 Jan 2027, 19:50: the same tests with `test_record_pointers.py`, 352 passed, 14 xfailed; `ruff format --check` clean; the vocabulary check finds no listed word.
+- Fourth item, after `git add` of its two files, on Fri 01 Jan 2027, 19:51: the same tests with `test_record_pointers.py`, 352 passed, 14 xfailed; `ruff format --check` clean; the vocabulary check finds no listed word.
