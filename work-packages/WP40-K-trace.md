@@ -51,3 +51,7 @@ $ git diff --exit-code $(git merge-base origin/dev HEAD) -- spec tests MISSION-3
 ```
 
 The merge base is `135ec5eb1`.
+
+## Round A (Fri 01 Jan 2027, 23:43)
+
+K's fresh review passed with fixes, every figure, section 8's 21 rows, the Versions and the links rerun and held (PM15). Three lines of the page: section 5's "needed a contract change" narrowed to "reached rung 2", since T5 and C-K7.4 0.6 also changed contracts from findings; McGinnis's section 17 is pp. 23–24; "Collective choice sits above the table." INDEX row 40 lists the units as PM15 gave them, with gate pm15-42 to come. The checks below were rerun after `git add`: vocabulary clean, the hand grep no hit, `ruff format --check` 39 files formatted, `test_no_local_paths` and `test_record_pointers` 7 passed, R-9's diff empty.
