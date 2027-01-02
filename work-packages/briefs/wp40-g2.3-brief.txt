@@ -1,0 +1,11 @@
+WP40-G2.3: supply chain, level 3, exhaustive (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-g-l3-common.txt. Worktree ../byoo-wt/WP40-G2.3, branch WP40-G2.3, from dev.
+
+Start from level 2's "Left for level 3" (work-packages/WP40-G2.2-trace.md): the ledger (an account per echelon); the amplification measure over a window (note 6: climb the ladder and say the rung); what each role may see; the supplier's acknowledgment, carrier scans and visibility events as hookups of their own; couplings and the playbook where the genre's sources give them.
+
+Sequencing: the spike's question 1 (how the week advances): a clock role's move, a calendar reading, or a batch closed by time under a declared sequencing rule. If the last, report before any node runs; block time stands in for the clock (the candidate's clock item).
+
+Folder: notes/mission-3/games/supply_chain/level3/. Trace: work-packages/WP40-G2.3-trace.md.
+
+About 550 lines. Stop at 600 changed lines and report; the rest goes in a new unit.

@@ -327,14 +327,19 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP36-T2 | researcher | WP36-T2 | merged | | trades for E1's gaps |
 | WP36-E1b | writer | WP36-E1b | merged | | the extended fishery through the node; gate pm15-26 |
 | WP36-E2 | writer | WP36-E2 | merged | | couplings, the estimate from the update, playbooks (with E2b); gate pm15-30 |
-| WP36-E1c | writer | | todo | | E1's gaps 3 to 5 |
+| WP36-E1c | writer | WP36-E1c | active | | E1's gaps 3 to 5 and C-P4.1's deviation clause (brief wp36-e1c-brief.txt) |
 | WP36-E3a | writer | WP36-E3a | merged | fresh review | the oracle's execute job with its bound; gate pm15-35; E3a2 gate pm15-38 |
+| WP36-E3a2 | writer | WP36-E3a2 | merged | | the oracle's deeper 09:55 cases, the releaser (rounds A to F); gate pm15-38 |
 | WP36-E3b | writer | WP36-E3b | merged | fresh review | the Slack hookup through the worker; T2's report case |
-| WP36-E3c | writer | WP36-E3c | review | E3b's review | the GitHub and Drive hookups (holds E3b); H1 to H5, the failed-read rule across the hookups; delta review |
+| WP36-E3c | writer | WP36-E3c | review | delta review | the GitHub and Drive hookups (holds E3b); H1 to H5, the failed-read rule across the hookups |
 | WP36-E4 | writer | WP36-E4 | merged | fresh review | the ledger slot, chain, export, logs; gate pm15-36 |
-| WP36-E4b | writer | WP36-E4b | merged | E4's review | C-B3.18, C-B3.14, C-B3.13's pipeline, C-P4's time rules; gate pm15-38; E4c (the one-batch fixture) to cut |
+| WP36-E4b | writer | WP36-E4b | merged | | C-B3.18, C-B3.14, C-B3.13's pipeline, C-P4's time rules; gate pm15-38 |
+| WP36-E4c | writer | WP36-E4c | active | | C-B3.18's one-batch fixture (brief wp36-e4c-brief.txt; approved 21:01) |
 | WP36-E5 | writer | WP36-E5 | merged | S12's adapter, S13's Containerfile; gate pm15-36; E5b built (rounds A to D), gate pm15-39 |
+| WP36-E5b | writer | WP36-E5b | built | gate pm15-39 | the lost reply narrowed, the seam's settings, B1 under the ACE's (a), warnings, the too-big act (rounds A to D) |
 | WP36-K2 | writer, reviewer | | todo | E1c to E5 | the table closed, the one command, the closing review; checks every stand-in cites a candidate or N number |
+| WP36-K0 | writer | WP36-K0 | merged | | the notes tests at the gate on the lock alone; PINNED; lint and format of the tested notes folders; gate pm15-38 |
+| WP36-K3 | writer | WP36-K1 | merged | | the kit's supply guarded (issued as K1); gate pm15-38 |
 | WP37-A1, A2, B1, B2, S | researchers, writer | | merged | | the response-path documents |
 | WP37-F1 | writer | WP37-F1 | merged | | N5, N2 rung 0, stress 7 and 8 in part; gate pm15-30 |
 | WP37-F2 | writer | WP37-F2 | merged | | N7; gate pm15-30 |
@@ -342,8 +347,10 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP37-F1b | writer | WP37-F1b | merged | fresh review | N2's band and latch, N3's recovery, N6's playbook part (`3ca6cc4de`) |
 | WP37-F2b | writer | WP37-F2b | merged | its review fixes | N8's drain guard (`772440219`); review passed with fixes |
 | WP37-H3 | writer | WP37-H3 | merged | | the harness's unknown-reading crash in a harvest's outcome |
-| WP37-F1c | writer | | todo | merged | N1, N6's chain part, N10; gate pm15-37 |
-| WP37-F2c | writer | | todo | merged | N8's version-boundary replay; gate pm15-38; F2d (N9's adjudication, C-B5.16, start index) round A writing |
+| WP37-F1c | writer | | merged | | N1, N6's chain part, N10; gate pm15-37 |
+| WP37-F2c | writer | | merged | | N8's version-boundary replay; gate pm15-38 |
+| WP37-F2d | writer | WP37-F2d | built | gate pm15-39 | N9's adjudication by a role the governance game declares (his 22:05 ruling), C-B5.16, versions by start index (round A) |
+| WP37-N9 | writer | WP37-N9 | built | gate pm15-39 | N9 reworded to his 22:05 answer in needs-proposal, synthesis and a-trade |
 | WP39-C1, C2, C3, G1 | writers | | merged | | gate pm15-25 |
 | WP39-C4, R | writers | | merged | | gate pm15-27 |
 | WP39-G2, R2 | writers | | merged | | the glossary's identity wording; the requirements trace refreshed; gate pm15-31 |
@@ -356,9 +363,11 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP40-T4 | writer | | merged | | T1's and T2's text applied, with his *world model* ruling; gate pm15-33 |
 | WP40-T5 | researcher | | merged | | an update whose inputs no condition reads: pick (a), his ruling 19:30; page gate pm15-33, text applied by WP28-T2 (gate pm15-35) |
 | WP40-L1b | writer | | merged | | the fixed play() into the four level 1 games; deploys re-run; gate pm15-34 |
+| WP40-T6 | writer | | merged | | the guide sentence on oracle_calls and Custodian; gate pm15-37 |
 | WP40-G0 | writer | WP40-G0 | merged | the fishery's baseline deploy count; gate pm15-37 |
 | WP40-G1.2 to G4.2 | writers | WP40-G1.2 to G4.2 | merged | levels 2; gates pm15-37 (G2.2, G3.2) and pm15-38 (G1.2, G4.2) |
-| WP40-G1.3 to G4.3 | writers | | todo | each game's level 2 | levels 3 |
+| WP40-G1.3 to G4.3 | writers | WP40-G1.3 to G4.3 | active | | levels 3, exhaustive, one writer a game (brief wp40-g-l3-common.txt) |
 | WP40-L1 to L4 | writers | | todo | level 3 | each game's friction log |
 | WP40-K | writer | | todo | L1 to L4, T | the cross-case page and the records |
 | WP28-G1, G4 | PM | | todo | the final head | the packet's last checks |
+| WP28-T4 | writer | | merged | | C-K4.7's clause: malformed measure output refused under every form; gate pm15-37 |

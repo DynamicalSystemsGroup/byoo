@@ -1,0 +1,27 @@
+WP40 level 3 units (G1.3 to G4.3): the common brief (PM15, Fri 01 Jan 2027)
+
+This replaces wp40-g-l2-common.txt for level 3; the rules of wp40-g-common.txt not changed here still hold. Read WP40-scope-of-work.md (frozen at amendment 2): G3's three levels, R-4, R-9, R-11, section "Agent's defaults" items 2, 7, 8 and 16, your game's spike, its level 2 trace (work-packages/WP40-Gn.2-trace.md) with its "Left for level 3" list and friction notes, and WP40-decisions.md's rows for T1 to T6 and your game's level 2 review.
+
+The level: exhaustive. Nearly everything one could realistically want in the model, drawn from the spike's sources; typically couplings, potentials, playbooks and response paths, and the adopted engine where the game declares sequencing. It tests expressiveness and realism: what the contracts say plainly, with effort, or cannot say.
+
+Start: a worktree ../byoo-wt/WP40-Gn.3 on branch WP40-Gn.3, from dev. Write level3/, importing or extending level 2 (and level 1) rather than editing them. Each edit forced on a lower level is a friction finding (R-11): make it only where the contracts force it, and say so.
+
+Moves are played in process on the base filling (default 2) unless your model needs a sequencing rule. If it does, say so in the trace with the reason from the spike, write the game to declare it, and stop and report to the PM before starting any node: a node runs only on WP33's harness, imported, and only when the PM says no other package runs one. Hookups run against emulated platforms only: no credential, no network call, no new runtime dependency (R-9).
+
+Friction: every *cannot be said* finding climbs WP37's ladder (default 8) and stops at the first rung that meets it; say the rung. Whatever stays *cannot be said* is named for the game's L unit, which owes it a D-4 page or a candidate listing before WP40's acceptance (R-6). Carry every level 2 note forward with its state at level 3.
+
+What you write, under notes/mission-3/games/<game>/:
+- level3/: the game, its tests in level3/tests/, test first, and the one command that plays it.
+- README.md: a section for level 3 with the command, its output and the test run pasted whole; what level 3 still leaves out and why (R-11); the level's change (files, lines added, lines of lower levels edited, by git diff --stat).
+- work-packages/WP40-Gn.3-trace.md: calls with times (from TZ=America/New_York date), reads, checks pasted, "Left for the friction log" (the L unit), and "Friction notes" carried forward plus new ones, each with its clause and kind, honest about hard cases.
+
+Limits: about 550 lines; stop at 600 changed lines (numstat insertions plus deletions over code, tests and documents; the trace and pasted runs beside) and report, the rest in a new unit; if your estimate turns out wrong, stop and report before committing past it. Commit in your worktree, no AI attribution, no amend, reset, rebase or stash; stage named files only; run tests/scripts/test_no_local_paths.py after git add, and commit as a separate command; never push. Scratch output only under the session scratchpad, in a folder named for your unit.
+
+The 09:55 rule: a crash where a refusal belongs is a defect in your game; a failed or malformed read answers cannot be determined, typed apart from empty, never a crash.
+
+Checks, pasted in the trace: your tests and levels 1 and 2's; ruff format --check and ruff check --no-force-exclude on the game's folder; scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt; test_no_local_paths; R-9's diff (git diff --exit-code $(git merge-base origin/dev HEAD) -- spec tests MISSION-3.md pyproject.toml uv.lock ':!tests/guides').
+
+Report: the commit, its numstat, the tests and results, the level's change against level 2, what is left out and why, the sequencing call, and the friction notes in brief.
+
+Counting a fix round (the ACE): the 60-line stop counts code, tests and documents; trace notes and a mechanical re-paste of run output are reported beside it.
+Measuring the count (the ACE, MISSION-3-decisions, Fri 01 Jan 2027): a round's count is `git diff --numstat` insertions plus deletions over code, tests and documents; trace notes and re-pastes are reported beside it. Send the numstat with each report.

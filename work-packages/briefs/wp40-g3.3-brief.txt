@@ -1,0 +1,11 @@
+WP40-G3.3: media outlet, level 3, exhaustive (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-g-l3-common.txt. Worktree ../byoo-wt/WP40-G3.3, branch WP40-G3.3, from dev.
+
+Start from level 2's "Left for level 3" (work-packages/WP40-G3.2-trace.md): the monthly forecast of paid readers from churn and conversion, with lifetime value; readings per member and the paid status held by both the list and the processor; payment events as signals arriving out of order or twice; the failed and retried send, the feed's refusal past its budget, the unreported demotion; the post's read stage, offers and prices, and governance's loop over prices, segments and ranges; three clocks and late receipts; the playbook, potentials and couplings where the sources give them. WP36-K3 is on dev: the kit's supply now answers queued with no receipt when it raises, so drop the level 2 stand-in's delivered count of 0.
+
+Sequencing: the spike's question 6 (three clocks): the spike names no sequencing rule, so stay on the base filling unless the model needs one.
+
+Folder: notes/mission-3/games/media_outlet/level3/. Trace: work-packages/WP40-G3.3-trace.md.
+
+About 550 lines. Stop at 600 changed lines and report; the rest goes in a new unit.

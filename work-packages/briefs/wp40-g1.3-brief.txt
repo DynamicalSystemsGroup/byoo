@@ -1,0 +1,11 @@
+WP40-G1.3: guild, level 3, exhaustive (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-g-l3-common.txt. Worktree ../byoo-wt/WP40-G1.3, branch WP40-G1.3, from dev.
+
+Start from level 2's "Left for level 3" (work-packages/WP40-G1.2-trace.md): the steward and distribute (H5) under an allocation rule; the metrics (credit concentration, stale claims, time to first response) with their derived kinds and estimate; H3's standards readings and H7; the playbook (a contributing guide); and retroactive re-credit, which level 2 left out because a credited issue is closed. The two actor guards (base defect 18) stay as gap tests until spec/ follows C-P2.6 0.9.
+
+Sequencing: the spike's question 2 (two claims at once): decide whether the base filling orders them, with the second found stale, or the game needs a sequencing rule.
+
+Folder: notes/mission-3/games/guild/level3/. Trace: work-packages/WP40-G1.3-trace.md.
+
+About 550 lines. Stop at 600 changed lines and report; the rest goes in a new unit.
