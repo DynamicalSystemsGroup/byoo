@@ -21,6 +21,7 @@ STANDS_IN = re.compile(r"stand-in|stands in")
 DEFECTS = re.compile(r"base defects? (\d+(?:(?:, with |, | and )\d+)*)")
 N_ITEM = re.compile(r"(?<![\w-])N(\d+)\b")
 O_ITEM = re.compile(r"(?<![\w-])O-\d+\b")
+CLAUSE = re.compile(r"C-[PKB]\d+\.\d+")
 NOT_RUN = re.compile(r"not run\b.*?(?=\. [A-Z]|$)", re.IGNORECASE | re.DOTALL)
 
 
@@ -41,10 +42,16 @@ def section_4(text: str) -> dict[str, set[str]]:
     }
 
 
-def cited(cell: str) -> dict[str, set[str]]:
-    """What a status cell cites: base defect numbers, N numbers and named inputs."""
+def token(name: str, text: str) -> bool:
+    """Whether ``name`` stands in ``text`` as a whole token: WF-4 is not F-4, nor C-K4.30 C-K4.3."""
+    return re.search(rf"(?<![\w-]){re.escape(name)}(?![\w]|[.-]\d)", text) is not None
+
+
+def cited(cell: str, clauses: bool = True) -> dict[str, set[str]]:
+    """What a cell cites: base defect numbers, N numbers and named inputs, clause ids only if ``clauses``."""
     defects = {n for group in DEFECTS.findall(cell) for n in re.findall(r"\d+", group)}
-    named = {name for name in NAMED if name in cell} | set(O_ITEM.findall(cell))
+    named = {n for n in NAMED if token(n, cell) and (clauses or not CLAUSE.fullmatch(n))}
+    named |= set(O_ITEM.findall(cell))
     return {"defects": defects, "n": set(N_ITEM.findall(cell)), "named": named}
 
 
@@ -62,7 +69,7 @@ def faults(rows: list[list[str]], items: dict[str, set[str]]) -> list[str]:
         elif "in part" in status and not any(cites[k] & items[k] for k in cites):
             found.append(f"{part}: in part, citing no section 4 item")
         for unrun in NOT_RUN.findall(status):
-            if not any(cited(unrun)[k] & items[k] for k in cites):
+            if not any(cited(unrun, clauses=False)[k] & items[k] for k in cites):
                 found.append(f"{part}: a Not run list citing no section 4 item")
     return found
 
@@ -118,6 +125,11 @@ def test_the_counts_line_is_the_rows_recounted(rows):
         ("working in part: not run, C-P1.5", "in part, citing no section 4 item"),
         ("working in part (N1). Not run: C-P1.5", "a Not run list citing no section 4 item"),
         ("working in part (N1). Not run: C-P1.5 (N6). Also a, b", None),
+        ("stand-in: held as WF-4 reads", "a stand-in citing no section 4 item"),
+        (
+            "working in part (N1). Not run: C-K4.3's refusals",
+            "a Not run list citing no section 4 item",
+        ),
         ("working in part: as WP37-N9 reads, beside G-N7", "in part, citing no section 4 item"),
     ],
 )

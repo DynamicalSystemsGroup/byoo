@@ -34,7 +34,33 @@ The closure table closed, the one command, the records and the closing review (`
 16. **Each list cites N6 with its exact clauses, and a base defect where `spec/` is the reason:** S1 (33 for C-P1.8), C-P1 (33), C-P2 (32), Fourth-form rules (14, the fourth form `spec/` lacks); N6 alone on S2, S8, S9, S11, C-P4, C-P5 (C-P5.6, and C-P5.1's list beside the declaration), C-K1 (C-K1.1, made by `check_grants` and not run, C-K1.2, the confirm steps' grants), C-B2, C-B3; and on the lists that passed only loosely or on another item: S4's list of roles, S7 and C-K7 (C-K7.2, C-K7.3, C-K7.5, C-K7.8), C-K4 (it passed only on the clause id C-K4.3), C-B1 (the hookup rows' not-built items), C-B5 (C-B5.2, C-B5.20). Green at 23:59:21: 16 passed (the section's N items now 1 to 6). Commit `74693ebb8`.
 17. **The one command (D-3):** `uv run --frozen --group roundtrip --with mcp==2.4.1 --with click==8.5.1 pytest -p no:cacheprovider notes/mission-3/closure -v`, with `PYTHONDONTWRITEBYTECODE=1`, run once in the background to a file in the session's scratch folder, no other node running (checked by `pgrep`). 307 collected; **307 passed in 448.99s, exit status 0**, 23:59:47 to 00:07:18. Pasted whole in `fishery/README.md`, section K2, with the header's two machine paths replaced by named placeholders (the repository is public; `test_no_local_paths`); no earlier run replaced.
 18. **The records (D-6):** `WP36-progress.md` written from `git log --first-parent dev` and the decisions file, one row per gate carrying a WP36 unit, and K2's; WP36's INDEX row keeps its state and lists the units. No decisions row written.
-19. **Size, before committing (the PM's 60 rule):** the round's content beyond the pasted run and this trace is about 86 lines: the citations and test, 50 (committed in `74693ebb8`, under 60 when made), and steps 4 to 6, 36 (the README's K2 section 14, the progress record 20, INDEX 2). So it passes 60, and the 36 are left uncommitted in the worktree for the PM's word.
+19. **Size, before committing (the PM's 60 rule):** the round's content beyond the pasted run and this trace is about 86 lines: the citations and test, 50 (committed in `74693ebb8`, under 60 when made), and steps 4 to 6, 36 (the README's K2 section 14, the progress record 20, INDEX 2). So it passes 60, and the 36 were left uncommitted for the PM's word; on it, they were committed in `eaebd23a2` (the unit's own steps, not a fix round, the PM ruled).
+
+## Round A: the fresh review's exactness fixes
+
+20. **Merged dev** (`dfaba9cc2`, no fetch) for the ACE's rulings: base defect 33 widened to name S3's vector version and the list of roles, and N6 naming C-B1's test forms against the reference hookups, N1 keeping what needs a live platform. INDEX's conflict resolved by row: WP36's row ours, WP37's dev's.
+21. **The test (item 10):** named inputs matched as whole tokens, and clause-shaped names (C-K4.3, C-B5.38) left out of a Not run list's citation. Red first at 00:18:21, the two new cases failing (a planted "WF-4" passing as F-4; a Not run list citing only C-K4.3); green at 00:18:30, 18 passed.
+22. **Each list made exact, each addition checked unrun by grepping the closure's tests:** S1 (C-P1.9's fusion and planted names, C-P1.10 to C-P1.12), S2 (C-P2.5's definition refusal and guards that cannot be determined, C-P2.6's each input varied: no test names them), S3 and C-P3 (C-P3.2, C-P3.5's elementwise form through the node, which only E1a's declaration test meets in process, C-P3.6 to C-P3.8; the version, base defect 33), S4 and C-P5 (C-P5.5, C-P5.6; the list, base defect 33), S5 (as the C-B3 and C-P4 rows), S7 and C-K7 (C-K7.4's state-check half, base defect 35; C-K7.5's unreachable stub), C-K1 (C-K1.3's undeclared stage and planted denial, C-K1.4's planted refusals, C-K1.8; `test_c_k1_3_every_action_has_a_declared_grant` named in the test cell), C-K2 (C-K2.2, C-K2.4, C-K2.6 to C-K2.10; C-K2.5's scope refusal is E1a's test), C-K3 (C-K3.4, C-K3.5, C-K3.7, C-K3.8). C-B5's Not run moved to its status cell, with C-B5.14 and C-B5.31 added (no closure code or test names them; gaps 11 and 12), the key base defect 5. C-B1 sorted: N6 for its test forms, N1 for the live-platform items. Gaps 10 to 13 point to their rows, not E3. No marker for 33 is left: the ACE numbered both.
+23. **RT-P and RT-G's named tests, `-v`** (item 8), run once, no other node running; the session header's machine lines left out:
+
+```text
+start Sat Jan  2 00:19:33 EST 2027
+============================= test session starts ==============================
+collecting ... collected 8 items
+
+notes/mission-3/research/reuse/roundtrip/tests/test_profile.py::test_r5_no_gas_a_large_and_a_small_transaction_neither_refused_nor_reordered PASSED [ 12%]
+notes/mission-3/research/reuse/roundtrip/tests/test_profile.py::test_r6_each_request_its_own_block_and_no_block_while_idle_but_the_proof_block PASSED [ 25%]
+notes/mission-3/research/reuse/roundtrip/tests/test_profile.py::test_r7_one_validator PASSED [ 37%]
+notes/mission-3/research/reuse/roundtrip/tests/test_profile.py::test_r8_under_a_count_rule_block_order_is_submission_order PASSED [ 50%]
+notes/mission-3/research/reuse/roundtrip/tests/test_profile.py::test_f2_a_byte_identical_repeat_reaches_the_application PASSED [ 62%]
+notes/mission-3/research/reuse/roundtrip/tests/test_gaps.py::test_p4_readings_enter_apart_and_combine_only_by_a_declared_fusion PASSED [ 75%]
+notes/mission-3/research/reuse/roundtrip/tests/test_gaps.py::test_l6_a_refusal_at_entry_is_in_no_block_and_its_link_is_lost_on_a_replay PASSED [ 87%]
+notes/mission-3/research/reuse/roundtrip/tests/test_gaps.py::test_l7_after_an_idle_spell_the_block_time_predates_the_request_it_carries PASSED [100%]
+
+============================== 8 passed in 36.73s ==============================
+exit status 0
+end Sat Jan  2 00:20:10 EST 2027
+```
 
 ## R-1 to R-10, for the closing review
 
