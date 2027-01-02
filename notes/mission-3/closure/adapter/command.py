@@ -19,6 +19,7 @@ import click
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import operations
+import wire
 
 
 def _value(p):
@@ -44,16 +45,25 @@ def _emit(body):
 @click.pass_context
 def byoo(ctx, rpc):
     """The five operations over the node on 127.0.0.1."""
-    key = os.environ.get("BYOO_ENTRY_KEY")
-    ops = operations.Operations(rpc, key=key and bytes.fromhex(key))
-    ctx.obj = (ops, os.environ.get("BYOO_CREDENTIAL", ""))
+    try:
+        key = operations.entry_key()
+    except ValueError:  # the custodian's setting: byoo's own fault, named
+        bad = [{"kinds": ["code failure"], "names": ["BYOO_ENTRY_KEY"]}]
+        _emit({"operation": ctx.invoked_subcommand, "refused": bad})
+    ctx.obj = (operations.Operations(rpc, key=key), os.environ.get("BYOO_CREDENTIAL", ""))
+
+
+def _signed(obj, name, arguments):
+    """The operations and the credential, dropped where ``BYOO_DIGEST`` signs another call (C-B5.21)."""
+    ops, credential = obj
+    return ops, wire.checked(credential, os.environ.get("BYOO_DIGEST"), name, arguments)
 
 
 @byoo.command()
 @click.pass_obj
 def declarations(obj):
     """Read the declarations."""
-    ops, credential = obj
+    ops, credential = _signed(obj, "declarations", {})
     _emit(ops.declarations(credential))
 
 
@@ -61,7 +71,7 @@ def declarations(obj):
 @click.pass_obj
 def listing(obj):
     """List what the actor's roles hold in every running case."""
-    ops, credential = obj
+    ops, credential = _signed(obj, "listing", {})
     _emit(ops.listing(credential))
 
 
@@ -73,8 +83,9 @@ def listing(obj):
 @click.pass_obj
 def act(obj, action, case, param, identity):
     """Act: propose a move."""
-    ops, credential = obj
     params = dict(map(_value, param))
+    called = params | ({"identity": identity} if identity else {})
+    ops, credential = _signed(obj, action if case is None else f"{action}.{case}", called)
     _emit(ops.act(credential, action, case, params, identity))
 
 
@@ -83,7 +94,7 @@ def act(obj, action, case, param, identity):
 @click.pass_obj
 def case(obj, case):
     """Read a case."""
-    ops, credential = obj
+    ops, credential = _signed(obj, "case", {"case": case})
     _emit(ops.case(credential, case))
 
 
@@ -91,7 +102,7 @@ def case(obj, case):
 @click.pass_obj
 def state(obj):
     """Read the rig's state."""
-    ops, credential = obj
+    ops, credential = _signed(obj, "state", {})
     _emit(ops.state(credential))
 
 

@@ -33,6 +33,10 @@ from tendermint.abci import types_pb2 as abci
 
 carrier, compare, queries, d = ap.carrier, ap.compare, ap.queries, ap.d
 UNREACHED = [{"kinds": ["code failure"], "names": ["node"]}]  # out of reach, or unreadable (C1)
+UNKNOWN = [{"kinds": ["cannot be determined"], "names": ["node"]}]  # an act's reply lost (C-B5.25)
+MAX_TX = 500_000
+"""The most bytes an act's transaction may hold: the node's RPC carries it in hex in the request line,
+two characters a byte, under CometBFT's ``max_header_bytes`` (1048576, its config as written)."""
 LOST = (OSError, RuntimeError, ValueError, LookupError, TypeError, AttributeError)
 LOST += (http.client.HTTPException,)  # a reply cut short, or not in a query's form
 
@@ -81,6 +85,17 @@ class OperationsApp(queries.ListingApp):
         cases = {c: _pos(p) for c, p in held.sigma.items()}
         return {"cases": cases, "n": held.n, "vector_version": d.VECTOR_VERSION}
 
+    def _finalize(self, kind, value):
+        """A request's outcome with its decision's warnings last, each with its reason (C-B5.9)."""
+        result = super()._finalize(kind, value)
+        if kind == "request":
+            dec = self.values["reply.result"].decision
+            why = getattr(dec, "reasons", None) or {}
+            said = [[k, n, why.get(n)] for k, n in getattr(dec, "warnings", ())]
+            data = json.loads(result.data)
+            result.data = json.dumps(data | {"outcome": [*data["outcome"], said]}).encode()
+        return result
+
 
 class Operations:
     """The five operations (C-B5.1) over the node whose RPC listens on 127.0.0.1 at ``rpc``."""
@@ -106,6 +121,8 @@ class Operations:
         try:
             body = json.loads(base64.b64decode(compare.rpc(self.rpc, ask)["response"]["value"]))
             refused = body.pop("refused", [])
+            if not isinstance(refused, list) or not all(isinstance(r, dict) for r in refused):
+                raise ValueError(refused)  # not the form a refusal takes: the node's reply unread
         except LOST:
             return {"operation": operation, "refused": UNREACHED}
         return {"operation": operation, "refused": refused, "result": body}
@@ -127,21 +144,31 @@ class Operations:
         tx = self.entry.enter(
             json.dumps({"request": request | {"credential": credential}}).encode()
         )
+        unsent = {"operation": "act", "move": None, "n": "-", "block": "-", "index": "-"}
+        unsent |= {"warnings": []}
+        if len(tx) > MAX_TX:  # too big to carry: intake's refusal, recorded at entry (C-B5.29)
+            said = [self.entry.key, self.entry.wal, "intake", ["malformed draft"], [action[:1000]]]
+            tx = carrier.carried(carrier.recorded(*said))
         try:
             ((o, block, index),) = carrier.on_node(self.rpc, [[tx]])
-        except LOST:  # no decision known: the node may have taken the move (C-B5.25; read the case)
-            o, block, index = [None, [[["code failure"], ["node"]]], None, "-"], "-", "-"
-        refused = [{"kinds": k, "names": n} for k, n in o[1]] if o[0] in ("refused", None) else []
-        return {
-            "operation": "act",
-            "decision": o[0],
-            "refused": refused,
-            "move": o[2],
-            "n": o[3],
-        } | {
-            "block": block,
-            "index": index,
-        }
+            refused = [{"kinds": k, "names": n} for k, n in o[1]] if o[0] == "refused" else []
+            warned = [{"kinds": [k], "names": [n], "reason": r} for k, n, r in [*o, []][5]]
+            decided = {"decision": o[0], "refused": refused, "move": o[2], "n": o[3]}
+        except LOST as err:  # a reply that refuses or garbles byoo's own item is byoo's fault (C1)
+            ours = not isinstance(err, OSError | RuntimeError | http.client.HTTPException)
+            ours = ours or str(err).startswith(repr(tx))  # the carrier's refusal of the item sent
+            lost = {"decision": None, "refused": UNREACHED if ours else UNKNOWN}
+            return unsent | lost  # else lost, or the RPC's error: the move may be taken (C-B5.25)
+        return {"operation": "act"} | decided | {"warnings": warned, "block": block, "index": index}
+
+
+def entry_key():
+    """Entry's key from ``BYOO_ENTRY_KEY``, in hex, or None; a ValueError naming it if not hex."""
+    said = os.environ.get("BYOO_ENTRY_KEY")
+    try:
+        return said and bytes.fromhex(said)
+    except ValueError:
+        raise ValueError("BYOO_ENTRY_KEY is not hex") from None
 
 
 @contextlib.contextmanager
@@ -150,7 +177,7 @@ def from_env(game=ap.APPLIED):
     game's application and stopped with it, by its own PID (C-B5.23's one process that starts and
     stops them together). ``BYOO_ENTRY_KEY``, in hex, is entry's key where the node's carrier runs in
     another process."""
-    key = bytes.fromhex(os.environ["BYOO_ENTRY_KEY"]) if "BYOO_ENTRY_KEY" in os.environ else None
+    key = entry_key()
     if rpc := os.environ.get("BYOO_NODE_RPC"):
         yield Operations(int(rpc), game, key)
         return

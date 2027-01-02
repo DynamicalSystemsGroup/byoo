@@ -76,8 +76,12 @@ def mcp(rpc, key, credential, *calls):
     return names, replies
 
 
-def cli(rpc, key, credential, *argv):
-    env = {"BYOO_NODE_RPC": str(rpc), "BYOO_ENTRY_KEY": key.hex(), "BYOO_CREDENTIAL": credential}
+def cli(rpc, key, credential, *argv, env=None):
+    env = {
+        "BYOO_NODE_RPC": str(rpc),
+        "BYOO_ENTRY_KEY": key.hex(),
+        "BYOO_CREDENTIAL": credential,
+    } | (env or {})
     got = CliRunner().invoke(command.byoo, list(argv), env=env)
     print(f"cli {credential}: {' '.join(argv)} -> exit {got.exit_code} {got.stdout.strip()}")
     if got.stderr:
@@ -189,7 +193,7 @@ def test_s12_c1_malformed_calls_and_a_node_out_of_reach_are_refused_not_raised(r
     lost = gone.act(
         "tok-warden", "survey", "bay"
     )  # no decision known: its fate is read from the case
-    assert lost["refused"] == op.UNREACHED and lost["decision"] is None
+    assert lost["refused"] == op.UNKNOWN and lost["decision"] is None
     reads = [gone.declarations, gone.listing, gone.state, lambda c: gone.case(c, "bay")]
     assert all(r("tok-stranger")["refused"] == NOT_VERIFIED for r in reads)  # before any RPC
     assert gone.state("tok-warden") == body == cli(rpc, key, "tok-warden", "state")[1]
@@ -197,8 +201,19 @@ def test_s12_c1_malformed_calls_and_a_node_out_of_reach_are_refused_not_raised(r
     assert names == ["declarations", "listing", "case", "state"] and error and got == body
 
 
+NO_FORM = {"code": 0, "data": "eyJvdXRjb21lIjogW10sICJzZXEiOiAwfQ=="}  # an outcome of no form
+
+
 @pytest.mark.parametrize(
-    "reply", [http.client.IncompleteRead(b"{"), {"response": {"value": None}}, None]
+    "reply",
+    [
+        http.client.IncompleteRead(b"{"),
+        RuntimeError("broadcast_tx_commit: timed out"),  # the RPC's error: the move may be taken
+        {"response": {"value": None}},
+        {"check_tx": {"code": 0}, "tx_result": {"code": 1, "log": "x"}},  # byoo's item refused
+        {"check_tx": {"code": 0}, "tx_result": NO_FORM, "height": 1},
+        None,
+    ],
 )
 def test_s12_c1_a_reply_cut_or_garbled_is_the_node_s_code_failure(monkeypatch, reply):
     """No node: the RPC's reply cut short, or not a query's form, is UNREACHED on both adapters."""
@@ -212,5 +227,6 @@ def test_s12_c1_a_reply_cut_or_garbled_is_the_node_s_code_failure(monkeypatch, r
     key, body = secrets.token_bytes(32), {"operation": "state", "refused": op.UNREACHED}
     ops = op.Operations(1, key=key)
     assert ops.state("tok-warden") == body == cli(1, key, "tok-warden", "state")[1]
-    assert ops.act("tok-warden", "survey", "bay")["refused"] == op.UNREACHED
+    lost = op.UNKNOWN if isinstance(reply, Exception) else op.UNREACHED  # cut, or garbled
+    assert ops.act("tok-warden", "survey", "bay")["refused"] == lost
     assert [t.name for t in seam.tools(ops, "tok-warden")] == [*seam.READS]  # the list falls back

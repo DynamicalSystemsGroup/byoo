@@ -20,13 +20,17 @@ import traceback
 from pathlib import Path
 
 import anyio
+import uvicorn
 from mcp import types
+from mcp.server.auth.settings import AuthSettings
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
+from mcp.server.transport_security import TransportSecuritySettings
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import operations
+import wire
 
 HIDDEN = {"not afforded", "not admissible"}
 """The first stage's refusals that keep a row off the tool list (C-B5.22)."""
@@ -74,15 +78,26 @@ def called(ops, credential, name, arguments):
     return ops.act(credential, action, case or None, args, identity)
 
 
-def server(ops, credential):
-    """The MCP server over ``ops``, every call carrying ``credential`` unchanged."""
+def _credential(ctx, fixed):
+    """The process's credential over stdio; over HTTP, each request's bearer token (C-B5.21)."""
+    if fixed is not None:
+        return fixed
+    said = ctx.request.headers.get("authorization", "") if ctx.request is not None else ""
+    return said.removeprefix("Bearer ") if said.startswith("Bearer ") else ""
+
+
+def server(ops, credential=None):
+    """The MCP server over ``ops``, every call carrying its credential unchanged: ``credential``, or
+    with none, the request's bearer token; a signed digest of another request drops it (C-B5.21)."""
 
     async def on_list_tools(ctx, params):
-        return types.ListToolsResult(tools=tools(ops, credential))
+        return types.ListToolsResult(tools=tools(ops, _credential(ctx, credential)))
 
     async def on_call_tool(ctx, params):
         try:
-            body = called(ops, credential, params.name, params.arguments)
+            signed = (params.meta or {}).get("byoo/digest")
+            said = wire.checked(_credential(ctx, credential), signed, params.name, params.arguments)
+            body = called(ops, said, params.name, params.arguments)
         except Exception as err:  # noqa: BLE001 (C-B5.20: a raise reaches the actor as a failure)
             traceback.print_exc()  # the defect stays in sight, on standard error
             body = {"operation": params.name, "refused": [{"kinds": ["code failure"]}]}
@@ -101,9 +116,39 @@ async def serve(ops, credential):
         await made.run(read, write, made.create_initialization_options())
 
 
+def http_app(ops, number, verifier=None):
+    """The Streamable HTTP wire on 127.0.0.1 at ``number``: the SDK's host and origin checks admit only
+    that address; each request's bearer token is its credential. With a ``verifier`` (the SDK's
+    ``TokenVerifier``), the wire refuses a token whose audience is not this address (C-B5.21)."""
+    url = f"http://127.0.0.1:{number}"
+    here = TransportSecuritySettings(allowed_hosts=[url[7:]], allowed_origins=[url])
+    audience = verifier and AuthSettings(
+        issuer_url=operations.ap.ISSUER,
+        resource_server_url=f"{url}/mcp",
+        validate_token_resource=True,
+    )
+    return server(ops).streamable_http_app(
+        transport_security=here,
+        stateless_http=True,
+        json_response=True,
+        auth=audience,
+        token_verifier=verifier,
+    )
+
+
 def main():
+    try:
+        operations.entry_key()
+        number, rpc = (os.environ.get(n) or "0" for n in ("BYOO_HTTP", "BYOO_NODE_RPC"))
+        if not all(v.isascii() and v.isdigit() for v in (number, rpc)):
+            raise ValueError("BYOO_HTTP and BYOO_NODE_RPC are numbers")
+    except ValueError as err:  # the custodian's settings, refused before any node starts
+        sys.exit(f"refused: code failure: {err}")
     with operations.from_env() as ops:
-        anyio.run(serve, ops, os.environ.get("BYOO_CREDENTIAL", ""))
+        if number := int(number):
+            uvicorn.run(http_app(ops, number), host="127.0.0.1", port=number)
+        else:
+            anyio.run(serve, ops, os.environ.get("BYOO_CREDENTIAL", ""))
 
 
 if __name__ == "__main__":
