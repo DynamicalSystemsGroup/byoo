@@ -314,11 +314,16 @@ def test_item_7_a_garbled_refusal_and_a_key_not_hex_are_refused_with_their_own_t
         1,
         {"operation": "state", "refused": bad},
     )
-    env = os.environ | {"BYOO_ENTRY_KEY": "zz"}
-    run = subprocess.run(
-        [sys.executable, ADAPTER / "seam.py"], env=env, capture_output=True, text=True, check=False
-    )
-    assert run.returncode == 1 and "Traceback" not in run.stderr and "BYOO_ENTRY_KEY" in run.stderr
+    for bad, named in (("BYOO_ENTRY_KEY", "zz"), ("BYOO_HTTP", "x"), ("BYOO_NODE_RPC", "x")):
+        env = os.environ | {bad: named}
+        run = subprocess.run(
+            [sys.executable, ADAPTER / "seam.py"],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert run.returncode == 1 and "Traceback" not in run.stderr and bad in run.stderr
 
 
 def test_item_7_from_env_starts_and_stops_the_node_with_the_seam():
@@ -340,3 +345,17 @@ def test_item_7_from_env_starts_and_stops_the_node_with_the_seam():
     for p in nodes:
         with pytest.raises(ProcessLookupError):
             os.kill(int(p), 0)
+
+
+def test_item_6_an_act_the_node_refuses_as_byoo_s_own_fault_is_code_failure(rig):
+    """Entry's key not the node's: CheckTx refuses byoo's own item, its fate known, so a code failure
+    on both adapters (the 19:58 default), and the case unmoved."""
+    ops, rpc, _ = rig
+    stray = op.Operations(rpc, key=secrets.token_bytes(32))
+    error, body = inproc(stray, "tok-warden", "open_season.bay", {})
+    assert error and body["refused"] == op.UNREACHED and body["decision"] is None
+    assert cli(rpc, secrets.token_bytes(32), "tok-warden", *argv("open_season.bay", {})) == (
+        1,
+        body,
+    )
+    assert ops.state("tok-warden")["result"]["cases"]["bay"] is None

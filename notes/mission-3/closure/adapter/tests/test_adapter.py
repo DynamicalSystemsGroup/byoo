@@ -216,5 +216,6 @@ def test_s12_c1_a_reply_cut_or_garbled_is_the_node_s_code_failure(monkeypatch, r
     key, body = secrets.token_bytes(32), {"operation": "state", "refused": op.UNREACHED}
     ops = op.Operations(1, key=key)
     assert ops.state("tok-warden") == body == cli(1, key, "tok-warden", "state")[1]
-    assert ops.act("tok-warden", "survey", "bay")["refused"] == op.UNKNOWN
+    lost = op.UNKNOWN if isinstance(reply, Exception) else op.UNREACHED  # cut, or garbled
+    assert ops.act("tok-warden", "survey", "bay")["refused"] == lost
     assert [t.name for t in seam.tools(ops, "tok-warden")] == [*seam.READS]  # the list falls back

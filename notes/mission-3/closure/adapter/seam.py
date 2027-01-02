@@ -139,11 +139,14 @@ def http_app(ops, number, verifier=None):
 def main():
     try:
         operations.entry_key()
-    except ValueError as err:  # the custodian's setting, refused before any node starts
+        number, rpc = (os.environ.get(n) or "0" for n in ("BYOO_HTTP", "BYOO_NODE_RPC"))
+        if not all(v.isascii() and v.isdigit() for v in (number, rpc)):
+            raise ValueError("BYOO_HTTP and BYOO_NODE_RPC are numbers")
+    except ValueError as err:  # the custodian's settings, refused before any node starts
         sys.exit(f"refused: code failure: {err}")
     with operations.from_env() as ops:
-        if number := os.environ.get("BYOO_HTTP"):
-            uvicorn.run(http_app(ops, int(number)), host="127.0.0.1", port=int(number))
+        if number := int(number):
+            uvicorn.run(http_app(ops, number), host="127.0.0.1", port=number)
         else:
             anyio.run(serve, ops, os.environ.get("BYOO_CREDENTIAL", ""))
 

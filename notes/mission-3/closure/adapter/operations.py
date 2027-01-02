@@ -138,8 +138,11 @@ class Operations:
             return unsent | {"decision": "refused", "refused": drafted(action)}
         try:
             ((o, block, index),) = carrier.on_node(self.rpc, [[tx]])
-        except LOST:  # no decision known: the node may have taken the move (C-B5.25; read the case)
-            return unsent | {"decision": None, "refused": UNKNOWN}
+        except LOST as err:  # a reply that refuses or garbles byoo's own item is byoo's fault (C1)
+            ours = not isinstance(err, OSError | RuntimeError | http.client.HTTPException)
+            ours = ours or str(err).startswith(repr(tx))  # the carrier's refusal of the item sent
+            lost = {"decision": None, "refused": UNREACHED if ours else UNKNOWN}
+            return unsent | lost  # else lost, or the RPC's error: the move may be taken (C-B5.25)
         refused = [{"kinds": k, "names": n} for k, n in o[1]] if o[0] == "refused" else []
         return {
             "operation": "act",

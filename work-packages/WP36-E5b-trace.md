@@ -171,3 +171,57 @@ fetch 2 1
 {'operation': 'act', 'decision': 'refused', 'refused': [{'kinds': ['malformed answer'], 'names': ['quota_watch']}], 'move': None, 'n': 1, 'block': 3, 'index': 1}
 after act 2
 ```
+
+## Merge of dev and round A
+
+**Merge.** `dev` at `5d4fafecf` merged in as `58f7a2665`. The closure README conflicted in two hunks: the S10, S11 and S12 rows take `dev`'s S10 and S11 and E5b's S12; the counts line is `dev`'s, with "E5b moves no row" inside its parentheses. The merge also corrects this trace's counts to 6/20/2/9/4.
+
+**Round A**, from the fresh review (PM15's rounds A and B; the reviewer's drafts in the scratchpad's `rev-e5b2`):
+
+1. **A1, the lost-reply path narrowed.** Only a reply lost in transit (`OSError`, the RPC's timeout among them, `RuntimeError` or `HTTPException`, where the move may be taken) answers cannot be determined. A CheckTx refusal of byoo's own item (the carrier's `RuntimeError` names the item sent) or a garbled reply is byoo's fault: code failure, the 19:58 default. `test_adapter.py`'s garbled-reply expectation follows; `test_item_6_an_act_the_node_refuses_as_byoo_s_own_fault_is_code_failure` gives an entry key not the node's on both adapters: code failure, the case unmoved.
+2. **A2.** `BYOO_HTTP` and `BYOO_NODE_RPC` that are not numbers are refused in `seam.main`'s check, exit 1 with one line and no traceback, before any node starts (the key-not-hex test, now over the three settings).
+3. **A3.** The C-B5 row says what is run: no bearer token refused over HTTP only; no credential reaching the authority asserted on MCP's digest mismatch; the audience check only where a verifier is given, `seam.main` serving HTTP with none. The coupling count cites base defect 23, the oracle sweep's #2 (`spec/logical/listing.py:97` into `components.py:563`).
+
+Red, the new and changed tests on round A's tests over E5b's code:
+
+```text
+Fri Jan  1 21:05:30 EST 2027
+E       AssertionError: assert [{'kinds': ['...s': ['node']}] == [{'kinds': ['...s': ['node']}]
+E         
+E         At index 0 diff: {'kinds': ['cannot be determined'], 'names': ['node']} != {'kinds': ['code failure'], 'names': ['node']}
+E         Use -v to get more diff
+E       AssertionError: assert [{'kinds': ['...s': ['node']}] == [{'kinds': ['...s': ['node']}]
+E         
+E         At index 0 diff: {'kinds': ['cannot be determined'], 'names': ['node']} != {'kinds': ['code failure'], 'names': ['node']}
+E         Use -v to get more diff
+E           assert (1 == 1 and 'Traceback' not in "Traceback (...se 10: 'x'\n"
+E            +  where 1 = CompletedProcess(args=['<python>', PosixPath('<worktree>...=int(number))\n                              ^^^^^^^^
+E             
+E             'Traceback' is contained here:
+E               Traceback (most recent call last):
+E             ? +++++++++
+E                 File "notes/mission-3/closure/adapter/seam.py", line 152, in <module>
+E                   main()
+E                 File "notes/mission-3/closure/adapter/seam.py", line 146, in main...
+E             
+E             ...Full output truncated, use '-vv' to show)
+E       AssertionError: assert (True and [{'kinds': ['...s': ['node']}] == [{'kinds': ['...s': ['node']}]
+E         
+E         At index 0 diff: {'kinds': ['cannot be determined'], 'names': ['node']} != {'kinds': ['code failure'], 'names': ['node']}
+E         Use -v to get more diff)
+FAILED notes/mission-3/closure/adapter/tests/test_adapter.py::test_s12_c1_a_reply_cut_or_garbled_is_the_node_s_code_failure[reply1]
+FAILED notes/mission-3/closure/adapter/tests/test_adapter.py::test_s12_c1_a_reply_cut_or_garbled_is_the_node_s_code_failure[None]
+FAILED notes/mission-3/closure/adapter/tests/test_adapter_rest.py::test_item_7_a_garbled_refusal_and_a_key_not_hex_are_refused_with_their_own_type
+FAILED notes/mission-3/closure/adapter/tests/test_adapter_rest.py::test_item_6_an_act_the_node_refuses_as_byoo_s_own_fault_is_code_failure
+4 failed, 1 passed, 14 deselected in 5.79s
+Fri Jan  1 21:05:37 EST 2027
+```
+
+Green, the adapter, image and closure fishery suites with the six pins:
+
+```text
+Fri Jan  1 21:06:13 EST 2027
+141 passed in 199.53s (0:03:19)
+Fri Jan  1 21:09:33 EST 2027
+```
+
