@@ -49,3 +49,27 @@ $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q   # after git a
 ```
 
 Section 8 read by eye: none of its words in the new prose.
+
+## Round A
+
+From the fresh review and E3c's merge (begun Fri 01 Jan 2027, 23:17:21): on E3c's reporting run `readable` also marked the report cases' metric inputs, None by design and read by no measure, so every estimate and assessment there read cannot be determined. The fix is the reviewer's verified line for `applied.py` only (its `test_hookups` hunk is the gate's): `bad = not fit and c in d.CASES and ...`, so only the fishery's own cases are marked; the docstring says so.
+
+Tests, in `fishery/tests/test_applied.py`, with a helper `read` giving `readable` one reading with a shape of choice: `test_an_input_of_a_case_not_the_fishery_s_is_left_alone` (an extra case's unread quota stays None; red before the fix) and `test_a_bool_is_of_no_form_and_an_input_of_no_numeric_shape_is_left_alone` (True marked of no form; a quota shaped as `str`, or no shape at all, left None: the two branches no test held). README: C-B2's clause names the fishery's own cases, says an assessment over the unread input cannot be determined too, and that another case's inputs are left alone; the two tests are cited.
+
+Lines (`git diff --cached --numstat`): README 1/1; `applied.py` 5/4; `tests/test_applied.py` 25/0; 36 in all, this trace beside.
+
+```text
+$ cd notes/mission-3/closure/fishery   # before the fix
+$ PYTHONDONTWRITEBYTECODE=1 uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 --with websockets==17.4 pytest -q -p no:cacheprovider tests/test_applied.py -k left_alone
+E         {'extra': {'quota': UnknownFact(reason="the input 'quota' of 'extra' is not read")}} != {'extra': {'quota': None}}
+FAILED tests/test_applied.py::test_an_input_of_a_case_not_the_fishery_s_is_left_alone
+1 failed, 1 passed, 9 deselected in 0.24s
+$ # after the fix, the same pins
+$ ... pytest -q -p no:cacheprovider tests/test_applied.py tests/test_oracle.py
+66 passed in 74.02s (0:01:14)
+$ # the two new tests' lines then shortened for ruff format and its default shape made the declaration's (`SHAPE`, for ruff's B008), the fix turned off and on again
+$ ... pytest -q -p no:cacheprovider tests/test_applied.py -k left_alone   # fix off
+1 failed, 1 passed, 9 deselected in 0.19s
+$ ... pytest -q -p no:cacheprovider tests/test_applied.py -k "left_alone or unreadable or malformed_output or c_k4_7_an_estimate or c_b4_1"
+6 passed, 5 deselected in 0.21s
+```

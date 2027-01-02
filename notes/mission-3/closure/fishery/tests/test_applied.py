@@ -5,6 +5,8 @@ Three runs of the cached CometBFT v0.38.17 on 127.0.0.1, each node started and s
 carrier, and the listing as a query. One test needs no node: the stand-in authority's three replies.
 """
 
+from types import SimpleNamespace
+
 import applied as ap
 import pytest
 from functional import base as ex
@@ -147,3 +149,26 @@ def test_c_b2_4_a_malformed_output_over_readable_inputs_is_refused_under_every_f
     """A measure giving -1.0 over readable inputs: malformed measure output under both (C-B2.4)."""
     est, asked, verdicts = judged(12.0, (lambda c: -1.0, ap.d.depletion))
     assert len(asked) == 4 and est.kinds == ("malformed measure output",) and verdicts == [est] * 2
+
+
+SHAPE = ap.d.extended().shape
+
+
+def read(row, shape=SHAPE):
+    """``readable`` on one reading: an extra case's unread quota beside the cove's ``row``."""
+    q = ex.Questions(({"extra": {"quota": None}, "cove": row},), None, {})
+    fill = ap.readable(SimpleNamespace(shape=shape), lambda i: i["questions"].now[0])
+    return fill({"questions": q})
+
+
+def test_an_input_of_a_case_not_the_fishery_s_is_left_alone():
+    """A case not the fishery's, such as a report's, whose inputs no measure reads: its unread input stays."""
+    assert read({"quota": 1.0}) == {"extra": {"quota": None}, "cove": {"quota": 1.0}}
+
+
+def test_a_bool_is_of_no_form_and_an_input_of_no_numeric_shape_is_left_alone():
+    """True is not a plain number, so marked of no form; an input shaped as text, or not shaped, stays."""
+    no_form = ex.UnknownFact("the input 'quota' of 'cove' is of no form")
+    assert read({"quota": True})["cove"] == {"quota": no_form}
+    assert read({"quota": None}, {"quota": str})["cove"] == {"quota": None}
+    assert read({"quota": None}, None)["cove"] == {"quota": None}

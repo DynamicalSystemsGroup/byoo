@@ -123,13 +123,14 @@ def several(decl, plain, rules, entries):
 
 
 def readable(decl, calls):
-    """``calls`` with each numeric metric input no read gave, or of no form (not a finite number), read first as the
-    unknown mark naming it: its measure is not called and the estimate cannot be determined (C-P2.6; base defect 29,
-    ``spec/``'s side); malformed measure output stays the measure's (C-B2.4)."""
+    """``calls`` with each numeric metric input of the fishery's cases no read gave, or of no form (not a finite
+    number), read first as the unknown mark naming it: its measure is not called and the estimate cannot be determined
+    (C-P2.6; base defect 29, ``spec/``'s side); malformed measure output stays the measure's (C-B2.4). Another case's
+    inputs, such as a report's, which no measure reads, are left alone."""
 
     def one(c, k, v):
         fit = isinstance(v, ex.UnknownFact) or type(v) in (int, float) and abs(v) < float("inf")
-        bad = not fit and (decl.shape or {}).get(k) in (int, float)
+        bad = not fit and c in d.CASES and (decl.shape or {}).get(k) in (int, float)
         why = "not read" if v is None else "of no form"
         return ex.UnknownFact(f"the input {k!r} of {c!r} is {why}") if bad else v
 
