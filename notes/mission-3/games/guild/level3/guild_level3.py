@@ -6,6 +6,8 @@ sketch (section 7): a repository-wide case, ``library``; the steward and ``distr
 standards readings (H3), answered by a coupling on the credit and measured for the library; the metrics credit concentration, stale claims and days to a first claim,
 with an estimate on each credit; and the contributing guide as the playbook. Hookups are emulated, with no network
 call and no credential (R-9). No sequencing rule is declared: the base filling orders two claims at once (the README).
+WP40-G1.3b adds H7's consented tags and the contributors table (S31), the fake-account review (S37), and the
+receipts of H4's assignment and H5's payout that come after the call (the spike's questions 8 and 5).
 Written against the contracts at ``CONTRACTS``'s Versions, on C-P2.6 as ``spec/`` has it (no actor in a guard, base
 defect 18). A choice no source makes is the designer's, marked so.
 """
@@ -22,7 +24,7 @@ if LEVEL2 not in sys.path:
     sys.path.insert(0, LEVEL2)
 import guild_level2 as l2  # level 2, imported as it stands
 from functional import base as ex
-from functional.base import ALLOWED, Act, HeldState, Pos, Shock, Who
+from functional.base import ALLOWED, Act, HeldState, Pos, Receipt, Shock, Who
 from functional.evaluate import Evaluator
 from logical import components, listing
 from logical import declarations as dl
@@ -47,13 +49,18 @@ CHANGE_CHECKS = ("code_review", "ci_tests")  # a merged change's (after S25's Co
 LIBRARY_CHECKS = {"code_review": 8, "ci_tests": 9, "security_policy": 5}  # at the start
 ROLES = (*l2.ROLES, "steward")
 ACCOUNTS = l2.ACCOUNTS | {"tok-sam": Who("sam", ("steward",))}
-FACTS = (*l2.FACTS, "opened_at", "first_claimed_at")  # H1's deliveries at level 3
+FACTS = (*l2.FACTS, "opened_at", "first_claimed_at", "recognised", "flag", "sanctions")
+# a case each, with its row of the contributors table and its record of sanctions
+CONTRIBUTORS = ("alice", "bob")
+KINDS_OF_WORK = ("doc", "design", "mentoring", "question", "review", "talk")  # after S31's types
+SCALE = ("warning", "suspension", "removal")  # S37's graduated sanctions (designer's steps)
 SOURCES = {  # the sources beside level 2's H1 and H2: each one's facts and procedure (C-B1.13)
     "standards checks": (("checks",), "scorecard run"),  # H3
     "reserve": (("pool", "payouts"), "reserve statement"),  # H5
     "registry store": (("credited", "credit_by"), "registry export"),  # what the credit wrote
+    "tagging bot": (("tag", "consent"), "consent bot export"),  # H7: a tag and its author's consent
 }
-STANDARDS, RESERVE, REGISTRY = SOURCES
+STANDARDS, RESERVE, REGISTRY, TAGS = SOURCES
 
 
 def _value(x: ex.Belief, fact: str, source: str) -> object:
@@ -90,6 +97,43 @@ def standards_met(facts: Mapping[str, object]) -> bool | None:
     if not isinstance(checks := facts["checks"], Mapping):
         return None  # unread, or not checks: cannot be determined
     return all(_real(checks.get(k)) and checks[k] >= FLOOR for k in CHANGE_CHECKS)
+
+
+def _entries(v: object) -> bool:
+    return isinstance(v, tuple | list) and all(isinstance(e, str) for e in v)
+
+
+def tag_consented(x: ex.Belief) -> bool:
+    """H7's tag names a kind of work the table recognises, its author consented to its use (S38), and
+    the contributor's row is in form, so the update never meets a malformed one (F-28)."""
+    tag, row = _value(x, "tag", TAGS), _value(x, "recognised", l2.REPOSITORY)
+    return _value(x, "consent", TAGS) is True and tag in KINDS_OF_WORK and _entries(row)
+
+
+def graduated(x: ex.Belief) -> bool:
+    """The sanction is none, or the next on the scale after those on record (S37's graduated scale)."""
+    done, s = _value(x, "sanctions", l2.REPOSITORY), x.param("sanction")
+    return _entries(done) and s in ("cleared", *SCALE[len(done) : len(done) + 1])
+
+
+def enter_tag(state: Mapping, params: Mapping, time: int) -> dict:
+    """The contributor's row of the table gains the tag's kind of work (S31), once. Called before any
+    guard and handed its reads unchecked (base defect 31), it gives no value for reads out of form."""
+    if not _entries(row := state["recognised"]) or (tag := state["tag"]) not in KINDS_OF_WORK:
+        return {}  # so each fact it writes is unknown
+    return {"recognised": tuple(sorted({*row, tag}))}
+
+
+def enter_sanction(state: Mapping, params: Mapping, time: int) -> dict:
+    """The record gains the sanction, if any: none on record is ever taken off (designer's)."""
+    if not _entries(kept := state["sanctions"]):
+        return {}
+    given = () if params["sanction"] == "cleared" else (params["sanction"],)
+    return {"sanctions": (*kept, *given)}
+
+
+WRITES = {"allocate": "payouts", "tag": "recognised", "judge": "sanctions"}
+READS = {"allocate": {"credit_by", "pool"}, "tag": {"recognised", "tag"}, "judge": {"sanctions"}}
 
 
 def allocate(state: Mapping, params: Mapping, time: int) -> dict:
@@ -179,14 +223,24 @@ GUIDE = tuple(  # the contributing guide (S24's `contribution`, S31); designer's
         ("curator", "claimed", "Credit only merged work read under the weights in force."),
         ("curator", "credited", "After a reweighting, re-credit each issue from the rerun."),
         ("steward", "kept", "Distribute once a cycle, after the re-credits: no payout is undone."),
+        ("curator", "member", "Recognise only tagged work whose author consented to its use."),
+        ("curator", "member", "Flag an account only on evidence; the detector stays outside."),
+        ("maintainer", "flagged", "Judge each flag yourself, one step up the scale at most."),
     )
 )
 
 
+STAGES = {"flag": "flagged", "judge": "member"}
+
+
 def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
-    """The library stays kept; a re-credit keeps an issue credited; otherwise level 2's map."""
-    if action == "distribute":
-        return Pos("kept")
+    """The library stays kept; a re-credit keeps an issue credited; a flag holds a contributor for
+    review and a judgement returns it, or removes it at the scale's last step; otherwise level 2's map."""
+    if action in ("distribute", "recognise"):
+        return at
+    if action in ("flag", "judge"):
+        removal = action == "judge" and p.get("sanction") == SCALE[-1]
+        return Pos("removed", status="closed") if removal else Pos(STAGES[action])
     return l2.tau("credit" if action == "recredit" else action, at, p)
 
 
@@ -213,13 +267,31 @@ def guild(weights: str = l2.WEIGHTS) -> dl.GameDeclaration:
             ("pool_funded", "credit_entered"),
             update="allocate",
         ),
+        _act(
+            "recognise", (), ("member", "flagged"), {"recognised"}, ("tag_consented",), update="tag"
+        ),
+        _act(
+            "flag",
+            ("reason",),
+            ("member",),
+            guards=("gives_a_reason",),
+            values=lambda p: {"flag": p.get("reason")},
+        ),
+        _act("judge", ("sanction",), ("flagged",), {"sanctions"}, ("graduated",), update="judge"),
     )
     conditions = (
         dl.Condition("standards", lambda x: None, frozenset({"checks"})),  # the coupling answers
         dl.Condition("pool_funded", pool_funded, frozenset({"pool"})),
         dl.Condition("credit_entered", credit_entered, frozenset({"credit_by"})),
+        dl.Condition("tag_consented", tag_consented, frozenset({"tag", "consent", "recognised"})),
+        dl.Condition(
+            "gives_a_reason", lambda x: isinstance(r := x.param("reason"), str) and bool(r.strip())
+        ),
+        dl.Condition("graduated", graduated, frozenset({"sanctions"})),
     )
-    grants = {("steward", "distribute", "kept")}
+    grants = {("steward", "distribute", "kept"), ("maintainer", "judge", "flagged")}
+    grants |= {("curator", "recognise", "member"), ("curator", "recognise", "flagged")}
+    grants |= {("curator", "flag", "member")}
     grants |= {("curator", "recredit", "credited")} | {(r, dl.A_Y, None) for r in ROLES[1:]}
     ledger = (  # the registry's new entries, each from its move's event
         (
@@ -235,6 +307,7 @@ def guild(weights: str = l2.WEIGHTS) -> dl.GameDeclaration:
     )
     up = lower.updates
     scope = {"open": lower.scope["open"] | first, "credited": {"credited"}, "kept": {"payouts"}}
+    scope |= dict.fromkeys(("member", "flagged"), frozenset({"recognised", "flag", "sanctions"}))
     return replace(
         lower,
         actions=actions,
@@ -249,9 +322,9 @@ def guild(weights: str = l2.WEIGHTS) -> dl.GameDeclaration:
             *(dl.EventKind(r.kind, action=a, fields=r.fields or ()) for r, a in ledger),
         ),
         updates=dl.Updates(
-            {**up.moves, "allocate": allocate},
-            writes={**up.writes, "allocate": frozenset({"payouts"})},
-            reads={**up.reads, "allocate": frozenset({"credit_by", "pool"})},
+            {**up.moves, "allocate": allocate, "tag": enter_tag, "judge": enter_sanction},
+            writes={**up.writes, **{u: frozenset({k}) for u, k in WRITES.items()}},
+            reads={**up.reads, **{u: frozenset(r) for u, r in READS.items()}},
         ),
         playbook=GUIDE,
         couplings=(
@@ -289,13 +362,22 @@ def host(opened: str) -> Host:
     facts = (("opened_at", opened), ("first_claimed_at", None))
     issues = {(i, k): v for i in l2.ISSUES for k, v in facts}
     library = {"checks": LIBRARY_CHECKS, "pool": POOL, "payouts": None, "credit_by": None}
-    return Host(l2.host().values() | issues | {(LIBRARY, k): v for k, v in library.items()})
+    rows = {(c, k): () for c in CONTRIBUTORS for k in ("recognised", "sanctions")}
+    tags = {(c, k): None for c in CONTRIBUTORS for k in ("flag", "tag", "consent")}
+    library = {(LIBRARY, k): v for k, v in library.items()}
+    return Host(l2.host().values() | issues | library | rows | tags)
 
 
 def checks_run(world: Host, checks: Mapping[str, object]) -> None:
     """The standards checks run over each issue's merged change: outside the game (H3)."""
     for issue, c in checks.items():
         world.put((issue, "checks"), c)
+
+
+def tagged(world: Host, who: str, tag: object, consent: object) -> None:
+    """A member tags a message of ``who``'s with a kind of work, and its author consents or not (H7)."""
+    world.put((who, "tag"), tag)
+    world.put((who, "consent"), consent)
 
 
 def identify(request: Mapping) -> dict:
@@ -313,7 +395,8 @@ class Guild(l2.Guild):
     def __init__(self, weights: str = l2.WEIGHTS) -> None:
         self.days, self.entries, self.heads = 0, [], {}
         self.host = host(self.now().isoformat())
-        held = HeldState({**dict.fromkeys(l2.ISSUES, Pos("open")), LIBRARY: Pos("kept")})
+        held = {**dict.fromkeys(l2.ISSUES, Pos("open")), LIBRARY: Pos("kept")}
+        held = HeldState(held | dict.fromkeys(CONTRIBUTORS, Pos("member")))
         self.x = {"world": self.host.snapshot(), "held": held}
         self.revise(weights, rerun=True)
 
@@ -339,17 +422,22 @@ class Guild(l2.Guild):
         self.bound = emulated_bind(decl, sensors, actuator, custodian, oracle_calls=measures)
         self.resolve = Evaluator(self.bound, **BASE).resolve
 
-    def step(self, card: str, action: str, case: object, shock: Shock | None = None, **params):
-        """Resolve one request, with ``shock``'s outside change landing before its write; every port."""
+    def step(self, card, action, case, shock: Shock | None = None, receipts=(), **params):
+        """Resolve one request, with ``shock``'s outside change landing before its write and the
+        ``receipts`` come since; every port."""
         request = {"credential": card, "draft": Act(action, case, params)}
         given = {"disturbance input": {"disturbance": shock or Shock()}}
-        given |= {"request": request, "receipt input": {"receipts": ()}}
+        given |= {"request": request, "receipt input": {"receipts": tuple(receipts)}}
         self.x, seen = self.resolve(self.x, given)
         return seen
 
     def move(self, card: str, action: str, case: object, shock: Shock | None = None, **params):
         """One request's reply."""
         return self.step(card, action, case, shock, **params)["reply.result"]
+
+    def receive(self, *receipts: Receipt):
+        """Settle ``receipts`` come after their calls: they ride on a maintainer's assessment (F-35)."""
+        return self.step("tok-mia", dl.A_Y, None, receipts=receipts)["reply.result"]
 
     def assess(self, card: str):
         """The assessment: each metric against its range, or the refusal."""
@@ -377,7 +465,7 @@ def season() -> None:
         rows = g.listing("tok-cy").rows
         return next(r.estimate.l_hat[0] for r in rows if (r.action, r.case) == ("credit", "i1"))
 
-    bob_first = Shock({("i3", "claimant"): "bob"})
+    bob_first, tag = Shock({("i3", "claimant"): "bob"}), ("alice", "doc", True)
     steps = (
         ("tok-alice", "claim", "i1", {"claimant": "alice"}),
         ("tok-bob", "claim", "i2", {"claimant": "bob"}),
@@ -403,6 +491,11 @@ def season() -> None:
         ("tok-cy", "recredit", "i1", {}),
         ("tok-cy", "distribute", LIBRARY, {}),
         ("tok-sam", "distribute", LIBRARY, {}),
+        ("consent bot: a doc tag on a message of alice's, consented", lambda: tagged(g.host, *tag)),
+        ("tok-cy", "recognise", "alice", {}),
+        ("tok-cy", "flag", "bob", {"reason": "paired accounts"}),
+        ("tok-mia", "judge", "bob", {"sanction": "suspension"}),
+        ("tok-mia", "judge", "bob", {"sanction": "warning"}),
         (f"clock: {l2.AGE_LIMIT} days on", lambda: setattr(g, "days", l2.AGE_LIMIT)),
     )
     print(f"guild level 3, weights {g.weights}; pool {POOL}, check floor {FLOOR}")
@@ -418,7 +511,9 @@ def season() -> None:
     values, within, _ = g.assess("tok-mia")
     for n, v, inside in zip(METRICS, values, within):
         print(f"assessment: {n} {v:g}{'' if inside else ' (outside its range)'}")
-    print("payouts:", g.host.values()[(LIBRARY, "payouts")])
+    v = g.host.values()
+    print("payouts:", v[(LIBRARY, "payouts")])
+    print("contributors:", {c: (v[(c, "recognised")], v[(c, "sanctions")]) for c in CONTRIBUTORS})
 
 
 if __name__ == "__main__":
