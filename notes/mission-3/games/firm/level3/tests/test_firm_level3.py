@@ -44,6 +44,15 @@ def test_the_conflict_check_refuses_an_opening_for_a_party_adverse_to_a_client(f
     assert said == "refused (not admissible: conflict_free)" and f.stage("w4") is None
     against = {**firm3.CONFLICTED, "client": "dyna", "adverse": frozenset({"civic"})}  # a client
     assert f.play("ann", "open_item", "w4", **against) == said
+    alone = {**firm3.CONFLICTED, "adverse": frozenset()}  # bolt is adverse to acme (S9, rule 1.7)
+    assert f.play("ann", "open_item", "w4", **alone) == said
+
+
+@pytest.mark.parametrize("matters", [{"acme": 5}, {"acme": "bolting"}])
+def test_matters_not_sets_of_names_cannot_be_determined_never_a_substring_match(f, matters):
+    f.play("ben", "a_y", outside={("firm", "matters"): matters})
+    said = f.play("ann", "open_item", "w4", **{**firm3.CONFLICTED, "adverse": frozenset()})
+    assert said == "refused (cannot be determined: conflict_free)"
 
 
 def test_the_conflict_check_with_the_matters_unreadable_refuses_never_a_crash(f):
@@ -57,6 +66,14 @@ def test_sealed_work_needs_an_active_licence_on_the_boards_record(f):
     assert f.play("ann", "assign", "w2", assignee="cal") == "refused (not admissible: licensed)"
     f.board.put(("licence", "cal"), "active")
     assert f.play("ann", "assign", "w2", assignee="cal") == "admitted and applied"
+
+
+@pytest.mark.parametrize("status", [None, ["active"]])
+def test_a_malformed_licence_status_cannot_be_determined(f, status):
+    f.board.put(("licence", "cal"), status)  # on the board, but not a status
+    assert (
+        f.play("ann", "assign", "w2", assignee="cal") == "refused (cannot be determined: licensed)"
+    )
 
 
 def test_a_senior_on_routine_work_warns_and_the_override_reason_rides_in_the_firm_record(f):

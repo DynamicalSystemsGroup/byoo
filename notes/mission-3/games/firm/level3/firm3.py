@@ -67,6 +67,10 @@ DERIVED = ("staff", "matters", "today", "licences")
 READS = (*OPENINGS["w1"], "assignee", "done", "time", "invoice", *DERIVED[:3])
 
 
+def _names(v: object) -> bool:
+    return isinstance(v, frozenset) and all(isinstance(q, str) for q in v)
+
+
 class LicenceBoard(EmulatedWorld):
     """The licensing board's record (H4), a second system of record; ``licences`` is derived on every item."""
 
@@ -155,7 +159,10 @@ def licensed(x: ex.Belief) -> bool | dl.Undetermined:
     needs, lic = (x.observation.get((x.case, k)) for k in ("needs", "licences"))
     if needs is None or lic is None or not isinstance(lic.value, Mapping):
         return dl.Undetermined("the item's needs or the board's licences are unread")
-    return "seal" not in needs.value or lic.value.get(x.param("assignee")) == "active"
+    status = lic.value.get(who := x.param("assignee"), "none")  # not on the board: no licence
+    if "seal" in needs.value and not isinstance(status, str):
+        return dl.Undetermined(f"the board's status for {who!r} is malformed")
+    return "seal" not in needs.value or status == "active"
 
 
 def suits_level(x: ex.Belief) -> bool | dl.Undetermined:
@@ -183,7 +190,8 @@ def conflict_check(facts: Mapping[str, object]) -> bool | dl.Undetermined:
     """What answers the coupling (H5): no conflict where the client is adverse to none of the firm's clients and no
     adverse party is one (S9, rule 1.7)."""
     client, adverse, matters = facts["client"], facts["adverse"], facts["matters"]
-    if not isinstance(matters, Mapping) or not isinstance(adverse, frozenset):
+    ok = isinstance(matters, Mapping) and _names(adverse) and all(map(_names, matters.values()))
+    if not ok:
         return dl.Undetermined("the firm's matters or the parties are unread")
     return not (any(client in a for a in matters.values()) or any(p in matters for p in adverse))
 
