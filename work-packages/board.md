@@ -9,7 +9,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 - WP28's G-3 (marking the not-yet sight rows in the design README) and G-5 (recording his read of the packet) are his acts, recorded after his read.
 - **Phase 4 waits on his read.** Its inputs are candidate.md's section 4 (base defects 1 to 37, N1 to N6) and the H items.
 
-**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-47 (pm15-46: WP41-F1 and F2; pm15-47: WP41-F3 and F3b).
+**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-48 (pm15-46: WP41-F1 and F2; pm15-47: WP41-F3 and F3b; pm15-48: WP42-W1, WP43-L1 and L1b, defect 38).
 - pm15-41: WP36-E3c, E4c, E5c, E1c.
 - pm15-42: WP40's G and L units, K, WP37-N10 and WP36-K5.
 - pm15-43: WP36-K2.
@@ -393,8 +393,8 @@ Baseline: `--full` 4291 passed, 4 skipped, 20 xfailed; notes step 495 passed, 36
 | WP41-F2 | writer | | merged | | the registry of 208 clauses against spec/ (11 passing, 190 failing, 7 not runnable); gate pm15-46 |
 | WP41-F3 | writer | | merged | | N6 into the registry (74 clauses, 80 rows), S12's sentence; gate pm15-47 |
 | WP41-F3b | writer | | merged | | the inputs table (67 rows, 62 open in phase 4) and its check; gate pm15-47; WP41 accepted by the ACE, Sat 02 Jan 2027 |
-| WP42-W1 | writer | WP42-W1 | active | | the seam: values, declared, the game and assembly frames; the registry frame first (L1 merges it) |
-| WP43-L1 | writer | WP43-L1 | active | | the bundle, byte forms v1 and v2, chain check, heads; WP43's thirteen re-points |
-| WP43-L1b | writer | WP43-L1b | active | | the one log line and its sink |
+| WP42-W1 | writer | | merged | | the registry frame; values, declared (AssemblyCheck), game and assembly frames; gate pm15-48 |
+| WP43-L1 | writer | | merged | | ledger.py: byte forms v1 and v2, chain check, heads, two bounds; 5 clauses on base; 13 re-points; defect 38; gate pm15-48 |
+| WP43-L1b | writer | | merged | | logs.py: the one line and its sink; gate pm15-48 |
 | WP28-T4 | writer | | merged | | C-K4.7's clause: malformed measure output refused under every form; gate pm15-37 |
 | WP28-T5 | writer | | merged | | the open-circuit check as C-B1.18; H20's line; gate pm15-40 |
