@@ -36,7 +36,7 @@ The rows checked are every row of `work-packages/*-decisions.md` dated Thu 31 De
 
 **Already indexed (the literal "his sight" rows, which the check pins):** WP27 03:53 and 04:34; WP28 Thu 01:59; WP28 Fri 12:14, 12:24 and 12:45; WP31 09:17; WP35 14:55; WP36 21:05, 23:51 and 23:56; WP37 22:02; WP38 12:52 and 13:28; WP40 18:59, 19:01, 19:27, 23:20 and Sat 00:00; MISSION-3 12:13, 12:21, 15:10, 15:11, 15:30, 15:53, 16:07, 17:46, 18:52, 19:02, 19:27, 22:06 and 22:19. Tonight's calls (Fri 01 Jan, 21:05 to Sat 00:00) are all among them.
 
-**Added (six):**
+**Added (six, then six more in round B):**
 
 | File | Time | Why |
 |---|---|---|
@@ -46,6 +46,12 @@ The rows checked are every row of `work-packages/*-decisions.md` dated Thu 31 De
 | WP28-decisions.md | Thu 31 Dec 2026, 23:49 | "the revisable defaults shown for sight (V1 to V11)" |
 | WP28-decisions.md | Fri 01 Jan 2027, 00:23 | S7's re-cut "shown to him for sight as a default" |
 | WP35-decisions.md | Fri 01 Jan 2027, 02:52 | "One reading goes to him for sight" (C-B3.8, later the packet's H8) |
+| WP31-decisions.md | Thu 31 Dec 2026, 08:43 | round B: defaults 1, 2, 4 and 8 "shown to him" in D-1's trace table; seen 09:51 |
+| WP31-decisions.md | Thu 31 Dec 2026, 10:07 | round B: *malformed answer* "shown to him with the text"; seen 11:32 |
+| WP31-decisions.md | Thu 31 Dec 2026, 10:15 | round B: *handling* listed "for him to see" with U7's text; seen 11:32; also V6 |
+| WP31-decisions.md | Thu 31 Dec 2026, 15:22 | round B: absence read on purpose, for phase 3's design review; replaced at 15:48; not yet, V6 |
+| WP31-decisions.md | Thu 31 Dec 2026, 15:48 | round B: absence with a meaning is the sensor's to state; not yet, V6 |
+| WP35-decisions.md | Fri 01 Jan 2027, 05:22 | round B: M7e's thin pick, both options shown to him (F-13, (g) over (e)); not yet, V13 |
 
 The first three are marked seen, at 12:58 on Thu 31 Dec 2026. Request 8's section "Points shown with WP30's text, asking nothing" cites each, and he approved WP30's text as written then (`MISSION-3-decisions.md`, 12:58). The other three are marked not yet, with where each now sits (the packet's section 4 or H8, and the candidate's lists). The review's G-3 still holds the packet's rows unmarked.
 
@@ -57,12 +63,20 @@ The first three are marked seen, at 12:58 on Thu 31 Dec 2026. Request 8's sectio
 - **No new item:** the packet rebuilt (MISSION-3 10:38) changed no item.
 - **Words that only contain "sight":** MISSION-3 16:47 and WP40 18:33 ("oversight", "insight").
 - **WP36 09:05:** G-2's option C is named as his, but the pick flips to A with no contract change, so nothing goes to him.
+- **H20 in WP28, WP35 and WP37:** the packet's H20, covered by MISSION-3 22:19.
 - **The H-number hits:** the packet's H1 to H20, as built and re-sorted, are decisions put to him. The 15:10 and 15:11 rows cover them as a group, as the ACE's defaults listed for his sight, and the 22:19 row covers H20. The other hits are unit or round names (WP36-E3c's rounds H1 to H5, WP37's harness units H1 to H3, and the guild game's own H items in WP40), not items for him.
 
 `tests/scripts/test_trade_studies.py` passes.
 
-## 4. Checks
+## 4. Round B (PM15, after the fresh review's pass with fixes; local dev merged first)
 
-The records tests (`test_trade_studies.py`, `test_design_record.py`, `test_no_local_paths.py`, `test_record_pointers.py`, the fishery's `test_table.py`): 213 passed. `ruff format --check` on the README: already formatted. The vocabulary check finds 43 problems, the same 43 as on dev at `f9534773b`, none of them in the README.
+- The sight section's lead now also covers rows that mark an item shown to him asking nothing. The six round B rows are in the table above, and the 23:49 row reads V1 to V13.
+- O-2 names 6.12 going into its research at 08:17. S12 F1 gains the condition "where no fact it reads has changed" (C-B5.4; C-K7's Interface, Version 0.5, unchanged at 0.6).
+- G1's cell, the paragraph under the Studies table: every study is re-read at `f9534773b` (WP28-G1) and no pick flips. G5b's clauses, with H16 (b) and A3, are contract text (MISSION-3 15:11). S2 is rescored, A 4.25 against B 4.10, both docked alike for base defect 18 (the ACE, WP28-decisions, Sat 01:19). The S2 table row's "trail by 0.15" stays.
+- Not done: `requests/6-phase-3-findings.md` line 7. It was tried and reverted. `test_design_record.py::test_the_real_request_6_places_each_finding_the_index_names` fails on it with "a sent line changed or went", because a sent request is a record of what he was asked, and only one added Ruled row may follow it. That row must cite MISSION-3-decisions.md, but request 6's rulings are in WP28-decisions.md. So the line stays, and the README's O-2 sentence carries the sitting as held.
+
+## 5. Checks
+
+The records tests (`test_trade_studies.py`, `test_design_record.py`, `test_no_local_paths.py`, `test_record_pointers.py`, the fishery's `test_table.py`): 213 passed. `ruff format --check` on the README: already formatted. The vocabulary check finds 43 problems, the same 43 as on dev at `f9534773b`, none of them in the README. Run as check.sh runs it (`--allow scripts/vocabulary-prose-allow.txt`), it passes with 43 allowed hits.
 
 No contract, `spec/`, `tests/` or glossary change (R-7). No private source opened.
