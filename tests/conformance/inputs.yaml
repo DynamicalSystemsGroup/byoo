@@ -35,7 +35,7 @@ inputs:
   - {item: "22", package: WP45, state: open, line: 113, what: "A move's update runs again at actuation"}
   - {item: "23", package: WP44, state: open, line: 114, what: "byoo asks oracles unbidden or asks again, but for the replay half"}
   - {item: "23", package: WP46, state: open, line: 114, what: "byoo asks oracles unbidden or asks again: its replay half"}
-  - {item: "24", package: WP42, state: closed, commit: TBD, line: 115, what: "No guidance in a listing row"}
+  - {item: "24", package: WP42, state: closed, commit: ba87ab837, line: 115, what: "No guidance in a listing row"}
   - {item: "25", package: WP45, state: open, line: 116, what: "byoo's own write comes back as an observed change"}
   - {item: "26", package: WP44, state: open, line: 117, what: "A refusal's text carries an unbounded type name"}
   - {item: "27", package: WP43, state: closed, commit: 177d9b2ce, line: 118, what: "No version 2 entry in `spec/`"}
@@ -44,7 +44,7 @@ inputs:
   - {item: "30", package: WP45, state: open, line: 121, what: "The base's actuator passes no decision token"}
   - {item: "31", package: WP45, state: open, line: 122, what: "An update is handed a wrong-shaped fact unchecked"}
   - {item: "32", package: WP43, state: open, line: 123, what: "No deviation in `spec/`"}
-  - {item: "33", package: WP42, state: open, line: 124, what: "The kinds' fields and the blocks' forms are missing from `spec/`"}
+  - {item: "33", package: WP42, state: closed, commit: ba87ab837, line: 124, what: "The kinds' fields and the blocks' forms are missing from `spec/`"}  # WP42's share; C-P1.8's derived kinds are WP44's
   - {item: "34", package: WP42, state: closed, commit: 2fa701af6, line: 125, what: "A huge integer overflows the finiteness check"}
   - {item: "35", package: WP45, state: open, line: 126, what: "`spec/` never applies a coupling's fact schema"}
   - {item: "36", package: WP45, state: open, line: 127, what: "A receipt with no request can't reach the game"}
@@ -73,9 +73,9 @@ inputs:
   - {item: "C-B5.38", package: WP45, state: open, line: 144, what: "the step bound's meter"}
   - {item: "C8h", package: WP46, state: open, line: 144, what: "C8h's build: each coupling's answer recorded in the block"}
   - {item: "stuck oracle call", package: WP46, state: open, line: 144, what: "the stuck oracle call's cap"}
-  - {item: "S2 F2", package: WP42, state: closed, commit: TBD, line: 124, what: "S2 F2 (c): the blocks' forms"}
+  - {item: "S2 F2", package: WP42, state: closed, commit: ba87ab837, line: 124, what: "S2 F2 (c): the blocks' forms"}
   - {item: "S3", package: WP42, state: open, line: 124, what: "S3's note: the metric vector's version has no form"}
-  - {item: "S1 F2", package: WP42, state: closed, commit: TBD, line: 124, what: "S1 F2: the kinds' fields"}
+  - {item: "S1 F2", package: WP42, state: closed, commit: 012641d45, line: 124, what: "S1 F2: the kinds' fields"}
   - {item: "S4", package: WP42, state: open, line: 124, what: "S4's note: the list of roles has no form"}
   - {item: "S9 F3", package: WP43, state: open, line: null, what: "S9 F3: the restart clause"}
   - {item: "S6 F2", package: WP45, state: open, line: null, what: "S6 F2: the listing's size bound"}
