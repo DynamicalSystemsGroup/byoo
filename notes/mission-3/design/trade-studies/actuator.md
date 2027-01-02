@@ -59,7 +59,7 @@ What does the base build the actuator's write, its identity, its receipts and th
 - **C-B5.2, changed in meaning; no cell.** A queued move keeps its call's actor and roles until it settles, read by no check (H16 (b)). The last note named it as his and as a record added to each entry of B's queue; it adds the same to A's queue and to C's rebuild, and criterion 4's "grown only with unsettled moves" still holds.
 - **C-B5.9, changed in meaning; no cell.** The prior holds the update's declared reads, and the state check reads the actor's issuer and subject where a guard does. Criterion 4 cites it for what is read before each check, the same under every option.
 - **Unchanged.** C-B1.2, C-B1.6, C-B1.7, C-B1.11, C-B1.14, C-B1.15, C-B5.15, C-B5.26 and C-B5.27.
-- **In the notes: C-B5.34.** An execute's answer is recorded with the request that asked, which every replay reads; no criterion reads it.
+- **In the notes: C-B5.34, reworded** (C-B5's revision 0.23 to 0.24, no meaning changed). An execute's answer is recorded with the request that asked, which every replay reads; no criterion reads it.
 
 **Rescored.** No cell. The standing totals (WP34's re-trade: B 4.15, A 3.75, C 2.90, E 2.70, D 2.45, F 2.35, G 2.25), WP34's sweeps and draws and the printed tables stand. **The pick holds:** B, own code in the core with the held state behind an interface. Of the last note's "named, not made", G5b's clauses, H16 and A3 are now contract text, taken under the ACE's call of 15:11 for his sight.
 

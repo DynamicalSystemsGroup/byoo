@@ -20,6 +20,7 @@ Status: U unchanged, R reworded (meaning the same), M changed in meaning. "Rests
 | C-P3.6 | criteria 3, 4 | M in its test form (no oracle call at assembly) | no: "never summed unless declared" as read | no cell |
 | C-K4.7 | criterion 4 | R (malformed output refused under inform only, as C-B2.4 said) | no | no cell |
 | C-K4.3, C-P3.1 to C-P3.4, C-P3.7, C-P3.8, C-B5.1, C-B5.5, C-B3 rows | criteria, Recommendation | U | | |
+| C-K4.5, C-B5.37 | the `df47fcbdb` note | R (C-K4 0.5 to 0.7), M (the later-receipt filling) | no: cited for the listing and an execute's run-time call, as read | no cell |
 | C-K3.6, C-B5.38 | not cited | M, new | bears alike on all options | noted |
 
 Result: holds, M1 4.55 against M2 4.50; no cell, sweep or draw moved.
@@ -30,6 +31,7 @@ Result: holds, M1 4.55 against M2 4.50; no cell, sweep or draw moved.
 |---|---|---|---|---|
 | C-P1.11 | Question, criterion 3 | M (where each update's overwrite lands) | no: the callables and "only what they touch" stand | no cell |
 | C-P1.1 to C-P1.10, C-P1.12, C-P1.13 | criteria 1 to 3, 5, 6 | U | | |
+| C-P2.6, C-K2.3, C-B5.9 | the C-P1.13 note (Finding 1) | M | no: the shape check and the posterior guard as read | no cell |
 | C-B5.38 | not cited | new | bears alike | noted |
 
 Result: holds, A 4.45.
@@ -45,7 +47,7 @@ Result: holds, A 4.45.
 | C-P1.11 | Serves | M | no | no cell |
 | C-P2.1 to C-P2.5, C-P2.7 to C-P2.11, C-K1, C-K2.4, C-K2.7, C-K2.8, C-K5.4, C-B5.7, C-B5.15, C-B5.24 | criteria | U | | |
 
-Result: holds. Totals A 4.25 (was 4.40), B 4.10 (4.25), C 2.65, E 2.60, F 2.45, G 2.25, D 2.10; sweeps unchanged (criterion 1 below 0.059, 2 above 0.261, 4 above 0.209, 6 below 0.135, B past each); random weights A 51.1%, B 48.9%; cell shifts A 56.8% (11,365 draws), B 43.2%. The lead stays 0.15, since the lag (`spec/functional/base.py::Belief` holds no actor) is shared by A and B, as the study's criterion 3 docks both for a spec lag.
+Result: holds. Totals A 4.25 (was 4.40), B 4.10 (4.25), C 2.65, E 2.60, F 2.45, G 2.25, D 2.10; sweeps unchanged (criterion 1 below 0.059, 2 above 0.261, 4 above 0.209, 6 below 0.135, B past each; at weight 1 on criterion 2, B and E now tie at 4); random weights A 51.1%, B 48.9%; cell shifts A 56.8% (11,365 draws), B 43.2%. The lead stays 0.15, since the lag (`spec/functional/base.py::Belief` holds no actor) is shared by A and B, as the study's criterion 3 docks both for a spec lag.
 
 ### S4 roles
 
@@ -117,7 +119,7 @@ Result: holds, A 4.36 against C 3.33.
 | C-B5.9 | criterion 4 | M | no | no cell |
 | C-B1.17 | notes | new | no | |
 | C-B1.2, C-B1.6, C-B1.7, C-B1.11, C-B1.14, C-B1.15, C-B5.15, C-B5.26, C-B5.27 | criteria | U | | |
-| C-B5.34 | notes | M | no | |
+| C-B5.34 | notes | R (C-B5 0.23 to 0.24) | no | |
 
 Result: holds, B 4.15 against A 3.75 (WP34's standing totals).
 
@@ -129,7 +131,7 @@ Result: holds, B 4.15 against A 3.75 (WP34's standing totals).
 | C-B2.7 | criterion 4 | R (test form, C-B2 0.7 to 0.8) | | |
 | C-B5.10, C-B5.11 | Physical choices, Recommendation | R | | |
 | C-B2.1, C-B2.2, C-B2.4 to C-B2.6, C-B2.8 | criteria | U | | |
-| C-K4.7, C-K3.6, C-K7.4, C-B5.34 | notes | R, M, M, M | no | |
+| C-K4.7, C-K3.6, C-K7.4, C-B5.34 | notes | R, M, M, R | no | |
 
 Result: holds, A 4.52 against C 3.98. Finding 2's "no probe" item falls.
 
@@ -153,7 +155,8 @@ Result: holds, A 4.30 against B and G 4.20.
 | C-B5.23 | C6 | M for the CometBFT filling | no: the supervisor is the image's | no cell |
 | C-B5.10, C-B5.11, C-B5.20 | criteria | R | | |
 | C-B5.1, C-B5.19 | criteria | U | | |
-| C-B5.16, .25, .31, .34, .35, .37 | notes | M | no: set aside as the core's | |
+| C-B5.16, .25, .31, .35, .37 | notes | M | no: set aside as the core's | |
+| C-B5.34 | notes | R (C-B5 0.23 to 0.24) | no | |
 
 Result: holds, D 3.70 against B 3.65.
 
@@ -176,10 +179,14 @@ Result: holds, A 3.95 against D 3.60 (U20's rescore).
 
 No other Studies, Contracts or Physical choices cell is stale against the notes.
 
+## Round A
+
+The fresh review (PM15, a pass with fixes; the ACE confirmed docking A and B alike), applied on Sat 02 Jan 2027 after merging local `dev`: S1's and S3's missed clauses in the notes (the rows above), C-B5.34 read as reworded, base defect 18 cited for S2's dock, S10's left probe-batch item settled, S2's tie of B and E at criterion 2's end, and S7's run-time schema check alike for every option.
+
 ## Checks
 
 Run in the worktree after `git add` of the fourteen files:
 
 - `tests/scripts/test_trade_studies.py`, `test_design_record.py`, `test_no_local_paths.py`, `test_record_pointers.py` and `notes/mission-3/closure/fishery/tests/test_table.py`.
 - `ruff format --check` on the thirteen studies and this trace.
-- `scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt`: the same 44 lines before and after, none in the added text.
+- `scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt`, as `scripts/check.sh` runs it: passes, no hits.

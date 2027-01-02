@@ -55,7 +55,7 @@ All read on 30 Dec 2026; public pages and repository files only; no private sour
 - **C-B5.23, changed in meaning for the CometBFT filling; no cell.** The node runs beside the application under one process supervisor. C6 counts the adapter's footprint once; the supervisor is the image's (S13).
 - **C-B5.10, C-B5.11 and C-B5.20, reworded.** Their test forms hold the oracle's and couplings' answers fixed (C-B5's revision 0.23 to 0.24, no meaning changed).
 - **Unchanged.** C-B5.1 and C-B5.19, and open point 17.
-- **In the notes: C-B5.16, C-B5.25, C-B5.31, C-B5.34, C-B5.35 and C-B5.37, changed.** The sequencing machinery: among it, a reply held until its receipt, or queued at a bound the custodian provisions (C-B5.37). It is the core's typed body under every option, as the last notes set C-B5.28 to C-B5.37 aside.
+- **In the notes: C-B5.16, C-B5.25, C-B5.31, C-B5.35 and C-B5.37, changed; C-B5.34, reworded (C-B5's revision 0.23 to 0.24, no meaning changed).** The sequencing machinery: among it, a reply held until its receipt, or queued at a bound the custodian provisions (C-B5.37). It is the core's typed body under every option, as the last notes set C-B5.28 to C-B5.37 aside.
 
 **Rescored.** No cell. The totals (D 3.70, B 3.65, A 3.50, C 3.30), the flip table, both draw sets and the dropped-criterion sensitivity stand as printed. **The pick holds:** D, `mcp` 2.x behind one seam with Click, in the adapter.
 
