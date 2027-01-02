@@ -114,3 +114,19 @@ def test_triage_s_severity_is_an_int_one_to_three():
         steps = [*r.SEQUENCE[:6], ("triage", {"case": "r1", "params": {"severity": odd}})]
         got = ap.actors.on_base(r.GAME, steps, ap.CREDENTIAL)
         assert got[-1][1] == [[["malformed draft"], ["triage"]]]
+
+
+def test_the_09_55_rule_a_keyed_post_of_no_form_gives_no_reading():
+    """A post under byoo's event type whose payload has no case, a case or fact of no text, or no
+    payload, or whose text is not text: no reading and no crash; a well-formed post still reads."""
+    slack = r.Slack([r.CHANNEL], r.SCOPES)
+    acting, hookup = slack.client(r.WRITER), r.Hookup(slack)
+    odd = [{"fact": "notice"}, {"case": ["r1"], "fact": "notice"}, {"case": "r1", "fact": 1}, "x"]
+    for payload in odd:
+        metadata = {"event_type": r.KEYED, "event_payload": payload}
+        acting.chat_postMessage(channel=r.CHANNEL, text="odd", metadata=metadata)
+    slack.channels[r.CHANNEL][-1]["text"] = None
+    acting.chat_postMessage(channel=r.CHANNEL, text="odd", metadata="x")  # metadata of no form
+    assert hookup.record(("r1", "notice")) is None and hookup.held() == ()
+    hookup.write(("r1", "notice"), "fine")
+    assert hookup.record(("r1", "notice")) == ("fine", 1)
