@@ -198,7 +198,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_oracle.py -v
 ```
 
-The run of Fri 01 Jan 2027, 19:40:25 to 19:40:39, pasted whole, with its exit status:
+The run of Fri 01 Jan 2027, 20:36:22 to 20:36:36, pasted whole, with its exit status:
 
 ```text
 sequence project, on the clock item: the execute's job behind the game's bound
@@ -224,36 +224,104 @@ a fresh application given the node's stored blocks:
 exit status 0
 ```
 
-The tests, the run of 19:40:39 to 19:40:54:
+The tests, the run of 21:26:17 to 21:26:52 (WP36-E3a2, round F):
 
 ```text
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_1_one_row_per_state_in_its_order_through_the_node PASSED [  3%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_2_a_plain_callable_drops_in PASSED [  7%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[oracle0-reported names that differ from the declaration] PASSED [ 11%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[oracle1-reported names that differ from the declaration] PASSED [ 15%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[hidden] PASSED [ 19%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[42-no call] PASSED [ 23%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[<lambda>-a signature that does not take a batch] PASSED [ 26%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_assembly_checks_without_calling_the_oracle PASSED [ 30%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_reported_names_or_version_that_differ_are_refused PASSED [ 34%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_malformed_output_refused_on_every_call_through_the_node PASSED [ 38%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[none] PASSED [ 42%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a fault's form] PASSED [ 46%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[2.5M rows] PASSED [ 50%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a 1 MB string] PASSED [ 53%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a bool] PASSED [ 57%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a long int] PASSED [ 61%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[lying] PASSED [ 65%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_5_three_types_told_apart_on_one_oracle_through_the_node PASSED [ 69%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_the_game_s_shorter_bound_through_the_node_and_no_stall PASSED [ 73%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[2.0-2] PASSED [ 76%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[0.3-'0.3'] PASSED [ 80%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[True-True] PASSED [ 84%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[a long int] PASSED [ 88%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[hidden] PASSED [ 92%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_7_the_oracle_sees_only_its_batch_through_the_node PASSED [ 96%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_8_an_answer_moves_nothing_through_the_node PASSED [100%]
-============================= 26 passed in 14.60s ==============================
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_1_one_row_per_state_in_its_order_through_the_node PASSED [  1%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_2_a_plain_callable_drops_in PASSED [  3%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[oracle0-reported names that differ from the declaration] PASSED [  5%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[oracle1-reported names that differ from the declaration] PASSED [  7%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[hidden] PASSED [  9%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[nameless] PASSED [ 10%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[sly] PASSED [ 12%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[42-no call] PASSED [ 14%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[<lambda>-a signature that does not take a batch] PASSED [ 16%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_assembly_checks_without_calling_the_oracle PASSED [ 18%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_reported_names_or_version_that_differ_are_refused PASSED [ 20%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_malformed_output_refused_on_every_call_through_the_node PASSED [ 21%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[none] PASSED [ 23%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a fault's form] PASSED [ 25%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[2.5M rows] PASSED [ 27%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a 1 MB string] PASSED [ 29%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a bool] PASSED [ 30%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a long int] PASSED [ 32%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[lying] PASSED [ 34%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[says not negative] PASSED [ 36%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[subclass] PASSED [ 38%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[3 as 2] PASSED [ 40%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[1 as 2] PASSED [ 41%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[2.5M as 2] PASSED [ 43%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[a row] PASSED [ 45%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[output] PASSED [ 47%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[a float subclass] PASSED [ 49%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[an int subclass] PASSED [ 50%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[Decimal] PASSED [ 52%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[a list subclass] PASSED [ 54%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[a tuple subclass] PASSED [ 56%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[says] PASSED [ 58%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[denies] PASSED [ 60%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[a list subclass output] PASSED [ 61%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_5_a_fault_of_any_name_is_a_code_failure_on_the_base_and_in_the_block[unnamed] PASSED [ 63%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_5_a_fault_of_any_name_is_a_code_failure_on_the_base_and_in_the_block[a 1 MB name] PASSED [ 65%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_5_a_fault_of_any_name_is_a_code_failure_on_the_base_and_in_the_block[slow] PASSED [ 67%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_adversarial_rows_read_alike_through_the_node PASSED [ 69%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_5_three_types_told_apart_on_one_oracle_through_the_node PASSED [ 70%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_the_game_s_shorter_bound_through_the_node_and_no_stall PASSED [ 72%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[2.0-2] PASSED [ 74%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[0.3-'0.3'] PASSED [ 76%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[True-True] PASSED [ 78%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[a long int] PASSED [ 80%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[hidden] PASSED [ 81%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[nameless] PASSED [ 83%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_7_the_oracle_sees_only_its_batch_through_the_node PASSED [ 85%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_8_an_answer_moves_nothing_through_the_node PASSED [ 87%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_reading_an_output_runs_no_engine_code_after_the_bound[read] PASSED [ 89%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_reading_an_output_runs_no_engine_code_after_the_bound[released] PASSED [ 90%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_7_what_the_engine_writes_in_its_batch_stays_with_it[writes] PASSED [ 92%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_7_what_the_engine_writes_in_its_batch_stays_with_it[leaves] PASSED [ 94%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_each_returned_call_is_released_off_the_caller_s_thread[returned] PASSED [ 96%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_each_returned_call_is_released_off_the_caller_s_thread[raised] PASSED [ 98%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_what_is_still_queued_at_the_rig_s_exit_is_dropped_with_it PASSED [100%]
+============================= 55 passed in 34.71s ==============================
+```
+
+WP36-E3a2's run through the node with planted adversarial rows (`test_oracle.ADVERSE`): level 89 a measure of a float subclass that reads 7 as a float for a value of 1, 99 one that says it is not negative at -1, 88 a row that says it holds two measures and holds three, 86 a row whose items raise when read, 81 to 85 well-formed rows but for a float subclass, an int subclass, a Decimal, a list subclass and a tuple subclass, 87 a measure whose type says it equals a float and 90 a row whose type raises when compared. Only a plain int or float is a measure and only a plain list or tuple a row, each type compared by identity, so each reads malformed, on the base and in the block alike: the engine's call and the reading of its output both run within the bound, and after it only values byoo built cross. Its command, and the run of 20:36:36 to 20:36:51, pasted whole:
+
+```sh
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 python -c "
+import sys
+sys.path[:0] = ['notes/mission-3/closure/fishery', 'notes/mission-3/closure/fishery/tests']
+import oracle as o, test_oracle as t
+o.PLANTED.update(t.ADVERSE)
+lines, status, _, _ = o.played([o.STEPS[0], *map(o._p, ('89', '99', '88', '86', *map(str, t.KINDS))), o.STEPS[-1]])
+print(*lines, sep='\n')
+sys.exit(status)"
+```
+
+```text
+call                                | base (spec/)                             | node (CometBFT v0.38.17)
+                                    | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
+open_season bay warden              | admitted  -            applied   0  40.00 | admitted  -            applied   0  40.00 | same    block 2 seq 0
+project 89 bay scientist            | admitted  -            applied   1 malformed measure output | admitted  -            applied   1 malformed measure output | same    block 3 seq 1
+project 99 bay scientist            | admitted  -            applied   2 malformed measure output | admitted  -            applied   2 malformed measure output | same    block 4 seq 2
+project 88 bay scientist            | admitted  -            applied   3 malformed measure output | admitted  -            applied   3 malformed measure output | same    block 5 seq 3
+project 86 bay scientist            | admitted  -            applied   4 malformed measure output | admitted  -            applied   4 malformed measure output | same    block 6 seq 4
+project 81 bay scientist            | admitted  -            applied   5 malformed measure output | admitted  -            applied   5 malformed measure output | same    block 7 seq 5
+project 82 bay scientist            | admitted  -            applied   6 malformed measure output | admitted  -            applied   6 malformed measure output | same    block 8 seq 6
+project 83 bay scientist            | admitted  -            applied   7 malformed measure output | admitted  -            applied   7 malformed measure output | same    block 9 seq 7
+project 84 bay scientist            | admitted  -            applied   8 malformed measure output | admitted  -            applied   8 malformed measure output | same    block 10 seq 8
+project 85 bay scientist            | admitted  -            applied   9 malformed measure output | admitted  -            applied   9 malformed measure output | same    block 11 seq 9
+project 87 bay scientist            | admitted  -            applied  10 malformed measure output | admitted  -            applied  10 malformed measure output | same    block 12 seq 10
+project 90 bay scientist            | admitted  -            applied  11 malformed measure output | admitted  -            applied  11 malformed measure output | same    block 13 seq 11
+harvest 4 bay skipper-1             | admitted  -            applied  12  40.00 | admitted  -            applied  12  40.00 | same    block 14 seq 12
+
+13 calls, 0 differ
+
+a fresh application given the node's stored blocks:
+  the oracle asked in the replay: 0 times
+  results, app hash, node running: same, same, same
+exit status 0
 ```
 
 ## E4: the ledger and the logs
