@@ -40,7 +40,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 
 | Unit | Agent | Branch | State | Waits on | Done |
 |---|---|---|---|---|---|
-| WP18 | PM10 (ACE accepts) | dev | built | the ACE's acceptance | scope approved by the ACE 27 Dec 2026, 16:35 (`WP18-decisions.md`) |
+| WP18 | PM10 (ACE accepts) | dev | accepted | | scope approved by the ACE 27 Dec 2026, 16:35; accepted by the ACE 27 Dec 2026, 19:07 (`WP18-decisions.md`, INDEX) |
 | WP18-U0 | test engineer | WP18-U0 | merged | | P (`f2d8fcec`) recorded, kept-battery ids, pruning list skeleton and its checker; review PASS |
 | WP18-U1 | Python developer | WP18-U1 | merged | | R-6: component map test reads the engine from git at `b19acf7a`; pushed back once (vacuous guard), re-review PASS |
 | WP18-U2 | Python developer | WP18-U2 | merged | | R-7, R-11: count script and vocabulary check without the deleted paths; review PASS, 12 mutations caught |
@@ -152,7 +152,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP25-U2 | interface designer | WP25-U2 | merged | | requests 4 and 5, RK at 4.4; review PASS WITH FIXES twice, fixed; `bb58a4c3` |
 | WP25-U3 | test engineer | WP25-U3 | merged | | the record's last binding and the contract agreement check; index reconciled; sittings; F1 correction lines (11:38, 11:46); package and vocabulary reviews PASS WITH FIXES, fixed; `d3e3f49a` |
 | WP25-F | careful editor | WP25-F | accepted | | requests 2 to 5 brought into line with the rulings on request 1 (13:10, 13:33, 13:34); batch 1 ruled in the index; the check reads ruling times (the ACE's direction, after acceptance); review PASS WITH FIXES, one round; `842af82a`; for the ACE's acceptance |
-| WP26 | PM13 (ACE accepts) | dev | active | | scope approved by the ACE 2026-12-30 14:02 (`WP26-decisions.md`); R-9 as amended at `cc0e2de7` |
+| WP26 | PM13 (ACE accepts) | dev | accepted | | scope approved by the ACE 2026-12-30 14:02; accepted by the ACE 2026-12-30 (`WP26-decisions.md`, INDEX); R-9 as amended at `cc0e2de7` |
 | WP26-U0 | test engineer | WP26-U0 | merged | | the batches table's sent cells; the check reads each sent request, and its index cells, at its sent commit (R-9); review and delta review PASS WITH FIXES, fixed; `1162facd` |
 | WP26-U1 | interface designer | WP26-U1 | merged | | batch 1's contract text, glossary lines and trace table; his review 14:37 ('approve as written'); merged at `b0ce2f8f`'s text with U0b (`e7937442`), R-2's diff empty |
 | WP26-U0b | careful editor | WP26-U0b | merged | | the second sitting's fifteen items ruled in the design record (14:17, 14:30, 14:35); review PASS; `31f6888e` |
@@ -174,7 +174,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP27-U5c | Python developer | WP27-U5c | merged | | the base skips actuation for a repeat; the per-actuator guards go (C-B5.26); merged with U5e `67007d1e` |
 | WP27-U5e | Python developer | WP27-U5e | merged | | the replay guard declared on the actuate block; merged `67007d1e` |
 | WP27-U5d | Python developer | WP27-U5d | merged | | a raising guard, a failed forecast or a malformed answer cannot be determined; merged `51cc38f2` |
-| WP27-U5b | Python developer | WP27-U5b | WIP source (296d5895), not for merge | | re-cut into U5b-1, -2, -3 (ACE); a twentieth block, receipt input (DST-001) |
+| WP27-U5b | Python developer | WP27-U5b | absorbed | | WIP source (296d5895), not for merge: re-cut into U5b-1, -2, -3 (ACE), all merged |
 | WP27-U5b-1 | Python developer | WP27-U5b1 | merged | | the pure core: Receipt, HeldState.queue, settle(); merged `f5843753` |
 | WP27-U5b-2 | Python developer | WP27-U5b2 | merged | | the receipt input block, wires W-56 to W-59, settling, the forced records; merged `e23625bc` |
 | WP27-U5b-3 | Python developer | WP27-U5b3 | merged | | dock-gate receipts and status pins, no-receipt plant, unmatched receipt in the ledger, type check by real type; merged `a32aa2e2` |
@@ -195,7 +195,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP26-U0c | Python developer | WP26-U0c | merged | | the examples record's anchors checked; merged `983d57f2` |
 | WP27-U2 | Python developer | WP27-U2 | merged | | 5.1: the chain; merged `8d2887f4` |
 | WP27-U3 | Python developer | WP27-U3 | merged | | 4.1 and 4.2, the reading; merged `56b83b06` |
-| WP27 | PM13 (ACE approves) | dev | active | | batches 4 and 5; scope approved 14:48 (`7f2774b5`) |
+| WP27 | PM13 (ACE approves) | dev | accepted | | batches 4 and 5; scope approved 14:48 (`7f2774b5`); accepted by the ACE 2026-12-31 04:34 (INDEX) |
 | WP28 | PM13 (ACE approves) | dev | active | | the trade studies; scope approved (`233e91e8`) |
 | WP28-U1a | test engineer | WP28-U1 | merged | | the skeleton, coverage and form checks; merged `ab5c5284` |
 | WP28-U1b-1 | test engineer | WP28-U1b | merged | | the parser, totals and stated tie; merged `79e2b963` |
@@ -215,7 +215,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP28-U14 | study writer | WP28-S11 | merged at 763c52830 | | S11, the logs' interface; merges after WP27-U8b |
 | WP28-U15a | study writer | WP28-RR1, RR2, RR3 | merged at 8a83b7454 | | R-7's re-reads after WP27's acceptance (`47c866fd7`), all thirteen studies in three writers (brief `briefs/wp28-reread-brief.txt`) |
 | WP28-U15 | study writer | WP28-U15 | merged at 087d5cc3f | | the index closed (studies, findings, physical choices, items for his sight) and Q4's seam (brief `briefs/wp28-u15-brief.txt`) |
-| WP28-close | reviewer | origin/dev | done: no open defect | | WP28's closing review, R-1 to R-11 (brief `briefs/wp28-closing-review-brief.txt`) |
+| WP28-close | reviewer | origin/dev | merged | | WP28's closing review, R-1 to R-11, found no open defect at its run (brief `briefs/wp28-closing-review-brief.txt`); WP28 itself stays active (T units, G1, G4) |
 | WP28-U16 | builder and writer | WP28-U16 | merged at 4ad2f97e7 | | request 6, the fourteen phase 3 findings for his sitting, and the check extended (brief `briefs/wp28-u16-brief.txt`) |
 | WP27-U1 | interface designer | WP27-U1 | merged | | batches 4 and 5's text; approved as written; merged `57b3d91f` (C-B5 0.6) |
 | WP27-U6 | Python developer | WP27-U6 | merged | | 4.6: the routing check, tests only; merged `2940c3d4`; Q3 applied |
@@ -236,7 +236,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP30-U6 | interface designer | WP30-pack | merged | U3c | text for 8.4 and 8.6; joined in WP30-U56, fixed in U9; in the pack; merged in WP30-pack `ffe43c300` |
 | WP30-U7 | glossary writer | WP30-pack | merged | U3c | 8.5's candidate words; review PASS WITH FIXES, verified; in the pack; merged in WP30-pack `ffe43c300` |
 | WP30-U8 | writer | WP30-pack | merged | U6 | three follow-up questions; Q2 reframed (the ACE), two delta rounds, fixes verified; in the pack; merged in WP30-pack `ffe43c300` |
-| WP30-U56 | interface designer | WP30-pack | sent | U5, U6 | U5 and U6 joined; delta review FAIL, fixed in U9; in the pack |
+| WP30-U56 | interface designer | WP30-pack | merged | U5, U6 | U5 and U6 joined; delta review FAIL, fixed in U9; in the pack; WP30 accepted 2026-12-31 19:38 |
 | WP30-U9 | interface designer | WP30-pack | merged | U56 | the delta review's fixes and the ACE's calls (15:14, 15:20, 15:27); delta review PASS WITH FIXES, rounds verified; in the pack; merged in WP30-pack `ffe43c300` |
 | WP30-pack | PM | WP30-pack | merged | U4, U7, U8, U9 | approved by him as written (15:47); gate 3984 passed, CI green; merged into dev |
 | WP30-U10 | interface designer | WP30-join | merged | pack | 8.1 (b), Q1; in the pack sent to him (seventh sitting) |
@@ -304,7 +304,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP33-U5b | Python developer | WP33-U5b | merged | | the actuator worker outside FinalizeBlock: F-3's event, receipts as transactions, queued then settled against the base (the ACE's row; brief `briefs/wp33-u5b-brief.txt`) |
 | WP33-U6 | Python developer | WP33-U6 | merged | | the records and findings (D-7): worker findings folded as F-9 to F-11, the one command, latency at `timeout_commit` 0 s and 10 ms (the ACE, 02:06) | | merged at `f067f70b5` in gate pm15-7 |
 | WP33-U7 | Python developer | WP33-U7 | merged | | G-R1: `CheckTx` checks intake's form alone, and the restart race in `compare.started` (brief `briefs/wp33-u7-brief.txt`) | | merged at `f7081c2a0` in gate pm15-9 (`79e3b0904`) |
-| WP33-U8 | technical writer | WP33-U8 | built | | the closing review's records fixes G-1 to G-3 (brief `briefs/wp33-u8-brief.txt`) | | README, findings, size record, progress, board and INDEX brought to U7's merge; fresh review next |
+| WP33-U8 | technical writer | WP33-U8 | merged | | the closing review's records fixes G-1 to G-3; gate pm15-10 (`20c2cd238`); WP33 accepted 2027-01-01 04:11 |
 | WP34-U1 | researcher, fresh reviewer | WP34-U1 | merged | | the method (D-1): five candidates, seven traced criteria, weights, the powers table's form; review PASS WITH FIXES (one trace line) |
 | WP34-U2 | researcher | WP34-U2 | merged | | the layer trade (D-2), scored by D-1; NiFi read into D; C leads, KOI-net fifth; merged at `f067f70b5` (gate pm15-7) |
 | WP34-U3 | researcher | WP34-U3 | merged | | the platforms (D-3): components and powers tables for Slack, GitHub, Google Drive; merged at `f067f70b5` (gate pm15-7) |
@@ -354,7 +354,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP39-C1, C2, C3, G1 | writers | | merged | | gate pm15-25 |
 | WP39-C4, R | writers | | merged | | gate pm15-27 |
 | WP39-G2, R2 | writers | | merged | | the glossary's identity wording; the requirements trace refreshed; gate pm15-31 |
-| WP39-review | reviewer | | review | | the fresh acceptance review, then the ACE's acceptance |
+| WP39-review | reviewer | | merged | | the fresh acceptance review; WP39 accepted by the ACE at 19:22 (`WP39-decisions.md`) |
 | WP40-S1 to S4 (with S1b, S3b, S4a) | researchers | | merged | | the four spikes; gate pm15-29 |
 | WP40-G1.1 to G4.1 | writers | | merged | | the four level 1 games; gate pm15-31 |
 | WP40-T1 | researcher | | merged | | C-P2.6 and the actor: 2a, his ruling option A; gate pm15-33 |
