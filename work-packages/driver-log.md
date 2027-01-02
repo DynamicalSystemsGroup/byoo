@@ -1322,3 +1322,10 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **With him:** `notes/mission-3/design/candidate.md` (the packet, brought current and fresh-reviewed at 01:21), `mission-amendment.md` and the two glossary entries (*base*, *guard*). Those stay his. The not-yet sight rows are marked after his read (G-3), and his read's outcome is recorded then (G-5).
 - **Next:** his read of the design. Phase 4 (M7) starts on his word. No unit opens until then. The PM16 rotation is at this quiet point, on his click. The crons keep running quietly.
 - **Re-entry:** if compacted, the state is this entry. Phase 4 is not started. The first act on his word is a work breakdown for phase 4, from `candidate.md` section 4 (base defects 1 to 37, N1 to N6, the engine inputs) and `MISSION-3.md`'s phase 4.
+
+### Step-back, Sat 02 Jan 2027, 03:13 (ACE)
+
+- **The last two hours:** gates pm15-44 and pm15-45 merged. WP37 (01:12) and WP28 (01:4x) were accepted, so phase 3's design is accepted. Nothing has been in flight since about 01:50, and CI is green on `e301bc43`.
+- **Strategy:** at the phase boundary, as planned. Design before code held through phase 3 (R-18): no base code was written. The stack is lean, with no runtime dependency added. Remaining work for phase 3 is zero. Phase 4 waits on his read and his word.
+- **Cleanup:** only `dev` and `main` locally, no stale remote branch, one worktree (the shared checkout), and no process of the ACE's.
+- **PM rotation:** PM16's card is up, at this quiet point, for his click. PM15 holds.
