@@ -1260,3 +1260,27 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
   - I recorded his conversation as canon on WP40's levels, corrected, and the rule saved ("if i don't ask you to canonize something then its just conversation").
 - **Clean-up:** no processes of mine. The PM removed the merged worktrees and branches at each gate, and the milestone branches are gone from GitHub.
 - **Rotation:** not now. PM15 holds WP36, WP37, WP39 and WP40 in flight. The quiet point is after WP28's acceptance, with his click.
+
+### Step-back, Fri 01 Jan 2027, 21:09 (ACE)
+
+- **Measure, last two hours:**
+  - five gates merged (pm15-32 to pm15-36), CI green on each;
+  - WP39 accepted (19:22);
+  - his three 19:30 rulings asked and applied (T5's (a), a listing reads the recorded coupling answer, assembly checks without calling), with the oracle sweep's contract text (WP28-T1 to T3) on dev;
+  - the closure's missing rows: 4 on dev, and 0 once E3c's re-cut merges.
+- **Is remaining work going down?** Yes, at last. From the board, 20 remain (3 active, 1 built, 5 review, 9 todo, 2 writing), against about 31 at 19:14, with 44 merged. Scope added inside frozen packages (E3a2, E4c, K0, K3, T6, E5b, WP28-T4, WP40-T6) came from reviews. No package or game was added.
+- **Critical path:** WP36.
+  - E3c (the read-path re-cut, five rounds), E3a2 (the delta review of D and E), E4b (rounds A and B), E5b (rounds A and B), then K2.
+  - WP37's F1c and F2c are near gate, and WP40's level 2 is four writers in.
+  - Then WP28's G-1 and G-4, and the packet to him. It holds his open items: H20, the C-B2.4 against C-K4.7 clause, and locking the pins for CI.
+- **Phase 4 list:** base defects 12 to 29 this session (29 in all), N1 to N5, and the clock item and the stuck-call cap among the engine inputs. Each came from a game, the fishery, the sweep or a review. None is a phase 3 code defect; those are fixed now.
+- **Rework and slips:**
+  - E3a2 overran three times, so a writer with two overruns now sends numstat before committing;
+  - I reopened E3c-G1 on evidence (my 19:46 acceptance wasn't sound);
+  - the PM pushed once on a test command that ran nothing, reran it green, and now reads counts first;
+  - 56 design test files ran at no gate (K0 fixes it in part, the gate rule covers the rest), and the design's code went unlinted (K0 round B).
+- **Strategy against MISSION-3.md:** design first (R-18): `spec/` stays as it is, and its lags are listed. Contract meaning goes to him, lower text is mine (R-15). There's no new dependency; the pins in CI are his.
+- **Clean-up:** no processes of mine. The worktrees are all live units. E3b's is kept until E3c, which carries it, merges.
+- **Rotation:** not now. PM15 holds many units in flight. The quiet point is after WP28's acceptance, with his click.
+
+- **Addendum at the scheduled step-back (Fri 01 Jan 2027, 21:13):** the 21:09 step-back above stands, measured minutes ago. Since then gate pm15-37 has opened (WP40-G0, T6, G2.2 and G3.2, WP37-F1c, WP28-T4), and G1.2 and G4.2 are ready for the next gate. I have no processes of my own, and every worktree is a live unit. No rotation.

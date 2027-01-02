@@ -20,3 +20,4 @@ Report the commit hash, the changed lines, the checks' output, and "no private s
 
 Counting a fix round (the ACE, MISSION-3-decisions, Fri 01 Jan 2027): the 60-line stop counts code, tests and documents, what a reviewer reads. Report trace notes beside the count; they do not count toward it.
 Pasted run output (the ACE, MISSION-3-decisions, Fri 01 Jan 2027): a mechanical re-paste of run output counts like trace notes. Report it beside the count, not toward the 60.
+Measuring the count (the ACE, MISSION-3-decisions, Fri 01 Jan 2027): a round's count is `git diff --numstat` insertions plus deletions over code, tests and documents; trace notes and re-pastes are reported beside it. Send the numstat with each report.
