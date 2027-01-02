@@ -1,0 +1,136 @@
+# WP42-W3: trace
+
+The rules (WP42's W3 row; D-4; defaults 3, 4, 6, 11 and 12), for PM15. Worktree `../byoo-wt/WP42-W3`, branch `WP42-W3`, from `dev` at `de8461d12` (after gate pm15-48). Started Sat 02 Jan 2027, 12:43 (`TZ=America/New_York date`). W2 ran beside it; its merge and the ACE's ruling on a declaration with no world model or no rules follow as W3b, on this branch (PM15's call).
+
+## What is built
+
+- `src/byoo/rules.py` (D-4):
+  - `Position`: a stage, an AICC step (`aicc`) and a status; exactly those three fields (C-P2.3).
+  - `Lifecycle`: a name, stages and an entry position (C-P2.1, C-P2.10).
+  - `Loop`: the stage it sits in and its steps, `aicc` (C-P2.1, C-P2.2).
+  - `Guidance`: a strength of the six in `STRENGTHS` and the condition it names (C-P2.5). This is base defect 24's field: `Action.guidance` holds every item, and the MUST and SHOULD items are the guards.
+  - `Action`: a name, afforded positions and guidance.
+  - `EventKind`: a name and its payload's field names, with no trigger (C-P2.9).
+  - `Rules`: blocks, actions, event kinds and deviation places, each place a name.
+  - `names_of`: the names the rules give `DeclaredNames` (stages, aicc, actions, conditions, process_event_kinds, places).
+  - `refusals_of(rules, names)`: every refusal, in the order read. It reads only the fields W1's `DeclaredNames` has and never raises on a fault.
+  - `afforded`: the actions an assembled rules part affords at a position. A step or status left none holds at any.
+- `game.py`: `Declaration.rules`, none by default, in one marked block of three lines (the import, a comment and the field).
+- `assembly.py`: `_names` reads the rules' names, and `check` extends its refusals with the rules'. Each touch is one line marked `WP42-W3`, because the import must sit at the top and the hook inside W1's two functions. Nothing of W1's is renamed or reflowed.
+
+### The refusals, each naming the part `rules` and declared names or places, never a value (LR-6)
+
+- C-P2.1: a third block form.
+- C-P2.2:
+  - a loop outside a stage, naming the stage;
+  - a lifecycle inside a step, naming the stage and the step's place;
+  - an AICC step that is a stage;
+  - a position whose step is not in its stage's loop.
+- C-P2.3:
+  - a value in a position's place that is not exactly a `Position` (a subclass carrying a `record` field);
+  - a status that is not one name (per record), or a status with no step.
+- C-P2.4: any name the rules declare that is a role, domain kind, domain event kind, metric, metric rule or coupling of the other parts. This covers stages, steps, actions, conditions, event kinds and their payload fields, places and lifecycle names.
+- C-P2.9: an event kind in another form (one carrying a trigger), and a duplicate event kind name. C-P2.4's ledger trigger is the same refusal.
+- C-P2.10:
+  - a lifecycle's entry outside its own stages;
+  - an entry at which no action is afforded. The start action is an ordinary action afforded at the entry, with no form of its own.
+- C-P2.5 (form only):
+  - a guidance item of an unknown strength;
+  - an item not in the guidance form.
+- The seam's refusals: a name that is not exact text, a name declared twice, and a collection that is neither a tuple nor a list.
+
+### Names and calls (recorded here as the brief asks)
+
+- **The position's AICC field is `aicc`.** The identifier check retires `step`, so default 3's `aicc_step` can't be used. `aicc` is the glossary's and the contracts' name of the loop (the AICC loop; LB5, LR-5), and it is the name W1 gave `DeclaredNames.aicc`. So one word names a step's place in a position, a loop's steps and the declared names. A loop's steps are `Loop.aicc` for the same reason.
+- **The other parts' names** are read from `DeclaredNames` (roles, kinds, world_event_kinds, metrics, metric_rules, couplings). A world event kind is read from `world_event_kinds`, as the brief says. C-P2.4's "plant each in turn" is a name of another part declared in the rules, as C-K5.1's and M-3's test forms read the same words.
+- **Left out of the rules, by C-P2.4 and C-K2:**
+  - the declared reads of a condition;
+  - an action's writes.
+  D-4 lists both. But they name domain kinds, which C-P2.4 keeps out of the process. C-P2's interface gives "which facts a condition observes" and "what a stage or step may write" to C-K2, and math-spec G-1 puts the declared writes there too. So they are C-K2's entries (W5b). This is a finding for the report.
+- **Defaults taken:**
+  - a status needs a step (C-P2.3: "a step with its status");
+  - a lifecycle's entry must afford an action, or no case can start there (C-P2.10);
+  - stages are unique across lifecycles, because a position names no lifecycle;
+  - steps are unique within a stage, and may repeat across stages (the four AICC steps recur).
+
+## Clauses and their tests
+
+| Clause | Test (`tests/base/test_base_rules.py::`) |
+|---|---|
+| C-P2.2 | `test_c_p2_2_a_loop_outside_a_stage_and_a_lifecycle_inside_an_aicc_loop_are_each_refused_naming_it`, `test_c_p2_2_two_games_joined_by_a_guard_on_the_other_games_state_each_assemble` |
+| C-P2.3 | `test_c_p2_3_a_case_position_is_a_stage_its_aicc_place_and_status_and_no_per_record_status_is_declared`, `test_c_p2_3_cases_at_different_positions_report_each` |
+| C-P2.4 | `test_c_p2_4_a_role_kind_metric_or_other_parts_name_in_the_rules_is_refused_naming_it` (six, the first a deviation place with a role's name), `test_c_p2_4_the_rules_forms_have_no_field_for_a_role_kind_metric_trigger_or_other_part`, `test_c_p2_9_c_p2_4_a_duplicate_event_kind_and_a_trigger_field_are_each_refused_naming_the_rules` (the ledger trigger) |
+| C-P2.9 | `test_c_p2_9_c_p2_4_a_duplicate_event_kind_and_a_trigger_field_are_each_refused_naming_the_rules` |
+| C-P2.1 (assembly refusal only; closes in WP45) | `test_c_p2_1_a_third_block_form_is_refused_at_assembly` |
+| C-P2.10 (assembly refusals only; closes in WP45) | `test_c_p2_10_a_lifecycles_entry_is_one_of_its_stages_and_affords_a_start_action` |
+| Defect 24 (the guidance field) | `test_defect_24_each_action_carries_its_guidance_with_a_strength_and_an_unknown_strength_is_refused` |
+
+Other tests in the file:
+- the game object holding the rules and their names;
+- a position's stage and step;
+- malformed parts refused, never raised;
+- every refusal at once, with no value shown.
+
+Registry: C-P2.2, C-P2.3, C-P2.4 and C-P2.9 move to `passing` with subject `base`, each naming its tests, with no `closes`. Their `n6` field is kept as it was.
+
+## Stand-ins (test support)
+
+- **The other parts' names in C-P2.4's test** are hand-built `DeclaredNames`: roles (W5a), kinds and world event kinds (W2, merged after this commit), metrics and metric rules (W4), and couplings (W5b). The clause's test form needs only that a name of another part, declared in the rules, is refused. Once those parts join the declaration, the same refusal runs through `assemble`.
+- **C-P2.3's cases** are three hand-built `Position` values. They stand in for the cases WP45 holds.
+- **C-P2.2's two-game fixture** is two rules declarations that each assemble. One guard names a condition on the other game's state. What that condition reads is C-K2's entry (W5b), and the guard names only the condition, as C-P2.5 says.
+
+## Reuse (R-16)
+
+- **`spec/`:**
+  - `functional/base.py::Pos`: stage, step and status, renamed `aicc` and narrowed to one status name.
+  - `Action.afforded_at`: affordance by stage, with the step and status matched where given, becomes `_holds`.
+  - `logical/declarations.py::Action`: its `guards` pairs of a strength and a condition name become `Guidance` over all six strengths, which is defect 24's field.
+  - `Condition`: named only. Its `reads` are C-K2's.
+  - `Undetermined` and `Hooks` are run-time and execute forms (WP45), so they're not carried.
+  - `EventKind`: the name and payload are kept. Its trigger fields are the ledger's, C-P2.9's refusal.
+  - `logical/listing.py` and `components.Row`: a row reads the action's guidance apart from the plays (C-B5.3), which `Action.guidance` holds for WP45.
+- **The closure** (`fishery/declared.py`):
+  - `Lifecycle`, `Loop`, `BLOCKS` and `check_blocks` give the two blocks and their refusals: a third form, a loop outside a stage, a step that is a stage, an entry with no start.
+  - Its `Lifecycle.inside` field, which existed only to be refused, is replaced by a lifecycle value refused where a step stands.
+  - `check_blocks` raised on the first fault. Here every fault is gathered.
+  - `PLACES` gives the places as names. `check_places` is C-K1.6's grant check (W5a), so it's not carried.
+- **The first mission** (`git show f2d8fcec7685:`):
+  - `process/ontology.py`: frozen, typed declarations as tuples.
+  - `process/guard.py`: a repeated name refused, here through the seam's `read_names` and `_once`.
+  - `tests/process/test_assembly_process.py`: one broken instance per refusal, each the only refusal raised, with its words asserted.
+  - `StatusScheme` (a status per record type) is what C-P2.3 and CN-14 fold into a step's status, and it is the shape the per-record refusal turns away.
+
+## Runs
+
+| Time | Run | Result |
+|---|---|---|
+| 12:45:12 | `tests/base/test_base_rules.py`, before `rules.py` | red: collection error, no module |
+| 12:46:13 | `rules.py`, with `game.py`'s and `assembly.py`'s blocks; `tests/base/` | green: 232 passed |
+| 12:46 to 12:49 | trimmed to the 600 stop (the place-name and action-name overlap check, and its test, dropped); identifier names freed of `step`; ruff | green: `tests/base/` 229 passed; ruff check and format clean; vocabulary and identifier steps clean |
+| 12:49:41 | registry and inputs edits; `tests/conformance/` | green: 40 passed, 7 skipped, 178 xfailed |
+| 12:50:19 | the suite; import graph, renames, module state; the count | green: 125 passed |
+| 12:51 | the records tests | 213 passed |
+
+## The suite and the count
+
+`uv run --frozen pytest -q -rxs -m conformance tests` at 12:50:
+
+```
+208 clauses
+by status: failing 181, not runnable 7, passing 20
+by closing package or phase: WP42 37, WP43 12, WP44 35, WP45 63, WP46 29, WP47 4, WP48 1, custodian 7
+by subject: base 9, spec 199
+by package, of the inputs open in phase 4 (R-10): WP42 7, WP43 4, WP44 11, WP45 24, WP46 11, WP48 1
+136 passed, 7 skipped, 4489 deselected, 198 xfailed
+```
+
+`scripts/count_core.py`: `thin_core_lines 1063 of 14998` (753 at `de8461d12`), outside the core `stores 1`, no dependencies.
+
+## Inputs rows
+
+- **Closed:** S2 F2 (c) and 24, each with `commit: TBD` for PM15 to fill at the gate.
+- **Row 33 is left open.** Its kinds half is W2's and is not in this commit, so PM15 closes it at the gate on WP42's share, with the comment naming C-P1.8 (WP44).
+
+## Size
+
+603, counted as additions plus deletions over code, tests and data: `rules.py` 305, the test 279, `game.py` 3, `assembly.py` 4, `registry.yaml` 8, `inputs.yaml` 4. PM15 took it as within "about 600".

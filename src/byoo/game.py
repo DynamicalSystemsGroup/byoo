@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from byoo.declared import AssemblyCheck, DeclaredNames
+from byoo.rules import Rules  # WP42-W3
 
 __all__ = ["Declaration", "Game"]
 
@@ -22,6 +23,8 @@ class Declaration:
 
     name: str
     checks: tuple[AssemblyCheck, ...] = ()
+    # WP42-W3: the rules (C-P2), none until a game declares them.
+    rules: Rules | None = None
 
 
 @dataclass(frozen=True)

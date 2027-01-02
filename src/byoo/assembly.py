@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from byoo.declared import AssemblyCheck, AssemblyRefused, DeclaredNames, Refusal
 from byoo.game import Declaration, Game
+from byoo.rules import names_of, refusals_of  # WP42-W3
 from byoo.values import is_name
 
 __all__ = ["assemble", "check"]
@@ -19,7 +20,7 @@ GAME = "game"
 
 def _names(declaration: Declaration) -> DeclaredNames:
     """The names the declaration's parts declare; empty until a part is built."""
-    return DeclaredNames()
+    return DeclaredNames(**names_of(declaration.rules))
 
 
 def check(declaration: object) -> tuple[Refusal, ...]:
@@ -43,6 +44,7 @@ def check(declaration: object) -> tuple[Refusal, ...]:
             refusals.append(
                 Refusal("an assembly check gives a tuple of refusals", GAME, (f"checks[{k}]",))
             )
+    refusals.extend(refusals_of(declaration.rules, names))  # WP42-W3: the rules (C-P2)
     return tuple(refusals)
 
 

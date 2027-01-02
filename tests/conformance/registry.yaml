@@ -29,14 +29,14 @@ clauses:
   - {id: C-P1.12, version: "0.8", status: failing, closes: WP42, subject: spec, n6: [{row: S1 world model, share: "all"}]}
   - {id: C-P1.13, version: "0.8", status: failing, closes: WP45, subject: spec, n6: [{row: S1 world model, share: "all"}]}
   - {id: C-P2.1, version: "0.11", status: failing, closes: WP45, subject: spec, n6: [{row: S2 rules, share: "three cases at three stages"}]}
-  - {id: C-P2.2, version: "0.11", status: failing, closes: WP42, subject: spec, n6: [{row: S2 rules, share: "the two-game fixture"}]}
-  - {id: C-P2.3, version: "0.11", status: failing, closes: WP42, subject: spec, n6: [{row: S2 rules, share: "the refusal of a per-record status"}]}
-  - {id: C-P2.4, version: "0.11", status: failing, closes: WP42, subject: spec, n6: [{row: S2 rules, share: "all"}]}
+  - {id: C-P2.2, version: "0.11", status: passing, tests: [tests/base/test_base_rules.py::test_c_p2_2_a_loop_outside_a_stage_and_a_lifecycle_inside_an_aicc_loop_are_each_refused_naming_it, tests/base/test_base_rules.py::test_c_p2_2_two_games_joined_by_a_guard_on_the_other_games_state_each_assemble], subject: base, n6: [{row: S2 rules, share: "the two-game fixture"}]}
+  - {id: C-P2.3, version: "0.11", status: passing, tests: [tests/base/test_base_rules.py::test_c_p2_3_a_case_position_is_a_stage_its_aicc_place_and_status_and_no_per_record_status_is_declared, tests/base/test_base_rules.py::test_c_p2_3_cases_at_different_positions_report_each], subject: base, n6: [{row: S2 rules, share: "the refusal of a per-record status"}]}
+  - {id: C-P2.4, version: "0.11", status: passing, tests: [tests/base/test_base_rules.py::test_c_p2_4_a_role_kind_metric_or_other_parts_name_in_the_rules_is_refused_naming_it, tests/base/test_base_rules.py::test_c_p2_4_the_rules_forms_have_no_field_for_a_role_kind_metric_trigger_or_other_part, tests/base/test_base_rules.py::test_c_p2_9_c_p2_4_a_duplicate_event_kind_and_a_trigger_field_are_each_refused_naming_the_rules], subject: base, n6: [{row: S2 rules, share: "all"}]}
   - {id: C-P2.5, version: "0.11", status: failing, closes: WP45, subject: spec, n6: [{row: S2 rules, share: "the refusal of a condition given a definition, and its guards that cannot be determined, with and without a reason"}]}
   - {id: C-P2.6, version: "0.11", status: failing, closes: WP45, subject: spec, n6: [{row: S2 rules, share: "each input varied alone"}]}
   - {id: C-P2.7, version: "0.11", status: failing, closes: WP45, subject: spec, n6: null}
   - {id: C-P2.8, version: "0.11", status: failing, closes: WP45, subject: spec, n6: null}
-  - {id: C-P2.9, version: "0.11", status: failing, closes: WP42, subject: spec, n6: [{row: S2 rules, share: "all"}]}
+  - {id: C-P2.9, version: "0.11", status: passing, tests: [tests/base/test_base_rules.py::test_c_p2_9_c_p2_4_a_duplicate_event_kind_and_a_trigger_field_are_each_refused_naming_the_rules], subject: base, n6: [{row: S2 rules, share: "all"}]}
   - {id: C-P2.10, version: "0.11", status: failing, closes: WP45, subject: spec, n6: null}
   - {id: C-P2.11, version: "0.11", status: failing, closes: WP45, subject: spec, n6: [{row: S2 rules, share: "all"}]}
   - {id: C-P3.1, version: "0.8", status: failing, closes: WP45, subject: spec, n6: null}
