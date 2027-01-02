@@ -34,7 +34,10 @@ def load(name):
 
 
 def _g(value):
-    return f"{value:g}" if isinstance(value, int | float) else str(value)
+    try:
+        return f"{value:g}" if isinstance(value, int | float) else str(value)
+    except OverflowError:  # an int too long for a float (base defect 34)
+        return f"int of {value.bit_length()} bits"
 
 
 def calls(game, steps):
