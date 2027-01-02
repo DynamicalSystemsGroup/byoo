@@ -12,7 +12,7 @@
 
 **What the figure says.** A game is a declaration that fills slots. Players observe the state of play and choose moves. The base checks each move against rules play cannot change, applies it, records it, and acts on the world through an actuator. The world changes by actuation and by drift; readings bring it back into the state of play. A reporting channel makes the game's behaviour visible to governance, the designer and the custodian. The designer configures and calibrates the game as far as the rules of change allow, the custodian changes the facilities it runs on, and governance keeps the rest. Governance also sees the world directly, not only through the game.
 
-**What is settled.** The functional, logical and physical architecture; every part's trade study; the response paths (section 3 of the 00:37 brief, unchanged); the engine as a slot with two fillings (his ruling of 12:13); the layered governance surface (his ruling of 11:55). The requirements trace (`requirements-trace.md`) shows 6 requirements shown by tests, 10 shown in part and 5 waiting on pieces later phases build (the adapter, the image, the docs site, the template game, the preconfigured games).
+**What is settled.** The functional, logical and physical architecture; every part's trade study; the response paths (section 3 of the 00:37 brief, unchanged); the engine as a slot with two fillings (his ruling of 12:13); the layered governance surface (his ruling of 11:55). **The closure, shown:** the fishery runs every part end to end through the engine (309 tests), and its closure table has no part missing (WP36). The response paths are shown in the fishery, 10 of 12 needs in full and 2 in part, each naming what is left (WP37). Four more games, each at three levels from simplistic to exhaustive, say everything they need in byoo's slots. Of 120 findings, 56 are said plainly, 60 with effort, none can't be said, and 4 are one contract silence, now filled (WP40). All three packages are accepted. The requirements trace (`requirements-trace.md`) shows 6 requirements shown by tests, 10 shown in part and 5 waiting on pieces later phases build (the adapter, the image, the docs site, the template game, the preconfigured games).
 
 **What he is asked.** To read the design as a whole and say whether it meets his intent. The ACE has decided the detailed items as revisable defaults, listed plainly in section 2 for his sight. Only the mission amendment's text stays his.
 
@@ -44,6 +44,16 @@ He reads the design as a whole. He is not asked to rule on any of this: each ite
 - **Glossary.** Entries are grouped by what a designer meets first (the ACE's call). New entries for *base* and *guard* are drafted for his ruling, since the glossary changes only by his word.
 - **Estimates before a move acts** use the values the move will write, so a rule judging a move's effect sees it (H17).
 - **A participant's report** is recorded as observed, with no new word for *incident* (H18, H19).
+
+**Since his read at 19:30 on 1 Jan** (each the ACE's call, revisable, unless marked as his answer)
+- **Governance doesn't rule inside a game** (his answer, 22:05). It supervises the designer and the custodian. A game that needs disputes settled declares its own role for it, so every game closes its own loop.
+- **A game whose loop doesn't close is refused at assembly** (his answer, 22:26: refuse both). A read nothing can supply, or a stage nothing can reach, is refused, naming it (C-B1.18). A formal proof of the check is a later spike.
+- **No rule for play while the ledger is down** (his answer, 22:26). See section 4.
+- **A fact its own schema rejects is treated as "cannot be determined"**, naming the fact and the schema, never the value (C-K7.4, version 0.6). All four test games met this one silence in the contract, so it is filled now in line with how the rest of the contracts treat bad input.
+- **What "closed" means for the fishery's table.** No part may read missing. A part working or standing in only in part counts as closed when it names exactly what isn't run and cites the phase 4 item that runs it. This relaxes the ACE's own earlier, stricter reading to the package's approved scope. The table reads 6 working, 15 working in part, 7 stand-in in part and 13 stand-in. He can ask for the stricter close.
+- **The contract checks phase 3 left unrun are one named phase 4 item** (N6, section 4). Each part's row lists its exact share, and phase 4's conformance suite runs them, test first.
+- **"Can't be said" is kept for a real contract gap.** A finding the contracts cover but the executable specification lags is counted as said with effort, with its defect number. That is why none of the 120 findings can't be said.
+- **The test-only package pins for the engine's round trip** are locked as a dev-only group, at his word that such groups are the ACE's.
 
 **What stays his:** the mission amendment's text, read together with the two new glossary entries. It brings `MISSION-3.md` in line with what he has ruled since: the organisation around a game, response paths, the layered governance surface, the engine as a slot, and trimmed non-goals. The ACE drafts it and he sees it as one document.
 
@@ -103,7 +113,7 @@ Earlier readings, each revisable, listed so he sees them and never has to rule o
 36. **A receipt with no request can't reach the game** (WP40-G1.3b's F-35, confirmed in its review): `spec/`'s `Evaluator.resolve` refuses a resolution that comes without a request (`WrongPortError`), where C-B5.27, C-B5.31 and C-B5.34 let a receipt arrive on its own and settle its queued actuation. A game has to carry receipts inside some other move, such as an assessment, which can itself be refused. This is the change that section 2's *Moves that settle later* states, and the fix lets a receipt resolve with no request.
 37. **An entry refusal takes a sequence index in `spec/`** (WP37-C's review): C-B5.29 says a request refused at entry (by intake's form, such as an undeclared parameter or a value that is not plain, or by identification) takes no sequence index, and its event goes to the chain of no case. The rig's carrier does this through the node. `spec/` gives such a refusal an index, so every later index is off by one against the contract. Phase 4 brings the base to C-B5.29, and the conformance suite compares indices after an entry refusal.
 
-A fourth WP40 finding, that `spec/` keeps no state of play apart from what is observed, waits on WP40-T2's reading of C-P2.6 against C-P1.11. It joins this list if T2 finds it a `spec/` gap.
+A fourth WP40 finding, that `spec/` keeps no state of play apart from what is observed, is not a `spec/` gap: WP40-T2's reading found that `spec/` does what C-P2.6, C-B5.16 and C-B5.34 say (`games/trades/c-p2-6-prior.md`).
 
 **Stand-ins that are not defects** (cited by the closure table; each is by design, his, or a later phase):
 
@@ -124,7 +134,7 @@ A fourth WP40 finding, that `spec/` keeps no state of play apart from what is ob
 
 **Later items from the review round:** the README refresh; example games without scaffolding; one evidence chain shown end to end; agent liveness; the gap between the model and its readings, for the designer; governance comparing its direct view of the world with the report.
 
-**Design tests (WP40):** four games written against the contracts beside the fishery, each from a research spike and with its action situation and hookups specified: a guild over a GitHub repository, a supply-chain ordering game, a media outlet, and a small professional services firm.
+**Design tests (WP40):** four games written against the contracts beside the fishery, each from a research spike and with its action situation and hookups specified: a guild over a GitHub repository, a supply-chain ordering game, a media outlet, and a small professional services firm. Each is built at three levels. The cross-game page (`games/README.md`) counts the friction, sets the fishery in Ostrom's rule types, and lists five lines for the guides in phase 5.
 
 ## 5. Requirements to contracts and tests
 
@@ -136,3 +146,4 @@ A fourth WP40 finding, that `spec/` keeps no state of play apart from what is ob
 - **The engine as a slot:** his 12:13 ruling; the 00:37 brief's engine section is replaced by section 2.
 - **No rulings asked of him:** about sixty numbered items became one plain list of the ACE's calls, at his direction of 15:10.
 - **New since:** the simplest game (from the designer's page), identity (his question), and the step limit on game code (from WP35).
+- **Since his read at 19:30:** the closure, the response paths and the four games, shown and accepted (section 1). His answers on governance, the open-circuit check and H20, and the ACE's calls after them (section 2). Base defects 25 to 37, with 16 and 33 widened, and items N1 (widened) and N6 (section 4).
