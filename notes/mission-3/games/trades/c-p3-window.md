@@ -25,7 +25,7 @@ A second form at rung 0 would be a derived kind (C-P1.8), the window computed by
 
 **Rung 0, the window as a fact the period's closing move writes.** Nothing in byoo changes. What rung 0 owes is the guide (WP37, default 6): a designer meeting a measure over time will look for a window form in C-P3, find none, and may conclude it cannot be said, as G2.2 did.
 
-**Proposed guide line**, for the PM to place (a T unit under WP40's amendment 2, or phase 5's guides), for the designer's page beside T6's line on metrics (`docs/guides/simple-game.md`, "Roles, metrics and a ledger"):
+**Proposed guide line**, which by the ACE's ruling goes to phase 5's guides and is listed on WP40-K's cross-case page, for the designer's page beside T6's line on metrics (`docs/guides/simple-game.md`, "Roles, metrics and a ledger"):
 
 > A measure reads the state at one time. For one over a window of periods, keep the window as a fact the period's closing move writes, shaped and checked by a posterior guard, and let the measure read it.
 

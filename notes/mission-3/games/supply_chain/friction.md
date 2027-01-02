@@ -42,7 +42,7 @@ The findings gather every friction note of G2.1, G2.2 and G2.3 (30 notes; G2's c
 
 ## Guide lines owed
 
-Rung 0 is the machinery as built with a guide (WP37, default 6). Two rows owe one each, proposed here for the PM to place (a T unit under amendment 2, or phase 5's guides); this unit edits no guide.
+Rung 0 is the machinery as built with a guide (WP37, default 6). Two rows owe one each, proposed here. By the ACE's ruling they go to phase 5's guides and are listed on WP40-K's cross-case page; no unit carries them now, and this unit edits no guide.
 
 - **F-5, a measure over time:** "A measure reads the state at one time. For one over a window of weeks, keep the window as a fact the period's closing move writes, shaped and checked by a posterior guard, and let the measure read it." (The page `trades/c-p3-window.md` gives the ladder.)
 - **F-22, a coupling's answer schema:** "A coupling may answer true, false or cannot be determined, and each answer is tested against its schema (C-K7.2, C-K7.5): a schema that admits only true and false turns *cannot be determined* into a malformed answer."
