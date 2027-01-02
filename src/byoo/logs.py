@@ -74,13 +74,14 @@ def instant(n: int) -> str:
 
 
 def _checked(time: object, operation: object) -> None:
-    """Raise ValueError for an operation outside :data:`OPERATIONS` or a time that is not an ISO 8601 instant."""
+    """Raise ValueError for an operation outside :data:`OPERATIONS` or a time that is not an ASCII ISO 8601 instant."""
     if operation not in OPERATIONS:
         raise ValueError(f"operation {operation!r} is not one of {OPERATIONS}")
     try:
         ok = (
             isinstance(time, str)
             and len(time) <= 40
+            and time.isascii()
             and time.isprintable()
             and " " not in time
             and datetime.fromisoformat(time).tzinfo is not None
@@ -138,15 +139,15 @@ def call_line(
     Raises
     ------
     ValueError
-        Only for a programming error: an operation outside :data:`OPERATIONS`, or a time that is not an ISO 8601
-        instant with an offset of at most 40 characters.
+        Only for a programming error: an operation outside :data:`OPERATIONS`, or a time that is not an ASCII
+        ISO 8601 instant with an offset of at most 40 characters.
     """
     _checked(time, operation)
     named = "-" if case is None else _case_text(case)
     good = isinstance(entry_hash, str) and len(entry_hash) == 64 and _HEX.issuperset(entry_hash)
     stamp = f" hash={entry_hash}" if good else ""
     head = f"time={time} op={operation} case={named} kinds="
-    room = LINE_BOUND - len(head) - len(stamp) - max(10, len(str(len(kinds))) + 2)
+    room = LINE_BOUND - len(head) - len(stamp) - max(10, len(str(len(kinds))) + 1)
     out, used = [], 0
     for i, k in enumerate(kinds):
         k = k if isinstance(k, str) and k in KINDS else OTHER

@@ -108,6 +108,16 @@ def test_a_count_of_kinds_too_long_for_the_usual_room_still_keeps_the_bound():
     assert len(out) <= logs.LINE_BOUND and out.split(" hash=")[0].endswith(f",+{sys.maxsize - 17}")
 
 
+def test_the_room_for_the_count_is_spec_s_below_a_billion_kinds():
+    class Many(tuple):
+        def __len__(self):
+            return 10**8
+
+    for n in range(80):
+        call = (T, "act", "c" * n, Many(("not admissible",) * 40), H)
+        assert logs.call_line(*call) == ex.call_line(*call), n
+
+
 def test_a_long_case_is_cut_at_64_with_the_first_8_hex_of_its_digest():
     out = line("c" * 10_000, ("refused",) * 400, H)
     assert len(out) <= logs.LINE_BOUND
@@ -154,7 +164,16 @@ def test_a_malformed_hash_is_left_out():
 def test_only_a_programming_error_raises():
     with pytest.raises(ValueError):
         logs.call_line(T, "listen", "c1", ())
-    for bad in ("yesterday", "2026-01-01T00:00:00", "9" * 41, T + "\n", T.replace("T", " "), 3):
+    accented = T.replace("T", "\u00e9")
+    for bad in (
+        "yesterday",
+        "2026-01-01T00:00:00",
+        "9" * 41,
+        T + "\n",
+        T.replace("T", " "),
+        accented,
+        3,
+    ):
         with pytest.raises(ValueError):
             logs.call_line(bad, "act", "c1", ())
 
@@ -257,4 +276,7 @@ def test_the_base_holds_neither_the_sink_nor_the_line_afterward():
     assert len(sink.lines) == 5
     del sink
     gc.collect()
-    assert ref() is None  # nothing in the base keeps the sink, so nothing keeps what it was handed
+    assert ref() is None  # nothing in the base keeps the sink
+    assert not [
+        k for k, v in vars(logs).items() if k[:2] != "__" and isinstance(v, list | dict | set)
+    ]
