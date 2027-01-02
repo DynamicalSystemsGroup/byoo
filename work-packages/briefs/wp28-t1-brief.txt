@@ -1,0 +1,14 @@
+WP28-T1: the oracle sweep's ten test-form wording fixes (PM15, Fri 01 Jan 2027)
+
+The call: the ACE's, WP28-decisions, Fri 01 Jan 2027, 19:24, item (2): apply the ten wording fixes in work-packages/WP28-oracle-sweep.md, section "Wording that assumes an oracle is stateless, or that asking twice gives the same answer", word for word from the file. They are his call as wording (no clause's meaning moves). The ACE's default behind them (WP28-decisions 19:11): byoo specifies nothing about what an oracle is or does and assumes nothing about its state; a question byoo asks is asked once and its answer held (C-B2.6).
+
+Where you work: your worktree ../byoo-wt/WP28-T1 on branch WP28-T1, made from gate pm15-33 (which carries WP40-T4's applied text: C-P1 0.8, C-P2 0.9, C-K2 0.7, C-B5 0.23). Write only the contract files the ten fixes touch (notes/mission-2/architecture/contracts/: adapter.md, bindings.md, parts.md, couplings.md or wherever each clause lives), the design README's contracts table (notes/mission-3/design/README.md), and your trace work-packages/WP28-T1-trace.md.
+
+For each of the ten:
+1. Find the quoted text in the current file. If it is there word for word, apply the fix word for word. If the current text differs (WP40-T4 changed C-B5.8's sentence and test form), apply the fix's substance to the current text with the fewest words changed, and put both texts in the trace for the ACE.
+2. One trace row per fix: clause, old text, new text, the sweep's item number, and "word for word" or "adapted, because ...".
+Then raise each touched contract's Version by one minor (C-B5 0.23 to 0.24, and so on, reading each file's current Version) with a dated Revision line in the file's form: "Revision <from> to <to> (1 Jan 2027, the ACE's call on WP28-T1, 19:24): <clauses> worded so no test form assumes an oracle or coupling answers the same when asked twice (WP28-oracle-sweep.md items <n>)." Update the design README's contracts table to match. No new clause id; no clause's meaning moves; if a fix would move a meaning, stop and report it instead of applying it.
+
+Checks: tests/scripts/test_trade_studies.py, test_design_record.py, test_no_local_paths.py (after git add), tests/contract_examples and tests/test_example_traceability.py if present; ruff format --check on the changed files; the vocabulary check (scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt). No records row carries the sight marker. Scratch output: the session scratchpad, in a folder named WP28-T1, with unit-specific file names.
+
+No AI attribution. Record times from TZ=America/New_York date. Commit only in your worktree; stage named files; no amend, reset, rebase or stash; never push. About 40 lines. Stop at 600 changed lines (trace beside) and report; in any fix round, stop at 60 changed lines (code, tests and documents; trace beside) and report.
