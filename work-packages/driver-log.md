@@ -1282,3 +1282,5 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy against MISSION-3.md:** design first (R-18): `spec/` stays as it is, and its lags are listed. Contract meaning goes to him, lower text is mine (R-15). There's no new dependency; the pins in CI are his.
 - **Clean-up:** no processes of mine. The worktrees are all live units. E3b's is kept until E3c, which carries it, merges.
 - **Rotation:** not now. PM15 holds many units in flight. The quiet point is after WP28's acceptance, with his click.
+
+- **Addendum at the scheduled step-back (Fri 01 Jan 2027, 21:13):** the 21:09 step-back above stands, measured minutes ago. Since then gate pm15-37 has opened (WP40-G0, T6, G2.2 and G3.2, WP37-F1c, WP28-T4), and G1.2 and G4.2 are ready for the next gate. I have no processes of my own, and every worktree is a live unit. No rotation.
