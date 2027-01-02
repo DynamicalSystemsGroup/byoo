@@ -89,3 +89,20 @@ $ git diff --cached --numstat
 ```
 
 The count: 225 lines of documents (the log 66, the pages 104, 23 and 32), with this trace beside. Run at 23:18.
+
+## Round A: G1.3b's notes (PM15's message, from 23:19)
+
+Read: `git show WP40-G1.3b:work-packages/WP40-G1.3b-trace.md` (`bb5f2003d`), its friction notes and its list left for L1; `git diff --numstat dcfe9e1ca bb5f2003d` over the guild folder.
+
+- **Rows 29 to 34** take F-33 to F-38.
+  - F-33 (H7), F-37 (a sanction cannot bar a claim, contract plain, `spec/` lagging: base defects 15 and 18) and F-38 (the declines; base defect 3) are *said plainly*.
+  - F-35 and F-36 are *said with effort*. F-36 is base defect 31. F-35 (a lone receipt) is sent to the PM for the ACE's numbering, with no page, under the frozen list.
+- **F-34's kind is pending**, as the PM directed: the G1.3b review may change its rung. Its row gives G1.3b's reading (*cannot be said*, rung 2), and its page waits on the rung.
+- **The log's header, pending line, sum and allocation section** now carry them. Row 30 (a second payout admitted while the first awaits confirmation) is the most serious strain on allocation. The stale-weights split and a second distribution in one cycle stay untaken, since G1.3b's brief left them out.
+- **The levels' change** gains G1.3b's edit to level 3 itself (the game +112 −17, tests +80 −1, the README +41 −22). No line of levels 1 or 2 is edited.
+
+The line for the ACE to number (F-35):
+
+> **A receipt reaches the game only with a request** (WP40-G1.3b's F-35, WP40-L1): C-B5.27 and C-B5.34 make a receipt a signal that clears at its own sequence index, but `spec/`'s resolve takes receipts only beside a request, so a rig carries a lone receipt on a move that writes nothing.
+
+Checks after `git add`: vocabulary clean (13 terms, 43 allowed hits) and the hand grep finds nothing; `ruff format --check` on the guild and trades folders reports 16 files already formatted; `test_no_local_paths` 2 passed; R-9's diff is empty, exit 0. Round A's count is `friction.md` 12 added and 6 removed, 18 in all, under the 60 stop, with this trace beside.
