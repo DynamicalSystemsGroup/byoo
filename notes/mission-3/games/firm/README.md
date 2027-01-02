@@ -185,53 +185,55 @@ invoice w1: {'status': 'posted', 'number': 1, 'total': 2100.0}
 the firm record: 15 entries
 ```
 
-The tests, `uv run --frozen pytest notes/mission-3/games/firm/level3/tests -v`, run on Fri 01 Jan 2027 at 22:47 after round A, whole from collection:
+The tests, `uv run --frozen pytest notes/mission-3/games/firm/level3/tests -v`, run on Fri 01 Jan 2027 at 23:17 after round B, whole from collection:
 
 ```text
-collecting ... collected 40 items
+collecting ... collected 42 items
 
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_core_holds_at_level_3 PASSED [  2%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_conflict_check_refuses_an_opening_for_a_party_adverse_to_a_client PASSED [  5%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_conflict_check_refuses_an_opening_for_a_party_adverse_to_a_client PASSED [  4%]
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_matters_not_sets_of_names_cannot_be_determined_never_a_substring_match[matters0] PASSED [  7%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_matters_not_sets_of_names_cannot_be_determined_never_a_substring_match[matters1] PASSED [ 10%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_conflict_check_with_the_matters_unreadable_refuses_never_a_crash PASSED [ 12%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_sealed_work_needs_an_active_licence_on_the_boards_record PASSED [ 15%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_malformed_licence_status_cannot_be_determined[None] PASSED [ 17%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_malformed_licence_status_cannot_be_determined[status1] PASSED [ 20%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_licence_suspended_between_check_and_write_leaves_the_move_stale PASSED [ 22%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_senior_on_routine_work_warns_and_the_override_reason_rides_in_the_firm_record PASSED [ 25%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_an_item_due_inside_the_band_warns_and_a_partner_releases_it_to_reassign PASSED [ 27%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_band_holds_three_days_and_no_more[2027-01-12-True] PASSED [ 30%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_band_holds_three_days_and_no_more[2027-01-11-False] PASSED [ 32%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_playbook_gives_a_partner_the_staffing_and_deadline_plays_and_staff_none PASSED [ 35%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_cost_of_inaction_rises_as_deadlines_near_and_falls_due_when_one_passes PASSED [ 37%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_delivered_item_costs_nothing_and_a_deadline_due_today_is_not_yet_doubled PASSED [ 40%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_posts_the_time_recorded_at_the_items_rate_and_closes_the_item PASSED [ 42%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_with_no_time_recorded_cannot_be_determined PASSED [ 45%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_zero_time_is_not_admissible PASSED [ 47%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_needs_a_finite_time_and_rate[entry0] PASSED [ 50%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_needs_a_finite_time_and_rate[entry1] PASSED [ 52%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_needs_a_finite_time_and_rate[entry2] PASSED [ 55%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_matters_not_sets_of_names_cannot_be_determined_never_a_substring_match[matters1] PASSED [  9%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_conflict_check_with_the_matters_unreadable_refuses_never_a_crash PASSED [ 11%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_sealed_work_needs_an_active_licence_on_the_boards_record PASSED [ 14%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_malformed_licence_status_cannot_be_determined[None] PASSED [ 16%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_malformed_licence_status_cannot_be_determined[status1] PASSED [ 19%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_licence_suspended_between_check_and_write_leaves_the_move_stale PASSED [ 21%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_senior_on_routine_work_warns_and_the_override_reason_rides_in_the_firm_record PASSED [ 23%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_an_item_due_inside_the_band_warns_and_a_partner_releases_it_to_reassign PASSED [ 26%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_band_holds_three_days_and_no_more[2027-01-12-True] PASSED [ 28%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_band_holds_three_days_and_no_more[2027-01-11-False] PASSED [ 30%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_playbook_gives_a_partner_the_staffing_and_deadline_plays_and_staff_none PASSED [ 33%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_cost_of_inaction_rises_as_deadlines_near_and_falls_due_when_one_passes PASSED [ 35%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_delivered_item_costs_nothing_and_a_deadline_due_today_is_not_yet_doubled PASSED [ 38%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_posts_the_time_recorded_at_the_items_rate_and_closes_the_item PASSED [ 40%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_with_no_time_recorded_cannot_be_determined PASSED [ 42%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_zero_time_is_not_admissible PASSED [ 45%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_needs_a_finite_time_and_rate[entry0] PASSED [ 47%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_needs_a_finite_time_and_rate[entry1] PASSED [ 50%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_needs_a_finite_time_and_rate[entry2] PASSED [ 52%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_needs_a_finite_time_and_rate[entry3] PASSED [ 54%]
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_assigned_hours_not_a_finite_amount_make_capacity_cannot_be_determined[-5.0] PASSED [ 57%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_assigned_hours_not_a_finite_amount_make_capacity_cannot_be_determined[nan] PASSED [ 60%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_assigned_hours_not_a_finite_amount_make_capacity_cannot_be_determined[inf] PASSED [ 62%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_while_the_intake_is_down_leaves_the_move_queued_and_invents_no_receipt PASSED [ 65%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_two_partners_on_the_last_free_hours_one_is_refused_or_stale_never_both PASSED [ 67%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_committed_hours_reconcile_to_the_records_on_every_read PASSED [ 70%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_gap_the_assignee_can_accept_their_own_work_by_naming_another_reviewer PASSED [ 72%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_gap_a_staff_member_other_than_the_assignee_can_deliver PASSED [ 75%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params0-malformed] PASSED [ 77%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_assigned_hours_not_a_finite_amount_make_capacity_cannot_be_determined[nan] PASSED [ 59%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_assigned_hours_not_a_finite_amount_make_capacity_cannot_be_determined[inf] PASSED [ 61%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_assigned_hours_not_a_finite_amount_make_capacity_cannot_be_determined[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000] PASSED [ 64%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_while_the_intake_is_down_leaves_the_move_queued_and_invents_no_receipt PASSED [ 66%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_two_partners_on_the_last_free_hours_one_is_refused_or_stale_never_both PASSED [ 69%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_committed_hours_reconcile_to_the_records_on_every_read PASSED [ 71%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_gap_the_assignee_can_accept_their_own_work_by_naming_another_reviewer PASSED [ 73%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_gap_a_staff_member_other_than_the_assignee_can_deliver PASSED [ 76%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params0-malformed] PASSED [ 78%]
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params1-malformed] PASSED [ 80%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params2-malformed] PASSED [ 82%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params2-malformed] PASSED [ 83%]
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params3-malformed] PASSED [ 85%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params4-malformed] PASSED [ 87%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params4-malformed] PASSED [ 88%]
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-assign-w1-params5-malformed] PASSED [ 90%]
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-bill-w1-params6-malformed] PASSED [ 92%]
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-release-w1-params7-not permissible] PASSED [ 95%]
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ben-bill-w1-params8-not permissible] PASSED [ 97%]
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_one_command_prints_level_3 PASSED [100%]
 
-============================== 40 passed in 0.59s ==============================
+============================== 42 passed in 0.65s ==============================
 ```
 
 **What level 3 still leaves out, and why (R-11).**
