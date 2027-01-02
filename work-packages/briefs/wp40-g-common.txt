@@ -22,3 +22,5 @@ Limits: about 500 lines; stop at 600 and report, and the rest goes in a new unit
 Checks to run and paste in the trace: your game's tests; ruff format --check and ruff check --no-force-exclude on notes/mission-3/games/<game>; scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt; test_no_local_paths; R-9's diff, git diff --exit-code $(git merge-base origin/dev HEAD) -- spec tests MISSION-3.md pyproject.toml uv.lock.
 
 Report: the commit, the lines, each R-4 core test and its result, and the friction notes in brief.
+
+Counting a fix round (the ACE, MISSION-3-decisions, Fri 01 Jan 2027): the 60-line stop counts code, tests and documents, what a reviewer reads. Report trace notes beside the count; they do not count toward it.

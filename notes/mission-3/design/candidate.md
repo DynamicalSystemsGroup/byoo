@@ -82,6 +82,7 @@ Earlier readings, each revisable, listed so he sees them and never has to rule o
 15. **A guard reads facts from the move's own case only** (WP40's level 1 reviews): `spec/`'s `GameDeclaration.records` gives a guard only the move's case, though C-P2.6 gives it the whole prior state. So a rule over every case, such as the firm's capacity check, cannot be written directly.
 16. **A credential that isn't text crashes instead of being refused** (WP40): `spec/`'s port check raises `ValueTypeError` where C-B4.1 and C-B5.29 give a refusal. It shows in three games and in the guide's tool library.
 17. **The stale test reads the world, not the sensor** (WP40): the actuator's stale test reads `world.record`, not the sensor's view, so a derived kind with a nonzero token makes every admitted move stale.
+18. **A guard may read the mover's identity** (his ruling on WP40-T1): `spec/`'s `Belief` gains the actor's issuer and subject, and `decide` and the listing pass it. The contract text is applied in phase 3, and the base follows in phase 4.
 
 A fourth WP40 finding, that `spec/` keeps no state of play apart from what is observed, waits on WP40-T2's reading of C-P2.6 against C-P1.11. It joins this list if T2 finds it a `spec/` gap.
 

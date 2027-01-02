@@ -1,0 +1,9 @@
+WP36-E4: the ledger and the logs through the node (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp36-common.txt (read it whole; its rules hold). Read the closure README (notes/mission-3/closure/README.md) whole, the extended fishery (notes/mission-3/closure/fishery/), WP36-decisions.md and the E2 trace. Several E units run side by side: put your code in a module of its own under notes/mission-3/closure/fishery/ where you can, keep edits to shared files (declaration.py, applied.py, slots.py, the README) small and local, and say in the trace which shared lines you touched. Each node started and stopped by its own PID. Stop at 600 changed lines and report; the rest goes in a new unit. In any fix round, stop at 60 changed lines and report.
+
+Scope row E4: the ledger (the chain over the committed blocks, its check, export) and the logs; WP35's mitigations the closure needs, taken in (only those merged). Read notes/mission-3/design/trade-studies/ledger.md (S5) and logs.md (S11), the contracts C-P4, C-B3, C-K5, C-K6, the evidence-grade profile (PC3) in the whole-design review, WP35-C7c (roundtrip/coverage/matrix-c7c.md), and the candidate's section 4 on the ledger.
+
+Build: the fishery's ledger slot filled: each committed entry chained, the chain checked, and exported; the process and domain ledger rules (C-K5, C-K6) recording what the fishery declares (each assessment among them, for WP37's N1); the logs' one line per call to a sink; each through the node with a named test, output pasted.
+
+Missing rows it turns: S5 ledger, S11 logs, the evidence-grade profile (PC3, to stand-in at the close by default, with its reason), C-K5 process and ledger, C-K6 domain and ledger, and C-B3 ledger and event schema (working in part to working where its tests pass). Update those rows and the counts line, and name them in the trace. About 500 lines; if it runs over, stop at 600 and the rest goes to E4b.
