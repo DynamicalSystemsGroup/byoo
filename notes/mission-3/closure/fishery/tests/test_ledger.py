@@ -180,6 +180,30 @@ def test_c_k5_c_k6_c_p4_2_refused_at_assembly(part, planted, says):
         lg.check_slot(decl, **{**rules, part: (planted,)})
 
 
+ODD = ap.EventKind(
+    "stock_seen", variable="stock", fields=("position",)
+)  # no domain rule logs these
+PLANTS = {  # each slot a round 2 refusal names
+    "fields None": ({"domain": (ap.LogRule("stock_seen", "ledger", None),)}, r"C-K6: .*'position'"),
+    "a bare string": ({"process": (ap.LogRule("staged", "ledger", "stage"),)}, "as a string"),
+    "derive": ({"own": (ap.LogRule("refusal", "ledger", derive=dict),)}, r"outside .* \(F-3\)"),
+    "not a LogRule": ({"process": ("landed",)}, "the ledger slot is malformed"),
+    "None rules": ({"process": None}, "the ledger slot is malformed"),
+    "None events": ({"events": None}, "the ledger slot is malformed"),
+    "an unhashable kind": ({"own": (ap.LogRule(["x"], "ledger"),)}, "the ledger slot is malformed"),
+    "an unhashable field": ({"domain": (ap.LogRule("stock_seen", "ledger", ([],)),)}, "malformed"),
+}
+
+
+@pytest.mark.parametrize("name", PLANTS)
+def test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot(name):
+    """Fields None read as the kind's; a string, a derive or a malformed slot is a ``ValueError``."""
+    (plant, says), decl = PLANTS[name], lg.Ledgered().decl
+    decl = dataclasses.replace(decl, events=plant.get("events", (*decl.events[:-1], ODD)))
+    with pytest.raises(ValueError, match=says):
+        lg.check_slot(decl, **{k: v for k, v in plant.items() if k != "events"})
+
+
 def test_e4_g1_spec_s_entry_logs_a_declared_kind_observed():
     """The stand-in's reason: ``spec/``'s ``entry`` gives a kind the game declares the provenance
     observed, though an actuation raised it (C-B3.2, C-K6.6)."""

@@ -175,7 +175,20 @@ def check_slot(decl, process=PROCESS, domain=DOMAIN, own=OWN):
     """C-K5's and C-K6's refusals at assembly, standing in beside the declaration: ``spec/``'s ledger
     slot is one list of log rules with no coupling form, and takes a kind it does not know for a base
     event (gap E4-G2). Each refusal is a ``ValueError`` naming the coupling or the ledger slot."""
+    try:
+        _refusals(decl, process, domain, own)
+    except (TypeError, AttributeError) as e:  # a rule that is no LogRule, None, or unhashable
+        raise ValueError(f"the ledger slot is malformed: {e}") from e
+
+
+def _refusals(decl, process, domain, own):
+    for r in (*process, *domain, *own):
+        if r.derive is not None:
+            raise ValueError(f"the ledger slot's {r.kind!r} derives, outside this check (F-3)")
+        if isinstance(r.fields, str):
+            raise TypeError(f"{r.kind!r} gives its fields as a string")
     kinds = {k.kind: "domain" if k.variable else "process" for k in decl.events}
+    fields = {k.kind: k.fields for k in decl.events}  # a rule with none logs all its kind's
     roles = {r for rs in (decl.roles.mu if decl.roles else {}).values() for r in rs}
     metrics = {m.name for m in decl.metric.metrics} if decl.metric else set()
     stages = {s[0] if isinstance(s, tuple) else s for a in decl.actions for s in a.at} - {None}
@@ -188,7 +201,8 @@ def check_slot(decl, process=PROCESS, domain=DOMAIN, own=OWN):
         for r in rules:
             if kinds.get(r.kind) != side:
                 raise ValueError(f"{part}: the trigger {r.kind!r} names no declared {side} kind")
-            named = {*(r.fields or ()), *r.observation_variables, *["position"] * r.sigma}
+            given = fields[r.kind] if r.fields is None else r.fields
+            named = {*given, *r.observation_variables, *["position"] * r.sigma}
             bad = named & barred[part]
             if side == "domain":  # an undeclared kind of fact (C-K6.4)
                 bad |= set(r.observation_variables) - facts

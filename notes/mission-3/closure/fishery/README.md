@@ -201,7 +201,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_ledger.py -v
 ```
 
-The run of Fri 01 Jan 2027, 19:07:07 to 19:07:49, pasted whole, with its exit status:
+The run of Fri 01 Jan 2027, 19:36:14 to 19:36:56, pasted whole, with its exit status:
 
 ```text
 sequence ledger, on the carrier, each call's line to a sink
@@ -248,25 +248,44 @@ sequence season through the worker: 10 entries, chains True the replay's export 
 exit status 0
 ```
 
-The tests, the run of 19:10:18 to 19:11:00:
+The tests, the run of 19:36:56 to 19:37:37:
 
 ```text
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_8_c_b3_9_each_chain_of_the_committed_entries_holds_through_the_node PASSED [  5%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_checked_with_no_byoo_code_names_the_first_failure PASSED [ 11%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_the_process_rules_log_the_process_state_through_the_node PASSED [ 17%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k6_the_domain_rule_logs_the_fact_actuated_or_observed_through_the_node PASSED [ 23%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_wp37_n1_each_assessment_is_recorded_with_its_versions_through_the_node PASSED [ 29%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_16_c_b3_17_one_line_per_call_to_the_sink_through_the_node PASSED [ 35%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_s11_answer_4_a_failing_sink_changes_no_result PASSED [ 41%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[process-planted0-C-K5: the trigger 'surveyed_x' names no] PASSED [ 47%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[process-planted1-names no declared process kind] PASSED [ 52%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_8_c_b3_9_each_chain_of_the_committed_entries_holds_through_the_node PASSED [  2%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_checked_with_no_byoo_code_names_the_first_failure PASSED [  5%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[not JSON] PASSED [  8%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[a JSON non-object] PASSED [ 11%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[no id] PASSED [ 13%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[non-canonical text] PASSED [ 16%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[an unhashable case] PASSED [ 19%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[a surrogate] PASSED [ 22%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[deep nesting] PASSED [ 25%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[None] PASSED [ 27%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[shown kind] PASSED [ 30%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[shown case] PASSED [ 33%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place[shown provenance] PASSED [ 36%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_the_process_rules_log_the_process_state_through_the_node PASSED [ 38%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k6_the_domain_rule_logs_the_fact_actuated_or_observed_through_the_node PASSED [ 41%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_wp37_n1_each_assessment_is_recorded_with_its_versions_through_the_node PASSED [ 44%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_16_c_b3_17_one_line_per_call_to_the_sink_through_the_node PASSED [ 47%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_s11_answer_4_a_failing_sink_changes_no_result PASSED [ 50%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[process-planted0-C-K5: the trigger 'surveyed_x' names no] PASSED [ 52%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[process-planted1-names no declared process kind] PASSED [ 55%]
 notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[process-planted2-names \\['skipper'\\]] PASSED [ 58%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[process-planted3-C-K5: .* names \\['stock'\\]] PASSED [ 64%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[domain-planted4-C-K6: .*'depletion'] PASSED [ 70%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[domain-planted5-names \\['position'\\]] PASSED [ 76%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[domain-planted6-'provenance'] PASSED [ 82%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[own-planted7-names the process event 'landed' \\(C-P4.2\\)] PASSED [ 88%]
-notes/mission-3/closure/fishery/tests/test_ledger.py::test_e4_g1_spec_s_entry_logs_a_declared_kind_observed PASSED [ 94%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[process-planted3-C-K5: .* names \\['stock'\\]] PASSED [ 61%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[domain-planted4-C-K6: .*'depletion'] PASSED [ 63%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[domain-planted5-names \\['position'\\]] PASSED [ 66%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[domain-planted6-'provenance'] PASSED [ 69%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_c_p4_2_refused_at_assembly[own-planted7-names the process event 'landed' \\(C-P4.2\\)] PASSED [ 72%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[fields None] PASSED [ 75%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[a bare string] PASSED [ 77%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[derive] PASSED [ 80%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[not a LogRule] PASSED [ 83%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[None rules] PASSED [ 86%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[None events] PASSED [ 88%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[an unhashable kind] PASSED [ 91%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_k5_c_k6_a_malformed_slot_is_refused_naming_the_ledger_slot[an unhashable field] PASSED [ 94%]
+notes/mission-3/closure/fishery/tests/test_ledger.py::test_e4_g1_spec_s_entry_logs_a_declared_kind_observed PASSED [ 97%]
 notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_8_the_season_s_ledger_through_the_worker_checks_and_its_replay_exports_alike PASSED [100%]
-============================= 17 passed in 41.07s ==============================
+============================= 36 passed in 40.92s ==============================
 ```

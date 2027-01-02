@@ -58,3 +58,26 @@ anchor after a failure: agrees: reader Chain(ok=False, position=3, anchored=True
 After (19:29:46 to 19:30:28): `28 passed in 41.25s`. E1b's, E2's and E1a's tests (19:32:29 to 19:33:37): `53 passed in 66.71s`.
 
 Lines (`git diff --numstat`, the trace beside): `ledger.py` 20 added or rewritten, 18 removed; `test_ledger.py` 29 added; `README.md` 10 rewritten or added, 8 removed: 59 against the 60 stop.
+
+## Fix round 2 (Fri 01 Jan 2027, 19:35 to 19:39): `check_slot` and the re-paste
+
+1. **`check_slot`** wraps its body (now `_refusals`) so a `TypeError` or `AttributeError` becomes a `ValueError` naming the ledger slot: a rule that is no `LogRule`, rules or events that are None, an unhashable kind or field. A rule whose fields are a string is refused; a rule with `derive` is refused as outside the check (F-3); a rule with fields None is checked against its kind's declared `EventKind.fields`, the payload it logs.
+2. **Tests** (`test_ledger.py`): eight plants over the declaration with the stock kind declaring `position`: fields None on the domain rule, a bare string, `derive`, a rule that is a string, None rules, None events, an unhashable kind and an unhashable field.
+3. **The re-paste** (`fishery/README.md`): `ledger.py`'s run, 19:36:14 to 19:36:56, exit status 0, its output the same as the 19:07 run's line for line, so only its time changed; `test_ledger.py -v`, 19:36:56 to 19:37:37, `36 passed in 40.92s`, pasted whole.
+
+Failing first (19:35:09 to 19:35:10): `8 failed, 8 passed, 20 deselected in 0.27s`; fields None, the string and `derive` did not raise, and the malformed plants raised `AttributeError: 'str' object has no attribute 'kind'`, `TypeError: 'NoneType' object is not iterable` (rules, events) and `TypeError: unhashable type: 'list'` (kind, field). After (19:35:37 to 19:35:38): `16 passed, 20 deselected in 0.21s`. E1b's, E2's and E1a's tests (19:37:52 to 19:38:58): `53 passed in 66.04s`.
+
+Lines (`git diff --numstat`, the trace beside): `ledger.py` 15 added, 1 removed; `test_ledger.py` 24 added: 39 of code and tests. The re-paste adds 37 and removes 18 in `fishery/README.md` (the run's time, and the test list, whose every line's percentage moves): 76 with it, over the 60 stop, reported; without the pasted output, 39.
+
+## Checks after the rounds
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/closure
+16 files already formatted
+$ uv run --frozen ruff check --no-force-exclude notes/mission-3/closure
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
+vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+2 passed in 0.63s
+```
