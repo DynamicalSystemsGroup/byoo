@@ -1,5 +1,6 @@
 """The crate relay at level 1: its moves, played on the base alone (WP40-G2.1; R-4), each named by what it shows."""
 
+from dataclasses import replace
 from itertools import permutations
 
 import crate_relay as g
@@ -10,7 +11,7 @@ STEADY = dict.fromkeys(g.ECHELONS, 6)
 
 def opened():
     play, world = g.rig()
-    assert g.said(play("tok-works", "open_chain")) == "admitted"
+    assert g.said(play("tok-works", "open_chain")) == "admitted and applied"
     return play, lambda: g.facts(world)
 
 
@@ -23,7 +24,7 @@ def week(play, orders: dict) -> list:
 def test_the_chain_starts_in_flow_equilibrium_and_stays_there():
     play, facts = opened()
     for _ in range(3):
-        assert set(week(play, STEADY)) == {"admitted"}
+        assert set(week(play, STEADY)) == {"admitted and applied"}
     assert facts() == g.start() | {"week": 4}
 
 
@@ -82,7 +83,7 @@ def test_an_echelon_that_has_not_ordered_orders_nothing_that_week():
 def test_a_second_order_in_a_week_replaces_the_first():
     play, facts = opened()
     play("tok-shop", "order_shop", crates=6)
-    assert g.said(play("tok-shop", "order_shop", crates=3)) == "admitted"
+    assert g.said(play("tok-shop", "order_shop", crates=3)) == "admitted and applied"
     assert facts()["shop_order"] == 3
 
 
@@ -111,3 +112,16 @@ def test_a_malformed_outside_change_refuses_the_close_not_crashed(change):
     play("tok-works", "open_chain")
     world.apply(g.Shock({(g.CHAIN, k): v for k, v in change.items()}))
     assert g.said(play("tok-shop", "close_week")).startswith("refused")
+
+
+def test_the_line_says_how_the_move_ended_and_with_no_result_the_decision_alone():
+    play, _ = g.rig()
+    reply = play("tok-works", "open_chain")
+    assert g.said(reply) == "admitted and applied"
+    assert g.said(replace(reply, move_result=None)) == "admitted"  # a base that reports none yet
+
+
+def test_a_refusal_with_no_reason_says_refused_not_a_crash(monkeypatch):
+    monkeypatch.setattr(g, "identify", lambda request: {"actor": None, "verdict": g.base.SKIPPED})
+    play, _ = g.rig()
+    assert g.said(play("tok-works", "open_chain")) == "refused"

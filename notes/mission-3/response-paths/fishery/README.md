@@ -11,7 +11,7 @@ What it builds, in `synthesis.md`'s drop-in form:
 - **The register sensor** (N5): (b) a sensor hookup under C-B1, with procedure `office register`, over (c) the office's register, one record outside every case. Every case reads it as (a) the observed kind `regime`, and `harvest` holds the MUST guard `running` on it (C-K2.3, C-P2.5). The office writing its register is emulated as an outside change, carried on a survey's block, since a survey is a read and no move goes stale.
 - **The declared band** (N2, rung 0): the SHOULD guard `above_band` on `harvest`, the stock after the haul at or above the floor where `depletion` starts to count, read on the posterior. It lies inside the metric's acceptable range, so it warns before the metric leaves it.
 
-Both sides run `spec/`'s rules, one inform-only rule per action. E1b's rules refuse both picks by their own design, on WP36-E2's estimate (on `spec/`'s, G1 refuses the restocks and admits the band's hauls with their warning): `recovery` refuses a restock that leaves `depletion` unchanged (the pause's, with every stock above the floor), and `stock_guard` refuses every haul that raises it, so the band's hauls. F1b, on E1b's rules with E2, restocks a depleted case (stock below 19) and sets the band's edge above the floor (for example 25), so that a band lies between the warning and `stock_guard`'s refusal.
+Both sides run `spec/`'s rules, one inform-only rule per action. E1b's rules refuse both picks by their own design, on WP36-E2's estimate (on `spec/`'s, G1 refuses the restocks and admits the band's hauls with their warning): `recovery` refuses a restock that leaves `depletion` unchanged (the pause's, with every stock above the floor), and `stock_guard` refuses every haul that raises it, so the band's hauls. F1b, below, runs on E1b's rules with E2: it restocks a depleted case (stock below 19) and sets the band's edge above the floor, at 25, so that a band lies between the warning and `stock_guard`'s refusal.
 
 The run also prints each harvest row of the listing in full after it, with every reason (`queries.cell` now shows the verdict, then the warnings: WP37-H1).
 
@@ -19,15 +19,16 @@ The run also prints each harvest row of the listing in full after it, with every
 |---|---|---|
 | **N5**, a pause mid-haul | **shown**: *reduced* refuses `harvest` in the bay, the cove and the shoal, naming `running`; `restock` and `survey` admitted; back to *running*, `harvest` admitted | `test_n5_reduced_refuses_harvest_in_every_case_with_its_reason`; `test_n5_reduced_admits_restock_and_survey_then_running_admits_harvest` |
 | Stress scenario 7, a game-wide pause | **shown**: one reading of the register reaches every case, with no `close_season` and no move per case | `test_stress_7_one_reading_pauses_every_case_with_no_move` |
-| Stress scenario 8, cascading degradation | **shown in part**: under *reduced* the listing names the guard `running` not admissible in every case's harvest row, and a register that cannot be read (it holds nothing, so the sensor gives no reading) refuses `harvest` as cannot be determined under the MUST. The gauge failing waits on N3 (E2), the ledger down on N10 (E4 and his ruling), and the receipt that never comes on N6 (E4) | `test_stress_8_the_listing_names_the_reduced_service_and_an_unread_register_refuses` |
+| Stress scenario 8, cascading degradation | **shown in part**: under *reduced* the listing names the guard `running` not admissible in every case's harvest row, and a register that cannot be read (it holds nothing, so the sensor gives no reading) refuses `harvest` as cannot be determined under the MUST. The gauge failing is shown with N3 (F1b); the ledger down waits on N10 (E4 and his ruling), and the receipt that never comes on N6's chain part (E4) | `test_stress_8_the_listing_names_the_reduced_service_and_an_unread_register_refuses` |
 | WP35's crash rule (09:55) | **shown**: a stock of text set from outside gives a refusal line, not a crash | `test_a_stock_of_text_set_from_outside_gives_a_refusal_line_not_a_crash` |
 | **N2**, rung 0's declared band | **shown**: a haul into the band admitted with a warning naming `above_band`; split in two, the part that lands in the band meets the same warning | `test_n2_rung_0_in_the_band_harvest_is_admitted_with_a_warning_as_is_the_split_haul` |
-| N2, the band coupling and the latch | not shown: waits on WP36-E2's couplings and its playbooks (the latch play) | F1b |
-| N1, assessments recorded and read out | not shown: waits on WP36-E4, the ledger rule recording each assessment (C-K5) | F1b |
-| N3, recovery in the game | not shown: waits on WP36-E2's playbooks (the agent's recovery play); the handler's hold follows with it | F1b |
+| **N2**, the band coupling and the latch (F1b) | **shown**: the band coupling answers a SHOULD guard at an edge of 25; a haul into the band admitted with a warning, as is the split haul's second part; the agent latches amber, a haul to 27 is warned, one to 33 is not, and the agent clears the latch, and a latch outside its colours is cannot be determined; every haul into the band admitted on E1b's rules, and only a haul below the floor refused, by `stock_guard` | `test_n2_the_band_coupling_warns_in_the_band_as_it_does_the_split_haul`; `test_n2_the_agent_latches_amber_the_warning_holds_just_inside_and_clears_well_inside`; `test_the_band_edge_above_the_floor_leaves_a_band_before_stock_guard_refuses`; `test_n2_a_latch_outside_its_colours_is_cannot_be_determined_never_green` |
+| N1, assessments recorded and read out | not shown: waits on WP36-E4, the ledger rule recording each assessment (C-K5) | F1c, after WP36-E4 |
+| **N3**, recovery in the game (F1b) | **shown**: the sonar out at a stock of 15 refuses `harvest` as cannot be determined; the agent moves the case to recovery, where `harvest` is not afforded and its restock of the depleted case, read by the trawl alone, is admitted on E1b's rules; with the trawl out as well the handler holds each restock the trawl cannot read for the warden, the agent's and then the warden's own (it is not given the mover, C-B5.24); each is refused as cannot be determined under the MUST; the recovery play offered in the agent's listing row at the recovery stage. A claim withdrawn (C-B4.5) is run: the agent's next move is refused as not permissible. Not run: a second breach adjudicated is governance's second game (N9, F2c) | `test_n3_a_gauge_fails_in_a_collapse_and_the_agent_moves_the_case_to_recovery`; `test_n3_both_gauges_out_the_handler_holds_the_restock_for_the_warden_who_cannot_pass`; `test_n3_n6_the_agents_plays_are_offered_in_its_listing_by_stage`; `test_n3_a_claim_withdrawn_the_agents_next_move_is_refused_as_not_permissible` |
 | N4, report and escalate | not shown here: WP36-E3 runs T2's carried item, with E4 for the chain; F1 cites it | E3 |
-| N6, wind down in order | not shown: waits on WP36-E2's playbooks (the wind-down play) and E4 (the chain checked against the anchor); *draining* is not run | F1b |
-| N10, its in-game part | not shown: C-B5.18's binding option waits on his ruling (H20), and the register's *unrecorded* reading on E4's ledger through the node | F1b |
+| **N6**, wind down in order: the playbook part (F1b) | **shown**: under *reduced* the depleted bay's restock admitted on E1b's rules (F1's N5 case); under *draining* `harvest` refused naming `running`; the wind-down play offered in the agent's rows at the open stage; the agent closes each case, and a closed case affords no write | `test_n6_draining_refuses_harvest_and_the_agent_closes_each_case_in_order`; `test_n3_n6_the_agents_plays_are_offered_in_its_listing_by_stage` |
+| N6, its chain part | not shown: the closed chain checked against the anchor, and a queued harvest settled by its late receipt before the closing write, wait on WP36-E4 | F1c, after WP36-E4 |
+| N10, its in-game part | not shown: C-B5.18's binding option waits on his ruling (H20), and the register's *unrecorded* reading on WP36-E4's ledger through the node | F1c, after WP36-E4 and H20 |
 
 ```sh
 uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
@@ -99,6 +100,113 @@ notes/mission-3/response-paths/fishery/tests/test_path_b.py::test_stress_8_the_l
 notes/mission-3/response-paths/fishery/tests/test_path_b.py::test_a_stock_of_text_set_from_outside_gives_a_refusal_line_not_a_crash PASSED [ 83%]
 notes/mission-3/response-paths/fishery/tests/test_path_b.py::test_n2_rung_0_in_the_band_harvest_is_admitted_with_a_warning_as_is_the_split_haul PASSED [100%]
 ============================== 6 passed in 35.75s ==============================
+```
+
+## F1b: path B's plays on E2's couplings and playbooks
+
+`path_b_plays.py` and `tests/test_path_b_plays.py` (trace `work-packages/WP37-F1b-trace.md`). It imports F1's register and office world (`path_b.py`) and WP36-E2's slots (`notes/mission-3/closure/fishery/slots.py`), and edits neither. The sample organisation is F1's, with the office's provisioned agent added: it holds the role `steward`, its principal the warden, and is a scripted player in the sequences.
+
+What it builds, in `synthesis.md`'s drop-in form:
+
+- **The band coupling** (N2, rung 1): (a) in the couplings slot, `band_coupling(kind, edge, clear, latch)`, answering the SHOULD guard `out_of_band` on `harvest` (C-K7, C-P2.5). The stock after the haul must be at or above 25, or at or above 30 while the latch fact reads amber. A fact it cannot be given, or a latch outside its colours, is cannot be determined, never false (C-K7.3).
+- **The provisioned agent** (N2, N3, N6): (a) declared in the game. Its role is `steward`, its grants are `latch`, `recover` and `close_season` at the open stage, and it has four plays: latch, recover (at open and at recovery) and wind down (C-P5, C-K1.3, C-P6.5).
+- **Recovery** (N3, rung 0): a stage where `harvest` is not afforded; `restock` reads the trawl alone (`trawl_reads`, and `room_to_grow` on the trawl), unlike the harvest's guard on both gauges. A gauge fails by an outside change and then gives no reading.
+- **The handler** (N3): (b) the binding's part under C-B5.24, holding for the warden a `restock` the trawl cannot read. The MUST still refuses it as cannot be determined.
+
+The base is `spec/` alone on this declaration; the node runs E1b's rules (C-K4.7) on E2's estimate from the move's update. One line differs, as expected: the band's last haul takes the bay from 21 to 19, below the floor. `spec/`'s one inform-only rule admits it with its warning, and `stock_guard` refuses it. The listing rows that differ are the known `spec/` gap.
+
+```sh
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 python notes/mission-3/response-paths/fishery/path_b_plays.py
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 pytest notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py -v
+```
+
+The run of Fri 01 Jan 2027, 19:31:05 to 19:31:56, pasted whole, with its exit status:
+
+```text
+sequence band (N2): spec/ alone, and E1b's rules on E2's estimate
+call                                | base (spec/)                             | node (CometBFT v0.38.17)
+                                    | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
+open_season                         | admitted  -            applied   0     40 | admitted  -            applied   0     40 | same    block 2 seq 0
+tok-scientist survey outside=27     | admitted  -            applied   1      - | admitted  -            applied   1      - | same    block 4 seq 1
+tok-skipper-1 harvest 3             | admitted with a warning -            applied   2 running 27 green warn out_of_band | admitted with a warning -            applied   2 running 27 green warn out_of_band | same    block 5 seq 2
+tok-scientist survey outside=27     | admitted  -            applied   3     24 | admitted  -            applied   3     24 | same    block 7 seq 3
+tok-skipper-1 harvest 1             | admitted  -            applied   4 running 27 green | admitted  -            applied   4 running 27 green | same    block 8 seq 4
+tok-skipper-1 harvest 2             | admitted with a warning -            applied   5 running 26 green warn out_of_band | admitted with a warning -            applied   5 running 26 green warn out_of_band | same    block 9 seq 5
+tok-steward latch amber             | admitted  -            applied   6 24 green | admitted  -            applied   6 24 green | same    block 10 seq 6
+tok-scientist survey outside=28     | admitted  -            applied   7  amber | admitted  -            applied   7  amber | same    block 12 seq 7
+tok-skipper-1 harvest 1             | admitted with a warning -            applied   8 running 28 amber warn out_of_band | admitted with a warning -            applied   8 running 28 amber warn out_of_band | same    block 13 seq 8
+tok-scientist survey outside=34     | admitted  -            applied   9     27 | admitted  -            applied   9     27 | same    block 15 seq 9
+tok-skipper-1 harvest 1             | admitted  -            applied  10 running 34 amber | admitted  -            applied  10 running 34 amber | same    block 16 seq 10
+tok-steward latch green             | admitted  -            applied  11 33 amber | admitted  -            applied  11 33 amber | same    block 17 seq 11
+tok-scientist survey outside=21     | admitted  -            applied  12  green | admitted  -            applied  12  green | same    block 19 seq 12
+tok-skipper-1 harvest 2             | admitted with a warning -            applied  13 running 21 green warn out_of_band | refused   stock_guard  -        13 running 21 green | DIFFERS block 20 seq 13
+shoal open_season                   | admitted  -            applied  14     25 | admitted  -            applied  14     25 | same    block 21 seq 14
+tok-steward-withdrawn shoal latch amber| refused   latch        -        15 25 green | refused   latch        -        15 25 green | same    block 22 seq 15
+
+16 calls, 1 differ; 0 listings of 0 rows, 0 differ (0 the known spec/ gap)
+
+sequence recovery (N3): spec/ alone, and E1b's rules on E2's estimate
+call                                | base (spec/)                             | node (CometBFT v0.38.17)
+                                    | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
+open_season                         | admitted  -            applied   0     40 | admitted  -            applied   0     40 | same    block 2 seq 0
+tok-scientist survey outside=15,out | admitted  -            applied   1      - | admitted  -            applied   1      - | same    block 4 seq 1
+tok-skipper-1 harvest 1             | refused   stock_sighted -         2 running 15 green | refused   stock_sighted -         2 running 15 green | same    block 5 seq 2
+tok-steward recover                 | admitted  -            applied   3     15 | admitted  -            applied   3     15 | same    block 6 seq 3
+tok-skipper-1 harvest 1             | refused   harvest/harvest/catch/stock_sighted -         4 running 15 green | refused   harvest/harvest/catch/stock_sighted -         4 running 15 green | same    block 7 seq 4
+tok-steward restock 3               | admitted  -            applied   5     15 | admitted  -            applied   5     15 | same    block 8 seq 5
+list tok-steward                    | actor https://authority.test#steward n 6                  | actor https://authority.test#steward n 6                  | same    block 8
+  restock bay                       | restock          bay refused room_to_grow     P4          | restock          bay refused room_to_grow, not evaluated P4          | DIFFERS known spec/ gap (C-B5.3; node conforms)
+tok-scientist survey outside=out    | admitted  -            applied   6     18 | admitted  -            applied   6     18 | same    block 10 seq 6
+tok-steward restock 1               | refused   trawl_reads  -         7     18 | refused   trawl_reads  -         7     18 | same    block 11 seq 7
+restock 1                           | refused   trawl_reads  -         8     18 | refused   trawl_reads  -         8     18 | same    block 12 seq 8
+
+9 calls, 0 differ; 1 listings of 1 rows, 1 differ (1 the known spec/ gap)
+  the handler: restock bay held for the warden: MUST trawl_reads, the trawl gives no reading
+  the handler: restock bay held for the warden: MUST trawl_reads, the trawl gives no reading
+
+sequence wind-down (N6, and N5's restock): spec/ alone, and E1b's rules on E2's estimate
+call                                | base (spec/)                             | node (CometBFT v0.38.17)
+                                    | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
+open_season                         | admitted  -            applied   0     40 | admitted  -            applied   0     40 | same    block 2 seq 0
+shoal open_season                   | admitted  -            applied   1     25 | admitted  -            applied   1     25 | same    block 3 seq 1
+tok-scientist survey outside=reduced,17| admitted  -            applied   2      - | admitted  -            applied   2      - | same    block 5 seq 2
+tok-skipper-2 shoal harvest 1       | refused   running      -         3 reduced 25 green | refused   running      -         3 reduced 25 green | same    block 6 seq 3
+restock 3                           | admitted  -            applied   4     17 | admitted  -            applied   4     17 | same    block 7 seq 4
+tok-scientist survey outside=draining| admitted  -            applied   5     20 | admitted  -            applied   5     20 | same    block 9 seq 5
+tok-skipper-1 harvest 1             | refused   running      -         6 draining 20 green | refused   running      -         6 draining 20 green | same    block 10 seq 6
+list tok-steward                    | actor https://authority.test#steward n 7                  | actor https://authority.test#steward n 7                  | same    block 10
+  restock bay                       | restock          bay refused room_to_grow     P1,P2,P3    | restock          bay refused room_to_grow, not evaluated P1,P2,P3    | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  close_season bay                  | close_season     bay allowed                  P1,P2,P3    | close_season     bay allowed, not evaluated   P1,P2,P3    | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  latch bay                         | latch            bay allowed, not evaluated   P1,P2,P3    | latch            bay allowed, not evaluated   P1,P2,P3    | same
+  recover bay                       | recover          bay allowed                  P1,P2,P3    | recover          bay allowed, not evaluated   P1,P2,P3    | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  restock shoal                     | restock          shoal refused room_to_grow     P1,P2,P3    | restock          shoal refused room_to_grow, not evaluated P1,P2,P3    | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  close_season shoal                | close_season     shoal allowed                  P1,P2,P3    | close_season     shoal allowed, not evaluated   P1,P2,P3    | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  latch shoal                       | latch            shoal allowed, not evaluated   P1,P2,P3    | latch            shoal allowed, not evaluated   P1,P2,P3    | same
+  recover shoal                     | recover          shoal allowed                  P1,P2,P3    | recover          shoal allowed, not evaluated   P1,P2,P3    | DIFFERS known spec/ gap (C-B5.3; node conforms)
+tok-steward close_season            | admitted  -            applied   7     20 | admitted  -            applied   7     20 | same    block 11 seq 7
+tok-steward shoal close_season      | admitted  -            applied   8     25 | admitted  -            applied   8     25 | same    block 12 seq 8
+shoal restock 1                     | refused   restock/restock/stock -         9     25 | refused   restock/restock/stock -         9     25 | same    block 13 seq 9
+
+10 calls, 0 differ; 1 listings of 8 rows, 6 differ (6 the known spec/ gap)
+
+exit status 0
+```
+
+The tests, the run of 19:31:56 to 19:32:47:
+
+```text
+notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n2_the_band_coupling_warns_in_the_band_as_it_does_the_split_haul PASSED [ 11%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n2_the_agent_latches_amber_the_warning_holds_just_inside_and_clears_well_inside PASSED [ 22%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_the_band_edge_above_the_floor_leaves_a_band_before_stock_guard_refuses PASSED [ 33%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n2_a_latch_outside_its_colours_is_cannot_be_determined_never_green PASSED [ 44%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n3_a_claim_withdrawn_the_agents_next_move_is_refused_as_not_permissible PASSED [ 55%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n3_a_gauge_fails_in_a_collapse_and_the_agent_moves_the_case_to_recovery PASSED [ 66%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n3_both_gauges_out_the_handler_holds_the_restock_for_the_warden_who_cannot_pass PASSED [ 77%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n3_n6_the_agents_plays_are_offered_in_its_listing_by_stage PASSED [ 88%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n6_draining_refuses_harvest_and_the_agent_closes_each_case_in_order PASSED [100%]
+============================== 9 passed in 50.83s ==============================
 ```
 
 ## F2: path A's picks through the node (WP37-F2)

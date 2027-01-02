@@ -13,7 +13,7 @@ designer's, from the spike's sketch (`../spike.md`, section 5).
 """
 
 from functional import base
-from functional.base import ALLOWED, Act, HeldState, Pos, Refusal, Shock, Who
+from functional.base import ALLOWED, Act, HeldState, Pos, Shock, Who
 from functional.evaluate import Evaluator
 from logical.binding import bind
 from logical.components import BASE, Custodian
@@ -95,9 +95,18 @@ def rig():
             "receipt input": {"receipts": ()},
         }
         state, seen = resolve(state, {"request": request, **nothing_else})
-        d, at = seen["decide.decision"], state["held"].sigma.get(str(item))
-        found = d.refusals[0] if isinstance(d, Refusal) else None
-        said = f"refused ({found[1][0]}: {', '.join(found[2])})" if found else "admitted"
+        r = seen["reply.result"]  # the result: the decision and, where a move was made, its state
+        d, said = r.decision, r.decision_state  # admitted, admitted with a warning, or refused
+        if said == "refused":  # the reasons, each a kind and what it names: a refusal's first kind
+            found = [(k[0], ", ".join(n)) for _, k, n in d.refusals if k]
+        else:  # or a warning's kind and its guard
+            found = d.warnings
+        kind, names = found[0] if found else ("", "")  # the first reason, and what it names
+        said += (f" ({kind}: {names})" if names else f" ({kind})") if kind else ""
+        said += f" and {r.move_state}" if r.move_state else ""
+        if item not in tuple(ITEMS):  # not an item of the work list (a list, say): no stage
+            return said
+        at = state["held"].sigma[item]  # the item's stage
         return f"{said}; {item} is {at.stage if at else 'unassigned'}"
 
     return play

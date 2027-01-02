@@ -14,7 +14,7 @@ The game is built at three levels, the ACE's plan for WP40: simplistic, pragmati
 - **The core at level 1.** The editorial move (an issue through its stages to sent) and the marketing move (a post). A send repeated under its identity by the same card resolves once; the platform gives no once-only send (spike S17), and the base's move identity stands in for it.
 - **Choices no source makes.** The case names and the cards are the designer's. So is collapsing the post's drafted and read stages into *posted*.
 
-The deploy record is [`level1/DEPLOY.md`](level1/DEPLOY.md): 1 file, 140 lines and 3 command lines, from an empty folder to a running game.
+The deploy record is [`level1/DEPLOY.md`](level1/DEPLOY.md): 1 file, 145 lines and 3 command lines, from an empty folder to a running game.
 
 Run from the repository's root:
 
@@ -23,17 +23,17 @@ PYTHONPATH=spec:tests uv run --frozen python notes/mission-3/games/media_outlet/
 uv run --frozen pytest notes/mission-3/games/media_outlet/level1/tests -v
 ```
 
-Its output, pasted whole (Fri 01 Jan 2027, 18:47 EST):
+Its output, pasted whole (Fri 01 Jan 2027, 19:26 EST, after WP40-L1b). Each line says the base's decision, its first reason if any, and how the move ended (applied here), then the case's stage:
 
 ```text
-tok-ed   propose  i1: admitted; i1 is proposed
-tok-wri  draft    i1: admitted; i1 is drafted
+tok-ed   propose  i1: admitted and applied; i1 is proposed
+tok-wri  draft    i1: admitted and applied; i1 is drafted
 tok-ed   send     i1: refused (not afforded); i1 is drafted
 tok-ed   review   i1: refused (malformed draft); i1 is drafted
-tok-ed   review   i1: admitted; i1 is reviewed
-tok-ed   send     i1: admitted; i1 is sent
-tok-mar  post     p1: admitted; p1 is posted
-tok-ed   assess   i1: admitted; i1 is assessed
+tok-ed   review   i1: admitted and applied; i1 is reviewed
+tok-ed   send     i1: admitted and applied; i1 is sent
+tok-mar  post     p1: admitted and applied; p1 is posted
+tok-ed   assess   i1: admitted and applied; i1 is assessed
 ```
 
 The tests, pasted whole, with the root shown as `$BYOO`:
@@ -44,13 +44,16 @@ platform darwin -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0 -- $BYOO/.venv/bin
 cachedir: .pytest_cache
 rootdir: $BYOO
 configfile: pyproject.toml
-collecting ... collected 5 items
+collecting ... collected 8 items
 
-notes/mission-3/games/media_outlet/level1/tests/test_media_outlet_level1.py::test_editorial_move_takes_an_issue_through_its_stages_to_sent PASSED [ 20%]
-notes/mission-3/games/media_outlet/level1/tests/test_media_outlet_level1.py::test_marketing_move_posts PASSED [ 40%]
-notes/mission-3/games/media_outlet/level1/tests/test_media_outlet_level1.py::test_an_issue_is_sent_only_once_reviewed PASSED [ 60%]
-notes/mission-3/games/media_outlet/level1/tests/test_media_outlet_level1.py::test_an_issue_is_sent_once_and_a_repeat_under_its_identity_resolves_once PASSED [ 80%]
-notes/mission-3/games/media_outlet/level1/tests/test_media_outlet_level1.py::test_bad_inputs_are_refused_not_crashed PASSED [100%]
+notes/mission-3/games/media_outlet/level1/tests/test_media_outlet_level1.py::test_editorial_move_takes_an_issue_through_its_stages_to_sent PASSED [ 12%]
+notes/mission-3/games/media_outlet/level1/tests/test_media_outlet_level1.py::test_marketing_move_posts PASSED [ 25%]
+notes/mission-3/games/media_outlet/level1/tests/test_media_outlet_level1.py::test_an_issue_is_sent_only_once_reviewed PASSED [ 37%]
+notes/mission-3/games/media_outlet/level1/tests/test_media_outlet_level1.py::test_an_issue_is_sent_once_and_a_repeat_under_its_identity_resolves_once PASSED [ 50%]
+notes/mission-3/games/media_outlet/level1/tests/test_media_outlet_level1.py::test_bad_inputs_are_refused_not_crashed PASSED [ 62%]
+notes/mission-3/games/media_outlet/level1/tests/test_media_outlet_level1.py::test_the_line_says_how_the_move_ended_and_with_no_result_the_decision_alone PASSED [ 75%]
+notes/mission-3/games/media_outlet/level1/tests/test_media_outlet_level1.py::test_a_refusal_with_no_reason_says_refused_not_a_crash PASSED [ 87%]
+notes/mission-3/games/media_outlet/level1/tests/test_media_outlet_level1.py::test_a_case_given_as_a_list_is_refused_with_no_stage_to_show PASSED [100%]
 
-============================== 5 passed in 0.10s ===============================
+============================== 8 passed in 0.06s ===============================
 ```
