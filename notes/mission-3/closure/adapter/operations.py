@@ -147,28 +147,19 @@ class Operations:
         unsent = {"operation": "act", "move": None, "n": "-", "block": "-", "index": "-"}
         unsent |= {"warnings": []}
         if len(tx) > MAX_TX:  # too big to carry: intake's refusal, recorded at entry (C-B5.29)
-            said = [self.entry.key, self.entry.wal, "intake", ["malformed draft"], [action]]
+            said = [self.entry.key, self.entry.wal, "intake", ["malformed draft"], [action[:1000]]]
             tx = carrier.carried(carrier.recorded(*said))
         try:
             ((o, block, index),) = carrier.on_node(self.rpc, [[tx]])
+            refused = [{"kinds": k, "names": n} for k, n in o[1]] if o[0] == "refused" else []
+            warned = [{"kinds": [k], "names": [n], "reason": r} for k, n, r in [*o, []][5]]
+            decided = {"decision": o[0], "refused": refused, "move": o[2], "n": o[3]}
         except LOST as err:  # a reply that refuses or garbles byoo's own item is byoo's fault (C1)
             ours = not isinstance(err, OSError | RuntimeError | http.client.HTTPException)
             ours = ours or str(err).startswith(repr(tx))  # the carrier's refusal of the item sent
             lost = {"decision": None, "refused": UNREACHED if ours else UNKNOWN}
             return unsent | lost  # else lost, or the RPC's error: the move may be taken (C-B5.25)
-        refused = [{"kinds": k, "names": n} for k, n in o[1]] if o[0] == "refused" else []
-        warned = [{"kinds": [k], "names": [n], "reason": r} for k, n, r in [*o, []][5]]
-        return {
-            "operation": "act",
-            "decision": o[0],
-            "refused": refused,
-            "move": o[2],
-            "n": o[3],
-            "warnings": warned,
-        } | {
-            "block": block,
-            "index": index,
-        }
+        return {"operation": "act"} | decided | {"warnings": warned, "block": block, "index": index}
 
 
 def entry_key():

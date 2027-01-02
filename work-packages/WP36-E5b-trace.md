@@ -276,3 +276,35 @@ Fri Jan  1 21:15:46 EST 2027
 Fri Jan  1 21:19:21 EST 2027
 ```
 
+## Round D
+
+From the delta review of rounds A and B (the reviewer's drafts in the scratchpad's `rev-e5bab`):
+
+1. **`operations.py`.** Intake's record names the action cut to its first 1000 characters, so an act whose name alone is past the wire's bound is still recorded at entry, not lost on the way. The outcome's parse (`refused`, `warned`, `decided`) moves inside the `try`, so an outcome of no form is byoo's code failure on both adapters, not a raise.
+2. **`test_adapter.py`.** Three more replies for the act: the RPC's `RuntimeError` of a timeout answers cannot be determined; a DeliverTx code 1 refuses byoo's own item, a code failure; a `tx_result` whose data decodes to an outcome of no form, a code failure. With these, A1's two arms untested in round A, byoo's own item refused and a `RuntimeError` in transit, are covered.
+3. **`test_adapter_rest.py`.** The lost reply carries no warnings; a name of `2 * MAX_TX` characters is refused `drafted("x" * 1000)` at block `entry`.
+
+Red on the tip (round B's code), the new tests:
+
+```text
+Fri Jan  1 21:45:35 EST 2027
+E       IndexError: list index out of range
+E       AssertionError: assert ([{'kinds': ['...s': ['node']}] == [{'kinds': ['...xxxxxxxxxx']}]
+E         
+E         At index 0 diff: {'kinds': ['cannot be determined'], 'names': ['node']} != {'kinds': ['malformed draft'], 'names': ['xxx…
+E         
+E         ...Full output truncated, use '-vv' to show)
+FAILED notes/mission-3/closure/adapter/tests/test_adapter.py::test_s12_c1_a_reply_cut_or_garbled_is_the_node_s_code_failure[reply4]
+FAILED notes/mission-3/closure/adapter/tests/test_adapter_rest.py::test_item_7_an_act_too_big_to_carry_is_a_malformed_draft
+2 failed, 6 passed, 14 deselected in 8.86s
+Fri Jan  1 21:45:46 EST 2027
+```
+
+Green, the adapter, image and closure fishery suites with the six pins:
+
+```text
+Fri Jan  1 21:45:58 EST 2027
+144 passed in 220.34s (0:03:40)
+Fri Jan  1 21:49:39 EST 2027
+```
+

@@ -201,8 +201,19 @@ def test_s12_c1_malformed_calls_and_a_node_out_of_reach_are_refused_not_raised(r
     assert names == ["declarations", "listing", "case", "state"] and error and got == body
 
 
+NO_FORM = {"code": 0, "data": "eyJvdXRjb21lIjogW10sICJzZXEiOiAwfQ=="}  # an outcome of no form
+
+
 @pytest.mark.parametrize(
-    "reply", [http.client.IncompleteRead(b"{"), {"response": {"value": None}}, None]
+    "reply",
+    [
+        http.client.IncompleteRead(b"{"),
+        RuntimeError("broadcast_tx_commit: timed out"),  # the RPC's error: the move may be taken
+        {"response": {"value": None}},
+        {"check_tx": {"code": 0}, "tx_result": {"code": 1, "log": "x"}},  # byoo's item refused
+        {"check_tx": {"code": 0}, "tx_result": NO_FORM, "height": 1},
+        None,
+    ],
 )
 def test_s12_c1_a_reply_cut_or_garbled_is_the_node_s_code_failure(monkeypatch, reply):
     """No node: the RPC's reply cut short, or not a query's form, is UNREACHED on both adapters."""

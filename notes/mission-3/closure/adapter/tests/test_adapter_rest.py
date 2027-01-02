@@ -289,6 +289,7 @@ def test_item_6_an_act_whose_reply_is_lost_cannot_be_determined_its_fate_read_fr
     monkeypatch.setattr(op.compare, "rpc", cut)
     error, body = inproc(ops, "tok-warden", "open_season.bay", {})
     assert error and body["decision"] is None and body["refused"] == op.UNKNOWN
+    assert body["warnings"] == []
     assert cli(rpc, key, "tok-warden", "act", "open_season", "--case", "cove") == (1, body)
     monkeypatch.setattr(op.compare, "rpc", rpc_)
     cases = ops.state("tok-warden")["result"]["cases"]
@@ -304,6 +305,8 @@ def test_item_7_an_act_too_big_to_carry_is_a_malformed_draft(rig):
     assert "max_header_bytes = 1048576" in written and 2 * op.MAX_TX < 1048576
     big = ops.act("tok-skipper-1", "harvest", "bay", {"haul": "x" * op.MAX_TX})
     assert big["refused"] == op.drafted("harvest") and big["block"] == op.carrier.ENTRY
+    huge = ops.act("tok-skipper-1", "x" * 2 * op.MAX_TX, "bay")  # its name alone past the bound
+    assert huge["refused"] == op.drafted("x" * 1000) and huge["block"] == op.carrier.ENTRY
     near = ops.act("tok-skipper-1", "harvest", "bay", {"haul": "x" * (op.MAX_TX - 1000)})
     assert near["refused"] == op.drafted("harvest") and near["block"] == op.carrier.CHECKED
     assert inproc(ops, "tok-skipper-1", "harvest.bay", {"haul": "x" * op.MAX_TX}) == (True, big)
