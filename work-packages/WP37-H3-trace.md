@@ -31,7 +31,8 @@ Checked, not this fault:
 - `coverage/carrier.py`: refusal records of text and integers; `_link`'s reading is text.
 - `coverage/c8.py`, `_valued`: write values computed over attached records, which arrive as JSON, so no mark reaches it.
 - `coverage/c5.py`, the clock item: it carries an oracle's answer, not a reading or a fact; an oracle that cannot say raises and is carried as None.
-- `coverage/queries.py`, `shown`: encodes with `default=str`, so a mark does not crash it; it shows as its text on both sides alike.
+- `coverage/queries.py`, `_value`: typed in the review round (below); `default=str` stays as the fallback.
+- `closure/fishery/slots.py`, `reading`: fixed in the review round (below).
 - `sequences/coupled_gate.py`, `kinds`: hashes the reasons, which are text.
 - Outside the harness, C8's `mitigations/proofs/replay_g.py`, `attachment`: it carries the system of record's records, not a sensor's readings, and the mark is given by a sensor's view, so it does not reach them.
 
@@ -55,3 +56,14 @@ $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q   # after git a
 ## Size
 
 Code and tests: 87 added and 9 removed, 96 changed lines (`fishery_app.py` and `compare.py` 14, `tests/test_app.py` 25, `coverage/` 12 and its new test 45). This trace beside.
+
+## The review round
+
+H3's review passed with fixes; the PM's call puts the closure's `slots.py` in H3's remit, since it reads the same mark. One new commit, tests first.
+
+- **A, a crash.** `closure/fishery/slots.py`, `reading`: on a warned line, a census reading of the mark went into `" ".join(...)` and raised TypeError, on the base and in the node's FinalizeBlock. The head is now `unknown: <reason>`. Test: `closure/fishery/tests/test_slots.py`, `test_a_warned_line_read_as_the_unknown_mark_shows_it_as_the_base_does`, patches the census sensor to give the mark and plays the coupled sequence through `Carrier` in process beside `actors.on_base`: the node equals the base, and a line starts `unknown: <reason> `. It failed first with `TypeError: sequence item 0: expected str instance, UnknownFact found` at `slots.py` line 158.
+- **B.** `coverage/queries.py`, `_value`: a value is typed with `fa.typed`, so a listing carries the mark as `{"unknown": reason}` and not as its repr text. Test: `test_coverage_h3.py`, `test_a_listing_carries_the_mark_typed_as_the_base_does`, patches review_desk's sensor so each case's reports read as the mark; m1's decide row carries the typed form, and the node's listing equals `spec/`'s, the a_y row excepted (the known gap). It failed first: the row held `"UnknownFact(reason='...')"`.
+
+Changed lines: 41 added, 3 removed, 44 in all (`slots.py` 1, `test_slots.py` 18, `queries.py` 3, `test_coverage_h3.py` 22). This section and the two list lines beside.
+
+Checks, with the four pins: the harness's, the coverage's, the response paths' and the closure fishery's tests, 19:43:16 to 19:49:05, `276 passed in 347.97s` (274 and the two new); `compare.py` 10 calls, 0 differ, exit status 0, by 19:49:24; each node the cached CometBFT v0.38.17 on 127.0.0.1, started and stopped by its own PID. `ruff format --check` on the four changed files: 4 files already formatted; `ruff check --no-force-exclude`: all checks passed; the vocabulary check: no listed word (13 terms, 43 allowed hits); `tests/scripts/test_no_local_paths.py` after `git add`: 2 passed.

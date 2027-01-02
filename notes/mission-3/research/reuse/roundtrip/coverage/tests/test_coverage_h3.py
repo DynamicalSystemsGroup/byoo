@@ -1,4 +1,4 @@
-"""WP37-H3: a reading given as the unknown mark, carried typed through the coverage driver and C5."""
+"""WP37-H3: a reading given as the unknown mark, carried typed by the coverage driver, C5 and the listing."""
 
 import dataclasses
 import json
@@ -6,9 +6,10 @@ import json
 import c5
 import carrier
 import drive
+import queries
 from functional import base as ex
 from game_app import GameApp
-from sequences import fishery
+from sequences import fishery, review_desk
 from support.world import Sensor
 from tendermint.abci import types_pb2 as abci
 
@@ -43,3 +44,20 @@ def test_c5_carries_the_mark_typed_as_the_base_does(monkeypatch):
     rows = [o for o, *_ in carrier.in_process(c5.C5App(game), txs)]
     assert rows == c5.on_base(game, STEPS)
     assert rows[1][4] == {"unknown": MARK.reason}
+
+
+def test_a_listing_carries_the_mark_typed_as_the_base_does(monkeypatch):
+    lost = ex.UnknownFact("an unknown fact: the reports are lost")
+
+    def sensor(name, world, reads=None, **how):  # each case's reports read as the mark
+        look = lambda w, k: (got := w.record(k)) and (lost if k[1] == "reports" else got[0], got[1])
+        return dataclasses.replace(Sensor(name, world, reads, **how), view=look)
+
+    monkeypatch.setattr(review_desk, "Sensor", sensor)
+    app = queries.ListingApp(queries.load("review_desk")[0])
+    got = json.loads(app.query(abci.RequestQuery(path=queries.PATH, data=b"tok-ed")).value)
+    base = queries.shown(queries.listing.evaluate(app.binding, app.fixed, "tok-ed"))
+    assert {r[1]: r[6]["reports"] for r in got["rows"] if r[0] == "decide"}["m1"] == {
+        "unknown": lost.reason
+    }
+    assert [r for r in got["rows"] if r[0] != "a_y"] == [r for r in base["rows"] if r[0] != "a_y"]
