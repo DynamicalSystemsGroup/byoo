@@ -45,6 +45,7 @@ So gRPC is not the plain path, and the length-prefixed connection is chosen: lat
 `PrepareProposal` closes the batch under the null: the mempool's order up to and including the first request, so each block carries one request (C-P4.10); `ProcessProposal` accepts that shape.
 `FinalizeBlock` fixes each item's sequence index and resolves each request as `spec/` does, returning its events and the hash of the state as the block's app hash (at v0.38 `Commit` returns only a retain height).
 Receipts, the system of record's reachability and outside changes enter as their own transactions, the prior-art pattern (`prior-art.md`), and wait for the next request, as the null holds a signal (C-B5.31); receipts and requests take sequence indices, the emulated world's inputs none.
+An outside change is a non-empty object holding no NaN or infinity, which `spec/`'s hash cannot take: one that holds either has no form, refused at `CheckTx`, left out, rejected, and in a faulty proposer's block given code 1, never hashed (WP36-K5).
 The node runs with no transaction cache (`[mempool] cache_size = 0`; finding F-2).
 
 **The comparison** (`compare.py`): the fixed sequence's ten calls played on the base, as WP32's Hypothesis script plays its base column, and through the node, each transaction broadcast over the RPC on 127.0.0.1 and waited on until committed.

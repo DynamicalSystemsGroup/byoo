@@ -450,3 +450,10 @@ def test_c_b2_6_what_is_still_queued_at_the_rig_s_exit_is_dropped_with_it():
     argv = [sys.executable, "-c", EXIT, str(Path(o.__file__).parent)]
     run = subprocess.run(argv, capture_output=True, check=True, text=True, timeout=10)
     assert "MainThread" not in run.stdout
+
+
+def test_a_faulty_block_s_flat_outside_change_is_given_code_1_not_raised_on():
+    """C5's ``_decode`` gives a transaction of no form ``(None, None)``: code 1 (WP36-K5 round B)."""
+    app, tx = o.OracleApp(o.GAME, None, True, o.c5.Refuses()), b'{"outside": {"stock": 12.0}}'
+    (done,) = app.finalize_block(o.c5.abci.RequestFinalizeBlock(txs=[tx])).tx_results
+    assert done.code == 1
