@@ -24,3 +24,5 @@ README.md:
 mission-amendment.md: carry the scope's first draft (its section "The amendment, first draft") into a short page for the ACE to put to him. It holds the current phase 3 row and D-6 row quoted from MISSION-3.md, the proposed text beside each, and the row it cites (MISSION-3-decisions, 02:21). Synthesize his intent; quote him only as the decisions row does.
 
 For K2 (the ACE, WP36-decisions, Fri 01 Jan 2027): every stand-in row in the closure table, in part or whole, cites the phase 4 item that causes it by its number in notes/mission-3/design/candidate.md section 4 (a base defect, or one of the other phase 4 inputs). K2 checks that none is uncited and pastes the check.
+
+Stand-in citations (the ACE, WP36-decisions, Fri 01 Jan 2027): a stand-in row cites either a phase 4 item by its number in notes/mission-3/design/candidate.md section 4, or a non-defect cause from that section's short list by its N number (N1 emulated platforms; N2 reported provenance, H18, his; N3 the persistence rule, phase 5). K2's check accepts either and finds none uncited.
