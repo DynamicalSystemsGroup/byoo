@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP40's D-4 page for one finding of kind *cannot be said* (unit L1; `work-packages/WP40-scope-of-work.md`, G5, D-4, R-6, defaults 7 and 8; `work-packages/WP40-decisions.md`, Fri 01 Jan 2027, 21:10, which owes the guild's F-7 a page). It stops at rung 0 and proposes no contract text. Its guide line is proposed for the ACE, applied nowhere. Written on Fri 01 Jan 2027 from 23:11 (`TZ=America/New_York date`); the trace is `work-packages/WP40-L1-trace.md` |
+| **Status** | WP40's D-4 page for one finding met at rung 0, *said with effort* under the ACE's rule that *cannot be said* is kept for rungs 2 and 3 (unit L1; `work-packages/WP40-scope-of-work.md`, G5, D-4, R-6, defaults 7 and 8; `work-packages/WP40-decisions.md`, Fri 01 Jan 2027, 21:10, which owes the guild's F-7 a page). It stops at rung 0 and proposes no contract text. Its guide line is proposed for the ACE, applied nowhere. Written on Fri 01 Jan 2027 from 23:11 (`TZ=America/New_York date`); the trace is `work-packages/WP40-L1-trace.md` |
 | **Finding** | The guild's F-7, met at every level (WP40-G1 at `10f0b8a33`, G1.1, G1.2, G1.3 with its round A) |
 | **Read at** | `WP40-G1.3` at `dcfe9e1ca`: C-P2 (Version 0.11) and C-P6 (0.1) in `parts.md`; C-B1 (0.8) in `bindings.md`; C-B5 (0.25) in `adapter.md`; the guild's spike, sections 3.1 and 7 |
 | **Ladder** | WP37's (amendments 5 and 6): rung 0, the machinery as built, with a guide; rung 1, a component filling existing slots; rung 2, a widened contract; rung 3, a new slot. It stops at the first rung that meets the need (default 8) |

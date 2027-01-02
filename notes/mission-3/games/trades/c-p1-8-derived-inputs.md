@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP40's D-4 page for one `spec/` lag of a clause. The guild's row is *said with effort*, since the contract says it plainly and the game had to work around the lag (the ACE's rule on kinds, through PM15); the page is where the lag is listed (unit L1; `work-packages/WP40-scope-of-work.md`, G5, D-4, R-6, default 7; `work-packages/WP40-decisions.md`, Fri 01 Jan 2027, 21:10, which owes the guild's F-6 a page or a candidate listing). The contract is clear, so no contract text is proposed. It is listed here as a phase 4 base defect for the candidate's list, and sent to the PM for the ACE's numbering. Written on Fri 01 Jan 2027 from 23:11 (`TZ=America/New_York date`); the trace is `work-packages/WP40-L1-trace.md` |
+| **Status** | WP40's D-4 page for one `spec/` lag of a clause. The guild's row is *said with effort*, since the contract says it plainly and the game had to work around the lag (the ACE's rule on kinds, through PM15); the page is where the lag is listed (unit L1; `work-packages/WP40-scope-of-work.md`, G5, D-4, R-6, default 7; `work-packages/WP40-decisions.md`, Fri 01 Jan 2027, 21:10, which owes the guild's F-6 a page or a candidate listing). The contract is clear, so no contract text is proposed. It joined base defect 33, widened by the ACE at 23:20. Written on Fri 01 Jan 2027 from 23:11 (`TZ=America/New_York date`); the trace is `work-packages/WP40-L1-trace.md` |
 | **Finding** | The guild's F-6 (WP40-G1 at `10f0b8a33`, carried through G1.1 to G1.3) |
 | **Read at** | `WP40-G1.3` at `dcfe9e1ca`: C-P1 (Version 0.8) in `parts.md`; `spec/functional/base.py::Read`; `notes/mission-3/design/candidate.md` section 4, items 1 to 34, on `dev` at `651007004` |
 

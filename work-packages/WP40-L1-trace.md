@@ -106,3 +106,28 @@ The line for the ACE to number (F-35):
 > **A receipt reaches the game only with a request** (WP40-G1.3b's F-35, WP40-L1): C-B5.27 and C-B5.34 make a receipt a signal that clears at its own sequence index, but `spec/`'s resolve takes receipts only beside a request, so a rig carries a lone receipt on a move that writes nothing.
 
 Checks after `git add`: vocabulary clean (13 terms, 43 allowed hits) and the hand grep finds nothing; `ruff format --check` on the guild and trades folders reports 16 files already formatted; `test_no_local_paths` 2 passed; R-9's diff is empty, exit 0. Round A's count is `friction.md` 12 added and 6 removed, 18 in all, under the 60 stop, with this trace beside.
+
+## Review round A (PM15's message, from 23:27)
+
+The fresh review passed with fixes, and the ACE applied the C-K7.4 text word for word as C-K7.4 0.6 (23:20; base defect 35). Applied, each as sent:
+
+- **The log.**
+  - (a) A "not rows" line lists the game's own crashes that reviews found and fixed.
+  - (b) F-7 is now said with effort (rung 0, a guide line), its history kept in the row.
+  - (e) F-6 went to base defect 33 (widened, 23:20).
+  - (f) F-27 went to C-K7.4 0.6 and base defect 35, with G1.3's grading kept in the row.
+  - F-34 is now said plainly, through G1.3b's `none_pending` guard (C-B5.16 with C-B5.14), and the pending line, the strain sentence and the judgement follow it.
+  - F-37 gives both faces.
+  - F-35's number is to come.
+  - The kinds paragraph carries the rung rule.
+  - (c) The sum, recounted from the rows by script: 34 rows, 17 said plainly, 16 said with effort, 0 cannot be said, 1 defect.
+- **The pages.**
+  - (d) The F-7 page's status.
+  - (e) The F-6 page says it joined defect 33.
+  - (g) `SUBS` is the processor's subscription statuses.
+  - (h) The firm's case is restated as a schema looser than what answers needs.
+  - (i) The form test drops only where the schema carries the whole form.
+  - (j) Applied as written, C-K7.4 0.6, base defect 35.
+  - (k) The missing separator.
+
+Checks after `git add`: the vocabulary check is clean (13 terms, 43 allowed hits), and the hand grep finds nothing. `ruff format --check` reports 16 files already formatted. `test_no_local_paths` gives 2 passed, and R-9's diff is empty (exit 0). The round's count is 46 lines of documents (`friction.md` 13 added and 11 removed, the fact-schema page 9 and 9, and the other two pages 1 and 1 each), under the 60 stop, with this trace beside.

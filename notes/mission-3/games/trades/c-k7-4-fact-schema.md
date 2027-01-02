@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | WP40's D-4 page for one contract silence, for every game that met it (unit L1; `work-packages/WP40-scope-of-work.md`, G5, D-4, R-6, default 7, a contract silent where a game forces an answer; `work-packages/WP40-decisions.md`, Fri 01 Jan 2027, 22:41, 22:43, 23:05 and 23:06). A recommendation. The contract is silent, so the ruling is the ACE's, and it goes to the chief engineer only if filling it changes a contract's meaning (22:43). Its text is proposed in section 7 and applied nowhere. Written on Fri 01 Jan 2027 from 23:11 (`TZ=America/New_York date`); the trace is `work-packages/WP40-L1-trace.md` |
-| **Findings** | The guild's F-27 (WP40-G1.3, `notes/mission-3/games/guild/level3/guild_level3.py`, `standards_met`) the supply chain's note 30 (WP40-G2.3), section 3; the media outlet's coupling `TWO_RECORDS` (WP40-G3.3, as WP40-L3's friction log, section 6, gives it at `2c88a7202`), section 4; and the firm's conflict check (WP40-G4.3, as WP40-L4's trace, "For the PM", gives it at `3016740a6`), section 5 |
+| **Status** | WP40's D-4 page for one contract silence, for every game that met it (unit L1; `work-packages/WP40-scope-of-work.md`, G5, D-4, R-6, default 7, a contract silent where a game forces an answer; `work-packages/WP40-decisions.md`, Fri 01 Jan 2027, 22:41, 22:43, 23:05 and 23:06). A recommendation. The contract is silent, so the ruling is the ACE's, and it goes to the chief engineer only if filling it changes a contract's meaning (22:43). Its text, proposed in section 7, was applied as written by the ACE's call, 23:20, as C-K7.4 0.6; base defect 35. Written on Fri 01 Jan 2027 from 23:11 (`TZ=America/New_York date`); the trace is `work-packages/WP40-L1-trace.md` |
+| **Findings** | The guild's F-27 (WP40-G1.3, `notes/mission-3/games/guild/level3/guild_level3.py`, `standards_met`); the supply chain's note 30 (WP40-G2.3), section 3; the media outlet's coupling `TWO_RECORDS` (WP40-G3.3, as WP40-L3's friction log, section 6, gives it at `2c88a7202`), section 4; and the firm's conflict check (WP40-G4.3, as WP40-L4's trace, "For the PM", gives it at `3016740a6`), section 5 |
 | **Read at** | `WP40-G1.3` at `dcfe9e1ca`: C-K7 (Version 0.5) and C-K2 (0.7) in `couplings.md`; C-P1 (0.8) in `parts.md`; C-B2 (0.9) in `bindings.md`, all under `notes/mission-2/architecture/contracts/`; the glossary's *coupling* and *oracle*; trade study S7 (`notes/mission-3/design/trade-studies/coupling-slot.md`); request 6, item 6.7 (`notes/mission-3/design/requests/6-phase-3-findings.md`); `spec/logical/declarations.py::Coupling`, `spec/logical/components.py::_facts` and `::ask` |
 | **Ladder** | WP37's (amendments 5 and 6), as WP40 default 8 applies it. This is not a *cannot be said* finding: each game says what it needs at rung 0 (sections 2 to 5). The ladder places only the alternatives that change the contract |
 
@@ -44,15 +44,15 @@ The case adds one point. A pipeline's length is not a shape under C-P1.13, and t
 
 ## 4. The media outlet's case
 
-The coupling `TWO_RECORDS` (`media_outlet/level3/media_outlet3.py`) answers whether a subscriber's two records agree before a revoke. It declares a schema for each fact: `status` must be one of the game's statuses and `sub` one of its subscribers. `_facts` applies the kinds' declared shapes, so an integer reaches the coupling as cannot be determined, but text outside either schema reaches `reconcile` raw. WP40-L3 probed the game with its own re-test removed: the revoke over `sub="bogus"` was refused as not admissible. **A value outside its declared schema was read as false.** That is what C-K7.3 forbids for an unknown fact, reached here by a malformed one. The game re-tests both facts in what answers and answers cannot be determined, so each fact is tested twice, once by its kind's shape and once by hand.
+The coupling `TWO_RECORDS` (`media_outlet/level3/media_outlet3.py`) answers whether a subscriber's two records agree before a revoke. It declares a schema for each fact: `status` must be one of the game's statuses and `sub` one of the processor's subscription statuses ("active", "trialing" and the rest). `_facts` applies the kinds' declared shapes, so an integer reaches the coupling as cannot be determined, but text outside either schema reaches `reconcile` raw. WP40-L3 probed the game with its own re-test removed: the revoke over `sub="bogus"` was refused as not admissible. **A value outside its declared schema was read as false.** That is what C-K7.3 forbids for an unknown fact, reached here by a malformed one. The game re-tests both facts in what answers and answers cannot be determined, so each fact is tested twice, once by its kind's shape and once by hand.
 
 This case shows the cost of the silence most plainly. The cases give three outcomes of one silence: in the guild a code failure, in the supply chain a code failure blamed on the coupling, and here a false answer.
 
 ## 5. The firm's case
 
-The firm's conflict check (`firm/level3/firm3.py`, `conflict_check`) declares schemas for `client`, `adverse` and `matters`, and one for its answer. Only the answer's is applied in play. Before G4.3's round A, a `matters` value of `5` raised, and one of `"bolting"` was matched by substring, a verdict drawn from a value outside its schema. The coupling now tests that the matters are a mapping of sets of names, and answers cannot be determined otherwise (`test_matters_not_sets_of_names_cannot_be_determined_never_a_substring_match`, `test_the_conflict_check_with_the_matters_unreadable_refuses_never_a_crash`).
+The firm's conflict check (`firm/level3/firm3.py`, `conflict_check`) declares schemas for `client`, `adverse` and `matters`, and one for its answer. Only the answer's is applied in play. Its declared `matters` schema is `isinstance(v, Mapping)`, looser than what answers needs: `{"acme": 5}` and `{"acme": "bolting"}` pass it. Before G4.3's round A the first raised and the second was matched by substring, a verdict drawn from a value the schema let through. The coupling now tests that the matters are a mapping of sets of names, and answers cannot be determined otherwise (`test_matters_not_sets_of_names_cannot_be_determined_never_a_substring_match`, `test_the_conflict_check_with_the_matters_unreadable_refuses_never_a_crash`).
 
-So all four games with a coupling re-apply by hand the schema the base carries and never uses.
+So all four games test their facts' form by hand: three re-apply a schema the base carries and never uses, and the firm also needs more than its declared schema says, which (a) alone does not give it.
 
 ## 6. The alternatives and the trade
 
@@ -63,7 +63,7 @@ So all four games with a coupling re-apply by hand the schema the base carries a
 
 | Criterion | (a) | (b) | (c) | (d) |
 |---|---|---|---|---|
-| 1. An unknown or malformed fact never reads as false, and never raises (C-K7.3; the 09:55 rule) | yes | yes | only where a kind declares a shape | no: it rests on what answers; a raise reads as the rule's fault (the guild, the supply chain), and a value outside its schema can give a verdict (the media outlet, the firm) |
+| 1. An unknown or malformed fact never reads as false, and never raises (C-K7.3; the 09:55 rule) | yes | yes | only where a kind declares a shape | no: it rests on what answers; a raise reads as the rule's fault (the guild, the supply chain), and a value outside its schema can give a verdict (the media outlet; the firm, past a loose schema) |
 | 2. The refusal names the right party (C-K7.5, C-B2.5) | yes: cannot be determined names the fact | yes | partly, as 1 | no: code failure names the coupling for a fault in the reading |
 | 3. The base composes nothing; the answer is the coupling's (C-K7 Interface) | yes: an answer that does not need the fact still stands | no: the base decides for the coupling | yes | yes |
 | 4. What answers is free and hidden (a service or a model need not guard its inputs) | yes | yes | partly | no |
@@ -73,7 +73,7 @@ So all four games with a coupling re-apply by hand the schema the base carries a
 
 **Robustness.** (b) would win only if a coupling must never see an unknown value, but C-K7.3 already gives it one, so (b) undoes a ruled behaviour. (c) would win only if every fact a coupling reads had a declared kind shape; the guild's `checks` has none, and the Interface places the schema with the coupling, from the user's ontology. (d) stands only if a reading's fault may be typed as the rule's, or read as false.
 
-## 7. The pick and the smallest text (proposed, applied nowhere)
+## 7. The pick and the smallest text (applied as written by the ACE's call, 23:20, C-K7.4 0.6)
 
 **(a).** It is the design record's intent (S7's wrapper, invariant (2)) within the ruled refusal types, and it reuses C-K7.3's path, which `_facts` already takes for a kind's shape. It is one of the two readings WP40-L2 offers, and the one that leaves the answer to the coupling.
 
@@ -89,13 +89,13 @@ C-K7.3, C-K7.5, C-K2.3 and the Refusals are unchanged: no new refusal type is ad
 
 **Whose call.** The contract is silent, so the ACE rules (22:43). What moves: no read set changes, but some decisions do. A fact outside its schema, which today reaches what answers, would reach it as cannot be determined, so a refusal typed code failure can become cannot be determined, and a coupling that answered over a malformed value answers over an unknown one. By T5's test (a change that moves a clause's meaning is his, `WP35-decisions.md` 11:22, as `update-inputs.md` section 4 reads it), that may be a change of meaning, and then it goes to him. Against that, the text makes binding a schema the Interface already says "says what the fact means and what values it takes". That reading is the ACE's to make.
 
-**The phase 4 base-defect line, if (a) is ruled, for the ACE's numbering:**
+**The phase 4 base-defect line, numbered base defect 35:**
 
 > **A coupling's fact schema is never applied** (WP40-L1, C-K7.4): `spec/logical/components.py::_facts` reads each fact through the kind's shape and never calls the fact's declared schema, so a value outside it reaches what answers.
 
 ## 8. The games, meanwhile
 
-Each keeps its test of the fact's form in what answers, so no crash or false answer stands. If (a) is ruled, each test stays and passes with the form test removed. Nothing below level 3 is edited.
+Each keeps its test of the fact's form in what answers, so no crash or false answer stands. Where the declared schema carries the whole form (the guild, the media outlet), each test stays and passes with the form test removed under C-K7.4 0.6; the firm and the supply chain's empty mail keep their checks. Nothing below level 3 is edited.
 
 ## 9. Losing options and what would reopen them
 
