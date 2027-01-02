@@ -3,7 +3,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 
 ## Handover from PM15 (kept current; last Fri 01 Jan 2027, 22:02; the rotation waits for his click)
 
-**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-39. pm15-39: WP36-E5b, WP37-F2d, N9. pm15-36: WP36-E4, E5, T6. pm15-37: WP40-G0, T6, G2.2, G3.2, WP37-F1c, WP28-T4 (`0cff0d556`). pm15-38: WP40-G1.2, G4.2, WP37-F2c, WP36-E3a2, K3 (issued as K1), E4b, K0 (`f321dfb6f`).
+**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-40. pm15-39: WP36-E5b, WP37-F2d, N9. pm15-40: WP28-T5, WP36-K4. pm15-36: WP36-E4, E5, T6. pm15-37: WP40-G0, T6, G2.2, G3.2, WP37-F1c, WP28-T4 (`0cff0d556`). pm15-38: WP40-G1.2, G4.2, WP37-F2c, WP36-E3a2, K3 (issued as K1), E4b, K0 (`f321dfb6f`).
 
 **In flight:**
 - **Next gate, pm15-39:** WP36-E5b (rounds A to D accepted; C under the ACE's (a); K0's PINNED needs `closure/adapter/tests/test_adapter_rest.py`: ADAPTER); WP36-E3c (H1 to H5 built, dev merged; delta review running); WP37-F2d (round A writing: the dispute guarded while an actuation waits, governance adjudicates per R1).
@@ -327,19 +327,22 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP36-T2 | researcher | WP36-T2 | merged | | trades for E1's gaps |
 | WP36-E1b | writer | WP36-E1b | merged | | the extended fishery through the node; gate pm15-26 |
 | WP36-E2 | writer | WP36-E2 | merged | | couplings, the estimate from the update, playbooks (with E2b); gate pm15-30 |
-| WP36-E1c | writer | WP36-E1c | active | | E1's gaps 3 to 5 and C-P4.1's deviation clause (brief wp36-e1c-brief.txt) |
+| WP36-E1c | writer | WP36-E1c | active | rounds A and B | E1's gaps 3 to 5 and C-P4.1's deviation; defects 32 and 33 |
 | WP36-E3a | writer | WP36-E3a | merged | fresh review | the oracle's execute job with its bound; gate pm15-35; E3a2 gate pm15-38 |
 | WP36-E3a2 | writer | WP36-E3a2 | merged | | the oracle's deeper 09:55 cases, the releaser (rounds A to F); gate pm15-38 |
 | WP36-E3b | writer | WP36-E3b | merged | fresh review | the Slack hookup through the worker; T2's report case |
-| WP36-E3c | writer | WP36-E3c | review | delta review | the GitHub and Drive hookups (holds E3b); H1 to H5, the failed-read rule across the hookups |
+| WP36-E3c | writer | WP36-E3c | built | gate pm15-41 | the GitHub and Drive hookups (holds E3b); H1 to H5, J1, J2; the ten case set at the gate |
 | WP36-E4 | writer | WP36-E4 | merged | fresh review | the ledger slot, chain, export, logs; gate pm15-36 |
 | WP36-E4b | writer | WP36-E4b | merged | | C-B3.18, C-B3.14, C-B3.13's pipeline, C-P4's time rules; gate pm15-38 |
-| WP36-E4c | writer | WP36-E4c | active | | C-B3.18's one-batch fixture (brief wp36-e4c-brief.txt; approved 21:01) |
+| WP36-E4c | writer | WP36-E4c | built | gate pm15-41 | C-B3.18's one-batch fixture; round A; C-P4.13 separated |
 | WP36-E5 | writer | WP36-E5 | merged | S12's adapter, S13's Containerfile; gate pm15-36; E5b built (rounds A to D), gate pm15-39 |
 | WP36-E5b | writer | | merged | | the lost reply narrowed, the seam's settings, B1 under the ACE's (a); gate pm15-39 |
+| WP36-E5c | writer | WP36-E5c | review | fresh review | an unreadable input reads unknown before the estimate |
 | WP36-K2 | writer, reviewer | | todo | E1c to E5 | the table closed, the one command, the closing review; checks every stand-in cites a candidate or N number |
 | WP36-K0 | writer | WP36-K0 | merged | | the notes tests at the gate on the lock alone; PINNED; lint and format of the tested notes folders; gate pm15-38 |
 | WP36-K3 | writer | WP36-K1 | merged | | the kit's supply guarded (issued as K1); gate pm15-38 |
+| WP36-K4 | writer | | merged | | the four pins as the roundtrip dev group; CI runs the pinned design tests; gate pm15-40 |
+| WP36-K5 | writer | WP36-K5 | active | | an outside change of NaN or inf stops the node (09:55); WP33's and WP35's harness |
 | WP37-A1, A2, B1, B2, S | researchers, writer | | merged | | the response-path documents |
 | WP37-F1 | writer | WP37-F1 | merged | | N5, N2 rung 0, stress 7 and 8 in part; gate pm15-30 |
 | WP37-F2 | writer | WP37-F2 | merged | | N7; gate pm15-30 |
@@ -366,8 +369,9 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP40-T6 | writer | | merged | | the guide sentence on oracle_calls and Custodian; gate pm15-37 |
 | WP40-G0 | writer | WP40-G0 | merged | the fishery's baseline deploy count; gate pm15-37 |
 | WP40-G1.2 to G4.2 | writers | WP40-G1.2 to G4.2 | merged | levels 2; gates pm15-37 (G2.2, G3.2) and pm15-38 (G1.2, G4.2) |
-| WP40-G1.3 to G4.3 | writers | WP40-G1.3 to G4.3 | active | | levels 3, exhaustive, one writer a game (brief wp40-g-l3-common.txt) |
+| WP40-G1.3 to G4.3 | writers | WP40-G1.3 to G4.3 | review | delta review of round A | levels 3, exhaustive; G1.3b (H7 and the rest) follows |
 | WP40-L1 to L4 | writers | | todo | level 3 | each game's friction log |
 | WP40-K | writer | | todo | L1 to L4, T | the cross-case page and the records |
 | WP28-G1, G4 | PM | | todo | the final head | the packet's last checks |
 | WP28-T4 | writer | | merged | | C-K4.7's clause: malformed measure output refused under every form; gate pm15-37 |
+| WP28-T5 | writer | | merged | | the open-circuit check as C-B1.18; H20's line; gate pm15-40 |
