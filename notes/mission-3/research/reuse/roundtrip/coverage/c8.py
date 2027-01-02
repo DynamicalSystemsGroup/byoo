@@ -123,7 +123,7 @@ class Worked(rg.Proposed):
         self.blocks.append(request)
         self.time, now = request.time.ToJsonString(), request.time.ToNanoseconds()
         past = abci.ExecTxResult(code=carrier.UNTAGGED, log=carrier.EXPIRED)
-        kinds = [carrier.item(t) if carrier.item(t)[0] else rg.decode(t) for t in request.txs]
+        kinds = [carrier.item(t) if carrier.item(t)[0] else rg.read(t) for t in request.txs]
         results = [
             past if self._past(t, now) else self._finalize(*kv)
             for t, kv in zip(request.txs, kinds, strict=True)

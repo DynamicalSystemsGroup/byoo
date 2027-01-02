@@ -50,3 +50,10 @@ def test_write_values_that_overflow_are_carried_as_none():  # C8e: OverflowError
     state = {("bay", k): (x, "t") for k, x in (("level", 10**400), ("variance", 1.0), ("stamp", 0))}
     app._valued(result := abci.ExecTxResult(events=[event]), state, 3)  # a gauge no float holds
     assert result.events[0].attributes[-1].value == "null"
+
+
+@pytest.mark.parametrize("app", [c8.Worked, c8.rg.Proposed])
+def test_a_faulty_block_of_an_outside_change_not_finite_is_given_code_1(app):  # WP36-K5b
+    game, tx = c8.actors.load("route_choice.rules")[0], b'{"outside": {"stock": NaN}}'
+    (done,) = app(game, game.run().world).finalize_block(at("FinalizeBlock", [tx], 1)).tx_results
+    assert done.code == 1

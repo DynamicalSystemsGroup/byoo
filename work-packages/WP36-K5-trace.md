@@ -63,3 +63,20 @@ test_no_local_paths (after git add)                2 passed
 ```
 
 No private source opened; no reference clone run.
+
+## K5b: K5-G1 closed (PM15, Fri 01 Jan 2027)
+
+K5 was accepted at 56 lines and committed (`bb3e6d115`). PM15 took the hash's own check over a whitelist, for the reason in call 2, and sent K5-G1 back as K5b, on this branch.
+
+1. **The fix.** `replay_g.read(tx)` gives `replay_g.decode`'s pair, or `(None, None)` on its `ValueError`. It is used in FinalizeBlock alone: `Proposed.finalize_block` and `c8.Worked.finalize_block` read with it, so a faulty block's transaction of no form reaches WP33's `_finalize` guard and is given code 1, not hashed. `replay_g.decode` and both ProcessProposals are unchanged: `c8.Worked.process_proposal` rejects on decode's `ValueError`, and `Proposed.process_proposal` would accept a `None` kind, so decode must keep raising there.
+2. **The test**, in `coverage/tests/test_c8d.py` beside C8d's crashes: `test_a_faulty_block_of_an_outside_change_not_finite_is_given_code_1`, on `c8.Worked` and `replay_g.Proposed`, in process, each on route choice. Before the fix: `2 failed, 6 passed`, each `ValueError: Out of range float values are not JSON compliant: nan`. After: `8 passed in 0.16s`.
+
+Runs with the same pins (and E5's two), `PYTHONDONTWRITEBYTECODE=1`, `pytest -p no:cacheprovider`, each node by its own PID:
+
+```text
+pytest notes/mission-3/research/reuse/roundtrip     218 passed in 247.81s (0:04:07)   exit 0
+pytest notes/mission-3/research/mitigations/proofs  52 passed in 289.19s (0:04:49)    exit 0
+pytest notes/mission-3/closure                      213 passed in 258.49s (0:04:18)   exit 0   (23:13)
+```
+
+ruff format --check, ruff check --no-force-exclude, the vocabulary check and test_no_local_paths after `git add`: as pasted in the commit's report.

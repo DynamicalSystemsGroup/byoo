@@ -58,6 +58,15 @@ def decode(tx):
     return fa.decode(tx)
 
 
+def read(tx):
+    """``decode``'s pair, or ``(None, None)`` for no form: FinalizeBlock's alone, where a faulty block's
+    transaction is given code 1; ProcessProposal still rejects on the ValueError (WP36-K5b)."""
+    try:
+        return decode(tx)
+    except ValueError:
+        return None, None
+
+
 class Proposed(c6.GameWorkerApp):
     """C6's worker application under (g); ``system`` is the system of record the copy's sensors read."""
 
@@ -103,7 +112,7 @@ class Proposed(c6.GameWorkerApp):
     def finalize_block(self, request):
         self.blocks.append(request)
         self.time = request.time.ToJsonString()
-        results = [self._finalize(*decode(tx)) for tx in request.txs]
+        results = [self._finalize(*read(tx)) for tx in request.txs]
         self.record(results)  # WP33's hash covers the results (WP35-C7)
         return abci.ResponseFinalizeBlock(tx_results=results, app_hash=self.app_hash())
 
