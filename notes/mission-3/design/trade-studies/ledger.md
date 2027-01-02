@@ -56,6 +56,14 @@ What does the base build the ledger's entry on (the `Envelope`, its canonical by
 
 **Rescored.** No cell. The totals (A 4.40, B 4.10, C 3.30, D 2.50, E 2.35, F 1.75), sweeps and both draw sets stand as printed, and the recommendation (A, own code in the core, with B the close call) stands. The losing options reopen as before: Tessera is the custodian's tooling under any engine and the blocks are not a ledger candidate.
 
+**Re-read against the contracts as of `f9534773b` (WP28-G1).** `git diff df47fcbdb f9534773b -- notes/mission-2/architecture/contracts/` over the clauses this study cites (the contracts were the same at `071d8b516`, the last note's head). Versions now: C-P4 (Version 0.11), C-B3 (Version 0.11), C-B5 (Version 0.25); C-K5 (Version 0.3) and C-K6 (Version 0.3) are unchanged. Clause by clause:
+- **C-B3.1 to C-B3.18, unchanged.** No invariant row moved. C-B3's one change (0.10 to 0.11) is the bundle table's actor row, the claims never carried, with no meaning moved; C-B4.4 now states the same. `Envelope` carries the actor and the mapped roles and no claims, so criteria 1, 2, 3 and 6 read as scored.
+- **C-B5.16, changed in meaning; no cell.** A case's position also moves when a move that writes no kind passes the stale test (C-B1.17), and the kept coupling answers are an act's. Criterion 4 reads the heads per chain as working state, which is word for word as read.
+- **C-P4.4 and C-P4.6, unchanged.**
+- **In the notes: C-P4.7, C-P4.8, C-P4.13 and C-P4's Interface, changed in meaning.** With nothing declared a lone receipt closes its own batch, *settle first* acts under either value, and the sequencing item names the engine a slot chosen in the rig's binding (C-P4's revisions 0.8 to 0.11). They decide when a batch closes and in what order moves are judged, not an entry's fields, byte form, hash or chain, so no criterion reads them; the engine's reading is the round trip's note above.
+
+**Rescored.** No cell. The totals (A 4.40, B 4.10, C 3.30, D 2.50, E 2.35, F 1.75), the sweeps and both draw sets stand as printed. **The pick holds:** own code in the core (A), with B the close call.
+
 ## Alternatives
 
 | Id | Option | Concretely | Licence; last release; read |

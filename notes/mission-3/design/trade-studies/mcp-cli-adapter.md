@@ -48,6 +48,17 @@ All read on 30 Dec 2026; public pages and repository files only; no private sour
 
 **Rescored.** No cell. The totals (D 3.70, B 3.65, A 3.50, C 3.30), the flip table, both draw sets and the dropped-criterion sensitivity stand as printed, and the recommendation (D, `mcp` 2.x behind one seam with Click, in the adapter and never the core) stands, its conditions as written. Nothing here changes a contract's meaning or adds a binary.
 
+**Re-read against the contracts as of `f9534773b` (WP28-G1).** `git diff df47fcbdb f9534773b -- notes/mission-2/architecture/contracts/` over the clauses this study cites (the contracts were the same at `071d8b516`, the last note's head). Versions now: C-B5 (Version 0.25), C-P6 (Version 0.1). Clause by clause:
+- **C-B5.3, C-B5.4 and C-B5.22, changed in meaning; no cell.** A listing row, and so a fetch of the tool list, calls no coupling: a coupled guard reads the answer last kept for the case by an act, or cannot be determined with that reason (his ruling of 1 Jan 2027, 19:30, the sweep's #3). The `df47fcbdb` note's reading, that a coupled guard's coupling is called where no answer is kept, is superseded: a fetch calls nothing. C3 scores the list as the actor's listing per request with no session; it is cheaper still, and the same under every option.
+- **C-B5.2, changed in meaning; no cell.** The rig keeps a queued move's actor and roles until it settles, read by no check and no other call (H16 (b)). That is the core's working state, not an adapter session, so C2 and C3 (the adapter keeps nothing) read as scored.
+- **C-B5.21, changed in meaning; no cell.** Where a credential signs parts of the request, the check that they are the request received is one of the wire's checks, and on a failure the adapter drops the credential (T2). C2 scores the wire's checks and the credential passed unchanged; the signed-request check is adapter code under every option, since no SDK read does it, and A's 2 already counts each wire check by hand.
+- **C-B5.23, changed in meaning for the CometBFT filling; no cell.** The node runs beside the application under one process supervisor. C6 counts the adapter's footprint once; the supervisor is the image's (S13).
+- **C-B5.10, C-B5.11 and C-B5.20, reworded.** Their test forms hold the oracle's and couplings' answers fixed (C-B5's revision 0.23 to 0.24, no meaning changed).
+- **Unchanged.** C-B5.1 and C-B5.19, and open point 17.
+- **In the notes: C-B5.16, C-B5.25, C-B5.31, C-B5.34, C-B5.35 and C-B5.37, changed.** The sequencing machinery: among it, a reply held until its receipt, or queued at a bound the custodian provisions (C-B5.37). It is the core's typed body under every option, as the last notes set C-B5.28 to C-B5.37 aside.
+
+**Rescored.** No cell. The totals (D 3.70, B 3.65, A 3.50, C 3.30), the flip table, both draw sets and the dropped-criterion sensitivity stand as printed. **The pick holds:** D, `mcp` 2.x behind one seam with Click, in the adapter.
+
 ## Alternatives
 
 | ID | Option | Concretely |
