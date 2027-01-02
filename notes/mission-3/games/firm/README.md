@@ -152,7 +152,7 @@ notes/mission-3/games/firm/level2/tests/test_firm_level2.py::test_the_one_comman
 - **Billing (H2).** `bill` is a partner's move on an accepted item, a MUST on time recorded in the records (`billable`). It sends a line (time recorded at the item's rate) to the emulated e-billing intake, and the intake's receipt becomes the item's `invoice`. If the intake is down, no receipt is invented and the move stays queued (C-B1.14).
 - **Playbook and response path.** The staffing and deadline plays are restored from `a7796a41f`, and a third play says what to do inside the deadline band (C-P6). The band is a SHOULD NOT on `assign` (`near_deadline`, within three days). The response inside the game is `release`: a partner takes an assigned item back to open, and its hours are given back. The listing shows the plays to a partner and none to staff.
 - **An override with its reason.** `suits_level` (S20's grinders and finders) is a SHOULD on `assign`. A partner can pass it with a `reason`, which rides in the firm record with the move.
-- **Reconciliation (the spike's question 6).** The records derive committed hours from the items on every read, so no running total can drift. An estimate corrected in the records is read at once. Hours that are not a number make capacity cannot be determined until the item is accepted, which gives its hours back.
+- **Reconciliation (the spike's question 6).** The records derive committed hours from the items on every read, so no running total can drift. An estimate corrected in the records is read at once. Hours that are not a finite amount make capacity cannot be determined until the item is accepted, which gives its hours back.
 - **Sequencing (question 5): the base filling, with no sequencing rule declared.** Two partners assigning the same last free hours are played in arrival order, so the second is refused for capacity. Where the first write lands between the second's check and its write, the second is stale and the records win (C-B1.2). The hours are never committed twice, so no node is needed.
 
 The command, from the repository's root:
@@ -161,7 +161,7 @@ The command, from the repository's root:
 PYTHONPATH=spec:tests uv run --frozen python notes/mission-3/games/firm/level3/firm3.py
 ```
 
-Its output, whole, run on Fri 01 Jan 2027 at 22:30:
+Its output, whole, run on Fri 01 Jan 2027 at 22:47 (unchanged by round A):
 
 ```text
 ann opens w1: admitted and applied
@@ -185,46 +185,76 @@ invoice w1: {'status': 'posted', 'number': 1, 'total': 2100.0}
 the firm record: 15 entries
 ```
 
-The tests, `uv run --frozen pytest notes/mission-3/games/firm/level3/tests -v`, run on Fri 01 Jan 2027 at 22:30, whole from collection:
+The tests, `uv run --frozen pytest notes/mission-3/games/firm/level3/tests -v`, run on Fri 01 Jan 2027 at 22:47 after round A, whole from collection:
 
 ```text
-collecting ... collected 24 items
+collecting ... collected 40 items
 
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_core_holds_at_level_3 PASSED [  4%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_conflict_check_refuses_an_opening_for_a_party_adverse_to_a_client PASSED [  8%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_core_holds_at_level_3 PASSED [  2%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_conflict_check_refuses_an_opening_for_a_party_adverse_to_a_client PASSED [  5%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_matters_not_sets_of_names_cannot_be_determined_never_a_substring_match[matters0] PASSED [  7%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_matters_not_sets_of_names_cannot_be_determined_never_a_substring_match[matters1] PASSED [ 10%]
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_conflict_check_with_the_matters_unreadable_refuses_never_a_crash PASSED [ 12%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_sealed_work_needs_an_active_licence_on_the_boards_record PASSED [ 16%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_senior_on_routine_work_warns_and_the_override_reason_rides_in_the_firm_record PASSED [ 20%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_an_item_due_inside_the_band_warns_and_a_partner_releases_it_to_reassign PASSED [ 25%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_playbook_gives_a_partner_the_staffing_and_deadline_plays_and_staff_none PASSED [ 29%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_cost_of_inaction_rises_as_deadlines_near_and_falls_due_when_one_passes PASSED [ 33%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_posts_the_time_recorded_at_the_items_rate_and_closes_the_item PASSED [ 37%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_with_no_time_recorded_cannot_be_determined PASSED [ 41%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_while_the_intake_is_down_leaves_the_move_queued_and_invents_no_receipt PASSED [ 45%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_two_partners_on_the_last_free_hours_one_is_refused_or_stale_never_both PASSED [ 50%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_committed_hours_reconcile_to_the_records_on_every_read PASSED [ 54%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_gap_the_assignee_can_accept_their_own_work_by_naming_another_reviewer PASSED [ 58%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_gap_a_staff_member_other_than_the_assignee_can_deliver PASSED [ 62%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params0-malformed] PASSED [ 66%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params1-malformed] PASSED [ 70%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params2-malformed] PASSED [ 75%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params3-malformed] PASSED [ 79%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-assign-w1-params4-malformed] PASSED [ 83%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-bill-w1-params5-malformed] PASSED [ 87%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-release-w1-params6-not permissible] PASSED [ 91%]
-notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ben-bill-w1-params7-not permissible] PASSED [ 95%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_sealed_work_needs_an_active_licence_on_the_boards_record PASSED [ 15%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_malformed_licence_status_cannot_be_determined[None] PASSED [ 17%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_malformed_licence_status_cannot_be_determined[status1] PASSED [ 20%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_licence_suspended_between_check_and_write_leaves_the_move_stale PASSED [ 22%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_senior_on_routine_work_warns_and_the_override_reason_rides_in_the_firm_record PASSED [ 25%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_an_item_due_inside_the_band_warns_and_a_partner_releases_it_to_reassign PASSED [ 27%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_band_holds_three_days_and_no_more[2027-01-12-True] PASSED [ 30%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_band_holds_three_days_and_no_more[2027-01-11-False] PASSED [ 32%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_playbook_gives_a_partner_the_staffing_and_deadline_plays_and_staff_none PASSED [ 35%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_cost_of_inaction_rises_as_deadlines_near_and_falls_due_when_one_passes PASSED [ 37%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_delivered_item_costs_nothing_and_a_deadline_due_today_is_not_yet_doubled PASSED [ 40%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_posts_the_time_recorded_at_the_items_rate_and_closes_the_item PASSED [ 42%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_with_no_time_recorded_cannot_be_determined PASSED [ 45%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_zero_time_is_not_admissible PASSED [ 47%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_needs_a_finite_time_and_rate[entry0] PASSED [ 50%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_needs_a_finite_time_and_rate[entry1] PASSED [ 52%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_needs_a_finite_time_and_rate[entry2] PASSED [ 55%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_assigned_hours_not_a_finite_amount_make_capacity_cannot_be_determined[-5.0] PASSED [ 57%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_assigned_hours_not_a_finite_amount_make_capacity_cannot_be_determined[nan] PASSED [ 60%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_assigned_hours_not_a_finite_amount_make_capacity_cannot_be_determined[inf] PASSED [ 62%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_billing_while_the_intake_is_down_leaves_the_move_queued_and_invents_no_receipt PASSED [ 65%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_two_partners_on_the_last_free_hours_one_is_refused_or_stale_never_both PASSED [ 67%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_committed_hours_reconcile_to_the_records_on_every_read PASSED [ 70%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_gap_the_assignee_can_accept_their_own_work_by_naming_another_reviewer PASSED [ 72%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_gap_a_staff_member_other_than_the_assignee_can_deliver PASSED [ 75%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params0-malformed] PASSED [ 77%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params1-malformed] PASSED [ 80%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params2-malformed] PASSED [ 82%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params3-malformed] PASSED [ 85%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-open_item-w4-params4-malformed] PASSED [ 87%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-assign-w1-params5-malformed] PASSED [ 90%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-bill-w1-params6-malformed] PASSED [ 92%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ann-release-w1-params7-not permissible] PASSED [ 95%]
+notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_a_bad_request_is_refused_never_a_crash[ben-bill-w1-params8-not permissible] PASSED [ 97%]
 notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_one_command_prints_level_3 PASSED [100%]
 
-============================== 24 passed in 0.18s ==============================
+============================== 40 passed in 0.59s ==============================
 ```
 
 **What level 3 still leaves out, and why (R-11).**
 - **The two actor guards and granted scopes.** These are as at level 2: the guard does not see the actor until `spec/` follows C-P2.6 0.9 (base defect 18), so the two `gap` tests are carried. C-P5 has no delegation (C-P5.5), so an agent's granted scope cannot be said as a grant.
 - **Realisation and collection** (S13). The intake's receipt gives posting only, and no hookup reads payment.
-- **The intake's numbered posting errors** (S16). The kit's actuator has no declined receipt that carries a reason. The `billable` guard and the computed total leave no such error reachable here.
+- **The intake's numbered posting errors** (S16). A declined posting could come back as a late receipt (C-B5.27), and its error number could be a billing record that a sensor reads. Neither is built, since the `billable` guard and the computed total leave no such error reachable here.
+- **Acceptance criteria.** The sketch's MUST that criteria be named needs criteria per engagement, which none of the spike's hookups holds; the reviewer's note carries the judgement instead (the 16:50 row's third concept).
+- **A MUST that each line is within the fee basis.** The only fee basis here is one hourly rate per item, so every line is at that rate by construction. Fixed, contingent and blended fees are left out.
+- **The deadlines-met and leverage measures.** Deadlines met counts a period's outcomes, which needs a windowed measure. Leverage is the roster's mix, which only the slow loop changes.
+- **Time recorded against committed hours** (question 6's second half; F7). Both are read from the records, which win; no source says what play should do when they disagree.
+- **Outside help** (question 2). The staffing literature buys outside people when no one qualified has the hours (S26). Here the refusal R-4 requires stands, and the records hold no outside person.
 - **A potential.** C-P3.8 allows one but does not require it. The firm's two metrics pull against each other, and the sources keep them apart, as a scorecard with judgement beside it (S21; the 16:50 row's third concept).
 - **The client as a player** (question 7). Acceptance stays the reviewer's move.
 - **The sketch's list kept simple**: partners' pay, up-or-out, several offices and trust accounting.
 - **The slow loop.** Recalibrating the metrics and changing the roster, the matters or the rules are revisions outside play.
 
-**The level's change (R-11).** One game file of 344 lines and a test folder of 184 (a conftest, and 17 tests run as 24 cases). No line of level 1 or level 2 is edited: `git diff --stat` against the merge base shows only `level3/` and this README. Level 2's lifecycle is extended, not replaced: its `tau` still maps four actions. The game rewrites level 2's `Firm.__init__` (binding two sensors, the intake and two metrics) and its `identify` (a second partner's credential), since level 2 holds both inline.
+**The level's change (R-11).** One game file of 363 lines and a test folder of 254 (a conftest, and 25 tests run as 40 cases). No line of level 1 or level 2 is edited. `git diff --stat` of the three levels against the merge base, after round A:
+
+```text
+ notes/mission-3/games/firm/level3/firm3.py         | 363 +++++++++++++++++++++
+ .../mission-3/games/firm/level3/tests/conftest.py  |   9 +
+ .../games/firm/level3/tests/test_firm_level3.py    | 245 ++++++++++++++
+ 3 files changed, 617 insertions(+)
+```
+
+Level 2's lifecycle is extended, not replaced: its `tau` still maps four actions. The game rewrites level 2's `Firm.__init__` (binding two sensors, the intake and two metrics) and its `identify` (a second partner's credential), since level 2 holds both inline.
