@@ -1,0 +1,71 @@
+WP41-F2: the registry, run against spec/ (PM15, Sat 02 Jan 2027)
+
+**Read:**
+- AGENTS.md;
+- work-packages/WP41-scope-of-work.md (approved, with defaults 1 to 19), especially D-5, R-6 to R-8 and R-11, defaults 6 to 11, and the blast radius;
+- work-packages/WP41-decisions.md (09:46).
+
+F1 runs beside you on src/byoo, pyproject, the import graph, the count and the vocabulary and pruning checks. Don't touch those files.
+
+**Start:** a worktree at ../byoo-wt/WP41-F2, on branch WP41-F2, from dev.
+
+**Scope: D-5, so that R-6, R-7, R-8 and R-11 hold.** About 550 lines; the registry's data counts.
+1. **`tests/conformance/registry.yaml`**, one compact entry per clause (default 6): id, Version, status, closing package or phase, tests, subject, and N6 row. The subject is `spec` for every entry now (default 8).
+   - There are 208 clauses at `abae7a74b`, read from notes/mission-2/architecture/contracts/ with `tests/scripts/trade_study_checks.py`'s `contracts` and `expand`.
+   - Assign each clause's closing package by default 9's rule.
+   - Enter a clause as not runnable only per default 10.
+   - Leave the N6 field empty for F3, which fills it (R-9). Don't parse the closure table here.
+2. **`tests/conformance/test_conformance_registry.py`**, the frame's checks:
+   - exactly one entry per clause id, each at its contract's current Version; a missing, extra and stale-Version entry each fail on a planted case (R-6);
+   - each status well formed, per R-7, with a planted malformed entry of each kind;
+   - each named test is collected (R-8);
+   - the existing strict-xfail marks in `tests/contract_examples/test_contract_potentials.py` and `tests/physical/test_physical_staleness_limits.py` each agree with a failing entry (default 7).
+3. **`tests/conformance/test_conformance_clauses.py`:** a strict-xfail placeholder `test_clause[<id>]` for each failing clause with no test yet, whose reason names the closing package; and a skip naming the phase for each clause not runnable.
+4. **`tests/conformance/conftest.py`:** prints the summary by status, closing package and subject, and names the suite's command in its docstring: `uv run --frozen pytest -q -rxs -m conformance tests`.
+   - In `tests/conftest.py`, add only the collection hook. It registers the `conformance` mark, gives it to every test the registry names and every placeholder, and applies strict-xfail from the registry to a failing entry's written tests (default 7).
+5. **Passing is earned (R-8).** About 60 clause ids are cited across `tests/` today, most in tests/contract_examples/, tests/logical/ and tests/functional/.
+   - Enter a clause passing only where a named test varies and asserts what the clause's test form (the last column of its contract's invariants table) states. In doubt, enter it failing.
+   - An existing test that fails today against `spec/` is named on its failing entry, and runs strict-xfail.
+   - Record each passing entry's reasoning in the trace, since the fresh review reads every one.
+   - Move no existing test.
+
+**Reuse (R-16):**
+- `trade_study_checks`' `contracts` and `expand`;
+- Mission 2's test design, section 6 (a remedy not built is strict-xfail), in notes/mission-2/physical/test-design.md;
+- `tests/physical/phys_kit.py`'s note on rebinding;
+- the first mission's engine: nothing fits, since it predates the contracts.
+
+**Run the suite's command and paste its summary in the trace.** The whole run must be green: passing tests pass, xfails fail, and no XPASS.
+
+**Rules.**
+- No AI attribution.
+- No amend, reset, rebase or stash.
+- Stage only named files, and run tests/scripts/test_no_local_paths.py after `git add`.
+- Never push.
+- Record times come from `TZ=America/New_York date`.
+- Reference clones are read-only: read the first mission only by `git show <commit>:<path>`.
+- Open no private source, and never name a private repository or the chief engineer's pilot.
+- Stop only your own processes, by PID.
+- Merge local `dev` if you need it; never `git fetch`.
+
+**Method.**
+- Test first: show each new check red on a planted case, then green.
+- Use the glossary's words.
+- Synthesise, and quote him only where the records already do.
+- The unit stops at about 600 changed lines, counted on formatted code. Stop and report.
+- Send the numstat with your report.
+- Run targeted tests only. The full suite runs at the gate, not in your worktree.
+- Before committing, run: `uv run --frozen ruff check` and `uv run --frozen ruff format --check` on what you touch; the vocabulary check as scripts/check.sh runs it, with its allow file; and the records tests, `PYTHONDONTWRITEBYTECODE=1 uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_trade_studies.py tests/scripts/test_design_record.py tests/scripts/test_no_local_paths.py tests/scripts/test_record_pointers.py notes/mission-3/closure/fishery/tests/test_table.py`.
+
+**Records.** Keep a trace, `work-packages/WP41-<unit>-trace.md`: the runs, with red and green times; the count; and what you reused.
+
+**Limits.**
+- No contract, `spec/`, glossary, MISSION-3.md or notes/mission-2/ change.
+- No runtime dependency, optional extra or dependency group change.
+- A finding outside the unit goes in your report, not into the code.
+
+**Report:**
+- the commit and the numstat;
+- the counts by status, closing package and subject;
+- the passing entries with their tests;
+- R-6 to R-8 and R-11 each with its evidence.

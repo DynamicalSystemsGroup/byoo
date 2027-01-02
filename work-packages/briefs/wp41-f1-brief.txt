@@ -1,0 +1,73 @@
+WP41-F1: the package and its checks (PM15, Sat 02 Jan 2027)
+
+**Read:**
+- AGENTS.md;
+- work-packages/WP41-scope-of-work.md (the approved scope; its defaults 1 to 19 are approved), especially "The layout that stands", D-1 to D-4, R-1 to R-5, defaults 1, 2, 12, 13, 17 and 18, and the blast radius;
+- work-packages/WP41-decisions.md (the 09:46 approval and the ACE's note on uv_build).
+
+**Start:** a worktree at ../byoo-wt/WP41-F1, on branch WP41-F1, from dev.
+
+**Scope: D-1, D-2, D-3 and D-4, so that R-1 to R-5 hold.** About 450 lines.
+1. **D-1:**
+   - `src/byoo/__init__.py`: a docstring naming the layout's parts, and `__version__` read from the installed metadata.
+   - `src/byoo/py.typed`.
+   - `src/byoo/stores/__init__.py`: a docstring only.
+   - `pyproject.toml`: `package = false` and its comment removed.
+   - `uv.lock` relocked. If `uv lock` needs the network to fetch uv_build, that is allowed; record it.
+   - **R-1:** `uv build --wheel --out-dir <scratch>` holds the three files, and `import byoo` gives 0.1.0. `git diff` on pyproject.toml and uv.lock shows only that change and the root's own lock entry. `uv lock --check` passes.
+   - The ACE asks that your trace confirm CI builds the package: note what CI's workflow runs (.github/workflows) that exercises the build, and say whether it will.
+2. **D-2, the import-graph test's phase 4 half** (`tests/physical/test_phys_unit_import_graph.py`). The rules of R-3 become data at the top of the test:
+   - the core imports only `sys.stdlib_module_names` and its own modules;
+   - no core module imports an outside-core part (adapters/, stores/, engines/);
+   - `mcp` is imported only by the named seam file (none yet);
+   - `rdflib` and `pyshacl` are imported nowhere under src/byoo;
+   - `import byoo` in a fresh interpreter loads no outside-core module and no non-stdlib module.
+
+   Show each rule failing on a planted module in a scratch folder, for each import form the present scan reads, and passing on the real tree. Keep the `spec/` half unchanged, and rewrite the docstring: drop the shared `_sqlite.py` clause (the scope's conflict 3).
+3. **D-3, the count** (`scripts/count_core.py` and `tests/scripts/test_count_core.py`):
+   - report all of src/byoo under its current key, unchanged in meaning;
+   - add the core (src/byoo less adapters/, stores/, engines/) and the outside-core parts, each beside 14,998, with the runtime dependencies, in the default output and `--json`;
+   - add a `count (scripts/count_core.py)` step in `scripts/check.sh`;
+   - it gates nothing.
+4. **D-4:**
+   - The vocabulary check's prose and identifier roots gain `src/` (`scripts/check_vocabulary.py` and its tests, default 17).
+   - `tests/scripts/test_pruning_list.py` reads the `src/` row as the first mission's engine not restored (default 13): no file of `src/` at P (`f2d8fcec7685`) is in the tree with its content at P, unless the check's data names it as restored under R-16 with the brief that restored it.
+   - Add a planted restore that fails. `WP18-pruning-list.md` is not edited.
+   - Lint and format must read `src/`: check that `scripts/check.sh --checks` does.
+
+**Reuse (R-16):**
+- the first mission at P: `git show f2d8fcec7685:src/byoo/__init__.py` (a light import, `__version__` from metadata), `tests/test_import_alone.py` with `tests/support/child.py` (the fresh-interpreter import check), and `tests/factors/test_static_imports.py` (the scan's forms, planted imports, its mutants);
+- today's import-graph scan and count_core.py, extended, not copied;
+- the closure's `notes/mission-3/closure/` adapter seam and its one-file test, as the seam rule's model;
+- `spec/`: nothing fits.
+
+Say in the trace what you took and what you left.
+
+**Rules.**
+- No AI attribution.
+- No amend, reset, rebase or stash.
+- Stage only named files, and run tests/scripts/test_no_local_paths.py after `git add`.
+- Never push.
+- Record times come from `TZ=America/New_York date`.
+- Reference clones are read-only: read the first mission only by `git show <commit>:<path>`.
+- Open no private source, and never name a private repository or the chief engineer's pilot.
+- Stop only your own processes, by PID.
+- Merge local `dev` if you need it; never `git fetch`.
+
+**Method.**
+- Test first: show each new check red on a planted case, then green.
+- Use the glossary's words.
+- Synthesise, and quote him only where the records already do.
+- The unit stops at about 600 changed lines, counted on formatted code. Stop and report.
+- Send the numstat with your report.
+- Run targeted tests only. The full suite runs at the gate, not in your worktree.
+- Before committing, run: `uv run --frozen ruff check` and `uv run --frozen ruff format --check` on what you touch; the vocabulary check as scripts/check.sh runs it, with its allow file; and the records tests, `PYTHONDONTWRITEBYTECODE=1 uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_trade_studies.py tests/scripts/test_design_record.py tests/scripts/test_no_local_paths.py tests/scripts/test_record_pointers.py notes/mission-3/closure/fishery/tests/test_table.py`.
+
+**Records.** Keep a trace, `work-packages/WP41-<unit>-trace.md`: the runs, with red and green times; the count; and what you reused.
+
+**Limits.**
+- No contract, `spec/`, glossary, MISSION-3.md or notes/mission-2/ change.
+- No runtime dependency, optional extra or dependency group change.
+- A finding outside the unit goes in your report, not into the code.
+
+**Report:** the commit, the numstat, R-1 to R-5 each with its evidence, the count's output, and CI's build note.
