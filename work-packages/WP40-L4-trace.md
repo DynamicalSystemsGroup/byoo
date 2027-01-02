@@ -57,3 +57,9 @@ $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q   # after git a
 | Time (America/New_York) | Call | Why |
 |---|---|---|
 | 23:24 | Eight items applied. (1) Realisation and collection dropped from the concepts table: they are S13's, not the 16:50 rows'. (2) The granted scope's state is left out for simplicity. (3) The rung 1 placement is reattributed to the G4.2 review, as PM15 recorded it at 21:11, not to an ACE ruling. (4) Section 2 says the core needed no actor in a guard at level 1. (5) L4-23 is grounded in C-K2.3 and C-B5.9. (6) Level 3's figures are G4.3's tip `354ee5482` (366, 9 and 248; 623; 42 cases), with its `git diff --stat` re-run against that tip. (7) "R-4's two refusals (L4-4)". (8) L4-15 cites C-K7.4 0.6 and base defect 35. L4-7's rung is left for the ACE | PM15's round A |
+
+## Round B (PM15, on the ACE's ruling)
+
+| Time (America/New_York) | Call | Why |
+|---|---|---|
+| 23:25 | *Cannot be said* is kept for a finding that needs rung 2 or 3; the log's "How to read" says so. L4-7 is re-picked at rung 0: grant and withdraw moves, a scope kind in the practice records and a MUST guard over the actor, all declarations in the firm's own slots or the existing adapter (the guild's F-7 and N3 as precedents). The page stops at rung 0 with its guide line named, not applied; base defect 18 stays as the `spec/` cost beside it, and round A's reattribution of 21:11 is kept. L4-7 is said with effort (rung 0); section 5, the concepts table and the sum (14, 11, 0, 1) follow. Section 2's doubled sentence from round A is made one | The ACE's ruling, relayed by PM15 |
