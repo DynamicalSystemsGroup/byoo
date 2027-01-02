@@ -45,6 +45,25 @@ The first commit left three items open, as consequences of the same rulings outs
 
 WP40-T5's page (`notes/mission-3/games/trades/update-inputs.md`): section 5's heading "Proposed text for him (R-15), not applied" becomes "Proposed text for him (R-15), applied in WP28-T2 by his ruling of 19:30".
 
+## Third commit (the fresh review's fixes, relayed by PM15), Fri 01 Jan 2027, 19:50
+
+The fresh review passed with fixes; T5's (a) was found word for word. Each quoted text was checked first and matched. Same Versions (C-B5 0.25, C-B2 0.9, C-K7 0.5).
+
+| # | Clause | Old text | New text | Fix |
+|---|---|---|---|---|
+| 24 | `bindings.md`, point 19 | "Named: assembly needs a signature, names and one probe call (C-B2.3); whether that refuses enough wrong oracles" | "Named: assembly checks the call, signature, names, version and bound and calls no oracle (C-B2.3); whether that refuses enough wrong oracles" | F1 |
+| 25 | C-B2, Revision 0.8 to 0.9 | "the file's opening and its gap on the probe batch" | "the file's opening, point 19 and its gap on the probe batch" | F1 |
+| 26 | C-B5.3, test form (`adapter.md`) | "a listing over actions a rule binds adds none to any, and one over a guard a coupling answers adds none to the oracle and sensor stubs and calls the coupling stub only as C-B5.4's test says." | "a listing over actions a rule binds, and one over a guard a coupling answers, adds none to any." | F2 |
+| 27 | C-B5, Revision 0.24 to 0.25 | "C-B5.3, and C-B5.22 and its test form, to match" | "C-B5.3 and its test form, and C-B5.22 and its test form, to match" | F2 |
+| 28 | C-B5.22 | "calls no oracle or coupling (C-B5.4) (C-B5.3)" | "calls no oracle or coupling (C-B5.3, C-B5.4)" | F3 |
+| 29 | C-B5.4 | "A coupling that reads a parameter or the posterior state keeps no answer; its guard reads as below." | "The guard of a coupling that reads a parameter or the posterior state reads in a row as below." | F4: the first commit's sentence added a rule the ruling does not make |
+| 30 | C-B5.4; C-B5 Revision 0.24 to 0.25 | "it reads the answer the case's last act kept"; "reads the coupling answer the case's last act kept" | "it reads the coupling's answer last kept for the case"; "reads the coupling's answer last kept for the case" | F5: the ruling's "the coupling answer the case last recorded" |
+| 31 | C-K7, Interface; C-K7 Revision 0.4 to 0.5 (`couplings.md`) | "with no call, the answer the case's last act kept,"; "reads the answer the case's last act kept, or else" | "with no call, the coupling's answer last kept for the case,"; "reads the coupling's answer last kept for the case, or else" | F5 |
+| 32 | C-B5.4 and its test form | "cannot be determined, with that reason." (no answer kept); "the row reads cannot be determined with that reason;" (a listing before any act) | "cannot be determined, with the reason that no answer is kept."; "the row reads cannot be determined with the reason that no answer is kept;" | Clarity. The other "with that reason" in C-B5.4 (the estimate, a parameter or posterior guard, a coupling's own reason) are other reasons and unchanged |
+| 33 | C-B2, Interface, Assembly | "the bound on its calls (C-B2.6)" | "its bounds (C-B2.6)" | Clarity: the execute job's bound is covered |
+
+WP40-T5's page, Status row: "in section 5 and applied nowhere." becomes "in section 5 and applied in WP28-T2 by his ruling of 19:30."
+
 ## Checks
 
 All run in the worktree after `git add` of the six files, on Fri 01 Jan 2027, 19:41:
@@ -53,3 +72,4 @@ All run in the worktree after `git add` of the six files, on Fri 01 Jan 2027, 19
 - `ruff format --check` on the four contract files, the design README and this trace: already formatted.
 - `scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt`: no listed word.
 - Second commit, after `git add` of its four files, on Fri 01 Jan 2027, 19:43: the same tests with `test_record_pointers.py`, 352 passed, 14 xfailed; `ruff format --check` clean; the vocabulary check finds no listed word.
+- Third commit, after `git add` of its five files, on Fri 01 Jan 2027, 19:50: the same tests with `test_record_pointers.py`, 352 passed, 14 xfailed; `ruff format --check` clean; the vocabulary check finds no listed word.

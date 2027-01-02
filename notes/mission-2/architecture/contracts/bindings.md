@@ -70,7 +70,7 @@
 
 - An oracle is a callable taking a batch of states and returning an array of shape `(n_states, k)`: row i is the measures for state i; k is the number of metrics the vector's declaration gives that oracle; each measure is finite and non-negative, smaller being better (rec 3, `oracles.md` O1).
 - **Declaration side.** Names, version and acceptable range belong to the metric vector's declaration (C-P3.4), with the measure input names; the domain–metric coupling says which state feeds each input (C-K3). The oracle needs no byoo metadata and MAY report names or a version, which must then match the declaration.
-- **Assembly.** The base inspects that a call exists and takes a batch, compares any reported names and version with the declaration, and checks the bound on its calls (C-B2.6), without calling the oracle; the shape is checked on each call (C-B2.4).
+- **Assembly.** The base inspects that a call exists and takes a batch, compares any reported names and version with the declaration, and checks its bounds (C-B2.6), without calling the oracle; the shape is checked on each call (C-B2.4).
 - **Run time.** Each call's output is checked for shape, finiteness and sign. An oracle has three kinds of answer, typed apart: a value; "cannot be determined", a result that is neither a value nor a fault (the oracle, its engine or its network cannot say); a fault. The answer to an estimate is taken in the resolution that asks and recorded with the request that asked, which every replay reads. The answer to an execute action is a signal (his ruling of 15:47, Q2 (b)): whenever the oracle gives it, the binding delivers it with the move it answers, which the binding and not the oracle carries (C-B2.7), and byoo holds it for that move's identity where it comes within the bound on the job, and at that bound, with none given, enters cannot be determined in its place (C-B2.6, C-B5.34, C-B5.37); the oracle need keep no answer once given. `spec/logical/declarations.py::Hooks`, where byoo stores no job results, and `spec/functional/base.py::HeldState`, which holds no answers, depart from this until WP31's list.
 - **Not here.** Which actions need an estimate and under which rule is C-K4's; the improvement rules and the estimate are LB9's (C-P3.5); when the oracle is called is the process's (C-P3.6).
 
@@ -103,7 +103,7 @@
 
 **Revision 0.7 to 0.8 (1 Jan 2027, the ACE's call on WP28-T1, 19:24).** Interface (run time) and C-B2.7's test form worded so no test form assumes an oracle or coupling answers the same when asked twice (`work-packages/WP28-oracle-sweep.md` items 3 and 9); no meaning changes (`work-packages/WP28-T1-trace.md`).
 
-**Revision 0.8 to 0.9 (1 Jan 2027, his ruling of 19:30 on the sweep's #4).** Interface (assembly), C-B2.3 and its test form, and Refusals: assembly checks the call, signature, names, version and bound without calling the oracle, in place of the probe call; the file's opening and its gap on the probe batch to match (`work-packages/WP28-T2-trace.md`).
+**Revision 0.8 to 0.9 (1 Jan 2027, his ruling of 19:30 on the sweep's #4).** Interface (assembly), C-B2.3 and its test form, and Refusals: assembly checks the call, signature, names, version and bound without calling the oracle, in place of the probe call; the file's opening, point 19 and its gap on the probe batch to match (`work-packages/WP28-T2-trace.md`).
 
 **Rests on.** F-B2, F-B6, F-B8, F-B20, F-B29, F-B30, F-I2, F-I7; LB9, OB2; CA-9; rec 3 (the interface; names, version and acceptable range in the declaration); rec 1 (the vector apart from the oracles, via C-P3.1). Point 19 is named below.
 
@@ -223,7 +223,7 @@
 | 16 | Named: a canonical byte form exists and is versioned (C-B3.4); the form and the hash. The chain and its optional anchor are settled (C-B3.8, C-B3.9); whether to anchor is the custodian's | The logical need is a form shared by writer and reader and a way to tell an altered log; the choice is physical | Home: phase 3 (D-4); item (b) |
 | 17 | Named: a credential reaches the base as a plain value with the call (C-B4); how it travels, and an HTTP layer if the SDK is not used | The authority interface assumes no transport | Home: phase 3 (D-4); C-B5 |
 | 18 | Named: every adapter needs a per-record token or a digest, and either resumable observation or "cannot say" (C-B1.1, C-B1.4); Flexo's commit mapping, MongoDB's behaviour and outside change in an RDF store are unrun | The interface is met by a system of record that cannot notice; what each system of record can do is evidence | Home: phase 3 prototype |
-| 19 | Named: assembly needs a signature, names and one probe call (C-B2.3); whether that refuses enough wrong oracles | The contract states what is refused, not how strong the check is | Home: phase 3 prototype |
+| 19 | Named: assembly checks the call, signature, names, version and bound and calls no oracle (C-B2.3); whether that refuses enough wrong oracles | The contract states what is refused, not how strong the check is | Home: phase 3 prototype |
 
 ## Gaps and terms
 
