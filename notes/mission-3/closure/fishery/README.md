@@ -625,3 +625,48 @@ notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_b3_13_a_pipeline
 notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_b3_13_another_line_under_a_held_id_is_refused PASSED [100%]
 ============================= 18 passed in 11.91s ==============================
 ```
+
+## E4c: C-B3.18's one-batch fixture
+
+`batched.py` (trace `work-packages/WP36-E4c-trace.md`) runs on the cached CometBFT v0.38.17, one validator on 127.0.0.1, its node started and stopped by its own PID, with the actuator worker beside it. E4b's `Stamped` runs on WP35-C6's worker application, where a write replies queued and the worker's receipt settles it at its own index, and each batch is held to a count of three sequenced items, as WP35-C5's count rule holds it. Three requests, sent without waiting, make the first batch; the season's opening is queued and raises no entry until its receipt, and the two refusals carry places 1 and 2. A request refused at entry is linked in a block of its own, in no batch, with its record's instants and the last resolution's $n$. Once the worker's receipt of the opening is pooled, two requests are sent without waiting, and the receipt and they make the second batch: the opening's entry at the receipt's index, then the two refusals, the indices 3 to 5 at places 0 to 2, each with the block's time as both instants (M5's clock item not being built; gap 9).
+
+```sh
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 python notes/mission-3/closure/fishery/batched.py
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_batched.py -v
+```
+
+The run of Fri 01 Jan 2027, 22:42:11 to 22:42:16, after round A, pasted whole, with its exit status:
+
+```text
+C-B3.18's fixture under a count of 3, the worker beside the node
+  open_season                  admitted  queued   n  0 block 2 seq 0
+  tok-visitor harvest 1        refused   -        n  1 block 2 seq 1
+  tok-scientist harvest 1      refused   -        n  2 block 2 seq 2
+  tok-stranger harvest 1       refused   -        n  - block entry seq -
+  tok-visitor harvest 2        refused   -        n  3 block 4 seq 4
+  tok-scientist harvest 2      refused   -        n  4 block 4 seq 5
+  the worker receipt, opening            applied       block 4 seq 3
+6 entries:
+  v2 refusal bay observed 4d6109<- sequence=1 batch=0 place=1 arrived=1798861333326906000 source=1798861333326906000
+  v2 refusal bay observed 0f1eb0<4d6109 sequence=2 batch=0 place=2 arrived=1798861333326906000 source=1798861333326906000
+  v2 refusal None observed 56ff2c<- sequence=None batch=None place=None arrived=1798861334492785000 source=1798861334492785000
+  v2 staged bay actuated 829548<0f1eb0 sequence=3 batch=1 place=0 arrived=1798861335411401000 source=1798861335411401000
+  v2 refusal bay observed b279f2<829548 sequence=4 batch=1 place=1 arrived=1798861335411401000 source=1798861335411401000
+  v2 refusal bay observed 67012f<b279f2 sequence=5 batch=1 place=2 arrived=1798861335411401000 source=1798861335411401000
+chains: bay Chain(ok=True, position=None, anchored=None); no case Chain(ok=True, position=None, anchored=None)
+exit status 0
+```
+
+The tests, the run of 22:41:52 to 22:41:58:
+
+```text
+notes/mission-3/closure/fishery/tests/test_batched.py::test_c_p4_8_a_count_of_three_sent_without_waiting_closes_each_batch_at_its_third_item PASSED [ 16%]
+notes/mission-3/closure/fishery/tests/test_batched.py::test_c_b3_18_the_worker_s_receipt_and_two_requests_in_one_batch_each_carry_their_fields PASSED [ 33%]
+notes/mission-3/closure/fishery/tests/test_batched.py::test_c_b3_18_the_refusal_at_entry_before_the_batch_carries_its_instants_and_the_last_n PASSED [ 50%]
+notes/mission-3/closure/fishery/tests/test_batched.py::test_c_p4_13_each_request_in_a_batch_reads_the_state_the_previous_index_left PASSED [ 66%]
+notes/mission-3/closure/fishery/tests/test_batched.py::test_the_fixture_stops_at_the_worker_s_error_or_a_missing_receipt PASSED [ 83%]
+notes/mission-3/closure/fishery/tests/test_batched.py::test_c_p4_8_a_proposal_short_of_the_count_or_past_it_is_rejected PASSED [100%]
+============================== 6 passed in 5.16s ===============================
+```
