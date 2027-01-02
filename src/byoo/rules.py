@@ -193,9 +193,9 @@ class _Reading:
         self.found.append(Refusal(check, PART, names))
 
     def _seq(self, place: str, value: object) -> tuple:
-        if type(value) in (tuple, list):
-            return tuple(value)  # type: ignore[arg-type]
-        self._refuse("a collection is a tuple or a list", place)
+        if type(value) is tuple:  # a list is mutable: tuples only
+            return value  # type: ignore[return-value]
+        self._refuse("a collection is a tuple", place)
         return ()
 
     def _read(self, place: str, values: object) -> frozenset[str]:

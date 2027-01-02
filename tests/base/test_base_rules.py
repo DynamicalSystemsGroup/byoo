@@ -27,6 +27,7 @@ from byoo.rules import (
     names_of,
     refusals_of,
 )
+from byoo.world import Kind, World
 
 AICC = ("ask", "ingest", "conform", "confirm")
 SEASON = Lifecycle("season", ("open", "closed"), Position("open", "ask", "waiting"))
@@ -202,6 +203,13 @@ def test_c_p2_9_c_p2_4_a_duplicate_event_kind_and_a_trigger_field_are_each_refus
     ]
 
 
+def test_c_p1_4_a_world_kind_named_for_a_stage_of_the_rules_is_refused_through_check_naming_the_world_model():
+    """C-P1.4 end to end: the stage is the rules' own, declared in the same declaration."""
+    world = World("fishery", 1, (Kind("open", ("registry",), "read"),))
+    found = check(Declaration("fishery", world=world, rules=GOOD))
+    assert ("world model", ("open",)) in [(r.part, r.names) for r in found if "stage" in r.check]
+
+
 def test_c_p2_10_a_lifecycles_entry_is_one_of_its_stages_and_affords_a_start_action():
     """The assembly refusals of C-P2.10 (the clause closes in WP45): the start action is an ordinary action afforded
     at the entry, with no form of its own."""
@@ -235,11 +243,12 @@ def test_defect_24_each_action_carries_its_guidance_with_a_strength_and_an_unkno
     ("rules", "wanted"),
     [
         ("rules", "the rules are declared in the rules' form: rules"),
-        (Rules(blocks="season"), "a collection is a tuple or a list: rules (blocks)"),
+        (Rules(blocks="season"), "a collection is a tuple: rules (blocks)"),
         (
-            Rules((), actions={"harvest": None}),
-            "a collection is a tuple or a list: rules (actions)",
+            Rules((), actions=list(GOOD.actions)),
+            "a collection is a tuple: rules (actions)",
         ),
+        (but(places=["close_early"]), "names are a tuple: rules (places)"),
         (
             but(actions=(*GOOD.actions, "close")),
             "an action is declared in the rules' form: rules (actions[3])",

@@ -176,3 +176,18 @@ by package, of the inputs open in phase 4 (R-10): WP42 6, WP43 4, WP44 11, WP45 
 ```
 
 Count: `thin_core_lines 1299 of 14998` (1292 at the merge), no dependencies. W3b's size is 97, in the numstat sent to PM15 before its commit.
+
+## W3c: tuples only, and C-P1.4 end to end (PM15's round; the ACE's ruling)
+
+- **`declared.py::read_names` takes a tuple only** (W2's review: a list lets a mutable value into the frozen game). Anything else, a list among them, is refused as "names are a tuple" at its place. W1's `_COLLECTIONS` is gone.
+- **The rules' own collections take tuples only too:** blocks, steps, actions, afforded positions, guidance and event kinds go through `_seq`, and the names through `read_names`. Anything else is refused as "a collection is a tuple" at its place.
+- **Tests:**
+  - W1's `read_names` test gains a list, which is refused;
+  - the rules' malformed-part test gains a list of places, refused as "names are a tuple";
+  - the rules' actions given as a list are refused as "a collection is a tuple".
+- **C-P1.4, end to end:** `tests/base/test_base_rules.py::test_c_p1_4_a_world_kind_named_for_a_stage_of_the_rules_is_refused_through_check_naming_the_world_model`. A world model whose kind is named `open`, one of the rules' own stages in the same declaration, is refused through `check`, naming the part `world model` and the name. The refusal is W2's check. The test shows it reads the rules' real stages through the names assembly gathers, not hand-built ones. It passed when first run, since W2's check and W3's names were both already in the branch; the rules' own C-P2.4 refusal of the same name also fires.
+
+| Time | Run | Result |
+|---|---|---|
+| 12:56:30 | the tuple-only assertions and the C-P1.4 test | red: 4 failed (the tuple-only cases); C-P1.4 green |
+| 12:56:39 | `read_names` and `_seq` take tuples only | green: `tests/base` 284 passed |
