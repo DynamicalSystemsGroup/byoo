@@ -56,13 +56,21 @@ def decode(tx):
     ok = {
         "request": lambda v: isinstance(v, dict) and isinstance(v.get("action"), str),
         "receipt": lambda v: isinstance(v, dict) and v.get("says") in SAYS and "key" in v,
-        "outside": lambda v: isinstance(v, dict) and v,
+        "outside": lambda v: isinstance(v, dict) and v and bool(json.dumps(v, allow_nan=False)),
         "unreachable": lambda v: v is True,
         "regrowth": lambda v: v is True,
     }
     if more or kind not in ok or not ok[kind](value):
         raise ValueError(f"no transaction of the form {kind!r}")
     return kind, value
+
+
+def read(tx):
+    """``decode``'s ``(kind, value)``, or ``(None, None)`` for a transaction of no known form."""
+    try:
+        return decode(tx)
+    except (ValueError, TypeError):  # NaN or inf in an outside change: ValueError (WP36-K5)
+        return None, None
 
 
 def draft(value):
@@ -130,7 +138,7 @@ class FisheryApp(server.Application):
 
     def prepare_proposal(self, request):
         txs, size = [], 0
-        for tx in request.txs:
+        for tx in filter(lambda t: read(t)[0], request.txs):  # one of no form left out
             size += len(tx)
             if size > request.max_tx_bytes:
                 break
@@ -140,8 +148,10 @@ class FisheryApp(server.Application):
         return abci.ResponsePrepareProposal(txs=txs)
 
     def process_proposal(self, request):
-        kinds = [decode(tx)[0] for tx in request.txs]
-        if self.close_at is None:
+        kinds = [read(tx)[0] for tx in request.txs]
+        if None in kinds:  # one of no form: rejected
+            ok = False
+        elif self.close_at is None:
             ok = kinds.count("request") <= 1 and "request" not in kinds[:-1]
         else:
             ok = len(kinds) <= self.close_at
@@ -149,7 +159,7 @@ class FisheryApp(server.Application):
         return abci.ResponseProcessProposal(status=status)
 
     def finalize_block(self, request):
-        results = [self._finalize(*decode(tx)) for tx in request.txs]
+        results = [self._finalize(*read(tx)) for tx in request.txs]
         self.record(results)
         return abci.ResponseFinalizeBlock(tx_results=results, app_hash=self.app_hash())
 
@@ -159,6 +169,8 @@ class FisheryApp(server.Application):
             self.results = hashlib.sha256(self.results + r.data).digest()
 
     def _finalize(self, kind, value):
+        if kind is None:  # a faulty proposer's, not hashed
+            return abci.ExecTxResult(code=1, log="no transaction of a known form")
         if kind == "regrowth":
             self.run.grow()
             return abci.ExecTxResult()
