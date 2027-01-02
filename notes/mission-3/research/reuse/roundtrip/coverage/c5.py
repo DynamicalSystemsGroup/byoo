@@ -175,7 +175,7 @@ class C5App(Carrier):
                 return kind, value
         except (ValueError, AttributeError):
             pass
-        return carrier.item(tx)
+        return (None, None) if self._formless(tx) else carrier.item(tx)  # a faulty block's: code 1
 
     def finalize_block(self, request):
         results, header = [], request.time.ToNanoseconds()  # judged by the clock item (WP35-C7g)

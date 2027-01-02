@@ -94,7 +94,10 @@ def credit_read(weights: str):
         if r is None:
             return None
         number = isinstance(r.value, int | float) and not isinstance(r.value, bool)
-        finite = number and math.isfinite(r.value) and r.value >= 0
+        try:
+            finite = number and math.isfinite(r.value) and r.value >= 0
+        except OverflowError:  # an int too long for a float (base defect 34)
+            finite = False
         return finite and r.procedure == procedure(weights)
 
     return credit_read

@@ -163,3 +163,109 @@ R-4's core is all shown at level 2, with every role and guard in place: an order
 - *Random or seasonal demand, capacity limits, lost sales, order and transport costs, and a wall-clock cut-off for the week's orders* (which would need a sequencing rule, friction note 3); and the couplings, potentials, playbooks and response paths of level 3.
 
 **The level's change.** Three new files, 450 lines (the game 258, its tests 183, their `conftest.py` 9), and this section; no line of level 1 edited (`git diff --stat` against level 1, in the trace). The level 2 command puts level 1's folder on the path, because the level 2 file imports it by name.
+
+## Level 3: exhaustive
+
+`level3/crate_relay_l3.py` is level 3 in one file: it imports level 2's `crate_relay_l2`, and through it level 1, and edits no line of either (R-11). It takes level 2's declaration and adds to it by `dataclasses.replace`:
+
+- **the timekeeper**: the spike's open question 1 is answered by a clock role's move. Only the timekeeper opens the chain and closes the week, and it orders nothing. Every order spends a week in the mail, so a week's orders still commute and the base filling suffices: no sequencing rule is declared and no node runs (default 2);
+- **what each role may see** (the spike's information rules): each echelon is granted a read of its books, and its order's relevant information is narrowed to them: its counts and order, what its customer asks (the shop: the demand), and its supply line. The supplier's mail and backlog hold this echelon's orders alone, so they count as its own record. No echelon sees another's stock. `game(shared_demand=True)` is the variant after LPW-SMR and CDRS, a revision that shows every echelon the demand;
+- **the ledger**: an account per echelon, holding its orders and the counts each close read, and the chain's record of the base's own refusals and assessments. The custodian's pipeline links each entry to its chain's last. An account gives the echelon's cost week by week without reading the game back;
+- **the amplification measure**: over a window of 8 weeks of demand and orders, which the close keeps as a fact, the largest ratio of an echelon's order spread to its customer's (after CDKS, p. 8), with 2.0 as its acceptable range. A customer's spread under one crate counts as one, so a flat demand gives a finite ratio (the designer's);
+- **the order-up-to coupling**: the cost-minimising rule of CDKS (p. 9) answers a new SHOULD guard on each order: is the order within 4 crates of what the customer asks plus the gap between the desired position and the position, supply line counted? It warns and never blocks;
+- **the playbook**: two plays for every echelon, count the supply line and do not over-react, after the two rules Senge drew from the game (MM-24, pp. 17 and 18), in byoo's words;
+- **the potential**: the week's chain cost, a function of the metric vector the game provides (C-P3.8). No improvement rule binds it, since no action's estimate moves it within the week: an order's effect arrives weeks later, and the close is the law of motion;
+- **six hookups**: the order desk (H1's record), the supplier's acknowledgments (H2: accepted, filled in part, backordered), carrier scans of shipments on the road (H4), the works' production steps as visibility events (H5), the stock ledger (H6) and the point of sale (H7). No network call and no credential.
+
+The command plays level 2's 20 weeks with level 1's policy. Each row adds the amplification (`!` past a range) and the echelons whose orders strayed from the order-up-to rule. After the weeks, each account is drawn from the ledger: its entries, the crates it ordered, and the cost of the weeks it counted. Run Fri 01 Jan 2027, 22:28:
+
+```sh
+PYTHONPATH=spec:tests:notes/mission-3/games/supply_chain/level1:notes/mission-3/games/supply_chain/level2 uv run --frozen python notes/mission-3/games/supply_chain/level3/crate_relay_l3.py
+```
+
+```text
+open the chain: admitted and applied
+week demand | orders works hub depot shop | net works hub depot shop | cost amp | off the rule
+   1      6 |          6   6   6   6 |    18    18    18    18 |   72   0.00  | -
+   2      6 |          6   6   6   6 |    18    18    18    18 |   72   0.00  | -
+   3      6 |          6   6   6   6 |    18    18    18    18 |   72   0.00  | -
+   4     10 |          6   6   6  10 |    18    18    18    14 |   68   1.00  | shop
+   5     10 |          6   6  10  12 |    18    18    14    10 |   60   1.28  | depot shop
+   6     10 |          6  10  14  14 |    18    14     8     6 |   46   1.59  | hub depot shop
+   7     10 |         10  16  19  16 |    14     6     0     6 |   26   1.92  | works hub depot
+   8     10 |         18  25  25  16 |     4    -7    -6     8 |   51   2.13! | works hub depot shop
+   9     10 |         32  38  28  15 |   -15   -22    -8    12 |  147!  2.24! | works hub shop
+  10     10 |         54  48  28  13 |   -43   -34   -11    12 |  276!  2.74! | works hub depot shop
+  11     10 |         78  54  28  13 |   -73   -52   -14    16 |  433!  4.29! | works depot shop
+  12     10 |        100  63  29  11 |   -95   -70   -11    18 |  546!  4.02! | works hub depot shop
+  13     10 |        120  73  26  10 |  -104   -81   -12    18 |  609!  4.23! | works hub depot shop
+  14     10 |        134  76  25  10 |   -99   -75   -12    24 |  582!  6.78! | works hub depot shop
+  15     10 |        134  72  25   7 |   -75   -46    -4    24 |  399! 10.97! | works hub depot shop
+  16     10 |        118  57  18   7 |   -27     7    21    24 |  133!  3.79! | works hub depot shop
+  17     10 |         80  24   6   7 |    50    89    68    32 |  239!  3.03! | works hub depot shop
+  18     10 |          8   0   0   3 |   160   203   132    33 |  528!  3.49! | works
+  19     10 |          0   0   0   2 |   278   287   147    30 |  742!  3.74! | shop
+  20     10 |          0   0   0   4 |   358   311   151    27 |  847!  4.04! | shop
+each account, from the ledger: entries, crates ordered, cost of the weeks it counted
+  works   40   922   2225
+  hub     40   586   1875
+  depot   40   305    714
+  shop    40   188    359
+the chain record: 20 entries
+```
+
+The order-up-to rule flags the shop in week 4, the first week of the higher demand. The rule would rebuild the supply line for 10 crates a week at once, and the policy adds only the step. The amplification passes its range in week 8, a week before the cost does, and peaks in week 15, when the works orders 134 crates against a shop ordering 7. The four accounts' costs sum to 5,173 tokens, the sum of the week costs from the start through week 19: each close logs the counts its week opened with.
+
+The tests, `uv run --frozen pytest notes/mission-3/games/supply_chain/level3/tests -v`, run of Fri 01 Jan 2027 22:41. The header lines naming the platform and the local root folder are left out, and the test path is shortened to the file name:
+
+```text
+============================= test session starts ==============================
+
+test_crate_relay_l3.py::test_an_order_and_its_shipment_still_resolve_across_their_delays PASSED [  3%]
+test_crate_relay_l3.py::test_the_week_advances_only_by_the_timekeepers_move PASSED [  6%]
+test_crate_relay_l3.py::test_a_weeks_orders_land_in_any_order_with_the_same_state PASSED [ 10%]
+test_crate_relay_l3.py::test_each_echelon_sees_its_own_books_and_the_shared_demand_is_a_revision PASSED [ 13%]
+test_crate_relay_l3.py::test_the_listing_gives_an_echelon_its_rows_its_books_and_the_plays PASSED [ 17%]
+test_crate_relay_l3.py::test_the_playbook_is_guidance_and_changes_no_move PASSED [ 20%]
+test_crate_relay_l3.py::test_each_echelon_keeps_an_account_that_drills_into_the_chain_cost PASSED [ 24%]
+test_crate_relay_l3.py::test_the_chain_record_holds_the_bases_own_refusals_and_assessments_linked_in_order PASSED [ 27%]
+test_crate_relay_l3.py::test_the_amplification_over_a_window_the_close_keeps_is_a_metric_with_its_range PASSED [ 31%]
+test_crate_relay_l3.py::test_the_order_up_to_coupling_warns_an_order_far_from_the_rule[2-False] PASSED [ 34%]
+test_crate_relay_l3.py::test_the_order_up_to_coupling_warns_an_order_far_from_the_rule[10-False] PASSED [ 37%]
+test_crate_relay_l3.py::test_the_order_up_to_coupling_warns_an_order_far_from_the_rule[1-True] PASSED [ 41%]
+test_crate_relay_l3.py::test_the_order_up_to_coupling_warns_an_order_far_from_the_rule[11-True] PASSED [ 44%]
+test_crate_relay_l3.py::test_carrier_scans_gone_dark_leave_the_coupling_undetermined_and_the_refusal_logged PASSED [ 48%]
+test_crate_relay_l3.py::test_each_fact_is_read_through_one_of_six_hookups_with_its_procedure PASSED [ 51%]
+test_crate_relay_l3.py::test_the_amplification_is_the_works_spread_when_only_the_works_varies PASSED [ 55%]
+test_crate_relay_l3.py::test_a_malformed_window_from_outside_is_refused_not_crashed[x-True] PASSED [ 58%]
+test_crate_relay_l3.py::test_a_malformed_window_from_outside_is_refused_not_crashed[window1-True] PASSED [ 62%]
+test_crate_relay_l3.py::test_a_malformed_window_from_outside_is_refused_not_crashed[None-True] PASSED [ 65%]
+test_crate_relay_l3.py::test_a_malformed_window_from_outside_is_refused_not_crashed[window3-True] PASSED [ 68%]
+test_crate_relay_l3.py::test_a_malformed_window_from_outside_is_refused_not_crashed[window4-True] PASSED [ 72%]
+test_crate_relay_l3.py::test_a_malformed_window_from_outside_is_refused_not_crashed[window5-False] PASSED [ 75%]
+test_crate_relay_l3.py::test_a_malformed_window_from_outside_is_refused_not_crashed[window6-False] PASSED [ 79%]
+test_crate_relay_l3.py::test_a_malformed_fact_leaves_the_coupling_undetermined_not_failed[hub_mail-value0] PASSED [ 82%]
+test_crate_relay_l3.py::test_a_malformed_fact_leaves_the_coupling_undetermined_not_failed[hub_inbound-value1] PASSED [ 86%]
+test_crate_relay_l3.py::test_the_coupling_counts_what_the_supplier_owes PASSED [ 89%]
+test_crate_relay_l3.py::test_a_malformed_order_is_refused_before_the_coupling_not_crashed[params0] PASSED [ 93%]
+test_crate_relay_l3.py::test_a_malformed_order_is_refused_before_the_coupling_not_crashed[params1] PASSED [ 96%]
+test_crate_relay_l3.py::test_a_malformed_order_is_refused_before_the_coupling_not_crashed[None] PASSED [100%]
+
+============================== 29 passed in 0.55s ==============================
+```
+
+R-4's core holds at level 3 with every part in place, and the situation of the spike's section 4 is shown, save what the list below leaves out. Its participants and positions are the four echelons and the timekeeper. Its actions are the orders, granted per echelon. Its information is each echelon's books, with the shared-demand variant. Its control is the laws of motion, with the coupling judging each order. Its outcomes and payoffs are the metrics, the potential and the accounts. Levels 1 and 2's 18 and 23 tests still pass unchanged, and the three levels' 70 tests pass in one process.
+
+**What level 3 still leaves out, and why (R-11).**
+
+- *A wall-clock cut-off for the week's orders*: late orders would need a batch closed by time under a sequencing rule, and so the node (spike, open question 1). The genre has no late order, since every stage orders every week (CDKS, p. 6), so the timekeeper's move answers it.
+- *Random or seasonal demand, capacity limits, lost sales, and order and transport costs*: the genre's standard game has none of them (ST-WEB; CDKS, p. 6). Each is a change of the world model the sources do not ask for.
+- *The other variants* (shared stock after CD-06, known constant demand after CDKS): each is a revision of the reads or of the world like the one shown, and adds no new kind of saying.
+- *Response paths*: no source of the genre gives one beyond the plays, and the fishery's paths are WP36's.
+- *The ship notice* (H3), a source at level 2: what left is the first reading of the road, so level 3 gives the road to the carrier scans, and two sources may not claim one fact (`bind`).
+- *Each order as a case* (placed, acknowledged, shipped, received), and so *the ledger's entries for acknowledgment, shipment and receipt*: an order here is a count in a pipeline, moved by the close's laws of motion. A case per order would make the delays queued moves settled by later readings, the fieldsite's form (spike, open question 2), not the genre's.
+- *Readings that disagree with the facts* (DR-08): the stand-in world holds one record per fact, so a reading is the fact. A disagreement needs a second record beside it, the game's own count, and a rule for which stands (spike, open question 4).
+- *Section 2.2's other measures*: phase lag, the rule's alpha and beta as diagnostics, and the orders' deviation from equilibrium. Each is another measure over the same window and adds no new kind of saying; alpha and beta also need a fit over a player's orders, an estimator outside the game.
+- *Order batching, price swings and shortage gaming* (LPW-SMR's other sources): each needs what the genre's game lacks, an ordering cycle longer than a week, prices, or rationing and cancelled orders (the designer's reading).
+
+**The level's change.** Three new files, the game (323 lines), its tests (220) and their `conftest.py` (9), and this section. No line of levels 1 or 2 is edited (`git diff --stat` in the trace). The command puts the folders of levels 1 and 2 on the path.

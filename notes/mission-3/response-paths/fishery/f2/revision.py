@@ -88,7 +88,10 @@ def as_adopted(x):
 def proposal_formed(x):
     """A proposal names its version as text and a finite bound not under the quota's floor."""
     v, b = x.param("version"), x.param("bound")
-    real = isinstance(b, int | float) and not isinstance(b, bool) and math.isfinite(b)
+    try:
+        real = isinstance(b, int | float) and not isinstance(b, bool) and math.isfinite(b)
+    except OverflowError:  # an int too long for a float (base defect 34)
+        real = False
     return isinstance(v, str) and real and b >= q.BOUNDS[0]
 
 

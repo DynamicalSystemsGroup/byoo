@@ -83,10 +83,10 @@ def test_credit_waits_for_the_claimants_merge_and_a_credit_reading_both_read(g):
 
 
 def test_a_credit_reading_that_is_not_a_number_of_credit_is_refused(g):
-    for cred in (-1.0, "5", True, None, math.inf, math.nan):
+    for cred in (-1.0, "5", True, None, math.inf, math.nan, 10**400):
         guild = g.Guild()
         claimed_merged_and_run(g, guild, cred=cred)
-        assert "credit_read" in why(guild.move("tok-cy", "credit", "i1")), cred
+        assert {"not admissible", "credit_read"} <= why(guild.move("tok-cy", "credit", "i1")), cred
         assert ("i1", "credited") not in guild.host.values()
 
 

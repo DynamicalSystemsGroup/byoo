@@ -4,13 +4,16 @@ One run of the cached CometBFT v0.38.17 on 127.0.0.1, its node started and stopp
 (WP33's ``compare.started``): E4's ledger sequence on the stamping carrier, the version raised at the
 fifth item, and a pipeline that is down for the sixth entry and loses the outcome of the third. Two
 tests need no node: a pipeline down for every entry, and the fields of version 2 under the hash.
+WP36-K5 adds an outside change not finite, on five applications and, in a second run, the node's.
 """
 
 import dataclasses
 import json
+import math
 import time
 
 import ledger as lg
+import oracle as orc
 import pytest
 import sequenced as sq
 from functional import base as ex
@@ -187,3 +190,31 @@ def test_c_b3_13_another_line_under_a_held_id_is_refused():
     assert v.hand('{"id": "z-1", "t": 1}') == "appended"
     assert v.hand('{"id": "z-1", "t": 2}') == "cannot be determined"
     assert pipe.held == {"z-1": '{"id": "z-1", "t": 1}'}
+
+
+LOGGING = (("logged", lg.Logged), ("stamped", sq.Stamped))
+APPS = {"fishery": lambda _: ap.carrier.fa.FisheryApp(), "worker": ap.c8.rg.c6.GameWorkerApp}
+APPS |= {"c5": orc.c5.C5App} | {k: lambda g, a=a: a(g, [].append) for k, a in LOGGING}
+NOT_FINITE = [{"stock": math.nan}, {"stock": math.inf}, {"bay": {"stock": -math.inf}}]
+
+
+@pytest.mark.parametrize("change", NOT_FINITE)
+@pytest.mark.parametrize("app", APPS)
+def test_k5_an_outside_change_not_finite_is_refused_and_never_hashed(app, change):
+    """Refused at CheckTx, left out, rejected, and given code 1 in a faulty proposer's block (WP36-K5)."""
+    app, tx, abci = APPS[app](sq.GAME), json.dumps({"outside": change}).encode(), ap.c8.abci
+    assert app.check_tx(abci.RequestCheckTx(tx=tx)).code == 1
+    assert not app.prepare_proposal(abci.RequestPrepareProposal(txs=[tx], max_tx_bytes=99)).txs
+    reject = abci.ResponseProcessProposal.REJECT
+    assert app.process_proposal(abci.RequestProcessProposal(txs=[tx])).status == reject
+    (done,) = app.finalize_block(abci.RequestFinalizeBlock(txs=[tx])).tx_results
+    assert done.code == 1
+
+
+def test_k5_a_nan_outside_change_is_refused_and_the_node_commits_the_blocks_after_it():
+    nan = json.dumps({"outside": {"stock": math.nan}}).encode()  # held, it raised a call or more on
+    plan = ap.actors.calls(lg.GAME, lg.SEQUENCES["ledger"], ap.CREDENTIAL)
+    with ap.compare.serving(lg.Logged(lg.GAME, [].append)) as home:
+        sent = ap.compare.rpc(home.rpc, f"broadcast_tx_sync?tx=0x{nan.hex()}")
+        rows = ap.carrier.on_node(home.rpc, [t for _, t in plan])  # each call committed after it
+    assert sent["code"] == 1 and len(rows) == len(plan)
