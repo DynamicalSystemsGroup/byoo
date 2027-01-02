@@ -44,6 +44,6 @@ First date taken Fri 01 Jan 2027, 19:25:25; this record 19:33:01. One commit for
 
 **Re-run.** The plays, 19:31:05 to 19:31:56 (exit status 0; recovery and wind-down byte-identical to the run before), and the tests, 19:31:56 to 19:32:47 (9 passed), pasted whole in `fishery/README.md`. Each node was started and stopped by `compare.serving` with its own PID; two other CometBFT processes (PIDs 95401 and 98413) were running and were not touched.
 
-**Count.** 60 changed lines, the stop (added plus removed): `path_b_plays.py` 16 (12 added, 4 removed), the tests 16 (15, 1), the README 28 (16, 12; 24 of them the re-paste), and this trace beside. To stay within it, `identify` was kept to one extra branch and the README's band coupling bullet was left as it was; the N2 row carries the latch outside its colours.
+**Count.** 60 changed lines, the stop (added plus removed): `path_b_plays.py` 16 (12 added, 4 removed), the tests 16 (15, 1), the README 28 (16, 12; 24 of them the re-paste), and this trace beside. To stay within it, `identify` was kept to one extra branch and the README's band coupling bullet was left as it was, the N2 row carrying the latch outside its colours. At the PM's request the bullet was then added in a second commit, `f99b9fd37` (2 changed lines), so it too names a latch outside its colours.
 
 **Checks.** `ruff format --check` and `ruff check --no-force-exclude` on `response-paths/`; the vocabulary check; `tests/scripts/test_no_local_paths.py` after staging. No private source opened; no command run in a reference clone.
