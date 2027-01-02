@@ -191,3 +191,26 @@ def test_the_09_55_rule_a_page_given_twice_ends_the_read():
     assert drive.record(("bay", "catch")) is None and drive.held() == ()
     drive.reading.get = lambda p, q: (200, again)
     assert drive.record(("bay", "catch")) is None and drive.held() == ()
+
+
+def test_the_09_55_rule_a_write_side_reply_of_no_form_is_a_refusal(monkeypatch):
+    """The acting side: a reply of no form raises ``ConnectionError``, as a refusal does, never a
+    ``TypeError``, so through the node the worker records it and the run ends with it named."""
+    hub, quota = h.GitHub(), ("bay", "quota")
+    hub.seed(h.REPO, "quota/bay", "10.0")
+    github = h.Repository(hub)
+    github.record(quota)
+    github.asking = dict.fromkeys(h.CARRIED, "7")
+    for put, get in (((200, "<html>"), None), ((409, "<html>"), (200, [None])), ((500, []), None)):
+        github.acting.put, github.acting.get = (lambda p, b, r=put: r), (lambda p, q, r=get: r)
+        with pytest.raises(ConnectionError):
+            github.write(quota, 5.0)
+    drive = h.Folder(h.Drive())
+    drive.acting.get = lambda p, q: (200, {"ids": None})
+    with pytest.raises(ConnectionError):
+        drive.write(("bay", "catch"), 1.0)
+    monkeypatch.setattr(
+        h.DriveClient, "post", lambda self, path, body, params=None: (200, "<html>")
+    )
+    with pytest.raises(RuntimeError, match="ConnectionError"):
+        h.proved(h.SEQUENCE[:2])

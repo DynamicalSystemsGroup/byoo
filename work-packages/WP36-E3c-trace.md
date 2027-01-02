@@ -38,6 +38,7 @@ The branch merged `WP36-E3b`'s tip, `5e99fc4ab` (the Slack guard), `--no-ff`; th
 
 - **C, Slack's reading side** (in `reporting.py`, E3b's module, on the PM's direction; a line added to E3b's trace): `Hookup.read()` gives no reading on a refusal, a page of no form or a repeated cursor. The test failed with `ConnectionError: ratelimited`.
 - **D, repeated pages and Drive's parents**: a commits page equal to the one before, or a page token given again, ends the read with no record; Drive's `parents` must be a list. The test hung (an endless count) until the fix.
+- **E, write-side replies of no form**: both hookups' `write` is wrapped by `refusing`, so a reply of no form (a commits reply, a `generateIds` reply, a put's reply) raises `ConnectionError`, which WP33's worker catches as an `OSError` and records, where a `TypeError` ended its thread and left the run waiting; GitHub's refusal names the whole reply, as Drive's `_ok` does. The test failed with `TypeError`; through the node it now ends with the `ConnectionError` named.
 
 ## Checks
 

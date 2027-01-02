@@ -14,6 +14,7 @@ reads a platform. Phase 3 proof, not the base (R-18 as 02:21 reads it). The plat
 import base64
 import contextlib
 import dataclasses
+import functools
 import hashlib
 import json
 import math
@@ -44,6 +45,20 @@ def blob(text):
     """Git's blob ``sha`` of a file's content, as the contents API names it."""
     data = text.encode()
     return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def refusing(write):
+    """A write whose reply has no form raises ``ConnectionError``, as a refusal does, never an error
+    that ends the worker's thread unrecorded (the 09:55 rule)."""
+
+    @functools.wraps(write)
+    def wrapped(self, key, value):
+        try:
+            return write(self, key, value)
+        except (KeyError, TypeError, IndexError, AttributeError, ValueError) as err:
+            raise ConnectionError(f"a reply of no form: {err!r}") from err
+
+    return wrapped
 
 
 class GitHub:
@@ -151,6 +166,7 @@ class Repository:
         except (ConnectionError, TypeError, KeyError):
             return ()
 
+    @refusing
     def write(self, key, value):
         """A commit on the blob ``sha`` a read last saw, never byoo's own write's (E3c-G1 (a)): 409 if
         the file changed since or no read saw it, done if the newest commit is this actuation's;
@@ -167,7 +183,7 @@ class Repository:
             if type(last) is list and last and last[0]["commit"]["message"] == message:
                 return
         if status not in (200, 201):
-            raise ConnectionError(f"{status} {reply['message']}")
+            raise ConnectionError(f"{status} {reply}")
         self.shas.pop(path, None)
         self.replies.append((reply["commit"]["sha"], reply["content"]["sha"]))
 
@@ -292,6 +308,7 @@ class Folder:
             self.caught_up()
         return tuple(self.index)
 
+    @refusing
     def write(self, key, value):
         """A new file by a pre-generated ID, one per actuation, named by case, player and key (a bare
         key repeats across players, ``spec/``'s ``key_of``): a repeat's 409, confirmed by a get, is the
