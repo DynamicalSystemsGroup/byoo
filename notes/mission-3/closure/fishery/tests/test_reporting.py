@@ -178,6 +178,25 @@ def test_c_b1_10_a_read_that_cannot_say_at_the_worker_leaves_the_move_queued(mon
     assert source.slack.channels[r.CHANNEL] == [] and same
 
 
+def test_c_p2_6_the_world_s_snapshot_marks_a_record_that_cannot_say_and_leaves_out_one_gone():
+    """The hooked world's snapshot, the actuator's read of the whole world: a held record that cannot
+    say is marked unknown (C-P2.6), one gone since it was listed is left out, never a crash."""
+    said, gone, kept = ("r1", "notice"), ("r2", "notice"), ("r3", "notice")
+    reads = {said: r.CannotSay("ratelimited"), gone: None, kept: ("kept", "1.0")}
+
+    def record(key):
+        if isinstance(got := reads[key], Exception):
+            raise got
+        return got
+
+    hookup = SimpleNamespace(facts={"notice"}, held=lambda: tuple(reads), record=record)
+    snap = r.Hooked(hookup, {("bay", "stock"): 20.0}).snapshot()
+    assert (
+        snap[("bay", "stock")] == (20.0, 1) and snap[kept] == ("kept", "1.0") and gone not in snap
+    )
+    assert isinstance(snap[said][0], ex.UnknownFact) and "ratelimited" in snap[said][0].reason
+
+
 def test_c_b1_1_a_person_s_edit_of_the_post_moves_the_token_and_is_reported():
     """C-B1.1 (WP36-T6's review): the token is the post's revision, so a person's edit of the post the
     record reads moves it, a reporting sensor reports it, and a stale test over a read of that token

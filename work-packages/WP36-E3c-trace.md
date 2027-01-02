@@ -48,6 +48,7 @@ The finding: in all three hookups a failed or malformed read read as no record o
 
 - **Step 0, merge `dev`** (`dd62c5698`): a union of the closure README's table and unit sections and of `fishery/README.md`'s sections; `applied.py`'s `Run` takes E4's `slot` (default the class's `LEDGER` and `EVENTS`) and `reports` with E3b's class attributes and `made()`. Counts of 41: working 6, working in part 20, stand-in in part 2, stand-in 13, missing 0. `test_hookups`, `test_reporting`, `test_ledger` and `test_applied`: `64 passed in 128.80s`.
 - **H1, Slack and the worker**: `CannotSay(TimeoutError)`, so `Bounded` re-reads it three times and `spec/` counts it among `ex.CANNOT_SAY`; Slack's `read()` raises it, the resend's search goes through `read()`, a post's reply of no form is a `ConnectionError`, and `Worker.act` returns no receipt on it, leaving the move queued. The tests failed on the tip: the in-process one with no `CannotSay` raised, the node one with `RuntimeError: no action on the actuation 15: [ConnectionError('ratelimited')]`.
+- **H2, the world**: `Hooked.snapshot`, the actuator's read of the whole world, marks a held record that cannot say `ex.UnknownFact` (C-P2.6; the PM's default, an override) and leaves out one gone since it was listed; `Hookups.held` drops its record filter, so an unreadable record stays held and the snapshot marks it. The tests failed on the tip: the snapshot with `reporting.CannotSay: ratelimited`, the listing with `() == (('bay', 'quota'), ('cove', 'quota'))`.
 
 ## Checks
 

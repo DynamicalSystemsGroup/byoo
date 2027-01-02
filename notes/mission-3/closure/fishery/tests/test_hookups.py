@@ -114,14 +114,14 @@ def test_p_3_each_hookup_holds_its_scopes_a_stale_sha_is_refused_and_a_resend_fi
 
 def test_the_09_55_rule_a_github_reply_of_no_form_is_no_record_and_a_read_never_pairs_stale():
     """A quota of no number or not finite, a refusal, commits or a listing of no form: each no record
-    (cannot be determined), and not held; a commit between the count and the content leaves the
+    (cannot be determined), still held; a commit between the count and the content leaves the
     token behind, so the stale test refuses the write."""
     hub, quota = h.GitHub(), ("bay", "quota")
     hub.seed(h.REPO, "quota/bay", "ten")
     hub.seed(h.REPO, "quota/cove", "inf")
     github = h.Repository(hub)
     assert github.record(quota) is None and github.record(("cove", "quota")) is None
-    assert h.Hookups(github, h.Folder(h.Drive())).held() == ()
+    assert h.Hookups(github, h.Folder(h.Drive())).held() == (quota, ("cove", "quota"))  # no filter
     for odd in ((500, "<html>"), (200, {"message": "no list"}), (200, [{"no": "name"}])):
         github.reading.get = lambda path, params, odd=odd: odd
         assert github.record(quota) is None and github.held() == ()

@@ -206,6 +206,18 @@ class Hooked(EmulatedWorld):
     def held(self):
         return (*super().held(), *self.hookup.held())
 
+    def snapshot(self):
+        """The records held, one that cannot say marked unknown (C-P2.6) and one gone since left out,
+        so the actuator's read of the whole world never fails on a record outside the write."""
+        out = {}
+        for k in self.held():
+            try:
+                got = self.record(k)
+            except CannotSay as err:
+                got = (ex.UnknownFact(f"cannot say, re-read: {err}"), 0)
+            out |= {} if got is None else {k: got}
+        return out
+
 
 REPORTS = ("r1",)
 GAUGES = {

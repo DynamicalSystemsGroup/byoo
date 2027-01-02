@@ -347,7 +347,7 @@ class Hookups:
         return self.of[key[1]].write(key, value)
 
     def held(self):
-        return tuple(k for x in self.each for k in x.held() if x.record(k))  # unreadable: not held
+        return tuple(k for x in self.each for k in x.held())
 
     @property
     def asking(self):
