@@ -5,6 +5,9 @@ Three runs of the cached CometBFT v0.38.17 on 127.0.0.1, each node started and s
 logging carrier, and the closing (N6's chain part) through the worker under (g) with its replay.
 """
 
+import dataclasses
+import hashlib
+
 import path_b_ledger as pl
 import pytest
 from functional import base as ex
@@ -51,6 +54,21 @@ def test_n1_an_altered_assessment_is_refused_by_the_reader_at_its_place(assessme
     k = next(j for j, x in enumerate(export) if '"measurement"' in x)
     bent = [*export[:k], export[k].replace("0.0", "9.0", 1), *export[k + 1 :]]
     assert pl.assessed(bent, pl.RANGES) == {None: ex.Chain(False, 0)}
+
+
+@pytest.mark.parametrize(
+    ("payload", "versions"),
+    [({"z": 1}, None), ({"y": None}, None), ({"y": [[0.0]]}, None), ({"y": [["a", "b"]]}, None)]
+    + [({"y": [[10**400, 0.0]]}, None), ({"y": [[0.0, 8.0]]}, {"extended fishery": "1"})],
+)
+def test_n1_a_malformed_assessment_is_refused_at_its_line(assessments, payload, versions):
+    """WP35's crash rule (09:55): an assessment remade with its chain sound but no finite metric vector
+    of the ranges' version is refused at its line, never read out and never a crash."""
+    z = next(z for z in assessments["ledger"] if z.env.kind == "measurement")
+    env = dataclasses.replace(z.env, versions=versions or z.env.versions)
+    h = hashlib.sha256(lg.text(ex.Entry(env, payload)).encode()).hexdigest()
+    bent = ex.Entry(dataclasses.replace(env, id=f"z-{h[:16]}", hash=h), payload)
+    assert pl.assessed(lg.exported([bent]), pl.RANGES) == {("assessment",): ex.Chain(False, 0)}
 
 
 def test_n6_a_queued_harvest_settles_by_its_late_receipt_before_the_closing_write(closing):

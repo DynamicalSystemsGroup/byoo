@@ -10,7 +10,7 @@ holding worker (``f2/quota.py``), with WP33's and WP35's harness, all imported a
   writes *draining*, before the warden's closing write, and the closed chain checked against the
   anchor its holder took;
 - **N10's in-game part**: the log's sink down, the custodian's monitor writing *unrecorded* in the
-  register, and F1's MUST guard ``running`` refusing ``harvest`` under it.
+  register as a scripted outside change, and F1's MUST ``running`` refusing ``harvest`` under it.
 
 The rules are ``spec/``'s on both sides, as F1's. ``python path_b_ledger.py`` plays the three runs
 through the node beside ``spec/`` and prints them.
@@ -18,6 +18,7 @@ through the node beside ``spec/`` and prints them.
 
 import dataclasses
 import json
+import math
 import sys
 import threading
 from pathlib import Path
@@ -91,7 +92,7 @@ SEQUENCES = {
 }
 OUTAGE = {"assessments": (), "unrecorded": range(2, 6)}
 """The calls whose line the sink fails to take: the pipeline down from call 2, the monitor writing
-*unrecorded* at call 3, the pipeline back and *running* written at call 6."""
+*unrecorded* at call 3 and *running* at call 6, scripted, not driven by the sink; back at call 6."""
 
 
 class Sink:
@@ -132,19 +133,31 @@ def plain(x):
     return x
 
 
-def assessed(lines, ranges):
+def assessed(lines, ranges, version=d.VECTOR_VERSION):
     """The test-side reader of the recorded assessments, with ``json`` alone past the export's check:
     each assessment's index, its metrics by name and the names out of their acceptable range. An
-    export whose check fails is not read: the failing chains are returned, by position alone."""
+    export whose check fails is not read: the failing chains are returned, by position alone. An
+    assessment that is not one finite number per range, of the metric vector ``version``, each index
+    after the last, is refused at its line, ``("assessment",)``, never read out (09:55)."""
     failed = {c: v for c, v in lg.check_export(lines).items() if not v.ok}
     if failed:
         return failed
-    out = []
-    for r in map(json.loads, lines):
-        if r["kind"] == "measurement":
+    out, names = [], [n for n, _ in ranges]
+    for j, r in enumerate(map(json.loads, lines)):
+        if r.get("kind") != "measurement":
+            continue
+        try:
             covered, payload = plain(json.loads(r["text"]))
-            values = dict(zip([n for n, _ in ranges], payload["y"][0], strict=True))
-            out.append((dict(covered)["n"], values, [n for n, e in ranges if values[n] > e]))
+            head, ys = dict(covered), payload["y"][0]
+            n, fine = head["n"], head["versions"]["metric vector"] == version
+            fine = fine and len(ys) == len(names) and type(n) is int and (not out or n > out[-1][0])
+            fine = fine and all(type(y) in (int, float) and math.isfinite(y) for y in ys)
+        except (ValueError, TypeError, KeyError, IndexError, AttributeError, OverflowError):
+            fine = False
+        if not fine:
+            return {("assessment",): lg.ex.Chain(False, j)}
+        values = dict(zip(names, ys, strict=True))
+        out.append((n, values, [m for m, e in ranges if values[m] > e]))
     return out
 
 
