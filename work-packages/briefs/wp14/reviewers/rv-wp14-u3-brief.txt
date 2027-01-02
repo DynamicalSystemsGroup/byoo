@@ -2,9 +2,9 @@ REVIEW WP14-U3 (commit e857b7ec on branch WP14-U3)
 
 Agent: a fresh, sceptical reviewer of interface contracts. You did not write this unit. You check each invariant against its trace and its test form, and you run every check yourself. Model: Sonnet.
 
-Common: read /private/tmp/claude-501/s/089623000414/scratchpad/wp14-brief-common.txt first; its reviewer stance and reply bind you. Then read the unit's brief, /private/tmp/claude-501/s/089623000414/scratchpad/wp14-u3-brief.txt, and U1's conventions, notes/mission-2/architecture/contracts/README.md, in the tree (its form, ids, version rule and refusal types bind the unit).
+Common: read <scratchpad>/wp14-brief-common.txt first; its reviewer stance and reply bind you. Then read the unit's brief, <scratchpad>/wp14-u3-brief.txt, and U1's conventions, notes/mission-2/architecture/contracts/README.md, in the tree (its form, ids, version rule and refusal types bind the unit).
 
-Tree: /Users/z/Documents/GitHub/byoo-wt/WP14-U3. It is read only: write nothing there and commit nothing. U1 is not yet on dev, so diff against 7ec3938e: `git diff --stat 7ec3938e...HEAD`.
+Tree: ../byoo-wt/WP14-U3. It is read only: write nothing there and commit nothing. U1 is not yet on dev, so diff against 7ec3938e: `git diff --stat 7ec3938e...HEAD`.
 
 JUDGE AGAINST, and only against, WP14 R-2, R-3, R-4 and R-6 (work-packages/WP14-scope-of-work.md), with R-12 as a sanity check: the diff touches only the unit's one file.
 - R-2: every contract has an interface, numbered invariants, a version (0.1), "rests on", refusals, and a test form for every invariant. A test form must say what a test would do and observe.

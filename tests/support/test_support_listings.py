@@ -3,7 +3,7 @@
 ``support.listings.game_listings`` derives, from one ``GameDeclaration`` and nothing else, each role's actions (with their
 kind), live actions, procedures, listed variables and executes at each position. The tables it renders equal the two tables
 of ``notes/mission-2/logical/crew-stations.md`` section 7 for the five role-bearing examples; no player sees a
-variable outside the Rel_a of the actions it holds; and the view does not change with the deployment that fills
+variable outside the Rel_a of the actions it holds; and the view does not change with the rig that fills
 the slots. The figure per example is checked in ``test_support_listing_figures.py`` as well.
 """
 
@@ -21,7 +21,6 @@ from logical.declarations import A_Y, SIGMA, Action, GameDeclaration, Roles
 from logical.examples import eligibility, game, letters, sensing, traceability
 
 from support import listing_figures, listings
-from support.hookup import drop
 
 RECORD = Path(__file__).resolve().parents[2] / "notes/mission-2/logical/crew-stations.md"
 EXAMPLES = {
@@ -61,20 +60,20 @@ def with_rel(decl: GameDeclaration, name: str, rel: frozenset[str] | None) -> Ga
 
 
 def test_the_generated_listing_tables_equal_the_records_tables_for_the_five_examples():
-    """LR-33: the 25 listing rows and the 7 measurement rows of crew-stations.md section 7."""
+    """LR-33: the 25 listing rows and the 7 assessment rows of crew-stations.md section 7."""
     rows, measure = [], []
     for name, make in EXAMPLES.items():
         rows += listings.listing_lines(make(), name)
-        measure += listings.measurement_lines(make(), name)
+        measure += listings.assessment_lines(make(), name)
     assert rows == table_rows("| Example | Role | Position")
-    assert measure == table_rows("| Example | Role | Measurement listed variables")
+    assert measure == table_rows("| Example | Role | Assessment listed variables")
     assert (len(rows), len(measure)) == (25, 7)
 
 
 def test_the_generated_tables_headers_equal_the_records_headers_cell_by_cell():
     """The header line of each table, every cell, is the record's: the data rows are not all that is compared."""
     assert table_head("| Example | Role | Position") == listings.LISTING_HEAD
-    assert table_head("| Example | Role | Measurement listed variables") == listings.MEASURE_HEAD
+    assert table_head("| Example | Role | Assessment listed variables") == listings.MEASURE_HEAD
 
 
 def test_the_listing_table_is_markdown_with_a_header_and_is_deterministic():
@@ -90,7 +89,7 @@ def test_the_listing_table_is_markdown_with_a_header_and_is_deterministic():
         .startswith("| letters of support |")
     )
     assert (
-        listings.measurement_table(game.work_queue(), "game")
+        listings.assessment_table(game.work_queue(), "game")
         .splitlines()[2]
         .endswith("| defects, σ |")
     )
@@ -153,11 +152,11 @@ def test_the_null_and_empty_roles_slots_have_the_one_role_none():
 
 
 def test_the_view_reads_the_game_alone():
-    """LR-33: no example-specific code, no deployment: the module names no example and imports no binding."""
+    """LR-33: no example-specific code, no rig: the module names no example and imports no binding."""
     source = Path(listings.__file__).read_text(encoding="utf-8")
     for word in EXAMPLES:
         assert f"examples.{word}" not in source and f"import {word}" not in source
-    assert "components" not in source.split('"""', 2)[2]  # no board, no deployment
+    assert "components" not in source.split('"""', 2)[2]  # no board, no rig
 
 
 # LR-35: the closed set
@@ -220,14 +219,14 @@ def test_diagnostics_list_a_role_with_listed_variables_and_no_read_and_an_action
 
 
 def test_a_roles_listing_is_identical_under_a_second_emulated_source():
-    """LR-36: the view is the same whichever deployment fills the slots (determinism, and two sources).
+    """LR-36: the view is the same whichever rig fills the slots (determinism, and two sources).
 
-    The second source here is a second office with no persisting hookup bound; the example's full second
+    The second source here is a second office; the example's full second
     binding (sensors and actuators rebound) is the binding unit U9's, and this test is to be extended there.
     """
     decl = letters.letters()
     first = letters.board(Office(), decl)
-    second = drop(letters.board(Office(), decl))
+    second = letters.board(Office(), decl)
     assert first is not second
     assert (
         listings.game_listings(first.decl)

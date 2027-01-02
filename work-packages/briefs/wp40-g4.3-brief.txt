@@ -1,0 +1,11 @@
+WP40-G4.3: firm, level 3, exhaustive (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-g-l3-common.txt. Worktree ../byoo-wt/WP40-G4.3, branch WP40-G4.3, from dev.
+
+Start from level 2's "Left for level 3" (work-packages/WP40-G4.2-trace.md): the playbook (the staffing and deadline plays, restorable from a7796a41f), couplings and response paths; billing (H2), deadlines with a cost of inaction (H3), licences (H4), the conflict check (H5); money and relationships where the spike's sources give them; reconciliation (spike question 6). The two actor guards and C-P5.5 stay as level 2's trace climbed them (base defect 18), as gap tests.
+
+Sequencing: the spike's question 5 (two partners assigning the same last free hours): the base filling with the second move stale on H1's conditional write, or a sequencing rule.
+
+Folder: notes/mission-3/games/firm/level3/. Trace: work-packages/WP40-G4.3-trace.md.
+
+About 550 lines. Stop at 600 changed lines and report; the rest goes in a new unit.

@@ -1,0 +1,20 @@
+WP40-T4: apply his ruling on WP40-T1 (PM15, Fri 01 Jan 2027)
+
+His ruling on WP40-T1 is option A, rung 2a: a guard's condition may read the actor's issuer and subject, never its claims or roles. The ACE records it in MISSION-3-decisions.md. The ACE cut this unit. WP40's blast radius lets a T unit write the contract files it fixes (contract text only), the design README's contracts table and his-sight rows.
+
+Read AGENTS.md; notes/mission-3/games/trades/c-p2-6-actor.md whole (T1's page, on this branch), especially section 6, the proposed text; the contract files in notes/mission-2/architecture/contracts/ holding C-P2, C-K2 and C-B5; docs/vocabulary/glossary.md (the *rules* entry); notes/mission-3/design/README.md (the contracts table and his-sight rows). Where you work: your worktree ../byoo-wt/WP40-T4 on branch WP40-T4. It is made from WP40-T1, so T1's page is here; T1 gates with you.
+
+Apply section 6 as written, no more:
+- C-P2.6 (C-P2 0.8 to 0.9), and its pinned test form as the text says;
+- C-K2.3 (C-K2 0.6 to 0.7);
+- C-B5.8 and C-B5.9 (C-B5 0.22 to 0.23);
+- each clause's trace appended: "his ruling on WP40-T1";
+- the revision lines;
+- the glossary's *rules* entry.
+Leave *permissionless* as it is. Check each clause's current text against what section 6 quotes before replacing it. If one differs, stop and report. Update the design README's contracts table for the new Versions, and add a his-sight row if the README's convention asks for one (run tests/scripts/test_trade_studies.py). Nothing in spec/, tests/ or the game folders changes. If a test pins the old text, report it to the PM; don't edit it.
+
+Then change T1's page where it describes the text as proposed: one line near section 6's head saying it was applied by his ruling, with the date.
+
+Checks: uv run --frozen pytest -q -p no:cacheprovider tests/scripts tests/contract_examples tests/functional/test_example_traceability.py tests/logical/test_logical_guard_inputs.py; the crosswalk build check (docs/vocabulary/crosswalk/build.py --check, via uv run --frozen python); ruff format --check on the changed files; the vocabulary check (scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt); tests/scripts/test_no_local_paths.py after git add. Write your trace to work-packages/WP40-T4-trace.md: what you read, each edit with its clause, the checks' output. Scratch output goes in the session scratchpad, in a folder named for your unit.
+
+No AI attribution. Record times from TZ=America/New_York date. Commit only in your worktree; stage named files; no amend, reset, rebase or stash; never push. Stop at 600 changed lines and report. In any fix round, stop at 60 changed lines and report; the rest goes in a new unit.

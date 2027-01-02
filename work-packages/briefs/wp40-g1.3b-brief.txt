@@ -1,0 +1,17 @@
+WP40-G1.3b: the guild, level 3 continued (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-g-l3-common.txt. Worktree ../byoo-wt/WP40-G1.3b, branch WP40-G1.3b, cut from WP40-G1.3's tip (dcfe9e1ca).
+
+What G1.3 left for this unit (its trace, "Left for G1.3b"):
+- H7;
+- recognition of non-code work;
+- the fake-account review: a contributor as a case with stages and a record of sanctions;
+- H4's declined assignment;
+- H5's declined or late receipt (the spike's questions 8 and 5).
+Each is a change on top of level 3, in level3/, test first, edited nowhere below. Where one of these still cannot be said after the ladder, say the rung and leave it for the friction log.
+
+Friction notes: number new ones on from G1.3's F-32, in work-packages/WP40-G1.3b-trace.md under "Friction notes", each with its clause and kind. L1 (the guild's friction log) runs beside you and takes them as a round of its own once you commit. Do not edit guild/friction.md.
+
+README: extend the level 3 section's left-out list and the level's change line. Re-paste the run and tests.
+
+About 250 lines. Stop at 600 changed lines and report; the rest goes in a new unit.

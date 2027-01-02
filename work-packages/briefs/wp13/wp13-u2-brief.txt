@@ -3,7 +3,7 @@ Agent:      a systems architect who draws logical architectures for small Python
             their relations, and a hard boundary around a small core. Stance: every block is outside the core unless
             it is needed there, and the need is stated; structure only where the functional architecture needs it;
             physical left free. Model Sonnet.
-Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt first; it binds you.
+Common:     read <scratchpad>/wp13-brief-common.txt first; it binds you.
 Task:       Write notes/mission-2/architecture/logical.md (WP13 G2, G5), serving
             notes/mission-2/architecture/functional.md (on dev; read it from your worktree; cite its F-ids):
             1. The structure across the three levels (base, class, instance) and the five parts with the six
@@ -35,7 +35,7 @@ Read:       the common brief's list; functional.md; notes/mission-2/research/con
             work-packages/WP11-review.md (G-4 to G-7); notes/mission-2/research/spdg-check.md; RS2, RS4, RS5 where
             the boundary depends on them; catalogue/summary.md; coupling-hypothesis.md (context: U5 tests it).
 Blast zone: notes/mission-2/architecture/logical.md only; branch WP13-U2; worktree
-            /Users/z/Documents/GitHub/byoo-wt/WP13-U2.
+            ../byoo-wt/WP13-U2.
 Acceptance: (WP13 R-4) the 20 block rows counted: the core-boundary table's rows for verdict-"block" CN ids equal the
             audit's list, from
               awk -F'|' '$2 ~ /CN-/ && $5 ~ /block/ {gsub(/ /,"",$2); print $2}' notes/mission-2/research/concept-audit.md | sort -u

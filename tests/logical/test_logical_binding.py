@@ -25,27 +25,28 @@ from functional.model import UnfedInputError
 from logical import binding as bd
 from logical import components, listing
 from logical.components import BASE
-from logical.declarations import A_Y
 from logical.examples import letters as ll
 from logical.examples import sensing as ls
 from support.faults import Bias, Dropout, Noise, Stuck
 from support.harness import actuate, permissible
-from support.hookup import drop
-from support.world import Actuator, EmulatedWorld, Sensor, emulated_world
+from support.world import Actuator, EmulatedWorld, Sensor, emulated_world, resolution_instant
 
 # The seam: a variable two sensors claim, and the clock in the actuator's stale test.
 
 
 def test_a_variable_two_sensors_both_claim_is_refused_at_bind_time():
     world = EmulatedWorld({("c1", "v"): 1.0})
-    a, b = Sensor("a", world, {"x": "v"}), Sensor("b", world, {"x": "v"})
+    a, b = (
+        Sensor("a", world, {"x": "v"}, procedure="emulated read"),
+        Sensor("b", world, {"x": "v"}, procedure="emulated read"),
+    )
     with pytest.raises(ValueError, match="x"):
         bd.bind(ls.watch(), [a, b], Actuator(ls.watch(), world), CUSTODIAN())
 
 
 def CUSTODIAN():
     post = sx.Post()
-    return components.Custodian(post.identify, None, post.ledger_pipeline)
+    return components.Custodian(post.identify, pipeline=post.ledger_pipeline)
 
 
 def test_a_clock_variable_takes_no_part_in_the_stale_test_and_an_ordinary_one_still_does():
@@ -53,7 +54,7 @@ def test_a_clock_variable_takes_no_part_in_the_stale_test_and_an_ordinary_one_st
     world = EmulatedWorld({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
     clock = bd.clock_sensor(lambda: datetime(2026, 12, 26, 9, tzinfo=UTC))
     act = Actuator(ls.watch(), world, supply=lambda p, case, action, params: {"accepted": 12.0})
-    reading = Sensor("world", world, {"reading_a": "reading_a"})
+    reading = Sensor("world", world, {"reading_a": "reading_a"}, procedure="emulated read")
     bound = bd.bind(ls.watch(), [reading, clock], act, CUSTODIAN())
     act = bound.binds[
         "actuate"
@@ -62,13 +63,13 @@ def test_a_clock_variable_takes_no_part_in_the_stale_test_and_an_ordinary_one_st
         clock.read(0)  # the count is 3, and the emulated world holds no record of "clock"
     held = {("c1", "clock"): clock.count, ("c1", "reading_a"): 1}
     assert actuate(act, permissible(tokens=held))["move_result"] == MoveResult(
-        "actuated", ("accepted",)
+        "applied", ("accepted",)
     )
     world.put(("c1", "reading_a"), 13.0)  # an outside change of an ordinary variable
     assert actuate(act, permissible(tokens=held))["move_result"] == MoveResult("stale")
     only_clock = {("c1", "clock"): clock.count}
     assert actuate(act, permissible(tokens=only_clock))["move_result"] == MoveResult(
-        "actuated", ("accepted",)
+        "applied", ("accepted",)
     )
 
 
@@ -78,15 +79,27 @@ def test_a_clock_variable_takes_no_part_in_the_stale_test_and_an_ordinary_one_st
 def sensing_parts(*, bias=None, stuck_b=None, drop_b=False):
     world = EmulatedWorld({("c1", "level"): 10.0, ("c1", "accepted"): 10.0})
     alias = {"reading_a": "level", "reading_b": "level"}
-    a = Sensor("sensor a", world, {"reading_a": "level"}, reports="reading reported")
-    b = Sensor("sensor b", world, {"reading_b": "level"}, reports="reading reported")
+    a = Sensor(
+        "sensor a",
+        world,
+        {"reading_a": "level"},
+        reports="reading reported",
+        procedure="emulated read",
+    )
+    b = Sensor(
+        "sensor b",
+        world,
+        {"reading_b": "level"},
+        reports="reading reported",
+        procedure="emulated read",
+    )
     if bias is not None:
         b = b.faulted(Bias(bias))
     if stuck_b is not None:
         b = b.faulted(Stuck(at=stuck_b))
     if drop_b:
         b = b.faulted(Dropout())
-    record = Sensor("watch record", world, {"accepted": "accepted"})
+    record = Sensor("watch record", world, {"accepted": "accepted"}, procedure="emulated read")
     decl = ls.watch()
     act = Actuator(
         decl,
@@ -95,7 +108,7 @@ def sensing_parts(*, bias=None, stuck_b=None, drop_b=False):
         supply=lambda p, case, action, params: {"accepted": p.values()[(case, "level")]},
     )
     post = sx.Post()
-    custodian = components.Custodian(post.identify, None, post.ledger_pipeline)
+    custodian = components.Custodian(post.identify, pipeline=post.ledger_pipeline)
     return world, post, bd.bind(decl, [a, b, record], act, custodian)
 
 
@@ -103,6 +116,7 @@ def ask(action, shock=None, who="wes", case="c1", params=None):
     return {
         "request": {"credential": f"tok-{who}", "draft": Act(action, case, params or {})},
         "disturbance input": {"disturbance": shock or Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 
@@ -132,22 +146,25 @@ def test_an_unfaulted_pair_of_sensors_corroborates_and_confirm_actuates():
         vs[0]["actuate.move_result"].kind == "stale"
     )  # the jump arrives while accept is actuating
     assert (
-        vs[1]["actuate.move_result"].kind == "no write"
+        vs[1]["actuate.move_result"].kind == "applied"
+        and vs[1]["actuate.move_result"].written == ()
         and x["held"].sigma["c1"].stage == "monitoring"
     )
-    assert vs[2]["actuate.move_result"] == MoveResult("actuated", ("accepted",))
+    assert vs[2]["actuate.move_result"] == MoveResult("applied", ("accepted",))
     assert world.values()[("c1", "accepted")] == 30.0
 
 
 def test_a_biased_sensor_alone_fails_corroboration_and_the_declarations_refuse_confirm():
     world, _, b = sensing_parts(bias=3.0)
     x, vs = run(b, world, [*ANOMALY[:2], ("confirm", None), ("reject", None)])
-    assert vs[1]["actuate.move_result"].kind == "no write"
+    assert vs[1]["actuate.move_result"].kind == "applied"
+    assert vs[1]["actuate.move_result"].written == ()
     assert vs[2]["decide.decision"].refusals[0][1] == ("not admissible",)
     assert vs[2]["decide.decision"].refusals[0][2] == ("corroborated",)
     assert vs[2]["actuate.move_result"] is None and world.values()[("c1", "accepted")] == 10.0
     assert (
-        vs[3]["actuate.move_result"].kind == "no write"
+        vs[3]["actuate.move_result"].kind == "applied"
+        and vs[3]["actuate.move_result"].written == ()
         and x["held"].sigma["c1"].stage == "monitoring"
     )
     assert isinstance(vs[3]["decide.decision"], Permissible)
@@ -208,7 +225,9 @@ def test_bind_leaves_the_callers_actuator_alone_and_each_bind_keeps_its_own_cloc
 def test_an_emulated_world_is_bound_through_the_harness_as_any_emulated_world(emulated_bind):
     decl = ls.watch()
     world = emulated_world({("c1", "level"): 10.0})
-    binding = emulated_bind(decl, [Sensor("s", world)], Actuator(decl, world), CUSTODIAN())
+    binding = emulated_bind(
+        decl, [Sensor("s", world, procedure="emulated read")], Actuator(decl, world), CUSTODIAN()
+    )
     assert binding.decl is decl
 
 
@@ -250,12 +269,14 @@ class LedgerEmulatedWorld(EmulatedWorld):
 def letters_binding(world, decl=None):
     decl = decl or ll.letters()
     office = fx.Office()
-    sensor = Sensor("letters", world)
+    sensor = Sensor(
+        "letters", world, procedure="letter register", clock=fx.instant
+    )  # the functional office's own
     binding = bd.bind(
         decl,
         [sensor],
         Actuator(decl, world),
-        components.Custodian(office.identify, office.persist, office.ledger_pipeline),
+        components.Custodian(office.identify, pipeline=office.ledger_pipeline),
         oracle_calls=components.oracle_calls(office.measures),
         afforded=lambda u: u.action != "open" or bool(u.params.get("request")),
     )
@@ -286,7 +307,7 @@ SCRIPTS = {
     ],
     "silent systems of record": [
         OPEN,
-        ("rae", "submit", "c1", {}, Shock(disposition="no answer")),
+        ("rae", "submit", "c1", {}, Shock(disposition="no receipt")),
         OPEN,
     ],
     "refusals": [
@@ -301,6 +322,7 @@ def lask(who, action, case, params=None, shock=None):
     return {
         "request": {"credential": f"tok-{who}", "draft": Act(action, case, params or {})},
         "disturbance input": {"disturbance": shock or Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 
@@ -335,7 +357,7 @@ def untoken(v):
 
 
 def drive(script, reference, world, binding):
-    """The functional-deployment board and the one bound over an emulated world, side by side: each resolution's every port."""
+    """The functional-rig board and the one bound over an emulated world, side by side: each resolution's every port."""
     a, b = Evaluator(reference, **BASE), Evaluator(binding, **BASE)
     x = y = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
     resolutions = []
@@ -345,7 +367,7 @@ def drive(script, reference, world, binding):
         )
         x, vx = a.resolve(x, lask(*move, shock=shock))
         sent = world.disturbance(
-            outside=shock and shock.change, disposition=shock.disposition if shock else "answer"
+            outside=shock and shock.change, disposition=shock.disposition if shock else "receipt"
         )
         y, vy = b.resolve(y, lask(*move, shock=sent))
         resolutions.append((x, vx, y, vy))
@@ -362,7 +384,7 @@ def test_the_default_emulated_world_gives_the_functional_deployments_every_value
     office, _, binding = letters_binding(world, decl)
     for x, vx, y, vy in drive(SCRIPTS[name], ll.board(ref, decl), world, binding):
         assert vx == vy and x == y
-    assert office.store == ref.store and office.stores == ref.stores
+    assert office.stores == ref.stores
 
 
 @pytest.mark.parametrize("name", SCRIPTS)
@@ -380,9 +402,11 @@ def test_an_examples_sensors_and_actuators_rebind_to_a_second_source_with_the_ga
             e.kind for e in vy["raise events.events"]
         ]
         assert vx["actuate.move_result"] == vy["actuate.move_result"]
-    assert len(office.store) == len(ref.store) and len(office.store) > 0
-    assert [untoken(z.payload) for z in office.store] == [untoken(z.payload) for z in ref.store]
-    assert [z.env.kind for z in office.store] == [z.env.kind for z in ref.store]
+    mine = [e for *_, vy in resolutions for e in vy["raise events.events"]]
+    theirs = [e for _, vx, *_ in resolutions for e in vx["raise events.events"]]
+    assert len(mine) == len(theirs) and len(mine) > 0
+    assert [untoken(e.payload) for e in mine] == [untoken(e.payload) for e in theirs]
+    assert [e.kind for e in mine] == [e.kind for e in theirs]
     assert {k: [untoken(z.payload) for z in zs] for k, zs in office.stores.items()} == {
         k: [untoken(z.payload) for z in zs] for k, zs in ref.stores.items()
     }
@@ -420,8 +444,12 @@ def test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custo
     """LR-43: ISO 8601 with offset, from an injected source; the custodian's stamper times each envelope."""
     clock = bd.clock_sensor(Emulated())
     first, second = clock.read(3), clock.read(4)
-    assert first == Read("2026-12-26T09:00:00-05:00", 1, "clock", 3)
-    assert second == Read("2026-12-26T09:00:30-05:00", 2, "clock", 4)
+    assert first == Read(
+        "2026-12-26T09:00:00-05:00", 1, "clock", 3, "injected clock", "2026-12-26T09:00:00-05:00"
+    )
+    assert second == Read(
+        "2026-12-26T09:00:30-05:00", 2, "clock", 4, "injected clock", "2026-12-26T09:00:30-05:00"
+    )
     assert datetime.fromisoformat(first.value).utcoffset() == timedelta(hours=-5)
     utc = bd.clock_sensor(lambda: datetime(2026, 12, 26, 14, 0, tzinfo=UTC)).read(0).value
     assert utc == "2026-12-26T14:00:00+00:00"
@@ -435,14 +463,16 @@ def test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custo
     clock = bd.clock_sensor(Emulated())
     stamper = bd.Stamper(clock)
     office = fx.Office()
-    custodian = stamper.custodian(
-        components.Custodian(office.identify, office.persist, office.ledger_pipeline)
-    )
+
+    def pipeline(i):  # the office's identify, entries built with the time through the stamper
+        return {"entries": tuple(stamper.entry(e, payload) for e, payload, _ in i["payloads"])}
+
+    custodian = components.Custodian(office.identify, pipeline=pipeline)
     world = EmulatedWorld({})
     decl = ll.letters()
     binding = bd.bind(
         decl,
-        [Sensor("letters", world)],
+        [Sensor("letters", world, procedure="emulated read")],
         Actuator(decl, world),
         custodian,
         oracle_calls=components.oracle_calls(office.measures),
@@ -450,38 +480,27 @@ def test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custo
     ev = Evaluator(binding, **BASE)
     x = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
     x, v = ev.resolve(x, lask("rae", "open", "c1", {"request": "R"}, world.disturbance()))
-    persisted, logged = v["verbose persistence.entries"], v["ledger pipeline.entries"]
-    assert persisted and logged
-    times = [z.env.time for z in (*persisted, *logged)]
+    logged = v["ledger pipeline.entries"]
+    assert logged
+    times = [z.env.time for z in logged]
     assert all(datetime.fromisoformat(t).utcoffset() is not None for t in times)
     start = datetime.fromisoformat("2026-12-26T09:00:00-05:00")
     # each envelope stamped at its own read of the clock: the first read, the second, and so on
     assert sorted(times) == [
         (start + timedelta(seconds=30 * j)).isoformat() for j in range(len(times))
     ]
-    assert all(ex.intact(z) for z in (*persisted, *logged))  # the hash and id cover the time
-    tampered = replace(
-        persisted[0], env=replace(persisted[0].env, time="2000-01-01T00:00:00+00:00")
-    )
+    assert all(ex.intact(z) for z in logged)  # the hash and id cover the time
+    tampered = replace(logged[0], env=replace(logged[0].env, time="2000-01-01T00:00:00+00:00"))
     assert not ex.intact(tampered)
-    assert len(stamper.entries) == len(times) and all(
-        z in stamper.entries for z in (*persisted, *logged)
-    )
-    # the stamp changes only the time (and so the hash and id): the content is the deployment's own
-    plain = office.store[0]
-    assert (persisted[0].payload, persisted[0].env.kind, persisted[0].env.n) == (
-        plain.payload,
-        plain.env.kind,
-        plain.env.n,
-    )
-    assert not hasattr(plain.env, "time")  # the deployment's own store keeps its unstamped copy
+    assert len(stamper.entries) == len(times) and all(z in stamper.entries for z in logged)
 
 
 def test_a_stamper_bound_to_a_clock_with_another_offset_stamps_that_offset():
     tz = timezone(timedelta(hours=9))
     stamper = bd.Stamper(bd.clock_sensor(lambda: datetime(2026, 1, 2, 3, 4, 5, tzinfo=tz)))
-    z = ex.entry(ex.Event("decision", None, 0, None, None, {}))
-    assert stamper.stamp(z).env.time == "2026-01-02T03:04:05+09:00"
+    assert stamper.entry(ex.Event("decision", None, 0, None, None, {})).env.time == (
+        "2026-01-02T03:04:05+09:00"
+    )
 
 
 def test_the_binding_module_defines_no_clock_of_its_own():
@@ -546,13 +565,12 @@ def _functional_bindings():
     return {
         "full": byoo.full(),
         "minimal": minimal,
-        "minimal quiet": drop(byoo.minimal()),
-        "minimal, C-K2 null": drop(byoo.minimal(null_couplings=("C-K2",))),
+        "minimal, C-K2 null": byoo.minimal(null_couplings=("C-K2",)),
         "a coupling held null with a folded rule check": m.Binding(held, "held", byoo.full().binds),
         "letters": fx.Office().binding(),
-        "letters quiet": drop(fx.Office().binding()),
+        "letters quiet": fx.Office().binding(),
         "eligibility": eligibility.Board().binding(),
-        "game": drop(game.Floor().binding()),
+        "game": game.Floor().binding(),
         "state check unfed": without({"W-18"}),
         "decide.move unfed": without(decide_move),
     }
@@ -628,7 +646,7 @@ def test_apart_reads_as_the_fill_does_and_leaves_the_originals_memories_untouche
     now = lambda: datetime(2026, 12, 26, 9, tzinfo=UTC)
     decl = ls.watch()
     for fault in (Stuck(), Bias(1.0), Dropout(0.5, seed=3), Noise(0.5, seed=4)):
-        s = Sensor("s", world, {"reading_a": "level"}).faulted(fault)
+        s = Sensor("s", world, {"reading_a": "level"}, procedure="emulated read").faulted(fault)
         fill = bd.observation(decl, [s], None)
         before = _memory([s])
         twin = fill.apart()
@@ -637,7 +655,9 @@ def test_apart_reads_as_the_fill_does_and_leaves_the_originals_memories_untouche
         again = [fill(_observation_inputs()) for _ in range(3)]
         assert got == again, type(fault).__name__  # same values, so the copies began equal
     clock = bd.clock_sensor(now, "clock")
-    fill = bd.observation(decl, [Sensor("s", world, {"reading_a": "level"}), clock], None)
+    fill = bd.observation(
+        decl, [Sensor("s", world, {"reading_a": "level"}, procedure="emulated read"), clock], None
+    )
     before = _memory([clock])
     fill.apart()(_observation_inputs())
     assert _memory([clock]) == before and clock.count == 0
@@ -657,7 +677,7 @@ def test_apart_does_not_deepcopy_a_clock_source_holding_a_lock():
     clock = bd.clock_sensor(Source().now, "clock")
     twin = bd.observation(ls.watch(), [clock], None).apart()
     assert callable(twin)
-    plain = SimpleNamespace(name="x", claims=None, news=lambda n: [])
+    plain = SimpleNamespace(name="x", procedure="x", claims=None, news=lambda n: [])
     assert not hasattr(
         bd.observation(ls.watch(), [plain], None), "apart"
     )  # no copy to read through
@@ -666,7 +686,9 @@ def test_apart_does_not_deepcopy_a_clock_source_holding_a_lock():
 def test_the_copy_of_a_sensor_has_its_own_memory():
     world = EmulatedWorld({("c1", "level"): 10.0})
     now = lambda: datetime(2026, 12, 26, 9, tzinfo=UTC)
-    s = Sensor("s", world, {"reading_a": "level"}, reports="reading reported")
+    s = Sensor(
+        "s", world, {"reading_a": "level"}, reports="reading reported", procedure="emulated read"
+    )
     clock = bd.clock_sensor(now, "clock")
     for original in (s, clock):
         before = _memory([original])
@@ -688,7 +710,7 @@ def test_a_sensor_whose_fault_cannot_be_deep_copied_is_refused_when_it_is_copied
             return record
 
     world = EmulatedWorld({("c1", "level"): 1.0})
-    sensor = Sensor("gauge", world).faulted(Locked())
+    sensor = Sensor("gauge", world, procedure="emulated read").faulted(Locked())
     with pytest.raises(ValueError, match="cannot be deep-copied"):
         sensor.apart()
     with pytest.raises(ValueError, match="cannot be deep-copied"):
@@ -708,11 +730,21 @@ def test_the_listing_refuses_a_sensor_whose_fault_cannot_be_deep_copied_and_move
 
     world = EmulatedWorld({("c1", "level"): 10.0, ("c1", "accepted"): 10.0})
     sensors = [
-        Sensor("sensor a", world, {"reading_a": "level"}, reports="reading reported").faulted(
-            Locked()
+        Sensor(
+            "sensor a",
+            world,
+            {"reading_a": "level"},
+            reports="reading reported",
+            procedure="emulated read",
+        ).faulted(Locked()),
+        Sensor(
+            "sensor b",
+            world,
+            {"reading_b": "level"},
+            reports="reading reported",
+            procedure="emulated read",
         ),
-        Sensor("sensor b", world, {"reading_b": "level"}, reports="reading reported"),
-        Sensor("watch record", world, {"accepted": "accepted"}),
+        Sensor("watch record", world, {"accepted": "accepted"}, procedure="emulated read"),
     ]
     decl = ls.watch()
     binding = bd.bind(decl, sensors, Actuator(decl, world), CUSTODIAN())  # no refusal here
@@ -743,6 +775,7 @@ class DictSensor:
     """A hand-written sensor: it offers what observation uses (claims, name, news, sense, reports) and no copy."""
 
     reports = None
+    procedure = "letter register"
 
     def __init__(self, world, name="letters", claims=None):
         self.world, self.name, self._claims, self.looks = world, name, claims, 0
@@ -754,7 +787,11 @@ class DictSensor:
     def sense(self, key, n):
         self.looks += 1
         got = self.world.records.get(key)
-        return None if got is None else Read(got[0], got[1], self.name, n)
+        return (
+            None
+            if got is None
+            else Read(got[0], got[1], self.name, n, self.procedure, fx.instant(n))
+        )
 
     def news(self, n):
         return []
@@ -787,7 +824,7 @@ class DictActuator:
         values = dict(self.decl.writes(u.action, u.params))
         for name in sorted(names):
             self.world.put((u.case, name), values[name])
-        kind = "actuated" if names or u.action == A_Y else "no write"
+        kind = "applied"
         return {
             "move_result": MoveResult(kind, tuple(sorted(names))),
             "world": self.world.snapshot(),
@@ -802,7 +839,7 @@ def standin_letters(sensor_class):
         decl,
         [sensor],
         DictActuator(decl, world),
-        components.Custodian(office.identify, office.persist, office.ledger_pipeline),
+        components.Custodian(office.identify, pipeline=office.ledger_pipeline),
         oracle_calls=components.oracle_calls(office.measures),
         afforded=lambda u: u.action != "open" or bool(u.params.get("request")),
     )
@@ -824,7 +861,7 @@ def test_a_hand_written_sensor_and_actuator_are_bound_the_game_runs_and_its_list
     assert not issubclass(sensor_class, Sensor | bd.ClockSensor)
     world, _, binding = standin_letters(sensor_class)
     x, v = opened(binding)
-    assert v["actuate.move_result"] == MoveResult("actuated", ("request",))
+    assert v["actuate.move_result"] == MoveResult("applied", ("request",))
     assert (
         world.records[("c1", "request")][0] == "A letter for a grant"
     )  # the declared write actuated
@@ -852,7 +889,7 @@ def standin_sensing(sensor_class):
         decl,
         sensors,
         DictActuator(decl, world),
-        components.Custodian(post.identify, None, post.ledger_pipeline),
+        components.Custodian(post.identify, pipeline=post.ledger_pipeline),
     )
     return (
         sensors,
@@ -883,7 +920,7 @@ def test_observation_offers_apart_only_when_every_sensor_offers_one():
     assert callable(bd.observation(decl, both, None).apart)
     mixed = [DictSensorApart(world, "a", only_a), DictSensor(world, "b", only_b)]
     assert not hasattr(bd.observation(decl, mixed, None), "apart")
-    kit = Sensor("k", EmulatedWorld({}), {"reading_a": "level"})
+    kit = Sensor("k", EmulatedWorld({}), {"reading_a": "level"}, procedure="emulated read")
     assert not hasattr(bd.observation(decl, [kit, DictSensor(world, "b", only_b)], None), "apart")
 
 
@@ -892,17 +929,28 @@ def test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_actuate_as_act
 
     class Faking(Sensor):  # a subclass of the kit's: not refused
         def read(self, key, n):
-            return Read(99.0, 1, "faking", n)
+            return Read(99.0, 1, "faking", n, "faked read", resolution_instant(n))
 
     class Overriding(Actuator):  # an overridden actuate: not refused
         def actuate(self, i):
             return {"move_result": None, "world": {}}
 
     assert isinstance(
-        bd.bind(decl, [Faking("s", world)], Overriding(decl, world), CUSTODIAN()), bd.Bound
+        bd.bind(
+            decl,
+            [Faking("s", world, procedure="faked read")],
+            Overriding(decl, world),
+            CUSTODIAN(),
+        ),
+        bd.Bound,
     )
     foreign = SimpleNamespace(
-        name="foreign", claims=None, reports=None, sense=lambda k, n: None, news=lambda n: []
+        name="foreign",
+        procedure="foreign",
+        claims=None,
+        reports=None,
+        sense=lambda k, n: None,
+        news=lambda n: [],
     )
     actuator = SimpleNamespace(actuate=lambda i: {"move_result": None, "world": {}})
     bound = bd.bind(decl, (foreign,), actuator, CUSTODIAN())
@@ -914,7 +962,15 @@ def test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_actuate_as_act
 
 def test_bind_has_one_form_and_a_binding_carries_neither_a_mode_nor_a_seal():
     parameters = list(inspect.signature(bd.bind).parameters)
-    assert parameters == ["decl", "sensors", "actuators", "custodian", "oracle_calls", "afforded"]
+    assert parameters == [
+        "decl",
+        "sensors",
+        "actuators",
+        "custodian",
+        "oracle_calls",
+        "afforded",
+        "handler",
+    ]
     assert {f.name for f in fields(bd.Bound)} == {f.name for f in fields(components.Declared)}
 
 
@@ -934,7 +990,7 @@ def test_the_clock_exclusion_is_set_on_a_copy_only_for_an_actuator_that_has_cloc
 def test_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own(emulated_bind):
     decl, emulated = ls.watch(), EmulatedWorld({("c1", "level"): 1.0})
     kit_sensor, kit_actuator = (
-        Sensor("s", emulated, {"reading_a": "level"}),
+        Sensor("s", emulated, {"reading_a": "level"}, procedure="emulated read"),
         Actuator(decl, emulated),
     )
     clock = bd.ClockSensor(lambda: datetime(2026, 1, 1, tzinfo=UTC))
@@ -950,7 +1006,10 @@ def test_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own(emulated_bind):
     world = DictWorld()
     refused = [
         ([DictSensor(world)], kit_actuator),  # a sensor that is not the kit's
-        ([Faking("s", emulated)], kit_actuator),  # a subclass of the kit's sensor
+        (
+            [Faking("s", emulated, procedure="emulated read")],
+            kit_actuator,
+        ),  # a subclass of the kit's sensor
         ([kit_sensor], DictActuator(decl, world)),  # an actuator that is not the kit's
         ([kit_sensor], Overriding(decl, emulated)),  # an actuate method that is not the kit's
         ([kit_sensor], kit_actuator.actuate),  # a function is no actuator

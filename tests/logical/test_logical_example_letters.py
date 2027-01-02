@@ -3,12 +3,13 @@
 ``logical.examples.letters`` is declarations and slot content only. The scripts of
 ``tests/functional/test_example_letters.py`` are replayed through both bindings, each on the evaluator, and at
 every resolution every port the functional resolution has must hold the same value; so must the world, the held state, the
-persisted entries and the ledger stores. Each variant the functional tests use is covered: the persisting hookup bound or not,
-rule forms and weights, grants (a bad game, a stage-free grant), measurement, outside change and a stale actuation.
+persisted entries and the ledger stores. Each variant the functional tests use is covered:
+rule forms and weights, grants (a bad game, a stage-free grant), assessment, outside change and a stale actuation.
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
@@ -19,7 +20,6 @@ from functional.examples import letters as fx
 from logical.components import BASE
 from logical.examples import letters as lx
 from logical.slots import fills_only_slots
-from support.hookup import drop, keep
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 FULL = {"purpose": "Why", "evidence": "What", "commitment": "How"}
@@ -110,18 +110,19 @@ SCRIPTS = {
 SHOCKS = {
     "stale": Shock({("c1", "signature"): "Changed outside"}),
     "created": Shock({("c1", "request"): "Made outside"}),
-    "silent": Shock(disposition="no answer"),
+    "silent": Shock(disposition="no receipt"),
 }
 VARIANTS = {
-    "hookup bound": {},
-    "hookup unbound": {"bind": drop},
-    "no rules, quiet": {"rules": {}, "bind": drop},
+    "default": {},
     "no rules": {"rules": {}},
     "a stage-free grant": {
         "grants": fx.GRANTS - {("signer", "sign", "signing")} | {("signer", "sign", "*")}
     },
+    "star role": {
+        "grants": fx.GRANTS - {("signer", "sign", "signing")} | {("*", "sign", "signing")}
+    },
     "bad game": {
-        "grants": fx.GRANTS - {("signer", "send", "signing")} | {("auditor", "send", "signing")}
+        "grants": fx.GRANTS - {("signer", "send", "signing")} | {("drafter", "send", "signing")}
     },
     "rule on open, elementwise": {"rules": {"open": "elementwise"}},
     "rule on open, directional": {"rules": {"open": "directional"}, "nu": (0.0, 1.0)},
@@ -135,6 +136,7 @@ MEASURES = {
     "unreadable count": (lambda cases: 0, lambda cases: "n/a"),
     "a bool": (lambda cases: True, lambda cases: 0),
     "a real": (lambda cases: 1.5, lambda cases: 2),
+    "a measure that raises": (lambda cases: 0, lambda cases: 1 / 0),
 }
 
 
@@ -143,16 +145,16 @@ def ask(who, action, case, params=None, shock=None):
     return {
         "request": {"credential": f"tok-{who}", "draft": draft},
         "disturbance input": {"disturbance": shock or Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 
-def pair(variant="hookup bound", **settings):
-    """The functional office and the reduced one: the same deployment slots, over the two games."""
+def pair(variant="default", **settings):
+    """The functional office and the reduced one: the same rig slots, over the two games."""
     kw = dict(VARIANTS[variant])
-    bind = kw.pop("bind", keep)
     old = fx.Office(fx.Letters(**kw), **settings)
     new = fx.Office(**settings)
-    return old, bind(old.binding()), new, bind(lx.board(new, lx.letters(**kw)))
+    return old, old.binding(), new, lx.board(new, lx.letters(**kw))
 
 
 def unpack(move):
@@ -182,7 +184,6 @@ def drive(ob, nb, moves, x0=X0):
 
 
 def agree(old, new):
-    assert new.store == old.store
     assert new.stores == old.stores
 
 
@@ -192,7 +193,45 @@ def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution
     old, ob, new, nb = pair(variant)
     drive(ob, nb, SCRIPTS[script])
     agree(old, new)
-    assert bool(old.store) == (variant not in ("hookup unbound", "no rules, quiet"))
+
+
+# nested 65 deep, past the bound of a value Log hashes; a list that holds itself
+PAST, CYCLE = 0, []
+for _ in range(65):
+    PAST = [PAST]
+CYCLE.append(CYCLE)
+# a mapping whose entries cannot be read
+RAISING = type(
+    "Raising",
+    (Mapping,),
+    {"__getitem__": lambda s, k: 1 / 0, "__iter__": lambda s: iter("k"), "__len__": lambda s: 1},
+)
+
+
+@pytest.mark.parametrize("value", [object(), float("nan"), float("inf"), PAST, CYCLE, RAISING()])
+def test_a_draft_that_log_cannot_hash_is_a_malformed_draft_on_both_bindings(value):
+    """Log hashes the written move, so intake refuses a draft it cannot hash rather than let it raise."""
+    old, ob, new, nb = pair()
+    x = drive(ob, nb, TO_SIGNING[:2])
+    write = ask("dov", "write", "c1", {"draft": value})
+    vx, vy = (Evaluator(b, **e).resolve(x, write)[1] for b, e in ((ob, BASE_OLD), (nb, BASE)))
+    same(vx, vy, "write")
+    agree(old, new)
+    assert vx["decide.decision"].refusals == (("intake", ("malformed draft",), ("write",)),)
+
+
+@pytest.mark.parametrize("value", [1, -1, 0.5, True, None, "purpose", ["purpose"], {1: "Why"}])
+def test_a_draft_that_is_not_a_mapping_of_section_names_is_a_malformed_draft_on_both_bindings(
+    value,
+):
+    """The draft written event names the draft's sections, so intake refuses a draft that names none."""
+    old, ob, new, nb = pair()
+    x = drive(ob, nb, TO_SIGNING[:2])
+    write = ask("dov", "write", "c1", {"draft": value})
+    vx, vy = (Evaluator(b, **e).resolve(x, write)[1] for b, e in ((ob, BASE_OLD), (nb, BASE)))
+    same(vx, vy, "write")
+    agree(old, new)
+    assert vx["decide.decision"].refusals == (("intake", ("malformed draft",), ("write",)),)
 
 
 @pytest.mark.parametrize("name", SHOCKS)
@@ -203,9 +242,10 @@ def test_outside_change_and_silent_systems_of_record_give_the_same_values(name):
     agree(old, new)
 
 
+@pytest.mark.parametrize("variant", ["default", "rule on open, inform only"])  # it warns (C-K4.7)
 @pytest.mark.parametrize("name", MEASURES)
-def test_malformed_measure_outputs_refuse_the_same_way(name):
-    old, ob, new, nb = pair(measures=MEASURES[name])
+def test_malformed_measure_outputs_read_the_same_way(name, variant):
+    old, ob, new, nb = pair(variant, measures=MEASURES[name])
     drive(ob, nb, [TAKE_READING, *TO_SIGNING[:3], SIGN])
     agree(old, new)
 
@@ -219,7 +259,7 @@ def late(ob, nb, x, move, other):
     return vy
 
 
-def test_a_measurement_actuation_between_the_checks_and_actuation_makes_send_stale_on_both():
+def test_an_assessment_actuation_between_the_checks_and_actuation_makes_send_stale_on_both():
     _, ob, _, nb = pair()
     x = drive(ob, nb, [*TO_SIGNING, SIGN, TAKE_READING])
     a = Evaluator(ob, **BASE_OLD)
@@ -228,18 +268,18 @@ def test_a_measurement_actuation_between_the_checks_and_actuation_makes_send_sta
     assert values["actuate.move_result"].kind == "stale"
 
 
-def test_an_outside_change_to_a_read_input_makes_the_measurement_stale_on_both():
+def test_an_outside_change_to_a_read_input_makes_the_assessment_stale_on_both():
     _, ob, _, nb = pair()
     x = drive(ob, nb, TO_SIGNING)
     a = Evaluator(ob, **BASE_OLD)
     other, _ = a.resolve(x, ask("rae", "a_y", None, shock=AMEND))
-    # a late state in which the request changed: the measurement read it
+    # a late state in which the request changed: the assessment read it
     values = late(ob, nb, x, TAKE_READING, other)
     assert values["actuate.move_result"].kind == "stale"
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
-    for variant in ("hookup bound", "hookup unbound"):
+    for variant in ("default",):
         _, ob, _, nb = pair(variant)
         assert [b.name for b in nb.reduce().blocks] == [b.name for b in ob.reduce().blocks]
         assert nb.nulls == ob.nulls and nb.folded == ob.folded

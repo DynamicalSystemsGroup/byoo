@@ -25,10 +25,10 @@ Write exactly one file: work-packages/<WPn>-scope-of-work.md, in the template's 
 - Mission 2's terms in their MISSION-2.md sense (glossary.yaml holds only the first mission's terms).
 - About one page (roughly 60 to 110 lines of Markdown). Synthesise; quote the chief engineer verbatim nowhere.
 
-Rules: never open /Users/z/Documents/GitHub/dsg-ant-private (report "none opened"); reference clones outside byoo
+Rules: never open ../dsg-ant-private (report "none opened"); reference clones outside byoo
 are read only by file reads; no AI attribution; R-13: nothing under src/byoo changes before the detailed design
 is accepted, so phase 1 packages are read-only on the base. Do not commit: leave the file uncommitted in the
-shared checkout /Users/z/Documents/GitHub/byoo (branch dev) and touch no other file; the PM checks and commits it.
+shared checkout ../byoo (branch dev) and touch no other file; the PM checks and commits it.
 Run `uv run --frozen ruff format --check work-packages/<WPn>-scope-of-work.md` is not needed (no python blocks),
 but if you add a python code block, it must pass ruff format.
 

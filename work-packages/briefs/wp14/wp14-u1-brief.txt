@@ -2,7 +2,7 @@ UNIT WP14-U1: the conventions and the five part contracts (WP14 D-1, D-2)
 
 Agent: an interface architect who writes contracts that tests are written against. You state what crosses a boundary, what must always hold, and what is refused, with nothing physical smuggled in. Stance: every invariant earns its place by a trace and a test form; small over complete. Model: Sonnet.
 
-Common: read /private/tmp/claude-501/s/089623000414/scratchpad/wp14-brief-common.txt first. It binds you.
+Common: read <scratchpad>/wp14-brief-common.txt first. It binds you.
 
 TASK: write two files.
 
@@ -40,7 +40,7 @@ The unit is about 600 lines or fewer in all.
 
 READ: the common brief's list, especially functional.md sections 1 and 2, logical.md 1.2 and 1.3, coupling-analysis.md 1 and 2, the README's recommendations, trade-studies/blocks-and-metrics.md, oracles.md, logging-form.md and role-policy-authority.md as you need them, and terms.md.
 
-BLAST ZONE: notes/mission-2/architecture/contracts/README.md and notes/mission-2/architecture/contracts/parts.md only. Branch WP14-U1; worktree /Users/z/Documents/GitHub/byoo-wt/WP14-U1.
+BLAST ZONE: notes/mission-2/architecture/contracts/README.md and notes/mission-2/architecture/contracts/parts.md only. Branch WP14-U1; worktree ../byoo-wt/WP14-U1.
 
 ACCEPTANCE (paste each output in your reply):
 - (WP14 R-2) every contract has every field:

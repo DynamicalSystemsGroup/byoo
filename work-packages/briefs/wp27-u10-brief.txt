@@ -1,0 +1,18 @@
+WP27-U10: *OUTCOME* FOR A WRITE'S DECLARED STATUS BECOMES *STATUS*; TWO TEST WORDS (WP27's closing vocabulary review; ACE, WP27-decisions, 31 Dec)
+
+Agent: Python developer, Sonnet. Read the common brief, work-packages/briefs/wp26-brief-common.txt, first (never git stash; edits by python or `sed -i ''`).
+
+Why. The glossary keeps *outcome* for what happens in the world (section 9); the contracts and spec use it for a write's declared status (deferred, staged or compensated). The ACE ruled it a wording fix applying the glossary's ruling with no change of meaning, done in one unit for contract and spec together, as WP26 did with 'land' (WP26-decisions, 30 Dec 18:32), each touched contract's minor Version raised; it is shown to the chief engineer at the design acceptance.
+
+The changes:
+1. *outcome* in that sense becomes *status* ("the write's declared status", "the status the write declared", "the result names that status"; "refused-confirm outcome" becomes "refused-confirm status"). The review's list, to be checked by your own grep (`grep -rnw outcome notes/mission-2/architecture/contracts spec tests notes/mission-3`): adapter.md:16, 60 (C-B5.15, five uses and the test cell), 89, 114; bindings.md:19, 35, 36 (C-B1.7), 53, 191; parts.md:25, 42, 44 (C-P1.3); spec/functional/base.py:246, 256; the "refused-confirm outcome" docstrings in spec/functional/examples/{minimal,game,letters,sensing,traceability,eligibility}.py (lines 8 to 15); and any test name or docstring in the same sense. NOT changed: "the append's outcome" and "log outcome" (adapter.md:63, bindings.md:127, spec/logical/listing.py:229, spec/functional/byoo.py:136), kept by WP20's rename list rows 44 and 330 as the custodian's own word; and *outcome* for the world. Judge each hit; list each kept one with its reason.
+2. Each touched contract's Version rises by one minor, with a Revision line naming the change (the vocabulary review, the ACE's ruling of 31 Dec). Follow the contracts README's section 3 form; tests/scripts' contract checks must pass.
+3. tests/functional/test_move_identity.py:48: "the second value never lands" becomes "the second value is never applied" (*land* is a section 9 code name).
+4. tests/logical/test_logical_one_binding.py:115: "the verbose switch or mode" becomes "the verbose switch or setting". C-B2.5's "three modes" stays (WP20 kept it).
+
+No meaning changes: no clause's test form, no identifier's behaviour. If an identifier holds the word (a constant, a function), rename it only if it carries this sense, and say so.
+
+Size: about 40 lines (word swaps and Version lines); stop and report at 80.
+Radius: the three contracts; spec/functional/base.py (docstrings only: WP27-U2c edits `entry` in the same file, so touch no line near `entry` and keep line counts unchanged); the six example files' docstrings; the two test lines; anchors in notes/mission-3/examples recomputed only if a line moved (tests/scripts/test_examples_anchors.py).
+Where: branch WP27-U10 from origin/dev, worktree ../byoo-wt/WP27-U10.
+Runs, one at a time in the background: tests/functional; tests/logical with tests/contract_examples; tests/scripts; ruff; both requirements.py --check. Account for every removed line in `git diff origin/dev...HEAD` (three dots): each is the same line with the word swapped, or a Version line. Report the head, the hand lines, each change by file:line, each kept hit with its reason. Commit with no attribution. Don't push.

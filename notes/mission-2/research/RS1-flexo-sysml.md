@@ -108,7 +108,7 @@ any assumption that the OMG and Layer 1 views are one store; merge and diff sema
 
 1. https://flexo-mms-deployment-guide.readthedocs.io/en/latest/index.html (read 25 Dec 2026)
 2. https://flexo-mms-deployment-guide.readthedocs.io/en/latest/flexo-mms-layer1-service/index.html (read 25 Dec 2026)
-3. `/Users/z/Documents/GitHub/flexo-mms-deployment/docker-compose/Flexo MMS Local Example Bruno/` (`create org`, `create repo`, `load model`, `update master model`, `create branch`, `create lock`, `query model`, `user2 no permissions to read`), Open-MBEE/flexo-mms-deployment at 96a9d3e (2026-05-09)
+3. `../flexo-mms-deployment/docker-compose/Flexo MMS Local Example Bruno/` (`create org`, `create repo`, `load model`, `update master model`, `create branch`, `create lock`, `query model`, `user2 no permissions to read`), Open-MBEE/flexo-mms-deployment at 96a9d3e (2026-05-09)
 4. `.../flexo-mms-deployment/submodules/flexo-mms-layer1-service/src/main/kotlin/org/openmbee/flexo/mms/Conditions.kt` and `EntityTags.kt`, Open-MBEE/flexo-mms-layer1-service submodule (commit dated 2025-11-07)
 5. same submodule: `routes/sparql/ModelCommit.kt`, `routes/sparql/DiffQuery.kt`, `routes/gsp/`
 6. https://github.com/Open-MBEE/flexo-mms-layer1-openapi (README, read 25 Dec 2026; the hosted page https://www.openmbee.org/flexo-mms-layer1-openapi/ returned no content)
@@ -118,6 +118,6 @@ any assumption that the OMG and Layer 1 views are one store; merge and diff sema
 10. https://github.com/Open-MBEE/flexo-mms-sysmlv2 (README on the `develop` branch; commit date via the GitHub API, 2026-11-11)
 11. https://pypi.org/pypi/flexo-sysml/json, https://pypi.org/pypi/sysml2kit/json, https://pypi.org/pypi/mbse4u-sysmlv2-helpers/json (read 25 Dec 2026)
 12. https://github.com/Systems-Modeling/SysML-v2-API-Python-Client (README; last commit 2021-10-14 via the GitHub API)
-13. `/Users/z/Documents/GitHub/sysml-toolkit` (Open-MBEE/sysml-toolkit at af839f0, 2026-09-20): `README.md`, `INTEROP.md`, `CLI.md`, `SDK.md`, `crates/sysmlv2-py/README.md`, `crates/sysmlv2-py/pyproject.toml`
+13. `../sysml-toolkit` (Open-MBEE/sysml-toolkit at af839f0, 2026-09-20): `README.md`, `INTEROP.md`, `CLI.md`, `SDK.md`, `crates/sysmlv2-py/README.md`, `crates/sysmlv2-py/pyproject.toml`
 14. https://pypi.org/pypi/sysmlv2/json (0.0.1 placeholder, 3 Aug 2026)
-15. `/Users/z/Documents/GitHub/SysML-v2-Pilot-Implementation` (Systems-Modeling, 692170b71, 2026-09-08): `README.adoc`, `org.omg.sysml.interactive/src/org/omg/sysml/interactive/SysMLInteractive.java`
+15. `../SysML-v2-Pilot-Implementation` (Systems-Modeling, 692170b71, 2026-09-08): `README.adoc`, `org.omg.sysml.interactive/src/org/omg/sysml/interactive/SysMLInteractive.java`

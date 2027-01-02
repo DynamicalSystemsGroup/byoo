@@ -112,7 +112,7 @@ def test_links_w54_w55_and_cl5_are_the_literal_wires_of_fa1():
 
 def test_the_arcs_are_the_functional_ones_plus_fa1s_three_and_the_tables_agree():
     old, new = influence.ARCS, resolution.ARCS
-    assert (len(old), len(new)) == (61, 63)
+    assert (len(old), len(new)) == (64, 66)
 
     def key(a):
         return (a.source, a.target)
@@ -253,28 +253,28 @@ def test_every_bound_block_port_and_store_is_at_exactly_one_boundary():
         *(b.name for b in bound),
         "listing evaluation",
     }
-    assert sum(v == "store" for v in items.values()) == 6
+    assert sum(v == "store" for v in items.values()) == 5
     assert {k for k in items if k.startswith("reply.")} == {"reply.processed", "reply.listing"}
 
 
 BLOCK_BOUNDARY = {
     "request": "players",
     "disturbance input": "world",
+    "receipt input": "world",
     "observation": "world",
     "actuate": "world",
     "identify": "custodian",
     "oracle calls": "custodian",
-    "verbose persistence": "custodian",
     "ledger pipeline": "custodian",
 }
 BOUND_KINDS = {
     "request": "unassigned",
     "disturbance input": "unassigned",
+    "receipt input": "unassigned",
     "observation": "sensor",
     "actuate": "actuator",
     "oracle calls": "oracle",
     "identify": "custodian",
-    "verbose persistence": "custodian",
     "ledger pipeline": "custodian",
 }
 FUNCTION_SLOTS = {"state check", "metric evaluation", "advance"}
@@ -362,7 +362,7 @@ def test_o5_reply_processed_is_fed_by_metric_evaluation_alone_and_decide_takes_n
     assert holders(resolution.Processed) == {"metric evaluation", "raise events", "reply"}
 
 
-def test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement():
+def test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_an_assessment():
     for w in RESOLUTION.wires:
         if issubclass(w.source_type, (byoo.Estimate, resolution.Processed)):
             assert w.target.name not in {"decide", "actuate", "advance", "observation"}, ends(w)
@@ -410,9 +410,8 @@ def test_w5_only_advance_outputs_the_held_state_and_observation_last_feeds_only_
     }
 
 
-def test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check():
-    for name in ("verbose persistence", "ledger pipeline"):
-        assert not out_of(name)
+def test_c2_k1_k2_o7_the_ledger_pipeline_feeds_nothing_and_no_control_action_feeds_a_check():
+    assert not out_of("ledger pipeline")
     roles = {b.name: b.role for b in RESOLUTION.blocks}
     for w in (*RESOLUTION.wires, *RESOLUTION.cross):
         if roles[w.source.name] is Role.CONTROL:

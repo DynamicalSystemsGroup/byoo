@@ -44,22 +44,22 @@ def test_a_permissible_write_on_a_record_an_outside_change_has_moved_actuates_as
     assert run.world.record((D1, "text"))[1] == 2  # the token is the outside change's alone
     assert run.position(D1) == Pos("drafting")
     assert kit.event_kinds(v) == [
-        "decision",
-        "refusal",
-    ]  # stale is told as a refusal, not an actuation
+        "decision"
+    ]  # stale is a move's state, told in the decision, no refusal
 
 
 def test_the_same_write_actuates_once_the_actor_has_seen_the_outside_change_and_never_before():
     run = desk()
     run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "text"): "theirs"})
     retried = run.resolve("ana", "write", D1, {"text": "mine"})
-    assert kit.actuated(retried) == "actuated" and run.world.values()[(D1, "text")] == "mine"
+    assert kit.actuated(retried) == "applied" and retried["actuate.move_result"].written
+    assert run.world.values()[(D1, "text")] == "mine"
 
 
 def test_an_outside_change_to_a_record_the_permissible_decision_did_not_rely_on_does_not_stale_it_and_stands():
     run = desk()
     v = run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "note"): "theirs"})
-    assert kit.actuated(v) == "actuated"
+    assert kit.actuated(v) == "applied" and v["actuate.move_result"].written
     assert run.world.values() == {(D1, "text"): "mine", (D1, "note"): "theirs"}
 
 
@@ -76,9 +76,21 @@ CASE = "c1"
 
 def watch() -> tuple[kit.Run, Sensor, Sensor]:
     world = EmulatedWorld({(CASE, "level"): 10.0, (CASE, "accepted"): 10.0})
-    a = Sensor("sensor a", world, {"reading_a": "level"}, reports="reading reported")
-    b = Sensor("sensor b", world, {"reading_b": "level"}, reports="reading reported")
-    record = Sensor("watch record", world, {"accepted": "accepted"})
+    a = Sensor(
+        "sensor a",
+        world,
+        {"reading_a": "level"},
+        reports="reading reported",
+        procedure="emulated read",
+    )
+    b = Sensor(
+        "sensor b",
+        world,
+        {"reading_b": "level"},
+        reports="reading reported",
+        procedure="emulated read",
+    )
+    record = Sensor("watch record", world, {"accepted": "accepted"}, procedure="emulated read")
     decl = sensing.watch()
     actuator = Actuator(
         decl,
@@ -147,7 +159,7 @@ def test_a_listing_leaves_a_clock_sensors_token_where_it_was_and_every_listing_r
     now = [START]
     world = EmulatedWorld({("t1", "level"): 10.0, ("t1", "inflow"): 0.5, ("t1", "outflow"): 0.1})
     clock = bd.clock_sensor(lambda: now[0], "now")
-    gauge = Sensor("gauge", world, {v: v for v in tank.WORLD_VARIABLES})
+    gauge = Sensor("gauge", world, {v: v for v in tank.WORLD_VARIABLES}, procedure="emulated read")
     decl = tank.tank()
     supply = lambda p, case, action, params: {"entered_at": clock.instant()}
     run = kit.Run(

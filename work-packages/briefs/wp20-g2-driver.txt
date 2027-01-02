@@ -389,7 +389,7 @@ if __name__ == "__main__":
 # the kept rows); `cmp` of the six files and the rename list with the worktree's. Exit 1 on any failure.
 set -u
 D="$(cd "$(dirname "$0")" && pwd)"
-W=${W:-/Users/z/Documents/GitHub/byoo-wt/WP20-G2}
+W=${W:-../byoo-wt/WP20-G2}
 BASE=${BASE:-e887e2854f5adb78bfdbb3d2d5baf15e529b431f}
 OUT=$1
 rc=0
@@ -421,8 +421,8 @@ exit $rc
 ================== rules/mut.sh
 #!/bin/bash
 # Mutations of recs.py and of the files, each shown and undone (they run on scratch copies; the worktree is untouched).
-S=${S:-/private/tmp/claude-501/s/139381849355/scratchpad/g2}
-W=${W:-/Users/z/Documents/GitHub/byoo-wt/WP20-G2}
+S=${S:-<scratchpad>/g2}
+W=${W:-../byoo-wt/WP20-G2}
 BASE=${BASE:-e887e2854f5adb78bfdbb3d2d5baf15e529b431f}
 PY="$W/.venv/bin/python"
 F="notes/mission-2/functional/spec.md notes/mission-2/logical/board.md notes/mission-2/logical/FA-1.md notes/mission-2/logical/placement.md notes/mission-2/logical/crew-stations.md notes/mission-2/physical/test-design.md"

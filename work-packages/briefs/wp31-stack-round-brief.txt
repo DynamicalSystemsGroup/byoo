@@ -1,0 +1,18 @@
+WP31 stack round (on WP31-U4n at e37ca3a4c, worktree byoo-wt/WP31-U4n). Folds the U4m and U4n reviews' fixes, under the ACE's freeze after U4n; one commit, on the stack's tip; then the stack is gated once.
+
+Read first: AGENTS.md; briefs wp31-u4m-brief.txt and wp31-u4n-brief.txt; traces WP31-U4m-trace.md and WP31-U4n-trace.md.
+
+Fixes (exact; a writer may revise a low-level detail with the reason in the trace):
+1. Entry fields (U4m A, U4n F2). spec/functional/examples/traceability.py `_Of.__instancecheck__` (~L461-467): an entry fits only if `isinstance(e, cls.entry) and all(isinstance(x, f) and not isinstance(x, bool) for x, f in zip(e, cls.fields))`; declare `"fields": (str, (int, float), int)` for Ev and `"fields": ((int, float), int)` for Req, read from the declared X in the module docstring (not from __annotations__: future annotations make them ForwardRefs). A revision or value of another type then reads cannot be determined with the shape's reason, in both layers, in the guards (`outdated`), the metrics and the rerun. Red first: Req(0.9, "2"), Req(0.9, None), Ev("e", 0.97, "1"), Ev("e", "a", 1) in the comparison test, both layers agreeing port for port.
+2. Shape-reason test (U4m B). tests/functional/test_example_traceability.py ~L341: parametrize over (fact, value, shape) with rows ("requirements", ["R1"], "list"), ("requirements", {"R1": 3}, "dict"), ("evidence", {"R1": 5}, "dict"); why = f"the observation gives {fact!r} a value of the shape {shape}, not {SHAPE[fact].__name__}".
+3. One CANNOT_SAY (U4m D). spec/functional/base.py next to `measured`: `CANNOT_SAY = (TimeoutError, ConnectionError)`; `except CANNOT_SAY`; in spec/logical/components.py set `CANNOT_SAY = ex.CANNOT_SAY` on the existing line so no anchor moves (check test_examples_anchors).
+4. Guarded name (U4m E). base.py ~L1130, 1132: read the exception's type name through a guard as the logical `_named` does (reuse one helper if base has it; else a two-line try/except giving "an exception").
+5. Shock at open (U4n F1). tests/logical/test_logical_example_traceability.py L240: `opened = (*TO_ATTEST[0], Shock({("c1", "requirements"): written}))`; L242: `drive(ob, nb, [opened, *TO_ATTEST[2:], TAKE_READING, ATTEST], x0)`; L227 comment and WP31-U4n-trace.md L7, L18: "at submit" -> "at open". Check that submit warns cannot be determined, pass is permissible, attest is refused only by the state check, and both layers match.
+6. Annotation (U4n F3). `changed` -> `tuple[object, ...]`.
+7. Traces: correct WP31-U4m-trace.md L27 ("That is the declared X" now holds, with fields); WP31-U4n-trace.md L7, L19 "never raises" holds after fix 1 — say so with the probe. Add a "Stack round" section to WP31-U4n-trace.md recording each fix and the time (from TZ=America/New_York date).
+
+Named for WP31-U6 (not this round): the reason for a mapping with a bad entry says "dict", not which entry (U4m C); whether socket.gaierror counts as cannot be reached (U4m D).
+
+Size: about 25 hand lines; stop at 60 and report.
+Tests: targeted only (both layers' traceability, eligibility, fa1 invariants, logical components and oracle answer, contract shapes, examples anchors, vocabulary checks, unique basenames). No package or unit ids or section 8 words on spec/ or tests/ lines. ruff format and check clean.
+Rules: no AI attribution; no amend, reset, rebase or stash; stage named files only; don't push; commit once with message "WP31 stack round: entry fields, shape-reason test, one CANNOT_SAY, guarded name, shock at open". Report the hash, red lines, green counts, hand lines.

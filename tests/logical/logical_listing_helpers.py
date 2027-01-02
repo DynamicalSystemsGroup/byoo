@@ -50,9 +50,21 @@ def memory(obj, _seen=None):
 def sensing_kept():
     """The sensing game bound over sensors the test keeps: (world, binding, sensors)."""
     world = EmulatedWorld({("c1", "level"): 10.0, ("c1", "accepted"): 10.0})
-    a = Sensor("sensor a", world, {"reading_a": "level"}, reports="reading reported")
-    b = Sensor("sensor b", world, {"reading_b": "level"}, reports="reading reported")
-    record = Sensor("watch record", world, {"accepted": "accepted"})
+    a = Sensor(
+        "sensor a",
+        world,
+        {"reading_a": "level"},
+        reports="reading reported",
+        procedure="emulated read",
+    )
+    b = Sensor(
+        "sensor b",
+        world,
+        {"reading_b": "level"},
+        reports="reading reported",
+        procedure="emulated read",
+    )
+    record = Sensor("watch record", world, {"accepted": "accepted"}, procedure="emulated read")
     decl = ls.watch()
     act = Actuator(
         decl,
@@ -61,7 +73,7 @@ def sensing_kept():
         supply=lambda p, case, action, params: {"accepted": p.values()[(case, "level")]},
     )
     post = sx.Post()
-    custodian = components.Custodian(post.identify, None, post.ledger_pipeline)
+    custodian = components.Custodian(post.identify, post.ledger_pipeline)
     sensors = [a, b, record]
     return world, emulated_bind(decl, sensors, act, custodian), sensors
 
@@ -75,7 +87,7 @@ def sensing_to_flag():
 
 
 def sensing_case():
-    """(binding, state, credential, sensors): news pending that no sensor has looked at."""
+    """(binding, state, credential, sensors): news that no sensor has looked at yet."""
     world, binding, _, x, sensors = sensing_to_flag()
     world.put(("c1", "level"), 99.0)
     return binding, x, "tok-wes", sensors

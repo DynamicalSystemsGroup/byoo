@@ -1,0 +1,23 @@
+WP27-U5b: THE UNKNOWN STATUS, THE QUEUE AND THE LATE RECEIPT (4.5; WP27 scope R-6, defaults 4 and 6)
+
+Agent: Python developer, Sonnet. Read the common brief, work-packages/briefs/wp26-brief-common.txt, first (mutation guard, WAITING, RESTORING, RED RUNS). Written by PM13; PM14 may revise it before launch.
+
+What the contract now says (notes/mission-2/architecture/contracts/adapter.md, C-B5 at its current Version; read it there):
+- C-B5.16: the case's working state holds, per case, the queued moves and, for each actuation sent with no receipt, its status: unknown, since a receipt may never come. A guard reads the status as it reads the position (C-B5.9), and only a receipt changes it. The base sets no timeout. The working state grows only with unsettled moves.
+- C-B5.27: a receipt that arrives after the resolution that sent its actuation is an input of a later resolution on the case, supplied by the rig's actuator side, not a sixth operation. It settles the queued move before the next move on the case is checked: done applies it; declined as compensated makes it stale; declined as deferred or staged leaves it queued. A receipt for a move already applied or stale changes nothing.
+- C-B5.14 and C-B5.15, and the move transition table in spec/functional/base.py (already merged by U4), which this unit must not change.
+
+The scope's measure, R-6, in work-packages/WP27-scope-of-work.md:
+- the two receipt pins turned, in tests/contract_examples/test_contract_dock_gate.py (test_q2_a_dropped_receipt_lets_a_second_badge_enter_the_occupied_berth, test_q2_a_late_receipt_has_no_way_into_the_held_state): a guard reading the status refuses the second badge; one that does not read it admits it, since the base forces none; a late receipt applies the first badge's move before the second badge's checks;
+- planted: no receipt ever arrives, so the status stays unknown, and the held state holds one entry per unsettled move however long the run;
+- `git grep -inw pending -- spec ':!spec/functional/gds_bridge.py' tests` has no hit.
+
+Symbols (WP27 scope, line 97 and the writes row): `HeldState` (the queue and the unknown status per case), the resolution's receipt input in spec/functional/byoo.py, and `Belief`'s one field carrying the actuation's status, so a guard reads it as part of the prior state. `Belief` is shared with WP26 and edited only as named. WP28's S2 cites `Belief` and is re-read after WP27's acceptance.
+
+Order: after U5c and U5e (merged at 67007d1e), since this shares `advance`. WP28's S4 and S9 start when this merges.
+
+Phase 0 first, before any code: read the symbols and the pins, and report a plan with an estimated line count per file. If the estimate passes about 600 hand lines, propose a split (for example, the held status and the guard read first, the late receipt second) and wait for the PM's answer. Every fix round later is sized before it starts; stop and report at 60 hand lines.
+
+Then test first: turn the two pins and plant the no-receipt run, each red on its own assertion, quoted.
+
+Runs, one at a time in the background: tests/functional; tests/logical with tests/contract_examples; tests/scripts; ruff; both requirements.py --check. Recompute any anchor in notes/mission-3/examples with tests/scripts/test_examples_anchors.py. Account for every removed line in `git diff origin/dev...HEAD` (three dots). Report the head and the hand lines. Commit with no attribution. Don't push.

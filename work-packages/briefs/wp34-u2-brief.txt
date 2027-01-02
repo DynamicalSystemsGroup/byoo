@@ -1,0 +1,10 @@
+WP34-U2 brief (PM15). Read wp34-common.txt first, then notes/mission-3/research/hookup-layer/README.md (D-1, merged), which you follow unchanged (R-2). Unit: D-2, notes/mission-3/research/hookup-layer/layers.md, the layer trade. About 350 lines. U3 runs beside you on D-3 (the platforms' components and powers tables); do not read or write platforms.md, and do not wait for it.
+
+Write:
+1. For each of D-1's five candidates, read as a whole layer, a short evidence section under each criterion of D-1: how a hookup is declared, secured and bounded by the custodian; how readings and receipts reach byoo as signals; how a new platform is added; and maturity. Cite public sources, with links and the date read. Read KOI-net from its public implementation and public nodes only.
+2. The score table: each cell a 1-to-5 score by D-1's anchors, each with a one-line reason citing its evidence. Then the weighted totals.
+3. Robustness, by D-1's method paragraph exactly. Give the one-at-a-time sweep with each flip point, then the 20,000 weight draws and the 20,000 cell shifts at seed 4, with counts and shares. Keep the script a throwaway outside the repository, as sensor.md does; the reviewer reruns it from the paragraph and the table (R-8).
+4. R-3: KOI-net's total and rank, and the weight change that would flip it into or out of the lead.
+5. The recommended layer, in a short paragraph, and what would reopen each losing candidate.
+6. R-4: candidates of the same kind found beyond D-1's list, named with one line each, or "none found" with where you looked.
+Score only from public evidence. No private read bears on any score. Look for a lean either way in your own work before you commit.

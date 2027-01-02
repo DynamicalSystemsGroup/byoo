@@ -1,6 +1,6 @@
 UNIT WP21-U0: the scope record's skeleton, its audiences and tree, the page table, and the checker (D-2).
 
-Read first, to the end: work-packages/briefs/wp21-brief-common.txt, then this brief. Worktree: /Users/z/Documents/GitHub/byoo-wt/WP21-U0 (branch WP21-U0, cut from dev). Blast zone: new files notes/mission-3/documentation-scope.md and tests/scripts/test_documentation_scope.py only. WP20 runs beside you and edits other files; touch none of them.
+Read first, to the end: work-packages/briefs/wp21-brief-common.txt, then this brief. Worktree: ../byoo-wt/WP21-U0 (branch WP21-U0, cut from dev). Blast zone: new files notes/mission-3/documentation-scope.md and tests/scripts/test_documentation_scope.py only. WP20 runs beside you and edits other files; touch none of them.
 
 1. THE RECORD, notes/mission-3/documentation-scope.md, sections (this unit writes 1 to 4 and 6; U1 writes the rest, leave headed placeholders marked 'U1' for them):
    1. Purpose and status (one paragraph: the input to phase 6's opening sprint; the sprint's design is recorded in D-6 and D-12; this record is not the design); the reading list.

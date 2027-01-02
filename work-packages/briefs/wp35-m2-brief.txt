@@ -1,0 +1,8 @@
+WP35-M2 brief (PM15). Read wp35-common.txt first (the 02:22 standing rule governs). Unit: the actuator worker's gaps, F-3 and F-9 to F-11 as findings.md states them, one page with a heading for each: notes/mission-3/research/mitigations/worker.md. Research and design now; a proof that needs only WP33's harness (including compare_worker.py and app/worker_app.py, imported, not edited) may run now under notes/mission-3/research/mitigations/proofs/, files named worker_*. About 300 lines; stop and report if it will pass 600.
+For each gap:
+1. The gap, clause by clause (F-3: W-1's late resolution, C-B5.25, C-B1.15; F-9: the stale test's position half, C-B5.14; F-10: a move with no identity keyed by n in spec/ and by sequence index in C-B1.15; F-11: a receipt settling in a block of its own, C-B5.31).
+2. Prior art, public, linked and dated, at least two sources across the page (for example: outbox and saga patterns; idempotent consumers; IBC's packet acknowledgement and timeout; Cosmos SDK's x/authz or ICA for delegated actuation).
+3. Options, at least three where the gap admits them, with cost and clause fit.
+4. The mitigation, designed at the contracts' level; a contract's meaning changed is proposed text marked for him (R-15); otherwise say why none is needed. Read M1's page (notes/mission-3/research/mitigations/profile.md on dev once gate pm15-8 merges; until then git show WP35-M1:notes/mission-3/research/mitigations/profile.md): the per-submission nonce covers receipts, which bears on F-11 and F-10.
+5. A proof where the harness allows it, test first (F-11's batching is a candidate); otherwise the proof plan for the coverage units (C6 holds the worker across the games).
+6. The clauses touched.

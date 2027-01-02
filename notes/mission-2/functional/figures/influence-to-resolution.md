@@ -16,24 +16,24 @@ is the contract; `tests/functional/test_influence_map.py` checks Proposition 4.
 | N-7 | $u_n$, the move processed, with intake's verdict | deterministic |  | intake | n | move, verdict |
 | N-8 | $\alpha_n$, the actor, with identify's verdict | deterministic |  | identify | n | actor, verdict |
 | N-9 | $\rho(\alpha_n)$ | deterministic |  | role assignment | n | roles |
-| N-10 | $\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the measured values under a C-K4 condition read (12:29); `reports`, the outside changes the adapters report | deterministic |  | observation | n | positions, observation, last, afforded, reports |
+| N-10 | $\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the measured values under a C-K4 condition read (12:29); `reports`, the outside changes the adapters report; `status`, the cases with an actuation sent and no receipt | deterministic |  | observation | n | positions, observation, last, afforded, reports, status |
 | N-11 | the role verdict | deterministic |  | role check | n | verdict |
 | N-12 | the first stage's verdict, with $\mathrm{Warn}$ | deterministic |  | state check | n | verdict |
 | N-13 | the measure questions | deterministic |  | measure inputs | n | questions |
 | N-14 | the raw measure outputs | deterministic |  | oracle calls | n | raw |
 | N-15 | the estimate $\hat L$ and $\Delta(\hat x_n, u_n)$ | deterministic |  | metric evaluation | n | estimate |
-| N-16 | the metrics $L(\hat x_n)$, for the measurement | deterministic |  | metric evaluation | n | metrics |
+| N-16 | the metrics $L(\hat x_n)$, for the assessment | deterministic |  | metric evaluation | n | metrics |
 | N-17 | the rule verdict | deterministic |  | rule check | n | verdict |
 | N-18 | $d_n$ | deterministic |  | decide | n | decision |
 | N-19 | $o_n$ | deterministic |  | actuate | n | move_result |
 | N-20 | $\xi_{n+1}$ | deterministic |  | actuate | n | world |
 | N-21 | $(\sigma_{n+1}, y_{n+1})$ | deterministic |  | advance | n | held |
 | N-22 | $\mathcal E_n$ | deterministic |  | raise events | n | events |
-| N-23 | the verbose entries | deterministic |  | verbose persistence | n | entries |
 | N-24 | the log payloads | deterministic |  | ledger rules | n | payloads |
 | N-25 | the log entries $z_e$ | deterministic |  | ledger pipeline | n | entries |
 | N-26 | the result | deterministic |  | reply | n | result |
 | N-27 | $L_i(\mathrm{ex}(x_{n+1}))$ | utility | metric | metric evaluation | n+1 | metrics |
+| N-28 | $r_n$, the receipts | chance |  | receipt input | n | receipts |
 
 ## Arcs and their wire paths
 
@@ -53,11 +53,12 @@ is the contract; `tests/functional/test_influence_map.py` checks Proposition 4.
 | N-8 → N-10 | n | W-13 |
 | N-20 → N-10 | n−1 | W-47 |
 | N-21 → N-10 | n−1 | W-50 |
+| N-28 → N-10 | n | W-56 |
 | N-7 → N-11 | n | W-6 |
 | N-9 → N-11 | n | W-15 |
 | N-10 → N-11 | n | W-17 [C-K1] |
 | N-7 → N-12 | n | W-7 |
-| N-10 → N-12 | n | W-18 \| W-19 [C-K2] \| W-20 [C-K4:condition] \| W-21 |
+| N-10 → N-12 | n | W-18 \| W-19 [C-K2] \| W-20 [C-K4:condition] \| W-21 \| W-59 |
 | N-7 → N-13 | n | W-8 |
 | N-12 → N-13 | n | W-24 |
 | N-10 → N-13 | n | W-25 [C-K4:binding] \| W-26 [C-K3] |
@@ -75,15 +76,18 @@ is the contract; `tests/functional/test_influence_map.py` checks Proposition 4.
 | N-18 → N-19 | n | W-33 |
 | N-2 → N-19 | n | W-37 |
 | N-3 → N-19 | n | W-37 |
+| N-28 → N-19 | n | W-57 |
 | N-20 → N-19 | n−1 | W-48 |
 | N-21 → N-19 | n−1 | W-51 |
 | N-18 → N-20 | n | W-33 |
 | N-2 → N-20 | n | W-37 |
 | N-3 → N-20 | n | W-37 |
+| N-28 → N-20 | n | W-57 |
 | N-20 → N-20 | n−1 | W-48 |
 | N-21 → N-20 | n−1 | W-51 |
 | N-18 → N-21 | n | W-34 |
 | N-19 → N-21 | n | W-38 |
+| N-28 → N-21 | n | W-58 |
 | N-21 → N-21 | n−1 | W-52 |
 | N-8 → N-22 | n | W-12 |
 | N-9 → N-22 | n | W-16 |
@@ -92,7 +96,6 @@ is the contract; `tests/functional/test_influence_map.py` checks Proposition 4.
 | N-18 → N-22 | n | W-35 |
 | N-19 → N-22 | n | W-39 |
 | N-21 → N-22 | n | W-41 |
-| N-22 → N-23 | n | W-42 |
 | N-22 → N-24 | n | W-43 |
 | N-10 → N-24 | n | W-44 [C-K5] \| W-45 [C-K6] |
 | N-24 → N-25 | n | W-46 |

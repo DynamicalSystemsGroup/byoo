@@ -1,0 +1,28 @@
+WP27-U5e: THE REPLAY GUARD IS STRUCTURAL (re-cut of WP27-U5c's remainder; ACE, WP27-decisions)
+
+Agent: Python developer, Sonnet. Read the common brief, work-packages/briefs/wp26-brief-common.txt, first (mutation guard, WAITING, RESTORING, RED RUNS).
+
+Why. WP27-U5c made the base guarantee that a replay writes nothing: `never_replayed` wraps the actuator, and the per-actuator guards are gone. But the wrapper travels as data on the base mapping (`Base(dict)` with `around`). Three reviews found a new copy path each round: `{**b}`, `dict(b)`, `{...} | b` and `fromkeys`. Worst of all, a caller who passes its own plain base, as in `run(binding, ..., base={"decide": d, "reply": r})`, never gets the guard, so the replay writes. The ACE's condition (WP27-decisions) is that the guarantee must not depend on what a caller passes. Three rounds failed, so this is re-cut into a new unit: the guard becomes structural.
+
+The rule:
+- The guard comes from the declaration the binding reduces from, never from an Evaluator argument. No value of `base`, `constants`, `conforms` or any other argument can remove it.
+- The generic evaluator (spec/functional/evaluate.py) names no byoo block. Where the wrapper per block is declared is your design. Candidates:
+  (i) a field on the model's Block or Resolution declaration, set once where byoo's base resolution declares `actuate` (spec/functional/byoo.py:174);
+  (ii) a mapping registered with the base resolution in spec/functional/base.py, which the Evaluator reads from `binding`, not from its arguments.
+  Pick the smaller one that keeps evaluate.py generic. Say why in the report.
+- `never_replayed`, the replay's `Refusal(None, ())`, and the move result taken from the first move are unchanged from U5c.
+
+Delete (U5c's data-carried form): the `Base` class with its `but`, `__or__` and `copy`, the Evaluator's `around` field and its merge, and `Base` in `functional.base.BASE`. components.py and listing.py go back to plain `{**BASE["base"], "reply": reply}`. Delete the U5c tests that test `Base`'s copies and its `around`, but keep every test of the guarantee itself. If deleting `Evaluator.around` breaks a test of a generic wrapper, drop that test with the field.
+
+Tests, red first, on this branch before the change. Each fails on its own assertion, for example `rig.seen == [Permissible, not Permissible]` or "world unchanged":
+- a direct `run` with a plain `{"decide": d, "reply": r}` base and the unguarded actuator: a replay calls it with no move and returns the first move's result;
+- the same with the base given as `{**BASE["base"]}`, as `dict(BASE["base"])`, and with no base where the rig binds actuate;
+- a direct `Evaluator(binding, base={...plain...}, ...)`;
+- a binding whose resolution has no actuate block is left alone. This one may be green before the change.
+Keep the planted no-guard actuator test and U5a's replay tests. Mutation: remove the structural application, and the replay tests fail on an assertion.
+
+Size: about 600 lines is the bound for a unit, but this one should be small, roughly 40 lines deleted and 10 to 20 added in spec plus the tests. Stop and report if hand lines pass 150.
+
+Where: branch WP27-U5e, cut from WP27-U5c (head 4c545fe08), worktree ../byoo-wt/WP27-U5e. U5c and U5e merge together at one gate. Merge origin/dev first. WP27-U5d edits components.py's `state_check` and renumbers anchors in notes/mission-3/examples. If it merges first, recompute anchors with the project's own check and never by hand guesses.
+
+Runs, one at a time in the background: tests/functional; tests/logical with tests/contract_examples; tests/scripts; ruff; both requirements.py --check. In `git diff origin/dev...HEAD` (three dots), account for every removed line. Report the head, the hand-line count and your choice of where the rule lives. Commit with no attribution. Don't push.

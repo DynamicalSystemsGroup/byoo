@@ -1,15 +1,15 @@
 """byoo's abstract resolution, transcribed from the functional specification's section 4 (WP14c, D-5).
 
-The data types and their tiers are section 4.3's, the twenty blocks section 4.2's, the 47 wires inside
+The data types and their tiers are section 4.3's, the twenty blocks section 4.2's, the 50 wires inside
 the resolution section 4.3's and the six wires across resolutions, in the loops ``world`` and ``held``, section 4.4's.
-A wire's spec id is its key in :data:`WIRES` or :data:`CROSS`; W-53, inside the resolution, is numbered after
+A wire's spec id is its key in :data:`WIRES` or :data:`CROSS`; W-53 and W-56 to W-59, inside the resolution, are numbered after
 the wires across resolutions. Two worked fillings close it:
 :func:`full`, every part and coupling present, and :func:`minimal`, section 4.8's minimal game.
 """
 
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping
+from collections.abc import Callable, Collection, Mapping
 from types import MappingProxyType
 
 from functional.model import (
@@ -56,7 +56,7 @@ class RoleSet(DataType):
 
 
 class Positions(DataType):
-    """Every case's position sigma."""
+    """Every case's position sigma; on the ``status`` port, each case with an actuation sent and no receipt."""
 
 
 class Observation(DataType):
@@ -64,11 +64,15 @@ class Observation(DataType):
 
 
 class Measured(DataType):
-    """idx(y), when the last measurement actuated or none; and y's values where a C-K4 condition reads them."""
+    """idx(y), when the last assessment actuated or none; and y's values where a C-K4 condition reads them."""
 
 
 class Affordance(DataType):
     """The affordance of the systems of record, Aff_S(a, p)."""
+
+
+class Receipts(DataType):
+    """The receipts that arrive with this resolution, each naming the queued move it answers (C-B5.27)."""
 
 
 class Reports(DataType):
@@ -106,7 +110,7 @@ class World(DataType):
 
 
 class Held(DataType):
-    """The positions, the last measurement and the resolution index (sigma, y, n), as the deployment
+    """The positions, the last assessment and the resolution index (sigma, y, n), as the rig
     holds them."""
 
 
@@ -133,7 +137,17 @@ class Entries(DataType):
 
 
 TYPES = (Credential, Draft, Move, Verdict, Actor, RoleSet, Positions, Observation)
-TYPES += (Measured, Affordance, Reports, MeasureInputs, Measures, Estimate, MetricVector, Decision)
+TYPES += (
+    Measured,
+    Affordance,
+    Receipts,
+    Reports,
+    MeasureInputs,
+    Measures,
+    Estimate,
+    MetricVector,
+    Decision,
+)
 TYPES += (Disturbance, World, Held, MoveResult, Result, Events, Payloads, Entries)
 """The data types, in section 4.3's order."""
 
@@ -144,7 +158,7 @@ TYPES += (Disturbance, World, Held, MoveResult, Result, Events, Payloads, Entrie
 _PORT_TYPES = {
     "credential": Credential, "draft": Draft, "move": Move, "actor": Actor,
     "roles": RoleSet, "positions": Positions, "observation": Observation, "last": Measured,
-    "afforded": Affordance, "reports": Reports, "questions": MeasureInputs, "raw": Measures, "estimate": Estimate,
+    "afforded": Affordance, "receipts": Receipts, "status": Positions, "reports": Reports, "questions": MeasureInputs, "raw": Measures, "estimate": Estimate,
     "metrics": MetricVector, "decision": Decision, "disturbance": Disturbance, "world": World,
     "held": Held, "held_after": Held, "move_result": MoveResult, "result": Result, "events": Events,
     "payloads": Payloads, "entries": Entries,
@@ -155,14 +169,15 @@ _PORT_TYPES |= dict.fromkeys(
 _BLOCKS = """
 request | BoundaryAction | bound | | credential draft | CON-12 CON-24 C-B5.6 |
 disturbance input | BoundaryAction | bound | | disturbance | CON-5 CON-7 F-B23 C-B1.7 | disturbance
+receipt input | BoundaryAction | bound | | receipts | C-B5.27 C-B1.14 |
 intake | Policy | concrete | draft held | move verdict | CON-4 CON-9 C-B5.6 |
 identify | Policy | bound | credential after | actor verdict | CON-12 CON-14 C-B4 C-B5.2 |
 role assignment | Policy | concrete | actor | roles | CON-11 CON-14 C-P5.2 | fill role
-observation | Policy | bound | move after held world
-    | positions observation last afforded reports | CON-6 CON-8 C-B1 C-B5.16 |
+observation | Policy | bound | move after held world receipts
+    | positions observation last afforded reports status | CON-6 CON-8 C-B1 C-B5.16 |
 role check | Policy | concrete | move roles positions | verdict
     | CON-11 CON-13 CON-14 C-K1 C-B5.8 | fill C-K1
-state check | Policy | concrete | move positions observation last afforded | verdict
+state check | Policy | concrete | move positions observation last afforded status | verdict
     | CON-9 CON-10 C-P2 C-K2 C-B5.9 C-B5.12 |
 measure inputs | Policy | concrete | move after positions observation | questions
     | CON-15 CON-16 C-K3 C-K4 | fill metric
@@ -171,17 +186,23 @@ metric evaluation | Policy | concrete | raw | estimate metrics | CON-15 CON-16 C
 rule check | Policy | concrete | move estimate | verdict | CON-16 C-K4.3 C-P3.5 | fill C-K4:rule
 decide | Policy | abstract | move intake identity role state rule metrics | decision
     | CON-25 C-B5.11 |
-actuate | Mechanism | bound | decision disturbance held world | move_result world
+actuate | Mechanism | bound | decision disturbance held world receipts | move_result world
     | CON-5 CON-10 C-B5.14 C-B1.7 |
-advance | Mechanism | concrete | decision move_result held | held | CON-9 CON-16 C-B5.16 |
+advance | Mechanism | concrete | decision move_result held receipts | held | CON-9 CON-16 C-B5.16 |
 raise events | ControlAction | concrete | decision actor roles estimate move_result held_after reports
     | events | CON-18 CON-20 C-B3 |
-verbose persistence | ControlAction | bound | events | entries | CON-21 | drop
 ledger rules | ControlAction | concrete | events positions observation | payloads
     | CON-19 CON-20 C-P4 C-K5 C-K6 | drop ledger
 ledger pipeline | ControlAction | bound | payloads | entries | CON-19 C-B3 | drop ledger
 reply | ControlAction | abstract | decision move_result | result | CON-8 C-B5.11 |
 """
+
+
+def _never_replayed(fill: Callable) -> Callable:
+    """The guard on actuate (C-B5.26); declared in ``base``, imported late because ``base`` imports this module."""
+    from functional.base import never_replayed
+
+    return never_replayed(fill)
 
 
 def _block(row: str) -> Block:
@@ -193,7 +214,7 @@ def _block(row: str) -> Block:
         tuple(Port(p, _PORT_TYPES[p]) for p in outs.split()),
         tuple(trace.split()),
         nullable=kind == "drop", null_filling=kind == "fill", disturbance=kind == "disturbance",
-        owner=owner,
+        owner=owner, around=_never_replayed if name == "actuate" else None,
     )  # fmt: skip
 
 
@@ -244,7 +265,8 @@ _INSIDE = (
     ("actuate.move_result", "raise events.move_result"),
     ("actuate.move_result", "reply.move_result"),
     ("advance.held", "raise events.held_after"),
-    ("raise events.events", "verbose persistence.events"),
+)
+_RECORD = (
     ("raise events.events", "ledger rules.events"),
     ("observation.positions", "ledger rules.positions", "C-K5"),
     ("observation.observation", "ledger rules.observation", "C-K6"),
@@ -252,6 +274,13 @@ _INSIDE = (
 )
 _LATE = (("observation.reports", "raise events.reports"),)
 """The wires inside the resolution added after the wires across resolutions were numbered, from W-53."""
+_RECEIPT = (
+    ("receipt input.receipts", "observation.receipts"),
+    ("receipt input.receipts", "actuate.receipts"),
+    ("receipt input.receipts", "advance.receipts"),
+    ("observation.status", "state check.status"),
+)
+"""The wires inside the resolution added for the late receipt (C-B5.27), from W-56."""
 _CROSS = (
     ("world", "actuate.world", "observation.world"),
     ("world", "actuate.world", "actuate.world"),
@@ -283,11 +312,11 @@ COUPLINGS = MappingProxyType(
 WIRES: Mapping[str, Wire] = MappingProxyType(
     {
         f"W-{i}": Wire(*_end(src), *_end(tgt), coupling=(*rest, None)[0])
-        for start, wires in ((1, _INSIDE), (53, _LATE))
+        for start, wires in ((1, _INSIDE), (43, _RECORD), (53, _LATE), (56, _RECEIPT))
         for i, (src, tgt, *rest) in enumerate(wires, start=start)
     }
 )
-"""The 47 wires inside the resolution, by spec id: W-1 to W-46 and W-53."""
+"""The 50 wires inside the resolution, by spec id: W-1 to W-41, W-43 to W-46, W-53 and W-56 to W-59."""
 
 CROSS: Mapping[str, CrossWire] = MappingProxyType(
     {
@@ -322,31 +351,28 @@ _GAME = {
 _DEPLOYMENT = {
     "request": "the agent",
     "disturbance input": "the world and the systems of record",
+    "receipt input": "the actuators",
     "identify": "the authority",
     "observation": "the adapters",
     "oracle calls": "the measures",
     "actuate": "the systems of record",
-    "verbose persistence": "S_chi",
     "ledger pipeline": "the stores",
 }
 
 
 def full() -> Binding:
-    """A game with every part and coupling present, and a deployment that binds the persisting hookup.
+    """A game with every part and coupling present.
 
     Returns
     -------
     Binding
         Its binding, whose reduced resolution is the whole resolution.
     """
-    return Binding(Filling(RESOLUTION, "full", _GAME), "full deployment", _DEPLOYMENT)
+    return Binding(Filling(RESOLUTION, "full", _GAME), "full rig", _DEPLOYMENT)
 
 
 def minimal(null_couplings: Collection[str] = ()) -> Binding:
     """Section 4.8's minimal game: the domain, the process and C-K2, every other part null.
-
-    Its deployment binds the persisting hookup by default; a caller leaves it unbound by setting the binding's
-    ``verbose persistence`` entry to None.
 
     Parameters
     ----------
@@ -364,4 +390,4 @@ def minimal(null_couplings: Collection[str] = ()) -> Binding:
     fills |= {"rule check": NullFill("allowed"), "ledger rules": None}
     binds = {**_DEPLOYMENT, "oracle calls": NullFill("the empty family"), "ledger pipeline": None}
     filling = Filling(RESOLUTION, "minimal", fills, ("role", "metric", "ledger"), null_couplings)
-    return Binding(filling, "minimal deployment", binds)
+    return Binding(filling, "minimal rig", binds)

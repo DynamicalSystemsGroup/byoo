@@ -5,7 +5,7 @@ The game, :class:`WorkQueue`, declares:
 - the domain: per case, ``defects``, a count (X_defects, the non-negative integers in use; no block
   checks it). Nothing is derived. K_ext is undeclared, so outside change may reach all of K. DW is
   Wr below, one write to one case's variable, with no consistency scope beyond it and no
-  refused-confirm outcome;
+  refused-confirm status;
 - the stages: queued, doing, review and done, S₀ = {queued}; none has an AICC step. Θ = {open,
   closed}, and a position's status is open unless the action says closed. No start action is
   declared: x₀ holds every case at queued (DEP-19);
@@ -33,16 +33,16 @@ The game, :class:`WorkQueue`, declares:
 - E_P: none declared, and none raised. E_D: no kind is declared, and no write raises one. An
   outside change the adapters reported would raise one event, but they report none. Nothing is
   logged;
-- E_B, as spec 2.4 lists them: refusals, decisions, actuations and the measurement. Raise
-  events here raises decision, actuation, measurement and refusal events. Each check's verdict and
+- E_B, as spec 2.4 lists them: refusals, decisions, actuations and the assessment. Raise
+  events here raises decision, actuation, assessment and refusal events. Each check's verdict and
   reads travel in the decision's payload d, and no separate check event is raised;
 - no ledger part: ledger rules and the ledger pipeline are dropped, so N_B = N_P = N_D = ∅;
 - couplings: C-K1, C-K2, C-K3, and C-K4's rule and binding. C-K4's condition read is null, and C-K5
   and C-K6 go with the ledger part.
 
-The deployment, :class:`Floor`, binds:
+The rig, :class:`Floor`, binds:
 
-- request, to the agents, and the disturbance input, to the world and the systems of record;
+- request, to the agents, the disturbance input, to the world and the systems of record, and the receipt input, to the actuators;
 - identify, to the token table of three actors: ana and bo (worker) and cy (reviewer);
 - observation and actuate, to exact adapters and systems of record in memory, a ``(value, token)`` record per case:
   - observation reads every held case's defects;
@@ -50,10 +50,8 @@ The deployment, :class:`Floor`, binds:
     that;
   - actuate stale-tests the positions and tokens read;
 - the exact measures;
-- verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
-  (``store``). Entries carry no versions in force;
 - a law of outside change that adds a defect with chance ``outside``, off by default. Its
-  dispositions always answer.
+  dispositions always return a receipt.
 
 :func:`play` closes the loop as section 5.2 does, over this example's own emulated world: modelled
 players, with better-reply strategies on listings and an arrival order ψ, and the emulated world close
@@ -69,7 +67,7 @@ from __future__ import annotations
 
 import random
 from collections import deque
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from itertools import pairwise
 
@@ -86,12 +84,13 @@ from functional.base import (
     Pos,
     Read,
     Shock,
+    instant,
 )
 from functional.evaluate import Evaluator
 from functional.model import Binding, Filling
 
 A_Y = "a_y"
-"""The measurement."""
+"""The assessment."""
 TAU = {"take": ("queued", "doing"), "fix": ("doing", "doing"), "submit": ("doing", "review")}
 TAU["approve"] = ("review", "done")
 """Each action's stage of departure, which Aff_P affords it at, and of arrival, τ_a."""
@@ -107,20 +106,29 @@ GRANTS |= {("reviewer", "approve", "review"), ("worker", A_Y, "*"), ("reviewer",
 MU = {"worker": frozenset({"worker"}), "reviewer": frozenset({"reviewer"})}
 """μ: claims to roles."""
 METRICS = ("remaining", "waiting", "defects")
+ASSESSMENTS = frozenset({A_Y}) if METRICS else frozenset()
+"""The actions the game declares as assessments, whose change is y: those the metric part supplies."""
 EPS = (0, 0, 0)
 """The acceptable ranges ε (spec 2.3)."""
 LAMBDA = (2, 1, 2)
-"""The analysis's weights λ (6.3): each step of the work lowers J = λᵀL."""
+"""The analysis's weights λ (6.3): each move that advances the work lowers J = λᵀL."""
 NU = dict.fromkeys(TAU, LAMBDA)
 """The directional rule's weights ν by action, dom(rule) = A; ν = λ."""
 RANK = {"queued": 3, "doing": 2, "review": 1, "done": 0}
-ACTUATED = ("actuated", "no write")
+APPLIED = ("applied",)
 MEASURES = (
     lambda q: sum(RANK[s] for s in q["stages"].values()),
     lambda q: sum(s == "review" for s in q["stages"].values()),
     lambda q: sum(q["defects"].values()),
 )
-"""The deployment's measures ℓ_i, on each metric's inputs: the stages (β to σ) or the defects (β to ξ)."""
+"""The rig's measures ℓ_i, on each metric's inputs: the stages (β to σ) or the defects (β to ξ)."""
+
+
+def _cond(raw: tuple) -> tuple | ex.Ruling:
+    """cond_i, the identity on the counts; a measure that gave nothing to read is of its kind, with its reason (C-B5.10)."""
+    gone = {n: v for n, v in zip(METRICS, raw, strict=True) if ex.unmeasured(v)}
+    bad = [(ex.unmeasured(v), n) for n, v in gone.items()]
+    return ex.refused(bad, reasons={n: v.reason for n, v in gone.items()}) if bad else raw
 
 
 def _roles(claims: tuple[str, ...]) -> frozenset[str]:
@@ -139,6 +147,9 @@ class WorkQueue:
         return {k: u.params[k] for k in PARAMS[u.action] if k in u.params}
 
     def intake(self, i: Mapping) -> dict:
+        # a spent identity is not decided again
+        if (r := ex.earlier(i["held"], i["draft"])) is not None:
+            return r
         d, found = i["draft"], []
         if d.action not in PARAMS:
             found = [("undeclared action", d.action)]
@@ -158,8 +169,8 @@ class WorkQueue:
         u, roles, sigma = i["move"], i["roles"], i["positions"]
         if u is None or roles is None or sigma is None:
             return {"verdict": ex.SKIPPED}
-        stages = ("*", None if u.action == A_Y else sigma[u.case].stage)  # a_y reads ∅
-        if any((r, u.action, s) in self.grants for r in roles for s in stages):
+        stage = None if u.action == A_Y else sigma[u.case].stage  # a_y reads ∅
+        if ex.granted(self.grants, roles, u.action, stage):
             return {"verdict": ALLOWED}
         return {"verdict": ex.refused([("not permissible to the role", u.action)])}
 
@@ -199,9 +210,14 @@ class WorkQueue:
         if i["raw"] is None:
             return {"estimate": None, "metrics": None}
         now, then, reads = i["raw"]  # cond_i is the identity on the measures' counts
+        now, then = _cond(now), then and _cond(then)
         if then is None:
+            if isinstance(now, ex.Ruling):
+                return {"estimate": None, "metrics": now}
             within = tuple(v <= e for v, e in zip(now, EPS, strict=True))
-            return {"estimate": None, "metrics": ex.Measurement(now, within, reads)}
+            return {"estimate": None, "metrics": ex.Assessment(now, within, reads)}
+        if isinstance(failed := now if isinstance(now, ex.Ruling) else then, ex.Ruling):
+            return {"estimate": failed, "metrics": None}
         delta = tuple(a - b for a, b in zip(then, now))
         return {"estimate": ex.Estimated(then, delta, reads), "metrics": None}
 
@@ -211,6 +227,8 @@ class WorkQueue:
             return {"verdict": ex.SKIPPED}
         if u.action not in self.nu:
             return {"verdict": ALLOWED}
+        if isinstance(est, ex.Ruling):  # a measure gave nothing to read: the estimate refuses
+            return {"verdict": est}
         if est is None:
             return {"verdict": ex.Ruling("not evaluated", ("the first stage refused the action",))}
         if sum(n * d for n, d in zip(self.nu[u.action], est.delta)) <= 0:
@@ -220,26 +238,36 @@ class WorkQueue:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(d, Permissible) and o is not None and o.kind in ACTUATED:
+        if ex.moved(d, o) or ex.sent(d, o):
             if d.move.action == A_Y:
                 y = (d.metrics.values, held.n)  # y⁺ = (L(x̂), n)
             else:  # τ_a
                 stage = TAU[d.move.action][1]
                 sigma[d.move.case] = Pos(stage, status="closed" if stage == "done" else "open")
-        return {"held": HeldState(sigma, y, held.n + 1)}
+        return {"held": ex.advanced(held, d, o, sigma, y)}
 
     def raise_events(self, i: Mapping) -> dict:
+        # a repeat raises its decision event alone
+        if (events := ex.repeat_events(i)) is not None:
+            return {"events": events}
         d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
         case = (u := d.move) and u.case
-        events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
-        if o is not None and o.kind in ACTUATED and u.action == A_Y:  # the measurement's actuation
+        events = [
+            Event(
+                "decision",
+                case,
+                *who,
+                {"decision": d, "estimate": i["estimate"]} | ex.move_field(o),
+            )
+        ]
+        if o is not None and o.kind in APPLIED and u.action == A_Y:  # the assessment's actuation
             events.append(Event("measurement", None, *who, {"move_result": o, "y": after.y}))
-        elif o is not None and o.kind in ACTUATED:  # σ⁺_c with the move result (spec 2.4)
+        elif o is not None and o.kind in APPLIED:  # σ⁺_c with the move result (spec 2.4)
             events.append(
                 Event("actuation", case, *who, {"move_result": o, "position": after.sigma[case]})
             )
-        elif isinstance(d, ex.Refusal) or o is not None:
+        elif isinstance(d, ex.Refusal):
             events.append(Event("refusal", case, *who, {"decision": d, "move_result": o}))
         events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
         return {"events": tuple(events)}
@@ -265,7 +293,6 @@ K = ("defects",)
 """The domain's variables; K^ext is not declared, so outside change may reach all of K."""
 ANALYSIS_DATA = ("players", "strategies", "world dynamics", "weights", "measure behaviour")
 ANALYSIS_DATA += ("interleaving", "initial state", "observer's fidelity", "affordance")
-ANALYSIS_DATA += ("persistence",)
 """Section 6.5's analysis data, in its order."""
 
 
@@ -290,10 +317,10 @@ def uniform(rng: random.Random, proposers: Mapping[str, list[Act]]) -> str:
 
 @dataclass
 class Floor:
-    """The deployment: an authority, exact adapters and measures, systems of record in memory, the persisting hookup, and play's data.
+    """The rig: an authority, exact adapters and measures, systems of record in memory, and play's data.
 
     ``outside`` is the chance, at each index, of one more defect on a random record (:meth:`law`);
-    ``lag`` the staleness n - n' of a listing; ``every`` the measurement schedule; ``psi`` the
+    ``lag`` the staleness n - n' of a listing; ``every`` the assessment schedule; ``psi`` the
     arrival order's selector; ``seed`` fixes ψ, the strategies' choices and outside change.
     """
 
@@ -303,12 +330,10 @@ class Floor:
     every: int = 4
     seed: int = 0
     psi: Callable[[random.Random, Mapping[str, list[Act]]], str] = uniform
-    disposition: str = "answer"
-    """The law of the dispositions on Ω: the systems of record always answer."""
+    disposition: str = "receipt"
+    """The law of the dispositions on Ω: the systems of record always return a receipt."""
     down: frozenset[str] = frozenset()
     """Aff_S: the actions the systems of record do not afford."""
-    store: list[ex.Entry] = field(default_factory=list)
-    """The verbose store S_χ: every event persisted whole, as (Env(e), payload)."""
 
     def law(self, world: Mapping, rng: random.Random) -> Shock:
         """The law of outside change on W, within K^ext = K: one more defect, with chance ``outside``."""
@@ -332,22 +357,27 @@ class Floor:
         """The adapters, exact: each record's value and token as the systems of record hold it, its source, now."""
         u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
-            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
+            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports")) | {
+                "status": {}
+            }
         obs = {
-            k: Read(*world[k], "work queue", held.n)
+            k: Read(*world[k], "work queue", held.n, "queue listing", instant(held.n))
             for c in held.sigma
             if (k := (c, "defects")) in world
         }
         last, ok = None if held.y is None else held.y[1], u.action not in self.down
         out = {"positions": dict(held.sigma), "observation": obs, "last": last, "afforded": ok}
-        return out | {"reports": ()}  # the adapters report no outside change
+        return out | {
+            "reports": (),
+            "status": ex.status_of(held),
+        }  # the adapters report no outside change
 
     def oracle_calls(self, i: Mapping) -> dict:
         if (q := i["questions"]) is None:
             return {"raw": None}
         here, asif, reads = q
-        then = None if asif is None else tuple(o(asif) for o in MEASURES)
-        return {"raw": (tuple(o(here) for o in MEASURES), then, reads)}
+        then = None if asif is None else tuple(ex.measured(o, asif) for o in MEASURES)
+        return {"raw": (tuple(ex.measured(o, here) for o in MEASURES), then, reads)}
 
     def actuate(self, i: Mapping) -> dict:
         """The systems of record: outside change, the stale test, then δ_{a,p} and the move result ans."""
@@ -355,56 +385,47 @@ class Floor:
         world = outside(i["world"], shock)  # never overwritten by the actuation
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
-        if shock.disposition != "answer":
-            return {"move_result": MoveResult("cannot be determined"), "world": world}
-        moved = d.reads.get("positions", {})  # the checks' and the measurement's (DEP-11)
+        u, writes = d.move, self.declared_writes(d.move)
+        moved = d.reads.get("positions", {})  # the checks' and the assessment's (DEP-11)
         tokens = d.reads.get("tokens", {})
         moved = any(held.sigma.get(c) != at for c, at in moved.items())
-        if moved or any(world.get(k, (None, 0))[1] != t for k, t in tokens.items()):
-            return {"move_result": MoveResult("stale"), "world": world}
-        u, writes = d.move, self.declared_writes(d.move)
+        stale = moved or any(world.get(k, (None, 0))[1] != t for k, t in tokens.items())
+        after = None
+        if u.case is not None and u.action in TAU:  # τ_a, as advance applies it
+            stage = TAU[u.action][1]
+            after = Pos(stage, status="closed" if stage == "done" else "open")
+        change = ex.declared_change(writes, after, u.action in ASSESSMENTS)
+        kind = ex.actuation_state(bool(change), shock.disposition != "receipt", stale)
+        if kind != "applied":
+            return {"move_result": MoveResult(kind), "world": world}
         world = outside(world, Shock({(u.case, k): v for k, v in writes.items()}))
-        actuated = writes or u.action == A_Y  # the measurement actuates, writing nothing (1.4)
         return {
-            "move_result": MoveResult("actuated" if actuated else "no write", tuple(writes)),
+            "move_result": MoveResult(kind, tuple(writes)),
             "world": world,
         }
 
-    def persist(self, i: Mapping) -> dict:
-        entries = tuple(ex.entry(e) for e in i["events"])
-        self.store.extend(entries)
-        return {"entries": entries}
-
     def binding(self) -> Binding:
-        """The deployment's binding of the game's filling."""
+        """The rig's binding of the game's filling."""
         binds = {
             "request": "the agents",
             "disturbance input": "the world and the systems of record",
+            "receipt input": "the actuators",
         }
         binds |= {
-            "identify": self.identify,
+            "identify": ex.with_actor(self.identify),
             "observation": self.observation,
             "actuate": self.actuate,
         }
         binds |= {"oracle calls": self.oracle_calls, "ledger pipeline": None}
-        binds["verbose persistence"] = self.persist
         return Binding(self.queue.filling(), "floor", binds)
 
-    def analysis_data(self, binding: Binding | None = None) -> dict[str, object]:
-        """Section 6.5's data: each the object that acts, where it acts.
-
-        ``binding`` is the binding the evaluation uses (a functional ``Binding``, a ``LoopBinding`` or a logical
-        ``Declared``); the datum ``persisting hookup bound`` is read from it alone, so that it follows a hookup
-        left unbound in it. The default is the deployment's own, ``self.binding()``.
-        """
+    def analysis_data(self) -> dict[str, object]:
+        """Section 6.5's data: each the object that acts, where it acts."""
         world = {"outside change": self.law, "K_ext": K, "declared_writes": self.declared_writes}
         world |= {"actuate": self.actuate, "dispositions": self.disposition}
         psi = {"psi": self.psi, "lag": self.lag, "every": self.every, "seed": self.seed}
         data = ({w.subject: (w.claims, _roles(w.claims)) for w in TOKENS.values()}, better_replies)
         data += (world, LAMBDA, MEASURES, psi, x0(), self.observation, self.down)
-        used = self.binding() if binding is None else binding
-        bound = used.binds["verbose persistence"] is not None
-        data += ({"persisting hookup bound": bound, "N_B": ()},)
         return dict(zip(ANALYSIS_DATA, data, strict=True))
 
 
@@ -414,13 +435,21 @@ class Floor:
 def ask(actor: str, u: Act, shock: Shock | None = None) -> dict:
     """The resolution's inputs for one actor's move and the resolution's disturbances."""
     request = {"credential": f"tok-{actor}", "draft": u}
-    return {"request": request, "disturbance input": {"disturbance": shock or Shock()}}
+    return {
+        "request": request,
+        "disturbance input": {"disturbance": shock or Shock()},
+        "receipt input": {"receipts": ()},
+    }
 
 
 def menu(roles: frozenset[str], x: Mapping, grants: frozenset) -> list[Act]:
     """The rows of a listing: each running case, each action the roles hold in Γ (``grants``), fix
     to 0, 1 or 2 defects."""
-    held = sorted({a for r, a, _ in grants if r in roles and a != A_Y})
+    held = sorted(
+        a
+        for a in {n for _, n, _ in grants} - {A_Y}
+        if any(ex.granted(grants, roles, a, s) for s in {s for _, n, s in grants if n == a})
+    )
     return [
         Act(a, c, p)
         for c, at in sorted(x["held"].sigma.items())
@@ -475,9 +504,8 @@ Law = Callable[[Mapping], Shock]
 
 
 def _quiet(floor: Floor) -> Evaluator:
-    """The listings' evaluator: the act's own blocks on a copy with no persisting hookup bound, which persists nothing."""
-    quiet = replace(floor, store=[]).binding()
-    return Evaluator(replace(quiet, binds={**quiet.binds, "verbose persistence": None}), **BASE)
+    """The listings' evaluator: the act's own blocks."""
+    return Evaluator(floor.binding(), **BASE)
 
 
 def defect_on(case: str) -> Law:
@@ -496,16 +524,20 @@ class Play:
     shocks: tuple[Shock, ...]
     ages: tuple[int, ...]
 
+    @property
+    def record(self) -> tuple[ex.Entry, ...]:
+        """The run's own record, from its resolutions' events (see :func:`record`)."""
+        return record(self.resolutions)
+
 
 def play(floor: Floor | None = None, limit: int = 60) -> Play:
     """Run better replies until no actor has one on the current state, then measure, or to ``limit``.
 
     An actor reads its listing ``floor.lag`` indices back, or the current one after a refusal (a
     refused move is retried on a fresher listing); ψ picks among the actors with a better
-    reply. A measurement is proposed every ``floor.every`` indices, when no one proposes, and last.
+    reply. An assessment is proposed every ``floor.every`` indices, when no one proposes, and last.
     """
     floor = floor or Floor()
-    floor.store.clear()
     ev, quiet = Evaluator(floor.binding(), **BASE), _quiet(floor)
     rng, rng_w = random.Random(floor.seed), random.Random(floor.seed + 1)
     traj, resolutions, shocks, ages, fresh = [x0()], [], [], [], set()
@@ -526,7 +558,7 @@ def play(floor: Floor | None = None, limit: int = 60) -> Play:
         shock = floor.law(x["world"], rng_w)
         nxt, values = ev.resolve(x, ask(actor, u, shock))
         o = values["actuate.move_result"]
-        (fresh.discard if o and o.kind in ACTUATED else fresh.add)(actor)
+        (fresh.discard if o and o.kind in APPLIED else fresh.add)(actor)
         traj.append(nxt), resolutions.append(values), shocks.append(shock), ages.append(age)
     return Play(floor, quiet, tuple(traj), tuple(resolutions), tuple(shocks), tuple(ages))
 
@@ -546,24 +578,32 @@ def ex_metrics(x: Mapping) -> tuple[int, ...]:
     return tuple(o(q) for o in MEASURES)
 
 
-def measured(store: list[ex.Entry]) -> list[tuple[tuple, int]]:
-    """The successive measurements (L(x̂_{n_j}), n_j), from the persisted measurement events."""
-    return [z.payload["y"] for z in store if z.env.kind == "measurement"]
+def record(resolutions: Iterable[Mapping]) -> tuple[ex.Entry, ...]:
+    """The run's own record: every event its resolutions raised, whole, as (Env(e), payload).
+
+    ``resolutions`` are the resolutions' values, by ``"block.port"``, as :attr:`Play.resolutions` holds them.
+    """
+    return tuple(ex.entry(e) for v in resolutions for e in v["raise events.events"])
+
+
+def measured(entries: Iterable[ex.Entry]) -> list[tuple[tuple, int]]:
+    """The successive assessments (L(x̂_{n_j}), n_j), from the assessment events of the run's record."""
+    return [z.payload["y"] for z in entries if z.env.kind == "measurement"]
 
 
 def measured_from_replies(p: Play) -> list[tuple[tuple, int]]:
-    """The same, from the replies to the measurements, each at the index its resolution processed."""
+    """The same, from the replies to the assessments, each at the index its resolution processed."""
     out = []
     for x, v in zip(p.trajectory, p.resolutions):
         d, o = v["reply.result"].decision, v["reply.result"].move_result
-        if isinstance(d, Permissible) and d.move.action == A_Y and o.kind in ACTUATED:
+        if isinstance(d, Permissible) and d.move.action == A_Y and o.kind in APPLIED:
             out.append((d.metrics.values, x["held"].n))
     return out
 
 
 @dataclass(frozen=True)
 class Window:
-    """One window between measurements j-1 and j: the measured change, Exp_j and Res_j."""
+    """One window between assessments j-1 and j: the measured change, Exp_j and Res_j."""
 
     start: int
     end: int
@@ -572,12 +612,13 @@ class Window:
     residual: tuple
 
 
-def windows(store: list[ex.Entry]) -> list[Window]:
-    """Section 6.6's windows, from the persisted record (the persisting hookup bound): estimates of actuated actions only."""
-    actuated = {z.env.n for z in store if z.env.kind == "actuation"}
-    decisions = [z for z in store if z.env.kind == "decision" and z.payload["estimate"]]
+def windows(entries: Iterable[ex.Entry]) -> list[Window]:
+    """Section 6.6's windows, from the run's record: estimates of actuated actions only."""
+    entries = tuple(entries)
+    actuated = {z.env.n for z in entries if z.env.kind == "actuation"}
+    decisions = [z for z in entries if z.env.kind == "decision" and z.payload["estimate"]]
     est, out = {z.env.n: z.payload["estimate"].delta for z in decisions}, []
-    for (l0, n0), (l1, n1) in pairwise(measured(store)):
+    for (l0, n0), (l1, n1) in pairwise(measured(entries)):
         deltas = [est[n] for n in est if n0 < n < n1 and n in actuated]
         expected = tuple(-sum(d[i] for d in deltas) for i in range(len(METRICS)))
         change = tuple(b - a for a, b in zip(l0, l1))
@@ -608,12 +649,12 @@ def diagnose(p: Play) -> Diagnosis:
     actuated = {
         k
         for k, v in enumerate(p.resolutions)
-        if (o := v["actuate.move_result"]) and o.kind in ACTUATED
+        if (o := v["actuate.move_result"]) and o.kind in APPLIED
     }
     moves = {
         k: a for k, a in enumerate(p.ages) if p.resolutions[k]["decide.decision"].move.action != A_Y
     }
-    ws, ys = windows(p.floor.store), [potential(L) for L, _ in measured(p.floor.store)]
+    ws, ys = windows(p.record), [potential(L) for L, _ in measured(p.record)]
     falls = [pots[k + 1] <= pots[k] for k in actuated if not p.shocks[k].change]
     conditions = {
         "actuations that change J∘ex lower it": all(falls),
@@ -622,7 +663,7 @@ def diagnose(p: Play) -> Diagnosis:
             k in actuated for k, a in moves.items() if not a
         ),
         # Holds by construction (play caps each age at the lag): it records the
-        # deployment's assumption, not a test of it.
+        # rig's assumption, not a test of it.
         "listings of bounded staleness": max(p.ages, default=0) <= p.floor.lag,
         "directional rules with ν = λ": all(nu == LAMBDA for nu in p.floor.queue.nu.values()),
         "λᵀRes_j ≤ 0 in every window": all(potential(w.residual) <= 0 for w in ws),
@@ -664,7 +705,7 @@ def _key(x: Mapping) -> tuple:  # the state up to tokens, y and the index
 
 
 def _candidates(x: Mapping, grants: frozenset) -> list[tuple[str, Act | None]]:
-    """One actor per player type (Proposition 5) with its menu, the measurement and ∅."""
+    """One actor per player type (Proposition 5) with its menu, the assessment and ∅."""
     rows = [("ana", u) for u in menu(MU["worker"], x, grants)]
     return [*rows, *(("cy", u) for u in [*menu(MU["reviewer"], x, grants), Act(A_Y), None])]
 

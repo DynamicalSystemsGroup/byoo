@@ -1,0 +1,7 @@
+WP40-G2: supply_chain (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-g-common.txt. Your game: the supply chain (G3's second bullet): an ordering game in the beer game's genre, byoo's own, with orders, shipments and delays. Core (R-4): orders and shipments resolved across their delays. Delays are the world model's laws of motion (default 5). The spike's reviewer noted that a week's orders land in any order with the same result, which suggests the base filling suffices; confirm it or report.
+
+Folder: notes/mission-3/games/supply_chain/. Spike: notes/mission-3/games/supply_chain/spike.md. Trace: work-packages/WP40-G2-trace.md.
+
+Stop at 600 changed lines and report; the rest goes in a new unit.

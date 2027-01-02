@@ -11,6 +11,7 @@ added at the end of this file; the game's execute tests are in ``test_logical_fa
 
 from __future__ import annotations
 
+import importlib
 from dataclasses import replace
 
 import pytest
@@ -26,14 +27,13 @@ from functional.base import (
     Shock,
 )
 from functional.evaluate import Evaluator
-from functional.examples.letters import Office
+from functional.examples.letters import Office, instant
 from functional.model import Binding, UnfedInputError
 from logical import components, listing, oracles, resolution
 from logical.components import BASE
 from logical.declarations import A_Y, Action, EventKind, GameDeclaration, LogRule, Rule
 from logical.examples import letters as lx
 from logical_listing_helpers import memory, sensing_case
-from support.hookup import drop, keep
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 FULL = {"purpose": "Why", "evidence": "What", "commitment": "How"}
@@ -63,16 +63,17 @@ def reading(rel: frozenset[str] | None = None, ledger=None) -> GameDeclaration:
     )
 
 
-def machine(decl: GameDeclaration | None = None, bind=keep):
-    """A fresh office and the board of ``decl`` over it, bound by ``bind`` (its persisting hookup as it is, or not)."""
+def machine(decl: GameDeclaration | None = None):
+    """A fresh office and the board of ``decl`` over it."""
     office = Office()
-    return office, bind(lx.board(office, decl or reading()), office)
+    return office, lx.board(office, decl or reading())
 
 
 def ask(who, action, case, params=None, shock=None):
     return {
         "request": {"credential": f"tok-{who}", "draft": Act(action, case, params or {})},
         "disturbance input": {"disturbance": shock or Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 
@@ -85,9 +86,9 @@ def play(moves, decl=None):
     return x
 
 
-def read(x, who, action="view", case="c1", decl=None, bind=keep, params=None):
+def read(x, who, action="view", case="c1", decl=None, params=None):
     """One read through the resolution with the listing fed: the office, the next state and every port."""
-    office, binding = machine(decl, bind)
+    office, binding = machine(decl)
     nxt, values = listing.run_read(binding, x, f"tok-{who}", action, case, params)
     return office, binding, nxt, values
 
@@ -113,7 +114,7 @@ def test_logical_fa1_a_read_actuates_writing_nothing_and_moving_no_case():
         _, _, nxt, v = read(x, who, action, case)
         assert isinstance(v["decide.decision"], Permissible)
         assert v["actuate.move_result"] == MoveResult(
-            "no write", ()
+            "applied", ()
         )  # the existing move result that writes nothing
         assert nxt["world"] == x["world"]  # xi+ = w(xi): no shock, no write
         assert nxt["held"].sigma == x["held"].sigma  # no case moved
@@ -149,28 +150,23 @@ def actuations(entries):
 def test_logical_fa1_a_rule_naming_the_actuation_kind_records_it():
     x = play(TO_SIGNING)
     named = (LogRule("actuation", "case log", ("move_result", "position")),)
-    office, *_ = read(x, "sol", decl=reading(ledger=named), bind=drop)
+    office, *_ = read(x, "sol", decl=reading(ledger=named))
     (z,) = office.stores["case log"]  # the read's actuation and nothing else
     assert z.env.kind == "actuation" and z.env.provenance == "actuated"
-    assert z.payload["move_result"] == MoveResult("no write", ())
+    assert z.payload["move_result"] == MoveResult("applied", ())
     assert z.payload["position"] == x["held"].sigma["c1"]  # the case did not move
-    assert office.store == []  # no persisting hookup bound, so nothing else is persisted
 
 
-def test_logical_fa1_a_read_is_not_recorded_when_no_rule_names_its_kind_and_no_persisting_hookup_is_bound():
+def test_logical_fa1_a_read_is_not_recorded_when_no_rule_names_its_kind():
     x = play(TO_SIGNING)
     other = (LogRule("stage entered", "case log", ("stage",)),)
     for rules in ((), other):
-        office, *_ = read(x, "sol", decl=reading(ledger=rules), bind=drop)
-        assert office.store == []
+        office, _, _, v = read(x, "sol", decl=reading(ledger=rules))
         assert not any(office.stores.values())
-
-
-def test_logical_fa1_a_persisting_hookup_records_a_reads_actuation_whether_or_not_a_rule_names_it():
-    x = play(TO_SIGNING)
-    office, *_ = read(x, "sol", decl=reading(ledger=()), bind=keep)
-    assert len(actuations(office.store)) == 1
-    assert [z.env.kind for z in office.store] == ["decision", "actuation"]
+        assert [e.kind for e in v["raise events.events"]] == [
+            "decision",
+            "actuation",
+        ]  # both raised
 
 
 def test_logical_fa1_a_rule_naming_the_action_kind_of_a_read_records_that_event_alone():
@@ -181,9 +177,9 @@ def test_logical_fa1_a_rule_naming_the_action_kind_of_a_read_records_that_event_
     decl = replace(
         decl, events=(*decl.events, EventKind("looked", action="view", fields=("move_result",)))
     )
-    office, *_ = read(x, "sol", "view", decl=decl, bind=drop)
+    office, *_ = read(x, "sol", "view", decl=decl)
     assert [z.env.kind for z in office.stores["case log"]] == ["looked"]
-    office, *_ = read(x, "sol", "overview", None, decl=decl, bind=drop)
+    office, *_ = read(x, "sol", "overview", None, decl=decl)
     assert not any(office.stores.values())  # a read of another name raises no such event
 
 
@@ -248,7 +244,7 @@ def test_logical_fa1_reply_filters_the_result_to_the_permissible_decisions_move(
     assert {r.case for r in shown.rows} == {
         "c1",
         None,
-    }  # c2's rows are not the move's; the measurement names none
+    }  # c2's rows are not the move's; the assessment names none
     assert {r.action for r in shown.rows if r.case == "c1"} == {"view", "sign", "return", "send"}
     *_, w = read(x, "sol", "view", "c2")
     assert {r.case for r in rows_of(w).rows} == {"c2", None}
@@ -307,14 +303,14 @@ def test_logical_fa1_a_granted_read_returns_its_rows_in_the_logical_run():
     value, token = x["world"][("c1", "draft")]
     assert by["write"].rel.keys() == {"draft", "σ"}
     assert by["write"].rel["draft"] == Read(
-        value, token, "letters", n
-    )  # value, token, source, time
+        value, token, "letters", n, "letter register", instant(n)
+    )  # value, token, source, time, procedure
     assert by["write"].rel["draft"].value == FULL
     assert by["write"].rel["σ"] == Pos("drafting")
     assert by["view"].rel.keys() == {"σ"}  # the read's own default: no write, no guard
     take_reading_rows = [r for r in shown.rows if r.action == A_Y]
     assert [(r.case, r.params) for r in take_reading_rows] == [(None, ())]
-    assert take_reading_rows[0].rel["y"] is None  # no measurement yet
+    assert take_reading_rows[0].rel["y"] is None  # no assessment yet
     assert take_reading_rows[0].rel["σ"] == x["held"].sigma  # the positions map, whole (no case)
 
 
@@ -336,7 +332,7 @@ def test_logical_fa1_a_permissible_write_returns_the_rows_as_they_stood_before_i
     _, binding = machine()
     _, v = listing.run_with_listing(binding, x, "tok-dov", Act("finish", "c1"))
     assert isinstance(v["decide.decision"], Permissible)
-    assert v["actuate.move_result"].kind in ("actuated", "no write")
+    assert v["actuate.move_result"].kind == "applied"
     shown = rows_of(v)
     assert shown.n == x["held"].n
     write = next(r for r in shown.rows if r.action == "write" and r.case == "c1")
@@ -349,12 +345,12 @@ def test_logical_fa1_a_permissible_decision_not_actuated_still_returns_the_rows(
     shock = Shock(disposition="down")
     nxt, v = listing.run_with_listing(binding, x, "tok-dov", Act("finish", "c1"), shock)
     assert isinstance(v["decide.decision"], Permissible)
-    assert v["actuate.move_result"].kind == "cannot be determined"
+    assert v["actuate.move_result"].kind == "queued"
     assert nxt["held"].sigma == x["held"].sigma  # not actuated, so no move
     assert rows_of(v) is not None and rows_of(v).rows
 
 
-def test_logical_fa1_a_measurement_move_gets_the_whole_listing():
+def test_logical_fa1_an_assessment_move_gets_the_whole_listing():
     x = two_cases()
     _, binding = machine()
     _, v = listing.run_with_listing(binding, x, "tok-sol", Act(A_Y, None))
@@ -362,7 +358,7 @@ def test_logical_fa1_a_measurement_move_gets_the_whole_listing():
     assert {r.case for r in rows_of(v).rows} >= {"c1", "c2", None}
 
 
-def test_logical_fa1_a_declared_rel_is_what_the_row_returns_and_y_is_exact_after_a_measurement():
+def test_logical_fa1_a_declared_rel_is_what_the_row_returns_and_y_is_exact_after_an_assessment():
     decl = reading(rel=frozenset({"draft", "request", "y"}))
     x = play([*TO_DRAFTING, ("dov", "a_y", None)], decl)
     *_, v = read(x, "dov", "view", decl=decl)
@@ -438,12 +434,12 @@ def test_logical_fa1_a_game_declaring_no_read_returns_the_plain_reply_on_every_r
     for who, action, case, *rest in TO_SIGNING:
         x, v = ev.resolve(x, ask(who, action, case, *rest))
         assert type(v["reply.result"]).__name__ == "Reply"
-    assert components.ACTUATED == ("actuated", "no write")
+    assert components.APPLIED == ("applied",)
 
 
 # Executes (WP14d-U8b): T-1 to T-4, T-6, the execute half of T-7 and the considering half of T-9.
 # The game is letters with ``consider`` (the expected-metric execute) and ``peek``, an execute of no case whose process
-# hook the deployment binds.
+# hook the rig binds.
 
 CONSIDER_GRANTS = frozenset(
     {(r, a, "*") for r in ("drafter", "signer") for a in ("consider", "peek")}
@@ -466,17 +462,17 @@ def thinking(ledger=None, events=()) -> GameDeclaration:
     )
 
 
-def thinker(decl=None, bind=keep):
+def thinker(decl=None):
     """A fresh office and the board of ``decl`` over it, with the process hook of ``peek`` bound."""
     office = Office()
-    binding = bind(lx.board(office, decl or thinking()), office)
+    binding = lx.board(office, decl or thinking())
     oracle_calls = components.oracle_calls(office.measures, PROCESSES)
     return office, replace(binding, binds={**binding.binds, "oracle calls": oracle_calls})
 
 
-def run_execute(x, who="dov", name="consider", case="c1", params=None, decl=None, bind=keep):
+def run_execute(x, who="dov", name="consider", case="c1", params=None, decl=None):
     """One execute through the resolution (CL-5 not fed): the office, the next state and every port."""
-    office, binding = thinker(decl, bind)
+    office, binding = thinker(decl)
     given = {"candidates": (FINISH_ACT,)} if params is None else params
     nxt, values = Evaluator(binding, **BASE).resolve(x, ask(who, name, case, given))
     return office, nxt, values
@@ -603,7 +599,7 @@ def test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_each_reduced_exa
             before = plain
             plain, v = ev.resolve(plain, ask(peeker, "peek", None, {"q": k}))
             assert isinstance(v["decide.decision"], Permissible), (name, action)
-            assert v["actuate.move_result"] == MoveResult("no write", ())
+            assert v["actuate.move_result"] == MoveResult("applied", ())
             assert strip(plain) == strip(before)
             assert plain["held"].n == before["held"].n + 1
         assert strip(plain) == strip(quiet), (name, action)
@@ -650,33 +646,30 @@ def processed_of_resolution(values):
 # T-4
 
 
-def test_logical_fa1_w55_records_the_processed_result_when_named_or_a_persisting_hookup_is_bound():
+def test_logical_fa1_w55_records_the_processed_result_when_named_and_the_decision_event_carries_it():
     x = play(TO_DRAFTING)
     named = (LogRule("decision", "case log", ("move", "processed")),)
-    office, _, v = run_execute(x, decl=thinking(ledger=named), bind=drop)
+    office, _, v = run_execute(x, decl=thinking(ledger=named))
     (z,) = office.stores["case log"]  # the decision's entry, under the declared kind alone
     assert z.env.kind == "decision" and z.payload["processed"] == processed_of_resolution(v)
     assert z.payload["processed"].answers[0].act == FINISH_ACT
-    assert office.store == []
     # without the field the decision is recorded and the result is not
     unnamed = (LogRule("decision", "case log", ("move", "estimate")),)
-    office, _, v = run_execute(x, decl=thinking(ledger=unnamed), bind=drop)
+    office, _, v = run_execute(x, decl=thinking(ledger=unnamed))
     (z,) = office.stores["case log"]
     assert set(z.payload) == {"move", "estimate"} and processed_of_resolution(v) is not None
-    # the persisting hookup records it whole in the decision's event, and in no other
-    office, _, v = run_execute(x, decl=thinking(ledger=()), bind=keep)
-    kinds = {z.env.kind: z.payload for z in office.store}
+    # the decision's event carries it whole, and no other event does
+    office, _, v = run_execute(x, decl=thinking(ledger=()))
+    kinds = {e.kind: e.payload for e in v["raise events.events"]}
     assert kinds["decision"]["processed"] == processed_of_resolution(v)
     assert all("processed" not in p for k, p in kinds.items() if k != "decision")
-    # neither a rule nor a persisting hookup bound: nothing is persisted
+    # no rule names the kind: nothing is recorded
     other = (LogRule("stage entered", "case log", ("stage",)),)
-    office, _, v = run_execute(x, decl=thinking(ledger=other), bind=drop)
-    assert office.store == [] and not any(office.stores.values())
+    office, _, v = run_execute(x, decl=thinking(ledger=other))
+    assert not any(office.stores.values())
     assert processed_of_resolution(v) is not None  # it was computed, and returned
     # a ledger rule may also name the decision's kind for a write: the result is none there
-    office, *_ = run_execute(
-        x, "dov", "write", "c1", {"draft": FULL}, decl=thinking(ledger=named), bind=drop
-    )
+    office, *_ = run_execute(x, "dov", "write", "c1", {"draft": FULL}, decl=thinking(ledger=named))
     assert office.stores["case log"][0].payload["processed"] is None
 
 
@@ -684,7 +677,7 @@ def test_logical_fa1_an_event_kind_declaring_processed_carries_it_under_that_kin
     x = play(TO_DRAFTING)
     asked = EventKind("considered", action="consider", fields=("processed",))
     rule = (LogRule("considered", "case log"),)
-    office, _, v = run_execute(x, decl=thinking(ledger=rule, events=(asked,)), bind=drop)
+    office, _, v = run_execute(x, decl=thinking(ledger=rule, events=(asked,)))
     (z,) = office.stores["case log"]
     assert z.env.kind == "considered" and z.payload["processed"] == processed_of_resolution(v)
     office, *_ = run_execute(
@@ -692,7 +685,6 @@ def test_logical_fa1_an_event_kind_declaring_processed_carries_it_under_that_kin
         name="peek",
         case=None,
         params={"q": 1},
-        bind=drop,
         decl=thinking(ledger=rule, events=(asked,)),
     )
     assert not any(office.stores.values())  # another execute raises no such event
@@ -711,7 +703,7 @@ def test_logical_fa1_an_execute_actuates_writing_nothing_and_moving_no_case():
     ):
         _, nxt, v = run_execute(x, who, name, case, params)
         assert isinstance(v["decide.decision"], Permissible), name
-        assert v["actuate.move_result"] == MoveResult("no write", ())
+        assert v["actuate.move_result"] == MoveResult("applied", ())
         assert nxt["world"] == x["world"]  # xi+ = w(xi): no shock, no write
         assert nxt["held"].sigma == x["held"].sigma  # no case moved
         assert nxt["held"].y == x["held"].y  # y is held
@@ -721,20 +713,18 @@ def test_logical_fa1_an_execute_actuates_writing_nothing_and_moving_no_case():
 def test_logical_fa1_a_rule_naming_the_actuation_kind_records_an_executes_actuation():
     x = play(TO_SIGNING)
     named = (LogRule("actuation", "case log", ("move_result", "position")),)
-    office, *_ = run_execute(x, "sol", decl=thinking(ledger=named), bind=drop)
+    office, *_ = run_execute(x, "sol", decl=thinking(ledger=named))
     (z,) = office.stores["case log"]
-    assert z.env.kind == "actuation" and z.payload["move_result"] == MoveResult("no write", ())
+    assert z.env.kind == "actuation" and z.payload["move_result"] == MoveResult("applied", ())
     assert z.payload["position"] == x["held"].sigma["c1"]  # the case did not move
-    assert office.store == []
     other = (LogRule("stage entered", "case log", ("stage",)),)
-    for rules in ((), other):  # a rule naming another kind, or none, and no persisting hookup bound
-        office, *_ = run_execute(x, "sol", decl=thinking(ledger=rules), bind=drop)
-        assert office.store == [] and not any(office.stores.values())
-    office, *_ = run_execute(x, "sol", decl=thinking(ledger=()), bind=keep)
-    assert [z.env.kind for z in office.store] == [
-        "decision",
-        "actuation",
-    ]  # the persisting hookup records both
+    for rules in ((), other):  # a rule naming another kind, or none
+        office, _, v = run_execute(x, "sol", decl=thinking(ledger=rules))
+        assert not any(office.stores.values())
+        assert [e.kind for e in v["raise events.events"]] == [
+            "decision",
+            "actuation",
+        ]  # both raised
 
 
 # T-9 (considering half)
@@ -801,3 +791,55 @@ def test_logical_fa1_a_result_not_naming_candidates_is_filtered_to_the_moves_cas
     )
     assert [answer.value for answer in done.filtered(Act("x", "c1")).answers] == [1, 3]
     assert [answer.value for answer in done.filtered(Act("x", None)).answers] == [3]
+
+
+def test_a_move_that_changes_nothing_is_applied_whatever_the_actuator_found():
+    x = play([*TO_SIGNING, SIGN, TAKE_READING])
+    _, binding = machine()
+    ev = Evaluator(binding, **BASE)
+    sent, _ = ev.resolve(
+        x, ask("sol", "send", "c1")
+    )  # the case moves between the checks and actuation
+    for who, action, case in (("dov", "view", "c1"), ("dov", "overview", None)):
+        for shock, late in ((Shock(disposition="down"), None), (None, sent)):
+            _, v = ev.resolve(x, ask(who, action, case, shock=shock), late=late)
+            assert isinstance(v["decide.decision"], Permissible)
+            assert v["actuate.move_result"] == MoveResult("applied", ())
+
+
+def test_a_move_whose_only_change_is_the_stage_is_queued_when_unreachable_and_stale_when_the_case_moved():
+    x = play([*TO_SIGNING, SIGN, TAKE_READING])
+    _, binding = machine()
+    ev = Evaluator(binding, **BASE)
+    sent, _ = ev.resolve(x, ask("sol", "send", "c1"))
+    _, v = ev.resolve(x, ask("sol", "return", "c1", shock=Shock(disposition="down")))
+    assert v["actuate.move_result"] == MoveResult("queued")
+    _, v = ev.resolve(x, ask("sol", "return", "c1"), late=sent)
+    assert v["actuate.move_result"] == MoveResult("stale")
+
+
+def test_a_stage_only_move_is_stale_even_where_a_late_move_put_the_case_at_its_target():
+    x = play([*TO_SIGNING, SIGN, TAKE_READING])
+    _, binding = machine()
+    ev = Evaluator(binding, **BASE)
+    back, _ = ev.resolve(x, ask("sol", "return", "c1"))  # c1 is at drafting, where return leads
+    _, v = ev.resolve(x, ask("sol", "return", "c1"), late=back)
+    assert v["actuate.move_result"] == MoveResult("stale")
+
+
+@pytest.mark.parametrize("example", ["letters", "traceability", "eligibility"])
+@pytest.mark.parametrize("shock", [Shock(), Shock(disposition="down")])
+def test_an_action_declaring_no_stage_transition_and_no_write_is_applied_whatever_the_actuator_found(
+    monkeypatch, example, shock
+):
+    module = importlib.import_module(f"functional.examples.{example}")
+    monkeypatch.setitem(module.PARAMS, "note", set())  # declared, with no transition and no write
+    tau = module.tau  # a position for "note" too, as a declaration that reached tau would give
+    monkeypatch.setattr(module, "tau", lambda a, at, p: at if a == "note" else tau(a, at, p))
+    rig = getattr(module, "Board" if example == "eligibility" else "Office")()
+    held = HeldState({"c1": Pos("amend") if example == "eligibility" else Pos("intake")})
+    decision = Permissible(
+        Act("note", "c1", {}), {"positions": {"c1": Pos("elsewhere")}}
+    )  # a stale read
+    out = rig.actuate({"decision": decision, "held": held, "disturbance": shock, "world": {}})
+    assert out["move_result"] == MoveResult("applied", ())

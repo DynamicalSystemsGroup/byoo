@@ -1,7 +1,7 @@
 """byoo's base at run time: decide on the metrics and their reads, the persisted entry (E4e), and the
 domain events raised from observation's reports (S5)."""
 
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
 from typing import ClassVar
 
 import pytest
@@ -18,11 +18,11 @@ from functional.base import (
     Ruling,
     Shock,
 )
-from functional.evaluate import Evaluator, run
+from functional.evaluate import Evaluator
 from functional.examples import eligibility, game, minimal, traceability
 from functional.examples.letters import K_EXT, LOG, Office
 from functional.model import Binding
-from support.hookup import with_persisting_hookup
+from support.record import record, run
 
 U = Act("write", "c1", {"text": "t"})
 
@@ -73,6 +73,78 @@ def test_an_entry_is_its_envelope_and_payload_with_a_content_hash():
     assert ex.intact(z)
     tampered = replace(z, payload={"decision": "forged"})  # planted: an entry altered after hashing
     assert not ex.intact(tampered)
+
+
+V1_HASH = "c9372540392177e4213ec9a64ece7b5beaf83d507fe679cb549cfd5461adad89"  # pinned before schema
+
+
+def test_an_entry_of_schema_1_keeps_its_hash_and_id():
+    z = ex.entry(Event("k", "c", 3, None, None, {"a": 1}))
+    assert (z.env.hash, z.env.id) == (V1_HASH, "z-" + V1_HASH[:16])
+
+
+def test_raising_the_schema_changes_the_hash_and_the_id(monkeypatch):
+    monkeypatch.setitem(ex.COVERED, 2, (*ex.COVERED[1], "schema"))  # planted: a later version
+    z1, z2 = ex.entry(E), ex.entry(E, schema=2)
+    assert z2.env.hash != z1.env.hash
+    assert z2.env.id != z1.env.id
+    assert ex.intact(z2)
+
+
+def test_an_altered_schema_fails_intact(monkeypatch):
+    monkeypatch.setitem(ex.COVERED, 2, (*ex.COVERED[1], "schema"))
+    z = ex.entry(E, schema=2)
+    assert not ex.intact(replace(z, env=replace(z.env, schema=1)))
+
+
+@dataclass(frozen=True)
+class Wider(ex.Envelope):
+    extra: str = ""
+
+
+@dataclass(frozen=True)
+class WiderDeclared(Wider):
+    covered_extra: ClassVar[tuple[str, ...]] = ("extra",)
+
+
+def _widened(kind, extra):
+    z = ex.entry(E)
+    return kind(**{f.name: getattr(z.env, f.name) for f in fields(ex.Envelope)}, extra=extra)
+
+
+def test_a_subclass_field_it_does_not_declare_leaves_h_unmoved():
+    assert ex._h(_widened(Wider, "x"), {}) == ex._h(_widened(Wider, "y"), {})
+
+
+def test_a_subclass_field_it_declares_moves_h():
+    assert ex._h(_widened(WiderDeclared, "x"), {}) != ex._h(_widened(WiderDeclared, "y"), {})
+
+
+def _versions_without_schema(covered):
+    return [v for v, names in covered.items() if v >= 2 and "schema" not in names]
+
+
+def test_every_version_from_2_covers_schema(monkeypatch):
+    assert _versions_without_schema(ex.COVERED) == []
+    monkeypatch.setitem(ex.COVERED, 2, ex.COVERED[1])  # planted: a version that omits it
+    assert _versions_without_schema(ex.COVERED) == [2]
+
+
+def result_or_kind(f):
+    """What f returns, or the kind of what it raises: so a crash is an unequal result_or_kind, not an error."""
+    try:
+        return f()
+    except Exception as x:  # noqa: BLE001
+        return type(x)
+
+
+def test_an_unknown_schema_is_not_intact():
+    z = ex.entry(E)
+    assert result_or_kind(lambda: ex.intact(replace(z, env=replace(z.env, schema=99)))) is False
+
+
+def test_an_unknown_schema_is_not_built():
+    assert result_or_kind(lambda: ex.entry(E, schema=99)) is ValueError
 
 
 @pytest.mark.parametrize(
@@ -144,7 +216,7 @@ def test_the_provenance_follows_the_kind_and_is_one_of_four():
 
 @dataclass
 class Reporting(Office):
-    """A deployment whose adapters report each outside change to a request since they last looked."""
+    """A rig whose adapters report each outside change to a request since they last looked."""
 
     seen: dict = field(default_factory=dict)
     sent: list = field(default_factory=list)
@@ -168,7 +240,7 @@ AMEND = [("rae", "open", "c1", {"request": "A letter for a grant"}),
 
 def _amend(office, binding=None):
     resolutions = [{"request": {"credential": f"tok-{w}", "draft": Act(a, c, p or {})},
-              "disturbance input": {"disturbance": (s or [Shock()])[0]}}
+              "disturbance input": {"disturbance": (s or [Shock()])[0]}, "receipt input": {"receipts": ()}}
              for w, a, c, p, *s in AMEND]  # fmt: skip
     x0 = {"world": {}, "held": HeldState({"c1": None})}
     return run(binding or office.binding(), x0, resolutions, **BASE)
@@ -178,7 +250,7 @@ def test_an_outside_change_observation_reports_raises_an_e_d_event_a_c_k6_rule_p
     monkeypatch,
 ):
     loud = Reporting()
-    _amend(loud)
+    r = _amend(loud)
     report = ex.Report("request amended", "c1", {"request": "An amended request"})
     assert loud.sent == [
         (),
@@ -186,16 +258,16 @@ def test_an_outside_change_observation_reports_raises_an_e_d_event_a_c_k6_rule_p
         (report,),
     ]  # observation reports it on W-53 the resolution after it actuated
     (z,) = [
-        z for z in loud.store if z.env.kind == report.kind
-    ]  # the persisting hookup keeps it whole
+        z for z in record(loud, r.values) if z.env.kind == report.kind
+    ]  # the event keeps it whole
     assert (z.env.case, z.env.n, z.env.actor, z.env.roles) == ("c1", 2, None, None)
     assert z.payload == report.change and z.env.provenance == "observed"
     assert all(z.env.kind != report.kind for s in loud.stores.values() for z in s)  # N_D lacks it
     monkeypatch.setitem(LOG, report.kind, "case log")  # a C-K6 rule names the E_D kind
     quiet = Reporting()
-    _amend(quiet, with_persisting_hookup(quiet.binding(), None))
+    _amend(quiet)
     (z,) = [z for z in quiet.stores["case log"] if z.env.kind == report.kind]
-    assert z.payload == {"request": "An amended request"} and quiet.store == []
+    assert z.payload == {"request": "An amended request"}
 
 
 def test_an_event_raised_from_an_adapter_s_report_is_persisted_with_the_adapter_provenance():
@@ -221,6 +293,7 @@ def _ask(who, action, case, params=None):
     return {
         "request": {"credential": who, "draft": draft},
         "disturbance input": {"disturbance": Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 
@@ -266,7 +339,7 @@ MEASURERS = {
 
 
 @pytest.mark.parametrize("name", MEASURERS)
-def test_every_game_with_a_measurement_raises_its_decision_and_one_measurement_event(name):
+def test_every_game_with_an_assessment_raises_its_decision_and_one_assessment_event(name):
     deployment, x0, who = MEASURERS[name]
     after, out = Evaluator(deployment().binding(), **BASE).resolve(x0, _ask(who, "a_y", None))
     events, o = out["raise events.events"], out["actuate.move_result"]
@@ -306,3 +379,9 @@ def test_every_game_s_reads_carry_their_token_source_and_time(name):
 )  # fmt: skip
 def test_the_observation_port_takes_only_reads(value, ok):
     assert ex.CONFORMS[byoo.Observation](value) is ok
+
+
+def test_the_first_unknown_mark_among_a_metrics_input_values_is_by_case_then_fact():
+    a, b = (ex.UnknownFact(f"an unknown fact: no record of {k!r}") for k in "ab")
+    assert ex.unknown_input({"c2": {"a": a}, "c1": {"z": 1.0, "b": b}}) is b
+    assert ex.unknown_input({"c1": {"a": None}}) is None

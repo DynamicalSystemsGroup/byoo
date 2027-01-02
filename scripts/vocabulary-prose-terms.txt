@@ -1,0 +1,17 @@
+# The prose check's words (scripts/check_vocabulary.py): words of the glossary's section 8, each with no everyday
+# sense in this tree. More come in one unit at a time, each with its fixes or with allow rows that give their reasons.
+gamify
+cooperative
+autonomous
+optimise
+maximise
+institution
+socket
+game form
+simulation mode
+production mode
+# The retired use of *answer*, for a guard's or the adapter's reply (request 6, 6.14): *answer* is kept for an
+# oracle's reply, a guard gives a verdict and the adapter a reply.
+guard's answer
+adapter's answer
+answer of an adapter

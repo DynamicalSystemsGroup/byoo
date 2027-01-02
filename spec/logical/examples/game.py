@@ -5,7 +5,7 @@ Here the game declares the same domain and process and nothing else: the four ac
 where they are afforded and what ``fix`` writes; the stage write scope; the position map tau; the condition
 ``no_defects`` with the guards of ``submit`` and ``approve``; the two roles with mu and the grants; the three
 metrics with their acceptable ranges; the directional rule of every action with the weights nu. The base components
-compute every block from them, and :func:`board` assembles the binding. The deployment's slots (authority,
+compute every block from them, and :func:`board` assembles the binding. The rig's slots (authority,
 adapters, systems of record, store) are the functional example's :class:`~functional.examples.game.Floor`, which are bound
 slots; the measures are the same counts on the base's measure-input form, a mapping of each metric's inputs by case.
 """
@@ -42,7 +42,7 @@ GRANTS |= {("reviewer", "approve", "review"), ("worker", A_Y, "*"), ("reviewer",
 MU = {"worker": frozenset({"worker"}), "reviewer": frozenset({"reviewer"})}
 """mu: claims to roles."""
 LAMBDA = (2, 1, 2)
-"""The weights lambda of the analysis: each step of the work lowers J = lambda^T L."""
+"""The weights lambda of the analysis: each move that advances the work lowers J = lambda^T L."""
 RANK = {"queued": 3, "doing": 2, "review": 1, "done": 0}
 """The stages each stage still has to pass, for ell_remaining."""
 GUARDED = ("submit", "approve")
@@ -88,7 +88,7 @@ def open_defects(cases: Mapping[str, Mapping[str, object]]) -> int:
 
 
 MEASURES = (stages_to_go, at_review, open_defects)
-"""The deployment's measures on each metric's inputs by case."""
+"""The rig's measures on each metric's inputs by case."""
 
 
 def work_queue(
@@ -116,15 +116,16 @@ def work_queue(
         roles=Roles(MU, grants),
         metric=Metrics(
             (
-                Metric("remaining", ("σ",), count),
-                Metric("waiting", ("σ",), count),
-                Metric("defects", ("defects",), count),
+                # exact: computed from the state itself, so the range is zero
+                Metric("remaining", ("σ",), count, eps=0.0),
+                Metric("waiting", ("σ",), count, eps=0.0),
+                Metric("defects", ("defects",), count, eps=0.0),
             )
         ),
         off=("C-K4:condition",),
         token_reads="game",
         not_evaluated="the first stage refused the action",
-        measurement_case="case not held",
+        assessment_case="case not held",
         role_reads=False,
         rule_reads=False,
     )
@@ -137,5 +138,5 @@ def board(floor: Floor, decl: GameDeclaration) -> components.LoopBinding:
         sensors=floor.observation,
         actuators=floor.actuate,
         oracle_calls=components.oracle_calls(MEASURES),
-        custodian=components.Custodian(floor.identify, floor.persist),
+        custodian=components.Custodian(floor.identify),
     )

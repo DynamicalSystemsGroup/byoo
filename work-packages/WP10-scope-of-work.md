@@ -31,7 +31,7 @@ breakdown, each as a short record that ends in what byoo takes and what it leave
 - **The concept audit and the catalogue outlines** (WP11, WP12), **the trade studies** (WP13 and later) and any
   choice of tool: a record says what it learned and what byoo might take, and decides nothing.
 - **Code, prototypes and dependencies** committed anywhere: prototypes are D-4's.
-- **Opening `/Users/z/Documents/GitHub/dsg-ant-private`**: no unit opens it unless the ACE rules otherwise.
+- **Opening `../dsg-ant-private`**: no unit opens it unless the ACE rules otherwise.
 
 ## Deliverables (each a Markdown record at a path, traced to a goal)
 

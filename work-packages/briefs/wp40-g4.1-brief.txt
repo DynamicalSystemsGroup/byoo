@@ -1,0 +1,9 @@
+WP40-G4.1: firm, level 1, simplistic (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-g-l1-common.txt. Branch WP40-G4, worktree as before; your paused commit is the start.
+
+Core at level 1: an assignment admitted, one refused for qualifications and one for capacity. With no hookup, the roster (qualifications and free hours) is the world model's own facts; choose how and say why. Partners-only assignment is level 2's.
+
+Folder: notes/mission-3/games/firm/level1/. Trace: work-packages/WP40-G4.1-trace.md.
+
+Stop at 600 changed lines and report; the rest goes in a new unit.

@@ -12,13 +12,13 @@ procedures
 listed_variables
     the variables the role is to see: the part of a listing to be seen, as ``GameDeclaration.listed_variables`` gives it: the
     union of Rel_a over the actions that name a case (a declared Rel_a replaces the default whole, R-7); the
-    measurement's own listed variables are shown apart, as a role holding it holds it at every position;
+    assessment's own listed variables are shown apart, as a role holding it holds it at every position;
 considering
     the executes among the actions, and the live ones among them.
 
 Nothing here knows an example: the input is one :class:`~logical.declarations.GameDeclaration`, and the view is a
-function of the game (D-3, section 2), so it does not change with the deployment that fills the slots.
-:func:`listing_table` and :func:`measurement_table` render the view as the markdown tables of
+function of the game (D-3, section 2), so it does not change with the rig that fills the slots.
+:func:`listing_table` and :func:`assessment_table` render the view as the markdown tables of
 ``notes/mission-2/logical/crew-stations.md`` section 7, in a deterministic order: positions in the order the
 actions declare them, then roles by name.
 """
@@ -40,21 +40,21 @@ LISTING_HEAD = (
     "| Example | Role | Position | Actions (granted) | Live (afforded) "
     "| Guards on the live actions | Listed variables |"
 )
-MEASURE_HEAD = "| Example | Role | Measurement listed variables | Measure inputs read, not in the default listed variables |"
+MEASURE_HEAD = "| Example | Role | Assessment listed variables | Measure inputs read, not in the default listed variables |"
 
 __all__ = [
     "LISTING_HEAD",
     "MEASURE_HEAD",
+    "Assessment",
     "Listings",
-    "Measurement",
     "Procedure",
     "RoleAtStage",
+    "assessment_table",
     "diagnostics",
     "game_listings",
     "label",
     "listing_diagram",
     "listing_table",
-    "measurement_table",
 ]
 
 
@@ -93,8 +93,8 @@ class RoleAtStage:
 
 
 @dataclass(frozen=True)
-class Measurement:
-    """A role holding the measurement a_y: its listed variables and the measure inputs observation reads and the listed variables do not name."""
+class Assessment:
+    """A role holding the assessment a_y: its listed variables and the measure inputs observation reads and the listed variables do not name."""
 
     role: str
     listed_variables: tuple[str, ...]
@@ -106,7 +106,7 @@ class Listings:
     """The listings of one game: the roles at a stage, in table order, and the measuring roles."""
 
     listings: tuple[RoleAtStage, ...]
-    measuring: tuple[Measurement, ...]
+    measuring: tuple[Assessment, ...]
 
     def of(self, role: str, position: object) -> RoleAtStage | None:
         """The entry for the role at the position, or None where it holds no action there."""
@@ -193,12 +193,12 @@ def _role_at_stage(decl: GameDeclaration, role: str, key: object) -> RoleAtStage
     )
 
 
-def _measurement(decl: GameDeclaration, role: str) -> Measurement | None:
-    """The role's measurement: it holds a_y at no case (the role check reads None for it, spec 2.5)."""
+def _assessment(decl: GameDeclaration, role: str) -> Assessment | None:
+    """The role's assessment: it holds a_y at no case (the role check reads None for it, spec 2.5)."""
     if decl.metric is None or not decl.holds({role}, A_Y, None):
         return None
     reads = set(decl.metric.variables) | ({SIGMA} if decl.metric.reads_sigma else set())
-    return Measurement(
+    return Assessment(
         role, _sorted_listed_variables(decl.rel(A_Y)), _sorted_listed_variables(reads)
     )
 
@@ -215,7 +215,7 @@ def game_listings(decl: GameDeclaration) -> Listings:
     -------
     Listings
         One role at a stage for each role and position where it holds an action, positions in the order the actions
-        declare them and roles sorted; and each role holding the measurement.
+        declare them and roles sorted; and each role holding the assessment.
     """
     listings = tuple(
         s
@@ -223,7 +223,7 @@ def game_listings(decl: GameDeclaration) -> Listings:
         for r in roles(decl)
         if (s := _role_at_stage(decl, r, key)) is not None
     )
-    measuring = tuple(m for r in roles(decl) if (m := _measurement(decl, r)) is not None)
+    measuring = tuple(m for r in roles(decl) if (m := _assessment(decl, r)) is not None)
     return Listings(listings, measuring)
 
 
@@ -281,8 +281,8 @@ def listing_lines(decl: GameDeclaration, example: str | None = None) -> list[str
     ]
 
 
-def measurement_lines(decl: GameDeclaration, example: str | None = None) -> list[str]:
-    """The measurement rows of a game, as table lines (no header)."""
+def assessment_lines(decl: GameDeclaration, example: str | None = None) -> list[str]:
+    """The assessment rows of a game, as table lines (no header)."""
     name = example or decl.name
     return [
         _line((name, m.role, ", ".join(m.listed_variables), ", ".join(m.inputs)))
@@ -308,9 +308,9 @@ def listing_table(decl: GameDeclaration, example: str | None = None) -> str:
     return "\n".join([LISTING_HEAD, _line(["---"] * 7), *listing_lines(decl, example)]) + "\n"
 
 
-def measurement_table(decl: GameDeclaration, example: str | None = None) -> str:
-    """The measurement table of a game as markdown: crew-stations.md's section 7.2, for one game."""
-    return "\n".join([MEASURE_HEAD, _line(["---"] * 4), *measurement_lines(decl, example)]) + "\n"
+def assessment_table(decl: GameDeclaration, example: str | None = None) -> str:
+    """The assessment table of a game as markdown: crew-stations.md's section 7.2, for one game."""
+    return "\n".join([MEASURE_HEAD, _line(["---"] * 4), *assessment_lines(decl, example)]) + "\n"
 
 
 def _action_lines(s: RoleAtStage) -> list[str]:
@@ -339,7 +339,7 @@ def listing_diagram(decl: GameDeclaration, title: str | None = None) -> str:
     str
         One subgraph per role. Each node of it is a position: the actions grouped by kind (write, read, execute),
         a live action (afforded there) marked with a filled dot and one granted but not afforded with an open dot,
-        and the listed variables. A measuring role has a last node, the measurement's listed variables.
+        and the listed variables. A measuring role has a last node, the assessment's listed variables.
     """
     view = game_listings(decl)
     name = title or f"Listings: {decl.name}"
@@ -367,7 +367,7 @@ def listing_diagram(decl: GameDeclaration, title: str | None = None) -> str:
             listing_ids.append(ids[-1])
         if meas is not None:
             body = [
-                "<b>measurement a_y</b>",
+                "<b>assessment a_y</b>",
                 "listed variables: " + ", ".join(meas.listed_variables),
             ]
             lines.append(f'        m{i}(["' + "<br/>".join(body) + '"])')

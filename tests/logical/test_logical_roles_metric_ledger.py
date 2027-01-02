@@ -3,7 +3,7 @@
 The game is the tests' own (a ticket desk), made of declarations and test-only slots: no functional example
 is reduced here. What it fixes is a behavioural specification: each scripted request has its decision, its
 refusals, writes, events and entries asserted explicitly, so that the roles (union of claims, the role none,
-grants by stage), the rules (elementwise, directional, inform only), the measurement, E_D reports, ``valid``,
+grants by stage), the rules (elementwise, directional, inform only), the assessment, E_D reports, ``valid``,
 a condition reading y, the ledger rules (sigma, observation_variables) and the sensor's reads are each held in place.
 """
 
@@ -73,7 +73,7 @@ def maxed(p):
 
 
 def measured_ok(x):
-    """y's first value (the severity total) is at most three; cannot be determined before a measurement."""
+    """y's first value (the severity total) is at most three; cannot be determined before an assessment."""
     return None if x.measured is None else x.measured[0][0] <= 3
 
 
@@ -126,7 +126,10 @@ def ticket_desk(grants=GRANTS, mu=MU):
         SCOPE,
         (Condition("measured_ok", measured_ok, y=True),),
         roles=Roles(mu, grants),
-        metric=Metrics((Metric("severity", ("severity",), eps=3), Metric("backlog", ("σ",)))),
+        # severity: a declared bound of 3; backlog is exact (counted from the positions), so its range is zero
+        metric=Metrics(
+            (Metric("severity", ("severity",), eps=3), Metric("backlog", ("σ",), eps=0.0))
+        ),
         ledger=(
             LogRule("decision", "decisions", ("move", "estimate")),
             LogRule("stage entered", "case log", ("stage",), sigma=True),
@@ -146,7 +149,7 @@ class Desk:
 
     def __init__(self, decl, reports=(), afforded=True):
         self.decl, self.reports, self.afforded = decl, reports, afforded
-        self.store, self.stores = [], {}
+        self.stores = {}
 
     def identify(self, i):
         if stop := ex.ended(i["after"]):
@@ -158,12 +161,23 @@ class Desk:
     def observation(self, i):
         u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
-            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
+            return dict.fromkeys(
+                ("positions", "observation", "last", "afforded", "reports", "status")
+            )
         keys = {(u.case, k) for k in self.decl.reads(u.action, u.params)}
         if u.action == "a_y" or self.decl.action(u.action).rule:
             keys |= {(c, k) for c in held.sigma for k in self.decl.metric.variables}
-        obs = {k: Read(*world[k], "desk", held.n) for k in sorted(keys, key=str) if k in world}
-        out = {"positions": dict(held.sigma), "observation": obs, "reports": self.reports}
+        obs = {
+            k: Read(*world[k], "desk", held.n, "desk register")
+            for k in sorted(keys, key=str)
+            if k in world
+        }
+        out = {
+            "positions": dict(held.sigma),
+            "observation": obs,
+            "reports": self.reports,
+            "status": {},
+        }
         return out | {"afforded": self.afforded or u.action != "reopen", "last": held.y}
 
     def actuate(self, i):
@@ -176,13 +190,8 @@ class Desk:
         writes = self.decl.writes(u.action, u.params)
         for k, value in writes.items():
             world[(u.case, k)] = (value, world.get((u.case, k), (None, 0))[1] + 1)
-        kind = "actuated" if writes or u.action == "a_y" else "no write"
+        kind = "applied"
         return {"move_result": MoveResult(kind, tuple(sorted(writes))), "world": world}
-
-    def persist(self, i):
-        z = tuple(ex.entry(e) for e in i["events"])
-        self.store.extend(z)
-        return {"entries": z}
 
     def pipeline(self, i):
         entries = []
@@ -193,7 +202,7 @@ class Desk:
         return {"entries": tuple(entries)}
 
     def evaluator(self):
-        cust = components.Custodian(self.identify, self.persist, self.pipeline)
+        cust = components.Custodian(self.identify, pipeline=self.pipeline)
         return Evaluator(
             components.board(
                 self.decl,
@@ -210,6 +219,7 @@ def ask(who, action, case, params=None, shock=None):
     return {
         "request": {"credential": f"tok-{who}", "draft": Act(action, case, params or {})},
         "disturbance input": {"disturbance": shock or Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 
@@ -307,7 +317,7 @@ def test_a_grant_for_another_action_does_not_allow_this_one():
     assert refused(out[1], "role check") == [("role check", (NOT_ROLE,), ("triage",))]
 
 
-def test_the_measurement_is_granted_at_no_case_and_its_role_check_reads_no_position():
+def test_the_assessment_is_granted_at_no_case_and_its_role_check_reads_no_position():
     out, _ = play(fresh(), [OPEN, TAKE_READING, ("ana", "a_y", None), HOLD])
     assert refused(out[1]) == [] and out[1]["role check.verdict"].reads == {}
     assert refused(out[2], "role check") == [("role check", (NOT_ROLE,), ("a_y",))]
@@ -342,7 +352,7 @@ def test_an_action_is_afforded_by_its_position_and_by_the_systems_of_record():
     assert refused(out[4], "state check") == [("state check", ("not afforded",), ("reopen",))]
 
 
-def test_a_condition_reading_y_cannot_be_determined_before_a_measurement_and_reads_its_index():
+def test_a_condition_reading_y_cannot_be_determined_before_an_assessment_and_reads_its_index():
     out, x = play(fresh(), [OPEN, HOLD, CLOSE, TAKE_READING, CLOSE])
     assert refused(out[2], "state check") == [
         ("state check", ("cannot be determined",), ("measured_ok",))
@@ -351,7 +361,7 @@ def test_a_condition_reading_y_cannot_be_determined_before_a_measurement_and_rea
     assert refused(out[4]) == [] and x["held"].sigma["c1"].stage == "closed"
     assert out[4]["state check.verdict"].reads["index"] == {
         "y": 3
-    }  # the measurement's resolution index
+    }  # the assessment's resolution index
     assert [("index" in out[i]["state check.verdict"].reads) for i in (0, 1)] == [False, False]
 
 
@@ -384,7 +394,7 @@ def test_a_write_beyond_the_stages_scope_is_not_admissible():
     assert refused(out[2], "state check") == [("state check", ("not admissible",), ("severity",))]
 
 
-# The metric: estimates, the three rule forms, the measurement.
+# The metric: estimates, the three rule forms, the assessment.
 
 
 def test_an_elementwise_rule_allows_no_change_and_refuses_a_rise():
@@ -459,7 +469,7 @@ def test_no_measure_is_called_for_a_move_the_state_check_refused_and_the_rule_is
     assert SEEN == ["severity", "backlog"] * 2  # the belief and the as-if belief, each metric
 
 
-def test_the_measurement_is_within_each_acceptable_range_inclusive_and_actuates_with_its_index():
+def test_the_assessment_is_within_each_acceptable_range_inclusive_and_actuates_with_its_index():
     out, x = play(fresh(), [OPEN, LOWER, TAKE_READING])
     m = out[2]["metric evaluation.metrics"]
     assert m.values == (2, 1) and m.within == (True, False)  # severity 2 <= 3; backlog 1 > 0
@@ -481,7 +491,7 @@ def test_a_cond_that_gives_none_refuses_as_a_malformed_measure_output():
             sensors=desk.observation,
             actuators=desk.actuate,
             oracle_calls=components.oracle_calls((lambda cases: -1, backlog)),
-            custodian=components.Custodian(desk.identify, desk.persist, desk.pipeline),
+            custodian=components.Custodian(desk.identify, pipeline=desk.pipeline),
         ),
         **BASE,
     )
@@ -570,7 +580,7 @@ def test_the_log_rules_give_their_fields_the_prior_position_and_the_reading():
         ("stage entered", ("stage", "from")),
     ]
     assert [z.env.kind for z in desk.stores["decisions"]] == ["decision"] * 4
-    assert [z.env.kind for z in desk.store][:4] == [
+    assert [e.kind for v in out for e in v["raise events.events"]][:4] == [
         "decision",
         "actuation",
         "stage entered",
@@ -585,7 +595,7 @@ def test_the_sensor_reads_what_a_log_rule_reads_only_where_its_event_can_fire():
     assert "title" not in d.reads(
         "close"
     )  # writes nothing: its variable-triggered event cannot fire
-    assert "title" not in d.reads("a_y")  # the measurement raises no E_P event
+    assert "title" not in d.reads("a_y")  # the assessment raises no E_P event
     assert "title" in d.reads()
     assert "title" in replace(
         d, ledger=(LogRule("decision", "s", observation_variables=("title",)),)

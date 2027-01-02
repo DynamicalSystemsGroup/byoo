@@ -72,7 +72,7 @@ class Evaluator:
     Parameters
     ----------
     binding
-        The game's filling and the deployment's binding; its reduced resolution is what runs.
+        The game's filling and the rig's binding; its reduced resolution is what runs.
     base
         The fills of the abstract blocks, by block name.
     constants
@@ -115,6 +115,9 @@ class Evaluator:
             if (t := by_name[name].tier) is not Tier.ABSTRACT:
                 raise WrongTierError(f"base: block {name!r} is {t}, not abstract")
         given = {**self.binding.filling.fills, **self.binding.binds, **self.base}
+        for b in full.blocks:  # the declaration's wrappers: no argument removes them
+            if b.around and callable(given.get(b.name)):
+                given[b.name] = b.around(given[b.name])
         off, kept = self.binding.filling.off, {*resolution.wires, *resolution.cross}
         blocks = {b.name: b for b in resolution.blocks}
         for b in resolution.blocks:

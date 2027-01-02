@@ -1,7 +1,7 @@
 """The component map (WP15-D1) is derived from the logical records and the physical decisions.
 
 ``notes/mission-2/physical/component-map.md`` ends with a ``component_map:`` yaml block. This test parses it and checks,
-against the real files, WP15's R-1 (every board block, bound fitting, store and FA-1 addition has exactly one row, and
+against the real files, WP15's R-1 (every board block, bound adapter, store and FA-1 addition has exactly one row, and
 no row names an unknown logical item), R-2 (every dependency is justified by a decision record, the core's runtime set
 is inside PD-8's result, and today's core dependencies are accounted for), R-3 (a thin-code row says why no import does
 the job, the table's sums equal the decisions' yaml sums, and the arithmetic block is recomputed here) and R-6 (every
@@ -44,7 +44,7 @@ HOOKUP_ROWS = {
 }
 KINDS = {"import", "stdlib", "thin", "via"}
 SCOPES = {"core", "adapter", "extra:rdf", "extra:mongo", "test", "build", "stdlib"}
-BASES = {"block", "store", "fitting", "listing", "fa1", "cross"}
+BASES = {"block", "store", "adapter", "listing", "fa1", "cross"}
 LIMIT = 14998
 BASELINE = 15029
 
@@ -164,7 +164,7 @@ def _required() -> dict[str, str]:
     return need
 
 
-FITTINGS = {"clock sensor"}
+ADAPTERS = {"clock sensor"}
 
 
 def _logical_id_exists(lid: str) -> bool:
@@ -192,7 +192,7 @@ def _logical_id_exists(lid: str) -> bool:
 def test_the_required_set_is_the_real_one():
     need = _required()
     assert len(_board_blocks()) == 20
-    assert sum(1 for v in need.values() if v == "store") == 6
+    assert sum(1 for v in need.values() if v == "store") == 5
     assert "listing evaluation" in need
     assert "W-54" in need and "CL-5" in need
 
@@ -213,8 +213,8 @@ def test_no_row_names_an_unknown_logical_item(rows):
         lid = r["logical"]
         if r["basis"] == "cross":
             assert _logical_id_exists(lid), f"{r['id']}: logical id {lid!r} does not exist"
-        elif r["basis"] == "fitting":
-            assert lid in FITTINGS, f"{r['id']}: unknown fitting {lid!r}"
+        elif r["basis"] == "adapter":
+            assert lid in ADAPTERS, f"{r['id']}: unknown adapter {lid!r}"
             assert lid in (LOGICAL / "boundaries.md").read_text()
         else:
             assert need.get(lid) == r["basis"], (

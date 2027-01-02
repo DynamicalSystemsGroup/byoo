@@ -6,10 +6,10 @@ Each test is named for what it shows, so that the functional requirements can ci
 import pytest
 from functional import byoo
 from functional.base import BASE, Act, HeldState, Permissible, Pos, Refusal, Shock, intact
-from functional.evaluate import Evaluator, MissingFillError, run
+from functional.evaluate import Evaluator, MissingFillError
 from functional.examples.minimal import GUARDS, Desk, Review
 from functional.model import Tier
-from support.hookup import with_persisting_hookup
+from support.record import record, run
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 TO_REVIEW = [("ana", "write", "c1", {"text": "A first draft"})]
@@ -22,6 +22,7 @@ def ask(who, action, case, params=None, shock=None):
     return {
         "request": {"credential": f"tok-{who}", "draft": draft},
         "disturbance input": {"disturbance": shock or Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 
@@ -39,18 +40,12 @@ def same(x, y):
 
 
 @pytest.mark.parametrize(
-    ("desk", "hooked", "null"),
-    [
-        (Desk(), True, ()),
-        (Desk(), False, ()),
-        (Desk(Review(coupled=False)), True, ("C-K2",)),
-    ],
+    ("desk", "null"),
+    [(Desk(), ()), (Desk(Review(coupled=False)), ("C-K2",))],
 )
-def test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_resolution(desk, hooked, null):
-    binding, spec = desk.binding(), byoo.minimal(null_couplings=null)
-    if not hooked:
-        binding = with_persisting_hookup(binding, None)
-        spec = with_persisting_hookup(spec, None)
+def test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_resolution(desk, null):
+    binding = desk.binding()
+    spec = byoo.minimal(null_couplings=null)
     tiers = {t: {b.name for b in byoo.RESOLUTION.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]
     assert set(binding.binds) == tiers[Tier.BOUND]
@@ -69,7 +64,7 @@ def test_a_case_moves_through_its_stages_and_actuates_its_writes():
         ("c1", "text"): "A first draft",
         ("c1", "note"): "Fine",
     }
-    assert [o["reply.result"].move_result.kind for o in r.outputs] == ["actuated"] * 3
+    assert [o["reply.result"].move_result.kind for o in r.outputs] == ["applied"] * 3
     assert all(x["held"].sigma["c2"] is None for x in r.trajectory)  # no other case moves
 
 
@@ -80,7 +75,8 @@ def test_a_stage_is_re_entered_and_a_should_not_guard_only_warns():
     assert decision(r.outputs[0]).warnings == (("cannot be determined", "too_long"),)
     assert r.trajectory[3]["held"].sigma["c1"] == Pos("drafting")  # re-entered
     assert decision(r.outputs[-1]).warnings == (("not met", "too_long"),)
-    assert r.outputs[-1]["reply.result"].move_result.kind == "no write"  # the warned move actuated
+    last = r.outputs[-1]["reply.result"].move_result
+    assert last.kind == "applied" and last.written == ()  # the warned move writes nothing
     assert r.trajectory[-1]["held"].sigma["c1"] == Pos("review")
 
 
@@ -138,14 +134,14 @@ def test_actuate_refuses_as_stale_when_outside_change_creates_a_record_read_as_a
     assert r.trajectory[-1]["world"] == {("c1", "text"): ("Made outside", 1)}
 
 
-def test_actuate_gives_cannot_be_determined_when_the_systems_of_record_do_not_answer_and_nothing_moves():
+def test_actuate_queues_the_move_when_the_systems_of_record_return_no_receipt_and_nothing_moves():
     x = play(Desk(), TO_REVIEW).trajectory[-1]
-    silent = Shock(disposition="no answer")
+    silent = Shock(disposition="no receipt")
     y = run(
         Desk().binding(), x, [ask("ben", "decide", "c1", {"verdict": "accept"}, silent)], **BASE
     )
     out, last = y.outputs[-1]["reply.result"], y.trajectory[-1]
-    assert isinstance(out.decision, Permissible) and out.move_result.kind == "cannot be determined"
+    assert isinstance(out.decision, Permissible) and out.move_result.kind == "queued"
     assert same(last, x) and last["held"].y == x["held"].y  # σ, y and ξ as they were
 
 
@@ -180,7 +176,8 @@ def test_proposition_3_two_interleaved_actuations_match_the_serial_run_of_the_ac
     xb, b = ev.resolve(
         x, ben, late=xr
     )  # ben's checks read x, before ana actuated; his actuation meets xr
-    assert a["actuate.move_result"].kind == b["actuate.move_result"].kind == "actuated"
+    assert a["actuate.move_result"].kind == b["actuate.move_result"].kind == "applied"
+    assert a["actuate.move_result"].written and b["actuate.move_result"].written
     assert isinstance(r["decide.decision"], Refusal)
     serial = run(desk.binding(), x, [ana, ben], **BASE).trajectory[-1]  # the actuated, in order
     assert xb["world"] == serial["world"] and xb["held"].sigma == serial["held"].sigma
@@ -202,7 +199,7 @@ def test_an_actuation_on_another_case_a_guard_read_makes_the_permissible_decisio
     assert values["actuate.move_result"].kind == "stale"
 
 
-def test_the_measurement_does_not_exist_with_a_null_metric():
+def test_the_assessment_does_not_exist_with_a_null_metric():
     binding = Desk().binding()
     assert {"measure inputs", "oracle calls", "metric evaluation", "rule check"} <= binding.folded
     resolution = binding.reduce()
@@ -212,17 +209,17 @@ def test_the_measurement_does_not_exist_with_a_null_metric():
     assert r.trajectory[-1]["held"].y is None  # Y_∅ = {∅}
 
 
-def test_with_a_persisting_hookup_bound_every_event_and_every_actuation_is_persisted():
+def test_the_run_s_record_holds_every_event_and_every_actuation_whole():
     desk = Desk()
-    ev, x, raised, outs = Evaluator(desk.binding(), **BASE), X0, [], []
+    ev, x, outs = Evaluator(desk.binding(), **BASE), X0, []
     for move in [*TO_REVIEW, ("zed", "write", "c1", {})]:
         x, values = ev.resolve(x, ask(*move))
-        raised += values["raise events.events"]
         outs.append(values)
-    assert desk.store == [z for v in outs for z in v["verbose persistence.entries"]]
-    assert [z.payload for z in desk.store] == [e.payload for e in raised]  # every event, whole
-    assert all(intact(z) and z.env.versions == {"document review": "1"} for z in desk.store)
-    store = [z.env for z in desk.store]  # each envelope names the kind, index, actor and roles
+    raised = [e for v in outs for e in v["raise events.events"]]
+    entries = record(desk, outs)
+    assert [z.payload for z in entries] == [e.payload for e in raised]  # every event, whole
+    assert all(intact(z) and z.env.versions == {"document review": "1"} for z in entries)
+    store = [z.env for z in entries]  # each envelope names the kind, index, actor and roles
     actuated = sum(v["actuate.move_result"] is not None for v in outs)
     assert [e.kind for e in store].count("actuation") == actuated == 2
     assert [e.n for e in store if e.kind == "decision"] == [0, 1, 2]
@@ -234,11 +231,9 @@ def test_with_a_persisting_hookup_bound_every_event_and_every_actuation_is_persi
     assert "tok-" not in repr(kept)  # the credential is never kept past identify
 
 
-def test_with_no_persisting_hookup_bound_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record():
-    desk = Desk()
-    unbound = with_persisting_hookup(desk.binding(), None)
-    r = run(unbound, X0, [ask(*m) for m in TO_REVIEW], **BASE)
-    assert desk.store == [] and all(set(o) == {"reply.result"} for o in r.outputs)
+def test_with_no_rules_nothing_leaves_the_resolution_but_the_reply_and_the_writes_are_the_record():
+    r = play(Desk(), TO_REVIEW)
+    assert all(set(o) == {"reply.result"} for o in r.outputs)  # nothing leaves but the reply
     assert r.trajectory[-1]["world"][("c1", "text")][0] == "A first draft"
 
 
@@ -247,7 +242,8 @@ def test_the_positions_only_variant_runs_and_no_action_writes():
     r = play(desk, [*TO_REVIEW, ("ben", "decide", "c1", {"verdict": "accept"})])
     assert r.trajectory[-1]["held"].sigma["c1"] == Pos("accepted", status="closed")
     assert r.trajectory[-1]["world"] == {}
-    assert {o["reply.result"].move_result.kind for o in r.outputs} == {"no write"}
+    assert {o["reply.result"].move_result.kind for o in r.outputs} == {"applied"}
+    assert {o["reply.result"].move_result.written for o in r.outputs} == {()}  # none writes
     assert "observation" not in {w.target_port for w in desk.binding().reduce().wires}
 
 
@@ -260,7 +256,7 @@ def test_a_bad_game_runs_every_move_refused_and_the_record_still_kept():
     r = play(desk, [*TO_REVIEW, ("ben", "decide", "c1", {"verdict": "accept"})])
     assert all(isinstance(decision(o), Refusal) for o in r.outputs)
     assert all(same(x, X0) for x in r.trajectory)
-    assert [z.env.kind for z in desk.store] == ["decision", "refusal"] * 3
+    assert [z.env.kind for z in record(desk, r.values)] == ["decision", "refusal"] * 3
 
 
 def test_the_word_fills_of_byoo_minimal_cannot_run():

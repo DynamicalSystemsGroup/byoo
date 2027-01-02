@@ -103,7 +103,7 @@ single-weight sweep (others rescaled in proportion; step 0.01; first weight at w
 single-cell +-1 changes that unseat the winner: none
 ```
 
-`move_both` leads by 1.8 points; only if `rdf_capability` carried more than 78.5 of the 100 points does `keep_both` lead. The risk this sprint first named, that the declarations' encoding be an RDF form read by the core, is discharged: PD-2 and PD-3 settle JSON over the standard library. Were it ever changed, R-2 would still keep the library out of the core. Snippet: `/private/tmp/claude-501/s/347766081206/scratchpad/score.py` (yaml and numbers above are its input).
+`move_both` leads by 1.8 points; only if `rdf_capability` carried more than 78.5 of the 100 points does `keep_both` lead. The risk this sprint first named, that the declarations' encoding be an RDF form read by the core, is discharged: PD-2 and PD-3 settle JSON over the standard library. Were it ever changed, R-2 would still keep the library out of the core. Snippet: `<scratchpad>/score.py` (yaml and numbers above are its input).
 
 ## Recommendation
 

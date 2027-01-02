@@ -1,8 +1,8 @@
 FRESH REVIEW, WP14-U5r: the fit check's contract revisions (staffed by the ACE, 26 Dec 2026)
 
-Common: read /private/tmp/claude-501/s/347766081206/scratchpad/wp14-brief-common.txt first; its CLONES rule, frame and REVIEWER STANCE and REPLY bind you. Write nothing in the worktree. Model: Sonnet.
+Common: read <scratchpad>/wp14-brief-common.txt first; its CLONES rule, frame and REVIEWER STANCE and REPLY bind you. Write nothing in the worktree. Model: Sonnet.
 
-THE UNIT: /Users/z/Documents/GitHub/byoo-wt/WP14-U5r, branch WP14-U5r, commit 4c0b23c5, against base 584c914e (the reviewed U5). Four contract files, +19/-16. The writer's brief: work-packages/briefs/wp14/wp14-u5r-brief.txt (on dev; read with `git --git-dir=/Users/z/Documents/GitHub/byoo/.git show origin/dev:<path>`). The ACE's rulings: origin/dev:work-packages/WP14-decisions.md, rows 07:03 and after.
+THE UNIT: ../byoo-wt/WP14-U5r, branch WP14-U5r, commit 4c0b23c5, against base 584c914e (the reviewed U5). Four contract files, +19/-16. The writer's brief: work-packages/briefs/wp14/wp14-u5r-brief.txt (on dev; read with `git --git-dir=.git show origin/dev:<path>`). The ACE's rulings: origin/dev:work-packages/WP14-decisions.md, rows 07:03 and after.
 
 JUDGE AGAINST: WP14 R-2 to R-4 for the revised and added clauses, and the revision table in notes/mission-2/architecture/fit-check.md section 5 (R1 to R9).
 

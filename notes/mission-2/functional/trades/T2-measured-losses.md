@@ -3,14 +3,14 @@
 | | |
 |---|---|
 | **Status** | WP14c, deliverable D-9. Settles the open choice in `spec.md` section 1.2 |
-| **Question** | The measurement is an action whose landing writes to the shared state (rulings on OD4, 26 Dec 10:26 and 10:27). Where is what it writes held? |
+| **Question** | The assessment is an action whose landing writes to the shared state (rulings on OD4, 26 Dec 10:26 and 10:27). Where is what it writes held? |
 | **Choice** | A: in byoo's own state, held by the instance beside the case positions |
 
 ## Alternatives
 
-- **A. byoo's own state.** $X$ gains a component $y$: the last measured loss values and the index at which they landed, or none. The instance holds it, as it holds $\sigma$. Only the measurement action writes it.
-- **B. A domain variable.** The class declares a variable for the losses, with an authority and a declared write; the measurement is an ordinary action writing it to an outside system.
-- **C. The log only.** The measurement's landing is an event, and its values live only in the record.
+- **A. byoo's own state.** $X$ gains a component $y$: the last measured loss values and the index at which they landed, or none. The instance holds it, as it holds $\sigma$. Only the assessment action writes it.
+- **B. A domain variable.** The class declares a variable for the losses, with an authority and a declared write; the assessment is an ordinary action writing it to an outside system.
+- **C. The log only.** The assessment's landing is an event, and its values live only in the record.
 
 ## Criteria
 
@@ -36,4 +36,4 @@ A meets every criterion. B fails K2 and K3, and C fails K1 and K4.
 
 ## Consequence
 
-An instance that wants the measured losses in an outside system, for a common operating picture, gets them by logging the measurement's landing (a base event kind) to a store, without making them part of the domain.
+An instance that wants the measured losses in an outside system, for a common operating picture, gets them by logging the assessment's landing (a base event kind) to a store, without making them part of the domain.

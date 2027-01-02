@@ -5,7 +5,7 @@ Here the game declares the same domain and process and nothing else: the four ac
 (``amend``'s draft in X_draft), where they are afforded by stage and status, what they write (``release`` by
 the delta of the systems of record) and their guards; the stages' write scopes; the position map tau; the two named conditions;
 the empty roles slot with its grants; the one metric and its acceptable range; the rule on ``amend``; E_P's one kind.
-No ledger part is declared, so none is built. The deployment's slots (authority, adapters, systems of record, measure,
+No ledger part is declared, so none is built. The rig's slots (authority, adapters, systems of record, measure,
 store) are the functional example's :class:`~functional.examples.eligibility.Board`, which are bound slots.
 """
 
@@ -71,7 +71,7 @@ def in_x_draft(p: Mapping[str, object]) -> bool:
 def changes_something(x: ex.Belief) -> bool | None:
     """The amendment changes some result; cannot be determined if ``changed`` was not read."""
     r = x.observation.get((x.case, "changed"))
-    return None if r is None or r.value is None else bool(r.value)
+    return None if r is None else bool(r.value)
 
 
 def within_acceptable_range(x: ex.Belief) -> bool | None:
@@ -149,5 +149,5 @@ def board(office: Board, decl: GameDeclaration) -> components.LoopBinding:
         sensors=with_declared_reads(partial(Board.observation, shim), decl, "catalogue"),
         actuators=office.actuate,
         oracle_calls=components.oracle_calls((office.measure,)),
-        custodian=components.Custodian(office.identify, office.persist),
+        custodian=components.Custodian(office.identify),
     )

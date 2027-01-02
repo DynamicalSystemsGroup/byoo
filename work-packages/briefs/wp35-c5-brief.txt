@@ -1,0 +1,8 @@
+WP35-C5 brief (PM15). Read wp35-c-common.txt. Execute jobs with bounds; several cases and actors; batches under a count rule. About 400 lines; stop and report if it will pass 600 (split C5a / C5b).
+1. Several cases: coverage/README.md's one-case limit (receipts and outside changes go to the game's one case) is lifted here by subclassing GameApp in your own module; several actors on several cases, interleaved.
+2. The no-event limit: WP33's outcome takes one n from each resolution's events, so a resolution that raises none cannot be shown. Lift it in your subclass (for example, n from the resolution's index, not its events) and give the first sequence that reaches such a resolution.
+3. Execute jobs with their bound (C-B2.6, C-P4.11; V1 in the packet's section 4): a job that answers in time, one that reaches its bound (cannot be determined, the batch closed so it clears at its own index), and replay.
+4. Batches under a count rule (C-P4.8, C-P4.13; WP33's test_profile R-8 shows the count rule's form): a batch closed by count, the boundary item (V3), and a batch holding moves of two actors.
+5. Sequences that depend on the base's clock run as they are and are recorded as instances of F-7 (differs), then rerun on M5's clock item (notes/mission-3/research/mitigations/time.md, section 4, option (c); import its proof if one exists under mitigations/proofs, else state the clock item's stand-in in your module); the matrix keeps both results.
+6. Fourth-form cases under a count rule are C4b's (on M6's application); do not repeat them.
+Reuse C6's or C3b's credential carrier only if you need credentials (not on dev yet: cut from dev and avoid them if you can; else tell the PM).

@@ -1,0 +1,13 @@
+WP36-K0: the notes tests in the gate (PM15, Fri 01 Jan 2027)
+
+The approval: WP36-decisions, the ACE's row approving K0 before K2 (about 60 lines). 56 test files under notes/mission-3/ sit outside pytest's testpaths (pyproject.toml: testpaths = ["tests"]), so neither scripts/check.sh --full nor CI runs them.
+
+Scope:
+1. `scripts/check.sh --full` (and so CI, which runs it) also runs every notes/mission-3 test that needs only the locked dependencies: the level 1 games (notes/mission-3/games/*/level1/tests), the response paths (notes/mission-3/response-paths/**/tests), the identity proofs (notes/mission-3/identity/proofs/tests), the mitigations proofs, the round-trip tests that need no pins, and the closure tests that run on the base alone.
+2. A test that needs a `uv run --with` pin (grpcio-tools, grpcio, protobuf, websockets, mcp, click; or the cached CometBFT binary) is marked to skip in that run, with the reason naming the pins, never failing for want of them. Find which need pins by import, not by guess; say in the trace how you sorted each folder. The pins stay out of CI (the ACE, unless the chief engineer asks).
+3. The fast tier stays fast: add the notes tests to the --full tier only, unless a folder runs in seconds.
+Find how: a second pytest invocation in check.sh over the notes folders, or a conftest-level marker, whichever is smaller and keeps each folder's own conftest and path setup working (several folders put their own paths on sys.path; check each runs from the repo root). Run the new step once fully and paste its counts (passed, skipped with reason) in the trace. If a notes test fails on dev today, stop and report it, don't fix it here.
+
+Where you work: worktree ../byoo-wt/WP36-K0 on branch WP36-K0, from dev. Write scripts/check.sh, the conftest or marker files you need, and your trace work-packages/WP36-K0-trace.md; README.md's check line if it names what --full runs. Checks: ruff format --check, ruff check, the vocabulary check, tests/scripts (targeted: test_no_local_paths, and any test of check.sh), then one `scripts/check.sh --full` to a file in your scratch folder (the session scratchpad, folder WP36-K0).
+
+No AI attribution; record times from TZ=America/New_York date; commit only in your worktree; stage named files; no amend, reset, rebase or stash; never push. Stop only processes you start, by PID. About 60 lines; stop at 600 changed lines (trace beside) and report; in any fix round, stop at 60 changed lines (code, tests and documents; trace beside) and report.

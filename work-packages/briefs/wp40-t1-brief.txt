@@ -1,0 +1,23 @@
+WP40-T1: the guard sees no actor (C-P2.6), traded (PM15, Fri 01 Jan 2027)
+
+Read first: AGENTS.md; WP40-scope-of-work.md (G5, D-4, R-6, defaults 7 and 8, amendment 1); WP37-scope-of-work.md's ladder (its defaults 5 and 6); an existing trade page in the design record's form, e.g. notes/mission-3/design/trade-studies/roles.md and notes/mission-3/response-paths/a-trade.md; the contracts (notes/mission-2/architecture/contracts/), above all C-P2.6 and C-P5.4 in parts.md, with the rows they cite (his 30 Dec 2026 ruling at 13:10 among them, in the decisions files), C-B5.9 and the glossary's *actor*, *role*, *guard* and *identity*.
+
+The finding, met in two games (carry both, as the writers reported them):
+- The guild: "a contributor claims for themselves" and "only the claimant may release" cannot be said. C-P2.6 gives a guard nothing about the actor and C-P5.4 gives the role check nothing of the state of play, so the claimant became a move parameter and release was granted to every contributor. (WP40-G1, paused commit 10f0b8a33, notes/mission-3/games/guild/.)
+- The firm: "only the assignee delivers" and "the reviewer is not the assignee" cannot be said; the separation check reads a name the caller gives, and a test shows that gap. (WP40-G4, paused commit a7796a41f, notes/mission-3/games/firm/.)
+Read both with git --git-dir=<the byoo checkout>/.git show <commit>:<path>; do not edit those branches.
+
+What you write: notes/mission-3/games/trades/c-p2-6-actor.md, one page in the design record's form:
+- the need, in the designer's words, with both games' cases, and why C-P2.6 and C-P5.4 say what they say (the reasons recorded for keeping the role check and the state check apart);
+- the ladder, rung by rung, stopping at the first rung that meets the need (default 8): (0) the machinery as built, with a guide (for example the actor's verified identity or roles reaching the move as a parameter the custodian fills, or a binding that checks a parameter against the verified actor), judged honestly against C-P2.6, C-B5.9 and C-P5.4; (1) a component filling existing slots; (2) a widened contract; (3) a new slot. For each rung: what it is, what the two games would write, what it costs, what it breaks or leaves, and whether it changes a contract's meaning;
+- the pick, with reasons; if the pick is rung 2 or 3, or changes what a guard sees, it is a change of meaning and is proposed text for him (R-15), written out exactly, not applied;
+- what each game's level 2 should do meanwhile.
+Write nothing to the contracts, spec/, tests/ or the game folders. Public reasoning only; nothing private.
+
+Also write work-packages/WP40-T1-trace.md: reads, calls with times (TZ=America/New_York date), checks.
+
+Checks: ruff format --check on the page; scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt; tests/scripts/test_no_local_paths.py after git add.
+
+About 200 to 300 lines. Commit in your worktree, no AI attribution, no amend, reset, rebase or stash; stage named files only; never push; scratch only under the session scratchpad in a folder named for your unit. Stop at 600 changed lines and report; the rest goes in a new unit.
+
+Report: the commit, the lines, the rung picked and why, and any proposed text for him.

@@ -58,7 +58,7 @@ partitioning, compaction, retention.
     µs for the first 1,000 and 61 µs for the last 1,000: flat. The writer holds only the last hash per open partition,
     not the log. After a cold restart it recovered that hash by reading the last 4 KiB of the file (270 µs). Full-file
     verification passed; editing one middle line made it fail. Probe:
-    `/private/tmp/claude-501/s/224327342969/scratchpad/WP10-RS4/probe.py`, not committed. One machine, one run, a hot
+    `<scratchpad>/WP10-RS4/probe.py`, not committed. One machine, one run, a hot
     cache: indicative only. The measured latency includes opening, writing and closing the file on every append.
 12. **Working state stays flat by construction.** What keeps latency flat is that the writer's state is a handful of
     values (tail hash, partition paths) and reads of the log are not on the write path. In Delta, readers use

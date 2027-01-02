@@ -6,6 +6,7 @@ The repository is built as supervisor-gated work packages, following the supervi
 
 ## Tracking
 
+- Paths in records are relative to the repository root; a sibling of the checkout is `../<name>`.
 - `INDEX.md` gives the status of every package: its state, the commit where its scope was locked, the commit where it was accepted, and where its documents are. Scope files carry no live status line once landed.
 - When a package lands, its row gets the accepted hash, and its documents (scope, decisions, review, rounds) are removed with `git rm`; git keeps them. A file that code, tests or docs read stays tracked, and the row names the reader.
 - The documents of WP0 to WP9b, the first mission's packages, were removed by WP18; read them at the commit before the pruning, `f2d8fcec7685` (`git show f2d8fcec7685:work-packages/<file>`). `WP18-pruning-list.md` lists them with the commits that removed them. `references.md` stays because `scripts/check-refs.sh` reads it.

@@ -1,6 +1,6 @@
 RECORD OF THE UNIT'S PHASE A (WP20-W15: the avoid list, first half: `operator`, `measurement`, `cause`, `effect`, `protocol`, `socket`, `mode`, `system`, `control`; the file is a record, not a script of the repository: it changes none). Run on Mon Dec 28 20:51:33 EST 2026.
 
-Old tree: 832f3cbb (dev; the branch WP20-W15 adds only the brief, 858202c9). NO edit to spec/, tests/, the rename list or any tool was made: everything below was measured by the shared kept-hits search and by scratch scripts that import it (they read; they write nothing under the worktree), and the draft maps were run with the stock renamer in `--dry-run` on a git-archive copy of the tree (scratchpad/w15/trial). The scratch files are in /private/tmp/claude-501/s/139381849355/scratchpad/w15/ (left.py: line hits by word; census.py: tokens by node kind; idcensus.py, idrefs.py: collected ids and the records that name test names; dispose.py: lean disposition per hit; sense_operator.py; dry1.txt, dry_meas.txt, dry_x.txt: dry-run reports; ids_old.txt: the 2907 ids collected at 832f3cbb; hits_<word>.txt: every hit line).
+Old tree: 832f3cbb (dev; the branch WP20-W15 adds only the brief, 858202c9). NO edit to spec/, tests/, the rename list or any tool was made: everything below was measured by the shared kept-hits search and by scratch scripts that import it (they read; they write nothing under the worktree), and the draft maps were run with the stock renamer in `--dry-run` on a git-archive copy of the tree (scratchpad/w15/trial). The scratch files are in <scratchpad>/w15/ (left.py: line hits by word; census.py: tokens by node kind; idcensus.py, idrefs.py: collected ids and the records that name test names; dispose.py: lean disposition per hit; sense_operator.py; dry1.txt, dry_meas.txt, dry_x.txt: dry-run reports; ids_old.txt: the 2907 ids collected at 832f3cbb; hits_<word>.txt: every hit line).
 First mission: nothing in the first mission's engine (b19acf7a) is relevant to this rename.
 Reading notes. (1) wp20-w14-driver.txt is not on dev (W14 is in review), so it was not readable; W13b's driver was read to its end (maps, rule file, hand edits, record script, replay, proof, the fix round and the tool diff). (2) The nine words are NOT in scripts/vocabulary-terms.txt and no transitional row for them is in scripts/vocabulary-allow.txt (checked: `grep` of both files for the nine words finds only the explanatory comment in the terms file), so the by-name procedure's step 1 (delete the rows, paste the identifier check's failure) has no object for this unit; the unit's gate is the kept-hits check (a term with rows must have a row for every hit line), the proof and the suite. (3) Kept-hits rows exist today for none of the nine words (checked in the rename list's 'Kept hits'); the 'Rename table' rows for the nine are `operator`, `measurement`, `cause`, `effect`, `protocol`, `control`, `system`; `socket` is in 'Avoid-list words with no code form' (so no row of its own) and `mode` has NO row in the rename table at all (only the glossary's 'simulation mode, production mode' in section 8, and the word list of rename_list_checks.py): see D9.
 
@@ -280,8 +280,8 @@ FAILED tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree
 Order and roots (run_rules.sh):
 #!/bin/bash
 # the unit's rule passes, by the stock applier, from the repository's top; $1 = extra flags (--dry-run --counts)
-cd /Users/z/Documents/GitHub/byoo-wt/WP20-W15
-R=/private/tmp/claude-501/s/139381849355/scratchpad/w15b/rules
+cd ../byoo-wt/WP20-W15
+R=<scratchpad>/w15b/rules
 A="uv run --frozen python scripts/apply_rule_table.py"
 $A $R/rules_trace.py --roots spec/functional/examples/traceability.py spec/logical/examples/traceability.py tests/functional/test_example_traceability.py tests/logical/test_logical_example_traceability.py tests/logical/test_logical_fa1_invariants.py tests/logical/test_logical_fa1_panel_and_types.py $1
 $A $R/rules_tuner.py --roots spec/logical/examples/tuning.py tests/logical/logical_listing_helpers.py tests/logical/test_logical_fa1_crew_loop.py tests/physical/test_phys_example_tuning.py $1
@@ -574,7 +574,7 @@ Kept rows (rules/kept.py): 141 rows, every one with its own reason: measurement 
 import sys
 from pathlib import Path
 
-S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w15b")
+S = Path("<scratchpad>/w15b")
 p = Path("work-packages/WP20-rename-list.md")
 lines = p.read_text(encoding="utf-8").split("\n")
 start = lines.index("## Test ids")
@@ -619,7 +619,7 @@ import collections
 import sys
 from pathlib import Path
 
-S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w15b")
+S = Path("<scratchpad>/w15b")
 p = Path("work-packages/WP20-rename-list.md")
 text = p.read_text(encoding="utf-8")
 lines = text.split("\n")
@@ -829,8 +829,8 @@ Replay (replay.sh, a fresh git archive of 24d61e2c): the renamer, ruff format, t
 ================== replay.sh
 #!/bin/bash
 # the whole unit from the commit before it: replay.sh DIR  (the renamer, proof and applier of the worktree, the unit's scripts)
-S=/private/tmp/claude-501/s/139381849355/scratchpad/w15b
-W=/Users/z/Documents/GitHub/byoo-wt/WP20-W15
+S=<scratchpad>/w15b
+W=../byoo-wt/WP20-W15
 PY=$W/.venv/bin/python
 D=$1
 rm -rf $D && mkdir $D && (cd $W && git archive 24d61e2c | tar -x -C $D) && cd $D && git init -q && git add -A >/dev/null && git -c user.name=x -c user.email=x@x commit -qm base
@@ -1027,7 +1027,7 @@ import collections
 import sys
 from pathlib import Path
 
-S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w15b")
+S = Path("<scratchpad>/w15b")
 p = Path("work-packages/WP20-rename-list.md")
 text = p.read_text(encoding="utf-8")
 lines = text.split("\n")
@@ -1161,8 +1161,8 @@ print("ok")
 #!/bin/bash
 # the whole unit from the commit before it, from the record's own files: replay.sh DIR
 # S is the folder that holds the unpacked files (maps.txt, margs.sh, left.py, pairs.txt, the rules/ files); W is a worktree of the branch (its scripts and .venv).
-S=/private/tmp/claude-501/s/139381849355/scratchpad/w15b
-W=/Users/z/Documents/GitHub/byoo-wt/WP20-W15
+S=<scratchpad>/w15b
+W=../byoo-wt/WP20-W15
 PY=$W/.venv/bin/python
 D=$1
 R=$S/rules

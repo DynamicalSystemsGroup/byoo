@@ -12,7 +12,7 @@ The game, :class:`Eligibility`, declares:
     actuate, and no action writes it.
 
   K_ext = ∅; Υ_D undeclared. DW is Wr below, each write to one case's variable, with no
-  consistency scope beyond it and no refused-confirm outcome;
+  consistency scope beyond it and no refused-confirm status;
 - the stages: amend, review and released, S₀ = {amend}; none has an AICC step. Θ = {open, approved,
   closed}, and a position's status is open unless the action says otherwise. ``amend``, the start
   action, moves a held case from ∅ into amend;
@@ -44,33 +44,33 @@ The game, :class:`Eligibility`, declares:
 - E_P: ``stage entered``, raised when an actuation changes the case's stage. E_D: no kind is declared,
   and no write raises one. An outside change the adapters reported would raise one event, but K_ext
   is empty and they report none;
-- E_B, as spec 2.4 lists them: refusals, decisions, actuations and the measurement. Raise
-  events here raises decision, actuation, measurement and refusal events. Each check's verdict and
+- E_B, as spec 2.4 lists them: refusals, decisions, actuations and the assessment. Raise
+  events here raises decision, actuation, assessment and refusal events. Each check's verdict and
   reads travel in the decision's payload d, and no separate check event is raised;
 - no ledger part: ledger rules and the ledger pipeline are dropped (spec 4.8);
 - couplings: C-K1 (the empty roles slot's Γ), C-K2, C-K3, and C-K4's rule and condition read. C-K4's
   binding is null, so W-25 leaves the resolution (spec 3). C-K5 and C-K6 go with the ledger part.
 
-The deployment, :class:`Board`, binds:
+The rig, :class:`Board`, binds:
 
-- request, to the agent, and the disturbance input, to the world and the systems of record;
+- request, to the agent, the disturbance input, to the world and the systems of record, and the receipt input, to the actuators;
 - identify, to a toy authority over a fixed token table: ivy, with the claim ``eligibility staff``, and
   oto, with none;
 - observation and actuate, to an in-memory record of ``(value, token)`` per case and variable:
   - the systems of record recompute ``changed`` behind actuate;
-  - observation reads what K_φ and β name: for ``a_y`` and ``amend``, every held case. An absent record
-    reads as none with token 0;
+  - observation reads what K_φ and β name: for ``a_y`` and ``amend``, every held case. An absent record of
+    ``draft`` or ``released`` reads as none (no draft, no released version), of ``cases`` as the empty mapping (no
+    applicants), and of any other variable as the unknown mark, each with token 0;
   - Aff_S: the systems of record do not afford an ``amend`` without a draft, and observation reports that;
-  - actuate stale-tests the positions, tokens and measurement index read;
+  - actuate stale-tests the positions, tokens and assessment index read;
 - the measure;
-- verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
-  (``store``), the only record. Each entry's versions in force map ``eligibility amendment`` to ``1``.
+- the versions in force of its entries: ``eligibility amendment`` is at ``1`` (``versions``).
 
 x₀ (:func:`initial`) holds one amendment case, not yet started: four synthetic applicants, V1 released
 and no draft.
 
 Release's δ reads the draft, which is outside Wr(release), and no check of release reads it, so the
-stale test does not cover the value δ applies (spec 1.4). The deployment assumes the draft is
+stale test does not cover the value δ applies (spec 1.4). The rig assumes the draft is
 unchanged between the checks and actuation: K_ext is empty, and amend is not afforded at review.
 Everything is synthetic.
 """
@@ -79,17 +79,18 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import NamedTuple
+from types import MappingProxyType
+from typing import ClassVar, NamedTuple
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, Pos, Read
+from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, Pos, Read, instant
 from functional.model import Binding, Filling, Tier
 
 VERSION = "1"
-"""The game's version, in force in every entry it persists."""
+"""The game's version, in force in every entry the rig makes."""
 A_Y = "a_y"
-"""The measurement, which the base supplies with the metric part."""
+"""The assessment, which the base supplies with the metric part."""
 K = ("draft", "released", "cases", "changed")
 """The domain's variables, held per amendment case."""
 K_DER = {"changed": {"draft", "released", "cases"}}
@@ -106,13 +107,18 @@ SCOPE = {"amend": {"draft"}, "review": {"released"}, "released": set()}
 WR = {"amend": {"draft"}, "release": {"released"}}
 """Wr(a, p): amend writes the draft it declares; release marks the draft released, by δ."""
 MOVES = {"amend": Pos("amend"), "submit": Pos("review")}
-MOVES["release"] = Pos("released", status="closed")
+MOVES |= {"review": Pos("amend"), "release": Pos("released", status="closed")}
+"""A review sent back leads to amend; a passed one is approved at review, which τ decides by the verdict."""
+
+
+TRANSITIONS = frozenset(MOVES)
+"""The actions that declare a stage transition: the keys of MOVES, the one table τ reads."""
 
 
 def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     """τ_a: a passed review approves the amendment for release, a failed one sends it back."""
-    if action == "review":
-        return Pos("review", status="approved") if p.get("verdict") == "pass" else Pos("amend")
+    if action == "review" and p.get("verdict") == "pass":
+        return Pos("review", status="approved")
     return MOVES[action]
 
 
@@ -153,7 +159,7 @@ def unexpected_changes(by_case: Mapping) -> int:
 def changes_something(x: ex.Belief) -> bool | None:
     """The amendment changes some result; cannot be determined if ``changed`` was not read."""
     r = x.observation.get((x.case, "changed"))
-    return None if r is None or r.value is None else bool(r.value)
+    return None if r is None else bool(r.value)
 
 
 def within_acceptable_range(x: ex.Belief) -> bool | None:
@@ -175,6 +181,8 @@ GRANTS = frozenset(("none", name, "*") for name in (*PARAMS, A_Y))
 METRIC = "unexpected changes"
 BETA = ("draft", "released", "cases")
 """β: the metric's input names, each bound to the variable of its name (C-K3); none to σ."""
+ASSESSMENTS = frozenset({A_Y}) if METRIC else frozenset()
+"""The actions the game declares as assessments, whose change is y: those the metric part supplies."""
 EPS = (0.0,)
 """The acceptable range ε."""
 RULES = {"amend": "elementwise"}
@@ -192,7 +200,10 @@ class Raw(NamedTuple):
 
 
 def _cond(raw: tuple) -> tuple | ex.Ruling:
-    """cond: a count read as a real; anything but a non-negative number is malformed (F-B29)."""
+    """cond: a count read as a real; over the unknown mark the metric cannot be determined, and a code failure is
+    one, each with its reason (C-P2.6, C-B5.10); anything else is malformed (F-B29)."""
+    if kind := ex.unmeasured(v := raw[0]):  # the mark, or a code failure (C-B5.10)
+        return ex.refused([(kind, METRIC)], reasons={METRIC: v.reason})
     if all(isinstance(v, int | float) and not isinstance(v, bool) and v >= 0 for v in raw):
         return tuple(float(v) for v in raw)
     return ex.refused([("malformed measure output", METRIC)])
@@ -209,12 +220,17 @@ class Eligibility:
             raise ValueError(f"rule forms {unsupported} are not supported; only {sorted(FORMS)}")
 
     def intake(self, i: Mapping) -> dict:
+        # a spent identity is not decided again
+        if (r := ex.earlier(i["held"], i["draft"])) is not None:
+            return r
         d, found = i["draft"], []
         if d.action == A_Y:
             found = [("malformed draft", A_Y)] if d.params or d.case is not None else []
         elif d.action not in PARAMS:
             found = [("undeclared action", d.action)]
-        elif not set(d.params) <= PARAMS[d.action] or not in_x_draft(d.params.get("draft", V1)):
+        elif not set(d.params) <= PARAMS[d.action] or not ex.holds(
+            in_x_draft, d.params.get("draft", V1)
+        ):
             found = [("malformed draft", d.action)]  # or a draft value outside X_draft
         elif d.case not in i["held"].sigma:
             found = [("case not held", d.action)]
@@ -231,8 +247,8 @@ class Eligibility:
         u, roles, positions = i["move"], i["roles"], i["positions"]
         if u is None or roles is None or positions is None:
             return {"verdict": ex.SKIPPED}
-        at = None if u.action == A_Y else positions[u.case]  # the measurement reads ∅
-        if any((r, u.action, s) in GRANTS for r in roles for s in (at and at.stage, "*")):
+        at = None if u.action == A_Y else positions[u.case]  # the assessment reads ∅
+        if ex.granted(GRANTS, roles, u.action, at and at.stage):
             return {
                 "verdict": ex.Ruling("allowed", reads={"positions": {u.case: at}} if at else {})
             }
@@ -249,10 +265,12 @@ class Eligibility:
             found.append(("not afforded", u.action))
         scope = SCOPE[(at or tau(u.action, None, u.params)).stage]
         found += [("not admissible", k) for k in sorted(WR.get(u.action, set()) - scope)]
-        x = ex.Belief(u.case, i["positions"], i["observation"], i["last"])
+        x, why = ex.Belief(u.case, i["positions"], i["observation"], i["last"]), {}
         guards = GUARDS.get(u.action, ())
         for strength, phi in guards:
-            v, soft = phi(x), strength.startswith("SHOULD")
+            if gone := ex.unknown_reason(x.observation, u.case, K_PHI[phi.__name__]):
+                why[phi.__name__] = gone  # the mark reads as cannot be determined (C-P2.6)
+            v, soft = None if gone else phi(x), strength.startswith("SHOULD")
             if v is None or v == strength.endswith("NOT"):
                 kind = "not met" if soft else "not admissible"
                 kind = "cannot be determined" if v is None else kind
@@ -262,7 +280,7 @@ class Eligibility:
         reads = {"positions": x.positions, "tokens": tokens}
         if any(phi.__name__ in READS_Y for _, phi in guards):
             reads["index"] = {"y": None if x.measured is None else x.measured[1]}
-        kw = {"warnings": tuple(warn), "reads": reads}
+        kw = {"warnings": tuple(warn), "reads": reads, "reasons": why}
         return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("allowed", **kw)}
 
     def measure_inputs(self, i: Mapping) -> dict:
@@ -274,7 +292,7 @@ class Eligibility:
             or after.status != "allowed"
             or not (u.action == A_Y or u.action in self.rules)
         ):
-            return {"questions": None}  # stage 5 runs only for a rule's action and the measurement
+            return {"questions": None}  # stage 5 runs only for a rule's action and the assessment
         cases = sorted({c for c, k in obs if k in BETA})
 
         def by_case(values: Mapping) -> tuple:
@@ -292,11 +310,11 @@ class Eligibility:
         if raw is None:
             return {"estimate": None, "metrics": None}
         now = _cond(raw.now)
-        if raw.as_if is None:  # the measurement: L(x̂), or the refusal, on metrics
+        if raw.as_if is None:  # the assessment: L(x̂), or the refusal, on metrics
             if isinstance(now, ex.Ruling):
                 return {"estimate": None, "metrics": now}
             within = tuple(v <= e for v, e in zip(now, EPS, strict=True))
-            return {"estimate": None, "metrics": ex.Measurement(now, within, raw.reads)}
+            return {"estimate": None, "metrics": ex.Assessment(now, within, raw.reads)}
         l_hat = _cond(raw.as_if)
         if isinstance(failed := now if isinstance(now, ex.Ruling) else l_hat, ex.Ruling):
             return {"estimate": failed, "metrics": None}  # the refusal, on estimate
@@ -310,7 +328,7 @@ class Eligibility:
         if (form := self.rules.get(u.action)) is None:
             return {"verdict": ALLOWED}
         if isinstance(est, ex.Ruling):  # a malformed measure output: the rule check's own refusal
-            return {"verdict": est}
+            return {"verdict": ex.informed(est) if form == "inform only" else est}
         if est is None:  # the state check refused, so no estimate was computed (W-24)
             return {"verdict": ex.Ruling("not evaluated", ("an earlier check refused",))}
         if form == "inform only" or all(d <= 0 for d in est.delta):
@@ -320,28 +338,38 @@ class Eligibility:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(d, Permissible) and o is not None and o.kind in ("actuated", "no write"):
+        if ex.moved(d, o) or ex.sent(d, o):
             u = d.move
             if u.action == A_Y:
                 y = (d.metrics.values, held.n)  # y⁺ = (L(x̂), n), L(x̂) from d
             else:
                 sigma[u.case] = tau(u.action, held.sigma[u.case], u.params)
-        return {"held": HeldState(sigma, y, held.n + 1)}
+        return {"held": ex.advanced(held, d, o, sigma, y)}
 
     def raise_events(self, i: Mapping) -> dict:
+        # a repeat raises its decision event alone
+        if (events := ex.repeat_events(i)) is not None:
+            return {"events": events}
         d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)  # unverified: no roles
         u = d.move
         case = u.case if u else None
-        events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
-        if o is not None and o.kind in ("actuated", "no write") and u.action == A_Y:
+        events = [
+            Event(
+                "decision",
+                case,
+                *who,
+                {"decision": d, "estimate": i["estimate"]} | ex.move_field(o),
+            )
+        ]
+        if o is not None and o.kind == "applied" and u.action == A_Y:
             events.append(Event("measurement", None, *who, {"move_result": o, "y": after.y}))
-        elif o is not None and o.kind in ("actuated", "no write"):
+        elif o is not None and o.kind == "applied":
             now = after.sigma[case]
             events.append(Event("actuation", case, *who, {"move_result": o, "position": now}))
             if (d.reads["positions"][case] or Pos("")).stage != now.stage:
                 events.append(Event("stage entered", case, *who, {"stage": now.stage}))  # E_P
-        elif isinstance(d, ex.Refusal) or o is not None:
+        elif isinstance(d, ex.Refusal):
             events.append(Event("refusal", case, *who, {"decision": d, "move_result": o}))
         events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
         return {"events": tuple(events)}
@@ -389,7 +417,7 @@ def initial() -> dict:
 
 
 def _stale(reads: Mapping, held: HeldState, world: Mapping) -> bool:
-    """A position, token or measurement index read has changed (spec 4.9, DEP-11)."""
+    """A position, token or assessment index read has changed (spec 4.9, DEP-11)."""
     index = None if held.y is None else held.y[1]
     return (
         any(held.sigma.get(c) != at for c, at in reads.get("positions", {}).items())
@@ -398,19 +426,29 @@ def _stale(reads: Mapping, held: HeldState, world: Mapping) -> bool:
     )
 
 
+NO_RECORD = {"draft": None, "released": None, "cases": MappingProxyType({})}
+"""Each "no record" with a domain meaning, as the one value it is read as: no draft (as x_0 holds it), no released
+version and no applicants, under each of which :func:`changed` finds no change. Any other absent record, such as a
+``changed`` the systems of record never derived, is the unknown mark."""
+
+
+def _no_record(fact: str) -> object:
+    return NO_RECORD.get(fact, ex.UnknownFact(f"an unknown fact: no record of {fact!r}"))
+
+
 TOKENS = {"tok-ivy": ex.Who("ivy", ("eligibility staff",)), "tok-oto": ex.Who("oto")}
 """The toy authority's fixed token table: one actor with a claim, one with none."""
 
 
 @dataclass
 class Board:
-    """The deployment: an authority, adapters, systems of record and a measure in memory, and the persisting hookup."""
+    """The rig: an authority, adapters, systems of record and a measure in memory."""
 
+    versions: ClassVar[Mapping[str, str]] = {"eligibility amendment": VERSION}
+    """The versions in force its entries carry."""
     eligibility: Eligibility = field(default_factory=Eligibility)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
     measure: Callable[[Mapping], object] = unexpected_changes
-    store: list[ex.Entry] = field(default_factory=list)
-    """The verbose store S_χ, the only record."""
 
     def identify(self, i: Mapping) -> dict:
         if stop := ex.ended(i["after"]):
@@ -420,26 +458,44 @@ class Board:
         return {"actor": who, "verdict": verdict}
 
     def observation(self, i: Mapping) -> dict:
-        """The reads K_φ and β name; an absent record is read as none with token 0."""
+        """The reads K_φ and β name; an absent record as :func:`_no_record` gives it, token 0."""
         u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
-            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
+            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports")) | {
+                "status": {}
+            }
         keys = {(u.case, k) for _, phi in GUARDS.get(u.action, ()) for k in K_PHI[phi.__name__]}
         if (
             u.action == A_Y or u.action in self.eligibility.rules
         ):  # the metric reads every held case
             keys |= {(c, k) for c in held.sigma for k in BETA}
-        obs = {key: Read(*world.get(key, (None, 0)), "catalogue", held.n) for key in sorted(keys)}
+        obs = {
+            key: Read(
+                *world.get(key, (_no_record(key[1]), 0)),
+                "catalogue",
+                held.n,
+                "catalogue lookup",
+                instant(held.n),
+            )
+            for key in sorted(keys)
+        }
         out = {"positions": dict(held.sigma), "observation": obs, "last": held.y}
-        out |= {"reports": ()}  # the adapters report no outside change
+        out |= {
+            "reports": (),
+            "status": ex.status_of(held),
+        }  # the adapters report no outside change
         return out | {"afforded": u.action != "amend" or "draft" in u.params}  # Aff_S: a draft
 
     def oracle_calls(self, i: Mapping) -> dict:
         q = i["questions"]
         if q is None:
             return {"raw": None}
-        as_if = None if q.as_if is None else (self.measure(q.as_if[0]),)
-        return {"raw": Raw((self.measure(q.now[0]),), as_if, q.reads)}
+
+        def ell(v: Mapping) -> object:  # the mark, uncalled, or a code failure (C-P2.6, C-B5.10)
+            return ex.measured(self.measure, v)
+
+        as_if = None if q.as_if is None else (ell(q.as_if[0]),)
+        return {"raw": Raw((ell(q.now[0]),), as_if, q.reads)}
 
     def actuate(self, i: Mapping) -> dict:
         d, held, shock, world = i["decision"], i["held"], i["disturbance"], dict(i["world"])
@@ -448,33 +504,37 @@ class Board:
         derive(world)
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
-        if shock.disposition != "answer":
-            return {"move_result": MoveResult("cannot be determined"), "world": world}
-        if _stale(d.reads, held, world):  # decide merged the metrics' reads into d's
-            return {"move_result": MoveResult("stale"), "world": world}
         u = d.move
+        written = tuple(sorted(WR.get(u.action, ())))
+        stale = _stale(d.reads, held, world)  # decide merged the metrics' reads into d's
+        before = held.sigma.get(u.case)
+        after = (
+            tau(u.action, before, u.params)
+            if u.case is not None and u.action in TRANSITIONS
+            else None
+        )  # the declared transition of an action of a case, none for an action that declares none
+        change = ex.declared_change(dict.fromkeys(written), after, u.action in ASSESSMENTS)
+        kind = ex.actuation_state(bool(change), shock.disposition != "receipt", stale)
+        if kind != "applied":
+            return {"move_result": MoveResult(kind), "world": world}
         if u.action == "amend":
             _put(world, (u.case, "draft"), u.params["draft"])
         elif u.action == "release":  # δ: the released marker moves to the draft
             _put(world, (u.case, "released"), world[(u.case, "draft")][0])
         derive(world)  # the derived variable, behind actuate
-        written = tuple(sorted(WR.get(u.action, ())))
-        kind = "actuated" if written or u.action == A_Y else "no write"
         return {"move_result": MoveResult(kind, written), "world": world}
 
-    def persist(self, i: Mapping) -> dict:
-        z = tuple(ex.entry(e, versions={"eligibility amendment": VERSION}) for e in i["events"])
-        self.store.extend(z)
-        return {"entries": z}
-
     def binding(self) -> Binding:
-        """The deployment's binding: no ledger pipeline, since the game has no ledger part."""
-        binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
+        """The rig's binding: no ledger pipeline, since the game has no ledger part."""
+        binds = {
+            "request": "the agent",
+            "disturbance input": "the world and the systems of record",
+            "receipt input": "the actuators",
+        }
         binds |= {
-            "identify": self.identify,
+            "identify": ex.with_actor(self.identify),
             "observation": self.observation,
             "actuate": self.actuate,
         }
         binds |= {"oracle calls": self.oracle_calls, "ledger pipeline": None}
-        binds["verbose persistence"] = self.persist
         return Binding(self.eligibility.filling(), "board", binds)

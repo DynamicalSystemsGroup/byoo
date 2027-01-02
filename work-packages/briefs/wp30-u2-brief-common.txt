@@ -1,0 +1,10 @@
+WP30-U2a, U2b, U2c: THE RESEARCH BY SOURCE KIND (D-2 in part, R-2, G2). Start from work-packages/briefs/wp30-brief-common.txt, then your unit's lines below.
+
+Each research unit writes one file, `notes/mission-3/research/sequencing/sources-<kind>.md` (the name in your unit's lines), with these parts in this order:
+1. **Sources**: a table of source, link, publisher or author, date read, and what it bears on. Prefer primary public sources (specifications, official documentation, papers, the authors' own posts) over summaries.
+2. **How each source works**, on R-2's seven dimensions, one short paragraph or table row per source and dimension that applies: pending moves (the pool), ordering, block or batch sizing, how observations (outside facts) clear, identities and replay, finality, permissioning. Say "not addressed" rather than guessing.
+3. **What machinery and what rule**: for each mechanism, whether it is machinery every game would share or a rule a game would declare (R-3), with the reason.
+4. **Bearing on the folded questions**: for each of 6.2, 6.3, 6.4, 6.5, 6.6, 6.8, 6.9, 6.10, 6.11, 6.12 and 6.13 that your sources bear on, the evidence and the options it suggests, today's byoo behaviour first and then by how much changes, with no leaning; list the ones your sources do not bear on in one line.
+5. **For the design loop**: at most five lines on what the design should take or avoid, each with its source.
+
+It chooses nothing and writes no contract text; U2d makes the findings and 6.4's study, and U3 the design. Size: about 400 to 600 lines. Cite only what you opened.

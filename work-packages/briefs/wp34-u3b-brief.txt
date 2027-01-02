@@ -1,0 +1,11 @@
+WP34-U3b brief (PM15). Read wp34-common.txt first (its standing rule of 02:22 governs this unit), then WP34-decisions.md rows from the U3 cut on, D-1 (notes/mission-3/research/hookup-layer/README.md), and platforms.md and layers.md from branches WP34-U3 and WP34-U2 (read them with git show). Unit: the six platform gaps' trades and S9's re-trade, in notes/mission-3/research/hookup-layer/gaps.md. About 300 lines. Branch from WP34-U3 (at 66a1fa9e9).
+
+1. The six gaps: SL-1, SL-2, GH-1, GH-2, GD-1 and GD-2 as platforms.md names them, plus the C-B1.2 precondition gap layers.md section 7 names (Slack's posts and Drive's REST updates carry no documented precondition). Trade each in the design record's form:
+   - options, at least three, taken from platforms.md and layers.md and any the prior art adds;
+   - criteria traced to the clauses each gap bears on (C-B1.2, C-B1.14, C-B1.16, C-B5.26, C-B5.27, C-B5.28), to P-3 or P-6, or to maturity;
+   - weights; 1-to-5 scores with a reason each; totals;
+   - robustness by D-1's method paragraph.
+   The gaps share criteria where they can, to keep the page small. Confirm or revise each preferred default; where the trade revises one, say so.
+2. S9 re-trade (the actuator study, notes/mission-3/design/trade-studies/actuator.md; read it, do not edit it). The evidence: on two of the three platforms most writes have no documented conditional write, and no platform documents an idempotency key. Name the evidence, rescore the cells of criteria 1 and 2 it bears on, and show the old and new tables side by side. Rerun robustness. State whether the recommendation (B) flips. A flip is marked for the packet (the ACE carries it). The design record is not edited.
+3. A point for him (R-15): whether a write that only ever adds a new record (post only, new files only) satisfies C-B1.2's conditional write. State it plainly with the options, and do not decide it.
+Throwaway scoring script in the scratchpad, standard library only; the reviewer reruns it from the paragraph and the tables.

@@ -1,8 +1,8 @@
 """EX-2 (test design 5.2): an amendment that must change nothing it does not intend.
 
 ``logical.examples.eligibility`` carries a rule on ``amend`` (C-K4) and a guard ``within_acceptable_range`` that reads the
-last measurement ``y``, so the release's permissible decision reads the measurement index. Bound over an emulated world, the rule refuses an
-amendment whose forecast raises the metric, and a release whose measurement has since been replaced actuates as stale.
+last assessment ``y``, so the release's permissible decision reads the assessment index. Bound over an emulated world, the rule refuses an
+amendment whose forecast raises the metric, and a release whose assessment has since been replaced actuates as stale.
 """
 
 from __future__ import annotations
@@ -73,7 +73,7 @@ def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_metric_and_
     assert accepted["metric evaluation.estimate"].delta == (
         0.0,
     )  # the change it makes is the one it intends
-    assert kit.actuated(accepted) == "actuated" and run.world.values()[(CASE, "draft")] == GOOD
+    assert kit.actuated(accepted) == "applied" and run.world.values()[(CASE, "draft")] == GOOD
     assert run.world.values()[(CASE, "changed")] == frozenset(
         {"a4"}
     )  # the systems of record derived it behind actuate
@@ -82,7 +82,7 @@ def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_metric_and_
 
 
 def released_after_measuring(run):
-    """To release: amend, submit, review, then a measurement; returns the state in which release is permissible."""
+    """To release: amend, submit, review, then an assessment; returns the state in which release is permissible."""
     run.resolve("ivy", "amend", CASE, {"draft": GOOD})
     run.resolve("ivy", "submit", CASE)
     run.resolve("ivy", "review", CASE, {"verdict": "pass"})
@@ -101,21 +101,21 @@ def released_after_measuring(run):
     "kind_write",
     "emulated_bound",
 )
-def test_release_reads_the_measurement_and_its_permissible_decision_goes_stale_when_a_later_measurement_replaces_it():
+def test_release_reads_the_assessment_and_its_permissible_decision_goes_stale_when_a_later_assessment_replaces_it():
     run = desk()
     unmeasured = released_after_measuring(run)
-    # the guard reads y (C-K4's condition read): with no measurement it cannot be determined
+    # the guard reads y (C-K4's condition read): with no assessment it cannot be determined
     assert kit.refusals(unmeasured) == (
         ("state check", ("cannot be determined",), ("within_acceptable_range",)),
     )
     measured = run.x
     permissible = run.resolve("ivy", "release", CASE)
-    assert kit.actuated(permissible) == "actuated" and run.position(CASE).stage == "released"
+    assert kit.actuated(permissible) == "applied" and run.position(CASE).stage == "released"
     index = permissible["decide.decision"].reads[
         "index"
-    ]  # the permissible decision names the measurement it relied on
+    ]  # the permissible decision names the assessment it relied on
     assert index == {"y": measured["held"].y[1]}
-    # the same release, its actuation meeting a state in which the measurement has been taken again
+    # the same release, its actuation meeting a state in which the assessment has been taken again
     run.x = measured
     run.world.put((CASE, "released"), fx.V1)  # the world as it stood before the release actuated
     run.resolve("oto", "a_y")

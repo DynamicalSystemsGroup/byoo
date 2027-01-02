@@ -1155,7 +1155,7 @@ if "--write" in sys.argv:
 # clone of the base, and `cmp` of each file against the worktree. Exit status 1 when any step fails or any file differs.
 set -u
 D="$(cd "$(dirname "$0")" && pwd)"
-W=${W:-/Users/z/Documents/GitHub/byoo-wt/WP20-RL3}
+W=${W:-../byoo-wt/WP20-RL3}
 BASE=${BASE:-f886b8b3}
 OUT=$1
 rc=0
@@ -1181,8 +1181,8 @@ exit $rc
 ================== rules/mut.sh
 #!/bin/bash
 # mutations of recs.py on a fresh mini-root: each must refuse (or go red) and write nothing
-S=/private/tmp/claude-501/s/139381849355/scratchpad/rl3
-R=/Users/z/Documents/GitHub/byoo-wt/WP20-RL3
+S=<scratchpad>/rl3
+R=../byoo-wt/WP20-RL3
 run() { # name, sed-expr on recs.py
   rm -rf $S/mrules && mkdir $S/mrules && cp $S/rules/checks.py $S/mrules/ && sed "$2" $S/rules/recs.py > $S/mrules/recs.py
   cmp -s $S/rules/recs.py $S/mrules/recs.py && { echo "$1: MUTATION DID NOT CHANGE THE SCRIPT"; return; }

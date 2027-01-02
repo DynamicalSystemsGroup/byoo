@@ -26,48 +26,48 @@ E   assert (0, []) == (2, [])
       
       At index 0 diff: 0 != 2
       Use -v to get more diff
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:963: assert (0, []) == (2, [])
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:963: assert (0, []) == (2, [])
 E   AssertionError: nothing was found
     assert []
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
 E   AssertionError: nothing was found
     assert []
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
 E   AssertionError: nothing was found
     assert []
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
 E   AssertionError: nothing was found
     assert []
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
 E   AssertionError: ('notes/design.md is a design file', ['step: notes/design.md has a row, and no hit in the tree'])
     assert False
      +  where False = any(<generator object only.<locals>.<genexpr> at 0x106c78380>)
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:326: AssertionError: ('notes/design.md is a design file', ['step: notes/design.md has a row, and no hit in the tree'])
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:326: AssertionError: ('notes/design.md is a design file', ['step: notes/design.md has a row, and no hit in the tree'])
 E   AssertionError: nothing was found
     assert []
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
 E   assert (4, []) == (5, [])
       
       At index 0 diff: 4 != 5
       Use -v to get more diff
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1016: assert (4, []) == (5, [])
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1016: assert (4, []) == (5, [])
 E   TypeError: tree_hits() takes 2 positional arguments but 3 were given
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1023: TypeError: tree_hits() takes 2 positional arguments but 3 were given
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1023: TypeError: tree_hits() takes 2 positional arguments but 3 were given
 E   assert (0, []) == (5, [])
       
       At index 0 diff: 0 != 5
       Use -v to get more diff
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1039: assert (0, []) == (5, [])
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1039: assert (0, []) == (5, [])
 E   AssertionError: nothing was found
     assert []
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
 E   AssertionError: assert '4 hits, every one a kept row' == '6 hits, every one a kept row'
       
       - 6 hits, every one a kept row
       ? ^
       + 4 hits, every one a kept row
       ? ^
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1067: AssertionError: assert '4 hits, every one a kept row' == '6 hits, every one a kept row'
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1067: AssertionError: assert '4 hits, every one a kept row' == '6 hits, every one a kept row'
 =========================== short test summary info ============================
 FAILED tests/scripts/test_rename_list.py::test_records_rows_that_are_the_design_files_hits_have_no_problem
 FAILED tests/scripts/test_rename_list.py::test_a_hit_in_a_design_file_with_no_row_is_found
@@ -102,15 +102,15 @@ Mutations of the new code (each shows red in the plants): the (file in design) !
 7. THE THREE COUNTS, AND THE HELPERS. The rename list's rows for tests/scripts/test_rename_list.py count that file's own lines that hit a term, and the new tests use the words step, plant and class in their data (the small repository's own words, as the old tests do): step 76 -> 98, plant 22 -> 26, class 52 -> 59. These are the rows' own definition (a row says what the tree has), made in the red commit (plant once more in the fix commit, 27 -> 26, when a variable named plant, a retired identifier that the identifier check refused in the full gate, became `word`; the string "plant" stays); no row's reason and no other row was touched. The test helpers `table` and `list_text` in test_rename_list.py gained the new section (the table's header falls back to the 'Kept hits' header on the stock tool, so that the plants are red on assertions and not on a missing name; the fallback is harmless on the new tool, where HEADERS has the section).
 
 8. THE GATE (the checks at the final code head; ruff and the identifier check included)
-identifiers: no retired name in /Users/z/Documents/GitHub/byoo-wt/WP20-R0/spec, /Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests (16 terms, 36 allowed hits)
+identifiers: no retired name in ../byoo-wt/WP20-R0/spec, ../byoo-wt/WP20-R0/tests (16 terms, 36 allowed hits)
 check passed
 140:============ 2964 passed, 4 skipped, 6 xfailed in 143.42s (0:02:23) ============
 142:All checks passed!
 scripts/check.sh --full: check passed (2964 passed, 4 skipped, 6 xfailed in 143.42s); scripts/check.sh --checks: rc 0, check passed; scripts/check.sh: rc 0.
 ruff check: All checks passed!; ruff format --check .: 222 files already formatted
-imports: no files to scan in /Users/z/Documents/GitHub/byoo-wt/WP20-R0/src/byoo
+imports: no files to scan in ../byoo-wt/WP20-R0/src/byoo
 ==> identifiers (scripts/check_vocabulary.py --identifiers)
-identifiers: no retired name in /Users/z/Documents/GitHub/byoo-wt/WP20-R0/spec, /Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests (16 terms, 36 allowed hits)
+identifiers: no retired name in ../byoo-wt/WP20-R0/spec, ../byoo-wt/WP20-R0/tests (16 terms, 36 allowed hits)
 check passed
 
 9. NOTES (not defects; the freeze's two tests are not met by them, so nothing was changed)
@@ -142,18 +142,18 @@ THE PLANTS (red against the tool of c0885fda, commit 2b79982d; the switch's seco
 =================================== FAILURES ===================================
 E   AssertionError: nothing was found
     assert []
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
 E   AssertionError: nothing was found
     assert []
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
 E   AssertionError: nothing was found
     assert []
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
 E   AssertionError: nothing was found
     assert []
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
 E   AttributeError: module 'rename_list_checks' has no attribute 'ALL_FOLDERS'
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1157: AttributeError: module 'rename_list_checks' has no attribute 'ALL_FOLDERS'
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1157: AttributeError: module 'rename_list_checks' has no attribute 'ALL_FOLDERS'
 =========================== short test summary info ============================
 FAILED tests/scripts/test_rename_list.py::test_a_folder_on_the_list_needs_a_row_for_every_term_of_the_rename_table
 FAILED tests/scripts/test_rename_list.py::test_a_word_with_no_code_form_is_a_term_of_a_finished_folder_too
@@ -185,15 +185,15 @@ E   AssertionError: assert (4, ['step: o... it, no row']) == (4, [])
       
       At index 1 diff: ['step: other/b.md has 1 lines of it, no row', 'plant: other/b.md has 1 lines of it, no row'] != []
       Use -v to get more diff
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1192: AssertionError: assert (4, ['step: o... it, no row']) == (4, [])
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1192: AssertionError: assert (4, ['step: o... it, no row']) == (4, [])
 E   assert not True
      +  where True = any(<generator object test_a_hit_with_no_row_is_a_fault_in_the_finished_folder_only.<locals>.<genexpr> at 0x1074c6cf0>)
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1201: assert not True
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1201: assert not True
 E   AssertionError: assert ['step: other...f it, no row'] == []
       
       Left contains 2 more items, first extra item: 'step: other/b.md has 1 lines of it, no row'
       Use -v to get more diff
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1217: AssertionError: assert ['step: other...f it, no row'] == []
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1217: AssertionError: assert ['step: other...f it, no row'] == []
 =========================== short test summary info ============================
 FAILED tests/scripts/test_rename_list.py::test_a_hit_with_no_row_in_a_folder_that_is_not_finished_is_no_fault
  With RP's rows (the reviewer's scratch merge, copied to the session scratchpad and read there): the real list with the folder notes/mission-2/physical listed gives 7 faults, all of them inside that folder (4 'the row says N, the tree has M' for ontology, process ontology, policy and tier; 3 'no row' for tier, tolerance and operator in physical/trace.md: RP's own rows not yet matching its tree), and none in functional, logical or architecture; before the fix the same list had hundreds. With all_folders=True the other three folders' 746 faults appear, as they must.
@@ -203,10 +203,10 @@ D2. THE DESIGN PATHS AT THEIR CURRENT PATHS. The 'Files' rules name paths at Q2 
 =================================== FAILURES ===================================
 E   AssertionError: nothing was found
     assert []
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
 E   AssertionError: nothing was found
     assert []
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
 =========================== short test summary info ============================
 FAILED tests/scripts/test_rename_list.py::test_a_design_file_that_was_renamed_is_read_at_its_current_path
 FAILED tests/scripts/test_rename_list.py::test_a_design_file_that_is_neither_tracked_nor_renamed_is_found
@@ -225,7 +225,7 @@ The hardening, one line with its plant (red on the tool before): a design file m
 E   AssertionError: ("Q2 is not in this clone's history", ['notes/design.md: a design file that is neither tracked nor renamed'])
     assert False
      +  where False = any(<generator object only.<locals>.<genexpr> at 0x10ba95970>)
-/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:326: AssertionError: ("Q2 is not in this clone's history", ['notes/design.md: a design file that is neither tracked nor renamed'])
+../byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:326: AssertionError: ("Q2 is not in this clone's history", ['notes/design.md: a design file that is neither tracked nor renamed'])
 The rows for test_rename_list.py: step 118 -> 119, plant 32 -> 34 (the tests' own lines).
 
 13. THE TINY DELTA (written Tue Dec 29 01:02:06 EST 2026). The hint of section 12 was set on any failed read of Q2 and claimed the history lacked it: wrong for an empty Q2 (the list's header without a hash) and for any other failure of the read (an unreadable index, ownership). Section 12's text '(Q2 is not in this clone's history)' is replaced by the hedged text '(Q2 could not be read in this clone)', true for every failure; the wider condition (cat-file on Q2) was not chosen: the hedge is as true and costs nothing.

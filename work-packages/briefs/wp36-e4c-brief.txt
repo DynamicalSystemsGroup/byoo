@@ -1,0 +1,13 @@
+WP36-E4c: C-B3.18's one-batch fixture (PM15, Fri 01 Jan 2027; approved by the ACE, WP36-decisions, 21:01)
+
+Common brief: work-packages/briefs/wp36-common.txt (read it whole; its rules hold). Read the closure README (notes/mission-3/closure/README.md), its C-B3 and C-P4 rows and gap 9, the extended fishery's sequenced.py and test_sequenced.py (WP36-E4b, on dev), WP36-E4b-trace.md, and WP35-C5's count rule (roundtrip/coverage).
+
+Start: a worktree ../byoo-wt/WP36-E4c on branch WP36-E4c, from dev.
+
+Scope: E4b named this in the C-B3 row's not-run clause. Run C-B3.18's version 2 fields through the node on one batch that holds several moves: C5's count rule closing the batch, moves sent concurrently, and the worker path, so that the sequence index, batch, place in the batch and instants are shown for more than one item a batch. Each by a named test through the node, output pasted. Then move the clause out of the C-B3 row's not-run list, and update gap 9 if it moves.
+
+Sequence fields, the clock item (candidate.md section 4) and base defect 27 as E4b cites them; a stand-in row cites its candidate item. The failed-read rule and the 09:55 rule hold.
+
+About 100 to 130 lines. Stop at 600 changed lines and report. In any fix round, stop at 60 changed lines (numstat insertions plus deletions over code, tests and documents; trace and re-pastes beside) and report. Send `git diff --cached --numstat` with each report. Each node started and stopped by its own PID; the four pins; the cached CometBFT on 127.0.0.1.
+
+Trace: work-packages/WP36-E4c-trace.md.

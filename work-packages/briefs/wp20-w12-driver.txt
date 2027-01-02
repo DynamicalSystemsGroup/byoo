@@ -342,7 +342,7 @@ import ast, io, re, subprocess, sys, tokenize
 from pathlib import Path
 
 ROOT = Path.cwd()
-S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w12")
+S = Path("<scratchpad>/w12")
 
 EXCLUDED = ("tests/scripts/", "tests/test_check_vocabulary.py", "tests/test_no_state_at_import.py", "tests/logical/test_logical_slots.py")
 MERMAID = {"spec/functional/diagram.py", "spec/functional/figures.py", "spec/logical/figures.py", "tests/functional/test_diagram.py", "tests/logical/test_logical_figures.py", "tests/support/seats.py"}
@@ -507,7 +507,7 @@ add("tests/logical/test_logical_records.py", "the logical level adds no refusal 
 """Machine-read records of WP20-W12 (scratch): the renamed tests' names and the moved file's path, in the records a test or a generator reads."""
 import re, sys
 from pathlib import Path
-S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w12")
+S = Path("<scratchpad>/w12")
 names = {}
 for l in (S / "apply1.txt").read_text().splitlines():
     m = re.match(r"^    (test_\w+) -> (test_\w+) x\d+$", l)
@@ -532,7 +532,7 @@ for f in sys.argv[1:]:
 
 ================== GENERATED FILES (regen.sh, verbatim)
 #!/bin/sh
-cd /Users/z/Documents/GitHub/byoo-wt/WP20-W12
+cd ../byoo-wt/WP20-W12
 uv run --frozen python spec/functional/requirements.py
 uv run --frozen python spec/functional/glossary.py
 PYTHONPATH=spec uv run --frozen python -m logical.requirements
@@ -546,7 +546,7 @@ PYTHONPATH=spec uv run --frozen python -m physical.trace
 """Chains the unit's id rows into the rename list's 'Test ids' table (scratch)."""
 import re, sys
 from pathlib import Path
-S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w12")
+S = Path("<scratchpad>/w12")
 p = Path("work-packages/WP20-rename-list.md")
 lines = p.read_text(encoding="utf-8").split("\n")
 start = lines.index("## Test ids")
@@ -585,7 +585,7 @@ print("chained", chained, "appended", appended)
 """Kept rows of 'class' and 'instance' (scratch): one row per (file, term), the count by the search, the reason by sense of the lines."""
 import re, sys
 from collections import defaultdict, OrderedDict
-S="/private/tmp/claude-501/s/139381849355/scratchpad/w12"
+S="<scratchpad>/w12"
 def load(term):
     d=defaultdict(list)
     for l in open(f"{S}/left_{term}.txt"):

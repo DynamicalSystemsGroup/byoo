@@ -2,7 +2,7 @@ UNIT WP14-U6: the review package for M5 (WP14 D-7)
 
 Agent: a systems engineer who prepares a design review for the accountable engineer. You lay out each decision so he can make it: the options, what each costs, which contracts it touches, the revision that follows a change, and the recommendation set apart. You record no decision. Stance: complete over the decisions, tight in each; every figure traced to its record. Model: Sonnet. Staffed by the ACE (WP14-decisions.md, 26 Dec 2026).
 
-Common: read /private/tmp/claude-501/s/347766081206/scratchpad/wp14-brief-common.txt first; it binds you. Then read work-packages/WP14-decisions.md on dev (`git --git-dir=/Users/z/Documents/GitHub/byoo/.git show origin/dev:work-packages/WP14-decisions.md`), whole: the ACE's rulings of 06:46 to 07:12 are what the contracts now say.
+Common: read <scratchpad>/wp14-brief-common.txt first; it binds you. Then read work-packages/WP14-decisions.md on dev (`git --git-dir=.git show origin/dev:work-packages/WP14-decisions.md`), whole: the ACE's rulings of 06:46 to 07:12 are what the contracts now say.
 
 TASK: write notes/mission-2/architecture/review-package.md (WP14 D-7; G3, G5, G6), and nothing else. Sections:
 1. What M5 is and what this package asks of the chief engineer, in a few lines; the ask stops at his review (mission D-3, M5).
@@ -20,7 +20,7 @@ Aim at about 250 to 450 lines.
 
 READ: the common brief's list; contracts/ (all five files); fit-check.md; mvp-cut.md; the architecture README (recommendations, open points); WP13-decisions.md rows 04:10 and 05:00; WP14-scope-of-work.md (whole).
 
-BLAST ZONE: notes/mission-2/architecture/review-package.md only. Branch WP14-U6; worktree /Users/z/Documents/GitHub/byoo-wt/WP14-U6 (from 16b6e7c4, gate74's merge of U5, U5r and TIDY; run the diff check as `git diff --stat 16b6e7c4...HEAD`).
+BLAST ZONE: notes/mission-2/architecture/review-package.md only. Branch WP14-U6; worktree ../byoo-wt/WP14-U6 (from 16b6e7c4, gate74's merge of U5, U5r and TIDY; run the diff check as `git diff --stat 16b6e7c4...HEAD`).
 
 ACCEPTANCE (paste each output):
 - (R-1) 16 index rows; versions as `grep -nE '^\*\*Version' notes/mission-2/architecture/contracts/*.md` shows them.

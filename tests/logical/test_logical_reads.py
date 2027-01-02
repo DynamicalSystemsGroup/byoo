@@ -18,7 +18,6 @@ from logical.components import BASE
 from logical.declarations import SIGMA, Action, GameDeclaration
 from logical.examples import game, letters
 from support import listings
-from support.hookup import drop
 
 
 def with_rel(decl: GameDeclaration, name: str, rel: frozenset[str] | None) -> GameDeclaration:
@@ -78,6 +77,7 @@ def ask(who, action, case, params=None):
     return {
         "request": {"credential": f"tok-{who}", "draft": Act(action, case, params or {})},
         "disturbance input": {"disturbance": Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 
@@ -111,7 +111,7 @@ def test_a_granted_read_returns_the_values_of_rel_with_token_source_and_time():
     assert seen.source and seen.time == x["held"].n  # token, source and time travel with the value
     assert row.rel["request"].value == "A letter"
     listed = set(listings.game_listings(decl).of("drafter", "drafting").listed_variables)
-    for r in rows:  # every row's values lie in the listed variables (the measurement's included)
+    for r in rows:  # every row's values lie in the listed variables (the assessment's included)
         assert set(r.rel) <= listed | {"y"}, r.action
     assert {"draft", "request"} <= listed
     assert {r.action for r in rows} >= {"view", "write", "finish"}
@@ -155,7 +155,7 @@ def machine(consider_at, grants):
     floor.declared_writes = lambda u: (
         {} if u.action == "consider" else game_fx.Floor.declared_writes(floor, u)
     )
-    return decl, Evaluator(drop(game.board(floor, decl)), **BASE)
+    return decl, Evaluator(game.board(floor, decl), **BASE)
 
 
 def refusal_of(ev, x, who):

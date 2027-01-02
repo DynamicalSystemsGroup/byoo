@@ -12,7 +12,6 @@ reduced binding's own trajectory and must give the same results.
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -21,12 +20,10 @@ from functional.base import BASE as BASE_OLD
 from functional.base import Act, Shock
 from functional.evaluate import Evaluator
 from functional.examples import game as g
-from logical import resolution
 from logical.components import BASE
 from logical.declarations import Rule
 from logical.examples import game as lx
 from logical.slots import fills_only_slots
-from support.hookup import drop, keep, own
 
 FA1_PORTS = {"metric evaluation.processed"}
 """The ports the reduced resolution adds to the functional one's (FA-1)."""
@@ -67,7 +64,7 @@ SHOCK = [
     ("ana", "take", "c1"),
     ("ana", "fix", "c1", {"defects": 0}, OUTSIDE),
     ("ana", "fix", "c1", {"defects": 0}),
-    ("bo", "take", "c2", {}, Shock(disposition="no answer")),
+    ("bo", "take", "c2", {}, Shock(disposition="no receipt")),
     ("cy", "a_y", None, {}, Shock({("c2", "defects"): 4})),
 ]
 REDUCTION = [
@@ -89,17 +86,18 @@ SCRIPTS = {
     "expected reduction": REDUCTION,
     "stale measurement": STALE,
     "measurement then submit": [("ana", "take", "c2"), ("cy", "a_y"), ("ana", "submit", "c2")],
+    "a write no measure can count": [("ana", "take", "c1"), ("ana", "fix", "c1", {"defects": "x"})],
 }
 NO_TAKE = frozenset(t for t in g.GRANTS if t[1] != "take")
 A_Y_AT_NONE = frozenset({t for t in g.GRANTS if t[1] != g.A_Y} | {("reviewer", g.A_Y, None)})
 VARIANTS = {
     "plain": {},
-    "quiet": {"bind": drop},
     "down": {"down": frozenset({"take"})},
     "bad game": {"nu": dict.fromkeys(g.TAU, (-1, -1, -1))},
     "no rules": {"nu": {}},
     "no take grant": {"grants": NO_TAKE},
     "a_y at no case": {"grants": A_Y_AT_NONE},
+    "star role take": {"grants": NO_TAKE | {("*", "take", "*")}},
 }
 
 
@@ -108,6 +106,7 @@ def ask(who, action, case=None, params=None, shock=None):
     return {
         "request": {"credential": f"tok-{who}", "draft": draft},
         "disturbance input": {"disturbance": shock or Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 
@@ -120,29 +119,19 @@ def unpack(move):
 
 
 def make(variant="plain"):
-    """A functional floor and the reduced one over the same deployment slots."""
+    """A functional floor and the reduced one over the same rig slots."""
     kw = dict(VARIANTS[variant])
     queue = g.WorkQueue(**{k: v for k, v in kw.items() if k in ("nu", "grants")})
-    rest = {k: v for k, v in kw.items() if k in ("bind", "down")}
-    return Bound(queue=queue, **rest), Reduced(queue=queue, **rest)
+    rest = {k: v for k, v in kw.items() if k == "down"}
+    return g.Floor(queue=queue, **rest), Reduced(queue=queue, **rest)
 
 
 @dataclass
-class Bound(g.Floor):
-    """The functional floor, whose binding ``bind`` then sets (the persisting hookup as it is, or unbound)."""
-
-    bind: Callable = keep
+class Reduced(g.Floor):
+    """The same rig slots; its binding is the reduced game's, on the queue's nu and grants."""
 
     def binding(self):
-        return self.bind(super().binding(), self)
-
-
-@dataclass
-class Reduced(Bound):
-    """The same deployment slots; its binding is the reduced game's, on the queue's nu and grants."""
-
-    def binding(self):
-        return self.bind(lx.board(self, lx.work_queue(self.queue.nu, self.queue.grants)), self)
+        return lx.board(self, lx.work_queue(self.queue.nu, self.queue.grants))
 
 
 def grants_of(ev):
@@ -186,8 +175,6 @@ def drive(f_old, f_new, moves, x0=None):
 def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
     old, new = make(variant)
     drive(old, new, SCRIPTS[script])
-    assert new.store == old.store
-    assert bool(old.store) == (variant != "quiet")
 
 
 def test_the_reduced_questions_carry_the_base_form_and_the_same_measure_values():
@@ -201,6 +188,27 @@ def test_the_reduced_questions_carry_the_base_form_and_the_same_measure_values()
         tuple(v["oracle calls.raw"].now) == (9, 0, 2)
         and reads == v["metric evaluation.estimate"].reads
     )
+
+
+def test_a_measure_that_raises_on_a_written_value_is_a_code_failure_in_the_functional_layer():
+    old, new = make()
+    x = drive(old, new, [("ana", "take", "c1")])
+    _, v = Evaluator(old.binding(), **BASE_OLD).resolve(
+        x, ask("ana", "fix", "c1", {"defects": "x"})
+    )
+    assert v["decide.decision"].refusals == (("rule check", ("code failure",), ("defects",)),)
+    assert v["metric evaluation.estimate"].reasons == {"defects": "the measure raised TypeError"}
+
+
+@pytest.mark.parametrize("defects", [float("nan"), float("inf"), -5])
+def test_a_measure_output_not_finite_or_negative_is_malformed_in_both_layers(defects):
+    old, new = make()
+    x = drive(old, new, [("ana", "take", "c1")])
+    for floor, base in ((old, BASE_OLD), (new, BASE)):
+        move = ask("ana", "fix", "c1", {"defects": defects})
+        _, v = Evaluator(floor.binding(), **base).resolve(x, move)
+        malformed = (("rule check", ("malformed measure output",), ("defects",)),)
+        assert v["decide.decision"].refusals == malformed
 
 
 @pytest.mark.parametrize("move", [("ana", "take", "c1"), ("cy", "a_y")])
@@ -231,7 +239,7 @@ def same_run(p, q):
     assert len(q.resolutions) == len(p.resolutions)
     for n, (vx, vy) in enumerate(zip(p.resolutions, q.resolutions, strict=True)):
         same(vx, vy, f"play resolution {n}")
-    assert q.floor.store == p.floor.store
+    assert q.record == p.record
 
 
 @pytest.mark.parametrize(
@@ -247,9 +255,9 @@ def test_windows_and_diagnose_give_the_same_results_on_the_reduced_runs_trajecto
     p = g.play(old)
     q = g.play(new)
     same_run(p, q)
-    assert g.windows(q.floor.store) == g.windows(p.floor.store)
-    assert bool(g.windows(q.floor.store)) != bool(bad)
-    assert g.measured(q.floor.store) == g.measured(p.floor.store) == g.measured_from_replies(q)
+    assert g.windows(q.record) == g.windows(p.record)
+    assert bool(g.windows(q.record)) != bool(bad)
+    assert g.measured(q.record) == g.measured(p.record) == g.measured_from_replies(q)
     assert g.diagnose(q) == g.diagnose(p)
 
 
@@ -257,8 +265,8 @@ def test_the_potential_and_the_exact_analysis_hold_on_the_reduced_run(reduced):
     q = g.play(Reduced())
     d = g.diagnose(q)
     assert d.failed == () and d.followed == dict.fromkeys(d.followed, True)
-    assert all(w.residual == (0, 0, 0) for w in g.windows(q.floor.store))
-    measured = [g.potential(L) for L, _ in g.measured(q.floor.store)]
+    assert all(w.residual == (0, 0, 0) for w in g.windows(q.record))
+    measured = [g.potential(L) for L, _ in g.measured(q.record)]
     assert measured == sorted(measured, reverse=True) and measured[0] == 22 and measured[-1] == 0
     assert g.improving(q.floor, q.trajectory[-1]) == []
     assert len(g.reachable(q.floor)) == 100
@@ -275,11 +283,14 @@ def test_marden_s_condition_and_the_reachable_states_agree_on_both_bindings(redu
 def test_the_expected_reduction_counts_only_actuated_estimates_on_the_reduced_run(reduced):
     floor = Reduced()
     ev, x = Evaluator(floor.binding(), **BASE), g.x0()
+    resolutions = []
     for who, action, *rest in [*REDUCTION[:3], ("bo", "submit", "c2"), ("cy", "a_y")]:
-        x, _ = ev.resolve(x, g.ask(who, Act(action, *(rest or [None]))))
-    refused = [z for z in floor.store if z.env.kind == "refusal" and z.env.n == 2]
+        x, values = ev.resolve(x, g.ask(who, Act(action, *(rest or [None]))))
+        resolutions.append(values)
+    record = g.record(resolutions)
+    refused = [z for z in record if z.env.kind == "refusal" and z.env.n == 2]
     assert refused and refused[0].payload["decision"].refusals[0][0] == "rule check"
-    (w,) = g.windows(floor.store)
+    (w,) = g.windows(record)
     assert w.expected == (2, -1, 0) and w.residual == (0, 0, 0)
 
 
@@ -296,7 +307,7 @@ def test_the_potential_change_is_the_estimate_on_the_reduced_binding(reduced):
     gains = set()
     for u in menu[:-3]:
         _, out = b.resolve(x, g.ask("ana", u))
-        if out["actuate.move_result"] and out["actuate.move_result"].kind in g.ACTUATED:
+        if out["actuate.move_result"] and out["actuate.move_result"].kind in g.APPLIED:
             gains.add(g.potential(out["metric evaluation.estimate"].delta))
     assert gains == {-2, -1, 0}
 
@@ -316,37 +327,7 @@ def test_the_analysis_data_name_the_reduced_deployment_s_objects(reduced):
     new = Reduced()
     data = new.analysis_data()
     assert tuple(data) == g.ANALYSIS_DATA and data["initial state"] == g.x0()
-    assert (
-        data["observer's fidelity"] == new.observation
-        and data["persistence"]["persisting hookup bound"] is True
-    )
-
-
-@pytest.mark.parametrize(("bind", "bound"), [(keep, True), (own, True), (drop, False)])
-def test_the_reduced_deployment_s_hookup_datum_follows_the_binding_the_evaluation_uses(bind, bound):
-    new = Reduced()
-    data = new.analysis_data(bind(new.binding(), new))
-    assert data["persistence"] == {"persisting hookup bound": bound, "N_B": ()}
-    assert tuple(data) == g.ANALYSIS_DATA
-
-
-@pytest.mark.parametrize(("bind", "bound"), [(keep, True), (drop, False)])
-def test_the_hookup_datum_follows_a_loop_binding_whose_hookup_is_unbound_after_the_floor_is_made(
-    bind, bound
-):
-    """A ``LoopBinding`` that is not the floor's own, with its hookup bound or left unbound afterwards."""
-    floor = g.Floor()
-    used = bind(resolution.full(), floor)
-    assert type(used) is resolution.LoopBinding
-    assert (used.binds["verbose persistence"] is not None) is bound
-    data = floor.analysis_data(used)
-    assert data["persistence"] == {"persisting hookup bound": bound, "N_B": ()}
-    assert tuple(data) == g.ANALYSIS_DATA
-
-
-def test_a_default_call_of_the_reduced_deployment_s_analysis_data_equals_one_with_its_own_binding():
-    new = Reduced()
-    assert new.analysis_data() == new.analysis_data(new.binding())
+    assert data["observer's fidelity"] == new.observation
 
 
 def test_the_game_s_tables_are_declared_in_the_example_and_equal_the_functional_ones():

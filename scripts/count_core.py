@@ -7,6 +7,10 @@ a newline (what `wc -l` counts). Python 3.12 or later; standard library only; gi
 `--ref`. The limit is R-12's: `LIMIT_LINES`, the lines in `src/byoo` at `5dc1b1a0`. With no
 `src/byoo` (no `.py` under it) there is no core yet: it is reported, counted as zero lines, and
 the exit status is 0.
+
+`core_lines` is all of `src/byoo`. Beside it (WP41) are the thin core, `thin_core_lines`: all of
+`src/byoo` less the outside-core parts (`OUTSIDE_CORE`, the import-graph test's data); and each
+of those parts, `outside_core_lines`. Each is reported beside the limit; none is gated.
 """
 
 from __future__ import annotations
@@ -24,6 +28,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CORE = "src/byoo"
 NAME = re.compile(r"[A-Za-z0-9_.-]+")
+OUTSIDE_CORE = ("adapters", "stores", "engines")
+"""The outside-core parts under `src/byoo`, as `tests/physical/test_phys_unit_import_graph.py` has them."""
 LIMIT_LINES = 14998
 """R-12's limit: the lines in `src/byoo` at `5dc1b1a0`, the core before the first mission was pruned."""
 
@@ -151,9 +157,6 @@ class Tree:
         self.reading = Path(e.filename).relative_to(self.root).as_posix()
         raise e
 
-    def lines(self, folder: str) -> int:
-        return sum(self.read(f).count(b"\n") for f in self.py_files(folder))
-
 
 def dependencies(tree: Tree) -> list[str]:
     """Names in [project].dependencies of the root pyproject.toml, without version specifiers."""
@@ -182,12 +185,22 @@ def dependencies(tree: Tree) -> list[str]:
     return names
 
 
+def part(path: str) -> str | None:
+    """The outside-core part a `.py` file of the core folder is in (a folder or a module), else None."""
+    first = path.removeprefix(f"{CORE}/").split("/")[0].removesuffix(".py")
+    return first if first in OUTSIDE_CORE else None
+
+
 def count(tree: Tree) -> dict:
     present = tree.has(CORE)  # no `.py` under it: no core yet, at a ref as in the tree
+    lines = {f: tree.read(f).count(b"\n") for f in tree.py_files(CORE)} if present else {}
+    parts = {p: sum(n for f, n in lines.items() if part(f) == p) for p in OUTSIDE_CORE}
     return {
         "ref": tree.ref,
         "core_present": present,
-        "core_lines": tree.lines(CORE) if present else 0,
+        "core_lines": sum(lines.values()),
+        "thin_core_lines": sum(lines.values()) - sum(parts.values()),
+        "outside_core_lines": parts,
         "limit_lines": LIMIT_LINES,
         "dependencies": dependencies(tree),
     }
@@ -197,6 +210,11 @@ def render(data: dict) -> str:
     out = [
         f"ref {data['ref'] or 'working tree'}",
         f"core_lines {data['core_lines']}",
+        f"thin_core_lines {data['thin_core_lines']} of {data['limit_lines']}",
+        *(
+            f"outside_core_lines {name} {n} of {data['limit_lines']}"
+            for name, n in data["outside_core_lines"].items()
+        ),
         f"limit_lines {data['limit_lines']}",
         "dependencies " + " ".join(data["dependencies"]),
     ]

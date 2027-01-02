@@ -1,0 +1,7 @@
+WP40-G3: media_outlet (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-g-common.txt. Your game: the media outlet (G3's third bullet): a paid newsletter and a social account, with editorial and marketing loops and engagement measures; the qualitative case. Core (R-4): an editorial and a marketing move, an engagement reading through a sensor, and a judgement carried beside the numbers. Take the sketch's issue stages (proposed onward), the editor's news values as words, and the open questions' defaults (e.g. metrics that grow stated as shortfalls, or said why not).
+
+Folder: notes/mission-3/games/media_outlet/. Spike: notes/mission-3/games/media_outlet/spike.md. Trace: work-packages/WP40-G3-trace.md.
+
+Stop at 600 changed lines and report; the rest goes in a new unit.

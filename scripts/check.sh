@@ -80,12 +80,24 @@ attribution() {
 
 phase=tests
 step "tests" uv run --frozen pytest
+# The notes/mission-3 tests on the lock alone (WP36-K0), with the round trip's locked pins (the roundtrip group,
+# WP36-K4): a module needing mcp and click or the cached CometBFT binary skips with its needs named
+# (notes/mission-3/conftest.py). They run in seconds, so both tiers run them.
+step "notes tests (notes/mission-3, on the lock alone)" env BYOO_LOCK_ONLY=1 uv run --frozen --group roundtrip pytest -rs notes/mission-3
 phase=checks
 step "lint" uv run --frozen ruff check .
 step "format" uv run --frozen ruff format --check .
+# ruff's extend-exclude skips notes/; the notes/mission-3 folders whose tests the notes step runs are named
+# past it (WP36-K0, round B). notes/inputs/ and the rest stay excluded.
+NOTES_TESTED=(notes/mission-3/conftest.py notes/mission-3/closure notes/mission-3/games notes/mission-3/identity
+  notes/mission-3/response-paths notes/mission-3/research/mitigations/proofs notes/mission-3/research/reuse/roundtrip)
+step "lint (notes/mission-3's tested folders)" uv run --frozen ruff check --no-force-exclude "${NOTES_TESTED[@]}"
+step "format (notes/mission-3's tested folders)" uv run --frozen ruff format --check --no-force-exclude "${NOTES_TESTED[@]}"
 step "lock" uv lock --check
 step "attribution" attribution
 step "crosswalk (docs/vocabulary/crosswalk/build.py)" uv run --frozen python docs/vocabulary/crosswalk/build.py --check
-step "vocabulary (scripts/check_vocabulary.py)" uv run --frozen python scripts/check_vocabulary.py
+step "vocabulary (scripts/check_vocabulary.py)" uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt
 step "identifiers (scripts/check_vocabulary.py --identifiers)" uv run --frozen python scripts/check_vocabulary.py --identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt
+# The core's lines and all of src/byoo's beside R-12's limit, and the runtime dependencies (WP41): reported, not gated.
+step "count (scripts/count_core.py)" uv run --frozen python scripts/count_core.py
 echo "check passed"

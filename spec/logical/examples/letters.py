@@ -5,7 +5,7 @@ game declares the same domain and process and nothing else: the seven actions wi
 they are afforded, what they write, their guards and rules; the stages' write scopes; the position map tau;
 the two named conditions; the roles with mu and the grants; the two metrics with their cond and acceptable ranges;
 the event kinds E_P and E_D; the log rules. The base components compute every block from them, and
-:func:`board` assembles the binding. The deployment's slots (authority, adapters, systems of record, measures, stores) are
+:func:`board` assembles the binding. The rig's slots (authority, adapters, systems of record, measures, stores) are
 the functional example's :class:`~functional.examples.letters.Office`, which are bound slots; the adapter's
 reads come from the declarations (:meth:`~logical.declarations.GameDeclaration.records`), not from the functional game.
 """
@@ -18,7 +18,7 @@ from types import SimpleNamespace
 
 from functional import base as ex
 from functional.base import Pos
-from functional.examples.letters import Office
+from functional.examples.letters import Office, drafted
 
 from logical import components
 from logical.declarations import (
@@ -70,7 +70,7 @@ def has_draft(x: ex.Belief) -> bool | None:
 
 def measured_complete(x: ex.Belief) -> bool | None:
     """The last measured missing parts, over every requested letter, are zero; cannot be determined
-    before a measurement."""
+    before an assessment."""
     return None if x.measured is None else x.measured[0][0] == 0
 
 
@@ -91,7 +91,12 @@ def letters(
         Action("open", frozenset({"request"}), (None,), declares("request"), rule=rule.get("open")),
         Action("submit", frozenset(), ("intake",), rule=rule.get("submit")),
         Action(
-            "write", frozenset({"draft"}), ("drafting",), declares("draft"), rule=rule.get("write")
+            "write",
+            frozenset({"draft"}),
+            ("drafting",),
+            declares("draft"),
+            valid=drafted,
+            rule=rule.get("write"),
         ),
         Action(
             "finish",
@@ -128,8 +133,9 @@ def letters(
         roles=Roles(MU, grants),
         metric=Metrics(
             (
-                Metric("missing parts", ("request", "draft", "signature"), as_real),
-                Metric("stages to go", ("σ",), as_real),
+                # exact: computed from the state itself, so the range is zero
+                Metric("missing parts", ("request", "draft", "signature"), as_real, eps=0.0),
+                Metric("stages to go", ("σ",), as_real, eps=0.0),
             )
         ),
         ledger=(
@@ -154,5 +160,5 @@ def board(office: Office, decl: GameDeclaration) -> components.LoopBinding:
         sensors=partial(Office.observation, own),
         actuators=office.actuate,
         oracle_calls=components.oracle_calls(office.measures),
-        custodian=components.Custodian(office.identify, office.persist, office.ledger_pipeline),
+        custodian=components.Custodian(office.identify, pipeline=office.ledger_pipeline),
     )

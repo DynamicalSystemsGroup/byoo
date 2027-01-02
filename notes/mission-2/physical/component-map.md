@@ -6,7 +6,7 @@ Every physical item of byoo's core, adapter and extras, derived from the logical
 
 ## 1. How to read it
 
-- **One row per logical component.** The twenty blocks of the board, `listing evaluation`, the six stores, the clock sensor fitting, and the thirteen items of FA-1's additions list (basis `block`, `listing`, `store`, `fitting`, `fa1`). Each appears once.
+- **One row per logical component.** The twenty blocks of the board, `listing evaluation`, the five stores, the clock sensor adapter, and the thirteen items of FA-1's additions list (basis `block`, `listing`, `store`, `adapter`, `fa1`). Each appears once.
 - **Cross rows** (basis `cross`) are the physical items that realise several logical items or none of the board's ids: the MCP seam, the codec, the hash, the adapters, the roles-slot core and the rest. They trace to a requirement (`LR-n`), a handed-on item (`7.3-row-n`, `P-n`, `WP13-Dn`) or a logical block (`LB`, `OB`, `CN`). Lines are counted on the cross row that holds the code; the logical rows it serves say `via` and count none, so no estimate is counted twice.
 - **Kinds.** `import` (a library from outside the standard library), `stdlib` (the standard library's module, with wrapper lines), `thin` (byoo's own code, with why no import does the job), `via` (realised by the rows it names).
 - **Where.** `core` is the base's own code, `.py` under `src/byoo`; `hookup` is a concrete hookup outside the base that is not a pip extra (the SQLite and SysML adapters and the SQLite held state and job stores: standard library only, `.py` under `src/byoo/adapters` and `src/byoo/stores`, each bound by the one `bind`; the ruling of 28 Dec 2026); `adapter` is the MCP and command-line adapter, `packages/byoo-surface` (PD-1); `extra:rdf` and `extra:mongo` are the pip extras of the one `byoo` distribution (PD-6, PD-8; `extra:` always means a pip extra); `test` is a test group; `image` is the container file (PD-9).
@@ -19,6 +19,7 @@ Every physical item of byoo's core, adapter and extras, derived from the logical
 |---|---|---|---|---|---|
 | `b-request` | request | via `adapter_seam` | adapter | PD-1 |  |
 | `b-disturbance-input` | disturbance input | via `adapter_contract` | core | PD-6 |  |
+| `b-receipt-input` | receipt input | via `adapter_contract` | core | PD-6 |  |
 | `b-intake` | intake | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-identify` | identify | via `roles_slot_core`, `s-authority-state`, `authority_http_wrapper` | core | PD-7 |  |
 | `b-role-assignment` | role assignment | via `roles_slot_core` | core | PD-7 |  |
@@ -33,12 +34,10 @@ Every physical item of byoo's core, adapter and extras, derived from the logical
 | `b-actuate` | actuate | via `adapter_contract`, `staleness_recheck` | core | PD-6 |  |
 | `b-advance` | advance | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-raise-events` | raise events | thin code, not estimated (kept core) | core | default (board.md 4) |  |
-| `b-verbose-persistence` | verbose persistence | via `s-ledger-stores` | core | PD-4 |  |
 | `b-ledger-rules` | ledger rules | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-ledger-pipeline` | ledger pipeline | via `s-ledger-stores` | core | PD-4 |  |
 | `b-reply` | reply | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `l-listing-evaluation` | listing evaluation | via `adapter_seam` | adapter | PD-1 |  |
-| `s-verbose-store` | verbose_store | via `s-ledger-stores` | core | PD-4 |  |
 | `s-ledger-stores` | ledger_stores | thin code, 265 lines | core | PD-4 | `records/store.py` 404 (firm); `records/batch.py` 39 (possible); `tiers/ledger.py` 40 (possible); `tiers/memory.py` 46 (possible); `records/ledger.py` 81 (possible); `step/records_port.py` 380 (possible) |
 | `s-held-state` | held_state | stdlib `sqlite3 (standard library)` SQLite minimum 3.8.8, public domain (SQLite); PSF (module); wrapper 120 lines | hookup | PD-5 | none |
 | `s-world-state` | world_state | via `adapter_contract` | core | PD-6 |  |
@@ -79,7 +78,7 @@ The machine-readable table, with each row's library, range, licence, reason and 
 
 ## 3. Summary
 
-**Rows.** 57 in all, by location: adapter 7, core 41, extra:mongo 1, extra:rdf 2, hookup 4, image 1, test 1. By kind: import 5, stdlib 4, thin 23, via 25. Rows carrying core lines: 8.
+**Rows.** 56 in all, by location: adapter 7, core 40, extra:mongo 1, extra:rdf 2, hookup 4, image 1, test 1. By kind: import 5, stdlib 4, thin 23, via 24. Rows carrying core lines: 8.
 
 **Core runtime dependencies: none.** After PD-8 the core's `[project].dependencies` is empty (it is `rdflib` and `pyshacl` today, both moved to the extra `rdf`). The extras are `rdf` (`rdflib>=7.6,<8`, `pyshacl>=0.40.2,<0.41`) and `mongo` (`pymongo>=4.20,<5`, `dnspython>=2.7,<3`). The adapter package imports `mcp>=2.4.1,<3` (with `starlette`, `uvicorn` and `pydantic` in its tree). `rfc8785` 0.1.4 is a test-group oracle and `uv` 0.14.0 a build-time tool. `sqlite3` is the standard library. No decision adds a core runtime dependency, so mission R-12's allowance for the MCP SDK in the core goes unused.
 
@@ -195,6 +194,16 @@ component_map:
     - adapter_contract
     note: 'byoo ships no source of outside change: the change signal of the systems of record is the adapter''s
       `changed`; the emulated world of the tests and the examples is test support, not a component of byoo'
+  - id: b-receipt-input
+    logical: receipt input
+    basis: block
+    kind: via
+    location: core
+    pd: PD-6
+    realised_by:
+    - adapter_contract
+    note: 'byoo ships no source of receipts: an actuator''s receipt for an earlier actuation reaches the next resolution
+      through the adapter''s `receipts`; the emulated actuators of the tests are test support'
   - id: b-intake
     logical: intake
     basis: block
@@ -331,14 +340,6 @@ component_map:
     location: core
     pd: default
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
-  - id: b-verbose-persistence
-    logical: verbose persistence
-    basis: block
-    kind: via
-    location: core
-    pd: PD-4
-    realised_by:
-    - s-ledger-stores
   - id: b-ledger-rules
     logical: ledger rules
     basis: block
@@ -378,14 +379,6 @@ component_map:
     - adapter_seam
     note: Rows reach the caller as the catalogue and the envelope's `listing`; the rows' computation is the core's
       operations interface (LB13), which no decision estimates
-  - id: s-verbose-store
-    logical: verbose_store
-    basis: store
-    kind: via
-    location: core
-    pd: PD-4
-    realised_by:
-    - s-ledger-stores
   - id: s-ledger-stores
     logical: ledger_stores
     basis: store
@@ -399,7 +392,6 @@ component_map:
     location: core
     pd: PD-4
     serves:
-    - verbose_store
     - ledger_stores
     - K-2
     - 7.3-row-4
@@ -479,14 +471,14 @@ component_map:
       once, there)
   - id: f-clock-sensor
     logical: clock sensor
-    basis: fitting
+    basis: adapter
     kind: via
     location: core
     pd: PD-6
     realised_by:
     - adapter_contract
     - staleness_recheck
-    note: 'A fitting bound through observation: a `ClockSensor` is one more sensor, which `bind` gives an entry
+    note: 'An adapter bound through observation: a `ClockSensor` is one more sensor, which `bind` gives an entry
       (PD-6), and the actuation re-read (PD-10)'
   - id: a-w54
     logical: W-54
@@ -862,7 +854,7 @@ component_map:
     reason: The permissible decision's data for clock-reading guards, the re-check at actuation, and the compared/uncompared
       split of reads
     why_not_import: The stale test, the conditions and the permissible decision are byoo's own and the clock is
-      the deployment's sensor; nothing to import
+      the rig's sensor; nothing to import
     lines: 65
     location: core
     pd: PD-10
@@ -965,7 +957,7 @@ component_map:
     extras_excluded_over_limit: 651
   counts_by_location:
     adapter: 7
-    core: 41
+    core: 40
     hookup: 4
     test: 1
     extra:rdf: 2

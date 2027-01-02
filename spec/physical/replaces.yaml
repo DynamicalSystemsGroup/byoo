@@ -435,7 +435,7 @@ summary:
     extras_counted: 16347
     extras_excluded: 15012
   uncertainty_notes:
-  - 'The map adds only: no decision estimates the twenty blocks'' own code, so kept/block modules (about 9,500 lines) are assumed to be rewritten at today''s size; any phase-4 rewrite shrinkage or growth
+  - 'The map adds only: no decision estimates the nineteen blocks'' own code, so kept/block modules (about 9,500 lines) are assumed to be rewritten at today''s size; any phase-4 rewrite shrinkage or growth
     is outside every figure here.'
   - '''moved out'' rows of the concept audit (2,236 lines remain in kept_unreplaced, step/state.py''s 748 among them as an unquantified partial removal; the audit''s other moved-out modules are claimed here as possible) leave src/byoo only where the destination
     is outside it; the audit leaves most destinations (parts, contracts) open, so they are not counted.'

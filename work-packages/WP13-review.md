@@ -45,7 +45,7 @@ Nothing was repaired during the review. The test suite was not re-run by the rev
 | R-1 to R-11 met | met | The table above; R-6 with observation G-3 |
 | D-1 to D-6 complete (D-5 a proposal) | met | The deliverables table |
 | Each unit reviewed fresh and its findings fixed forward | met | `board.md` (WP13 section): U1 PASS after one fix round; U2 FAIL then PASS; U3, U4, U5, U6 one fix round each; TIDY FAIL then PASS; no unit in a third round. Fix commits are in the history (67f15664, 00e0bda5, 8b4f3eb8 and a8e1bc78, 94245041, 6150cbb0, 6ade4a85, b12d97af) |
-| `scripts/check.sh` green on the merged records | met, with the ACE's call noted | gate68 (head 469f2ac9): macOS `check.sh` fast tier, log `/private/tmp/claude-501/s/089623000414/scratchpad/gate68-check.log`: "27373 passed, 174 skipped", ruff "All checks passed!", "check passed", rc=0; Linux CI run 51918935811 on `ci/gate68` at 469f2ac9: completed, success. gate69 (head b82346ea): by the ACE's recorded call (WP13-decisions.md, 03:22) it rests on gate68's fast tier, plus `ruff format --check .` and `tests/architecture` with `tests/close` (38 passed, as recorded, not re-run by me); Linux CI run 51921123477 on `ci/gate69` at b82346ea: completed, success. The ACE's recorded check that nothing under `tests/` or `scripts/` reads `notes/` was not repeated. The U5, TIDY and U6 content therefore had no macOS fast tier of its own |
+| `scripts/check.sh` green on the merged records | met, with the ACE's call noted | gate68 (head 469f2ac9): macOS `check.sh` fast tier, log `<scratchpad>/gate68-check.log`: "27373 passed, 174 skipped", ruff "All checks passed!", "check passed", rc=0; Linux CI run 51918935811 on `ci/gate68` at 469f2ac9: completed, success. gate69 (head b82346ea): by the ACE's recorded call (WP13-decisions.md, 03:22) it rests on gate68's fast tier, plus `ruff format --check .` and `tests/architecture` with `tests/close` (38 passed, as recorded, not re-run by me); Linux CI run 51921123477 on `ci/gate69` at b82346ea: completed, success. The ACE's recorded check that nothing under `tests/` or `scripts/` reads `notes/` was not repeated. The U5, TIDY and U6 content therefore had no macOS fast tier of its own |
 | Linux CI green on `dev` | **not yet checkable** | `gh run view 51926172059` (dev, push, head 3d7f3b11) at 04:12 (New York): status "pending", conclusion empty. The previous dev run, 51921318989 on 2ffd591c, was "in_progress", and 51921199633 on 81b637cb was cancelled; the last completed dev run is 51920100372 on 5d8062a8 (success). No conclusion on the head under review exists yet |
 
 ## Outside the scope
@@ -71,7 +71,7 @@ Nothing was repaired during the review. The test suite was not re-run by the rev
 
 ## Gaps re-checked (Sat 26 Dec 2026, after WP13-TIDY2)
 
-Re-read in the gate70 tree (`/Users/z/Documents/GitHub/byoo-wt/gate-trees/gate70`, WP13-TIDY2 head 33e46117, merge 166f4e80 on dev 3d7f3b11); G-1 read with `git show 597ebc86`. Records only; nothing repaired by me.
+Re-read in the gate70 tree (`../byoo-wt/gate-trees/gate70`, WP13-TIDY2 head 33e46117, merge 166f4e80 on dev 3d7f3b11); G-1 read with `git show 597ebc86`. Records only; nothing repaired by me.
 
 | Gap | State | Evidence |
 |---|---|---|

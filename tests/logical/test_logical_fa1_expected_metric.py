@@ -4,7 +4,7 @@
 candidate action or several (considering alternatives) it returns each one's L-hat and Delta, as the resolution computes
 them where a rule is declared for the action and by spec 2.3's formula otherwise. A game declares the execute
 ``consider`` (``oracles.consider``) and the hooks default to it. The game is the reduced work queue
-(``logical.examples.game``) with the execute added by ``dataclasses.replace``; the deployment is the functional
+(``logical.examples.game``) with the execute added by ``dataclasses.replace``; the rig is the functional
 example's floor, whose ``declared_writes`` is told that an execute declares no write.
 
 The worked what-if is that of ``notes/mission-2/logical/crew-stations.md`` section 5; the battery (R-9) runs the
@@ -240,11 +240,26 @@ def test_logical_fa1_an_unfit_candidate_is_refused_in_its_row_and_the_rest_are_c
     assert isinstance(v["decide.decision"], Permissible)  # the execute itself is permissible
 
 
+WRONG_FORM = {"candidate": [Act("take", ["c2"]), Act(7, "c2")], "take": [Act("take", "c2", None)]}
+
+
+@pytest.mark.parametrize(("name", "bad"), [(n, c) for n, cs in WRONG_FORM.items() for c in cs])
+def test_logical_fa1_a_candidate_of_the_wrong_form_is_a_malformed_draft(name, bad):
+    _, _, _, ev = machine()
+    _, v = consider(ev, at_what_if(ev), bad, TAKE_C2)
+    refused, good = processed(v).answers
+    assert good.value.delta == (-1, 0, 0) and refused.value is None
+    assert refused.ruling == fx.refused([("malformed draft", name)])  # a text action is named
+
+
 def test_logical_fa1_the_direct_call_gives_what_the_execute_returns():
     _, decl, _, ev = machine()
     x = at_what_if(ev)
     _, v = consider(ev, x, SUBMIT_C1, TAKE_C2)
-    obs = {k: fx.Read(val, tok, "work queue", 1) for k, (val, tok) in x["world"].items()}
+    obs = {
+        k: fx.Read(val, tok, "work queue", 1, "queue listing")
+        for k, (val, tok) in x["world"].items()
+    }
     direct = oracles.expected_metric(decl, lx.MEASURES, x["held"].sigma, obs, (SUBMIT_C1, TAKE_C2))
     assert [(answer.act, answer.value.l_hat, answer.value.delta) for answer in direct.answers] == [
         (answer.act, answer.value.l_hat, answer.value.delta) for answer in processed(v).answers
@@ -261,23 +276,20 @@ def test_logical_fa1_the_expected_metric_needs_a_metric_part():
 
 
 def test_logical_fa1_the_estimate_reaches_reply_on_w54_and_raise_events_on_w55():
-    floor, _, _, ev = machine()
+    _, _, _, ev = machine()
     x = at_what_if(ev)
-    floor.store.clear()
     _, v = consider(ev, x, SUBMIT_C1, TAKE_C2)
     assert processed(v) == v["metric evaluation.processed"]  # W-54: the value reaches reply
     assert (
         v["metric evaluation.estimate"] is None
     )  # no estimate on W-24's port: the resolution computes none
     assert v["metric evaluation.metrics"] is None
-    (decision,) = [z for z in floor.store if z.env.kind == "decision"]
-    assert decision.payload["processed"] == processed(
-        v
-    )  # W-55: the persisting hookup records it whole
+    (decision,) = [z for z in g.record([v]) if z.env.kind == "decision"]
+    assert decision.payload["processed"] == processed(v)  # W-55: the event carries it whole
     assert decision.payload["estimate"] is None
     # and no wire takes it to decide, actuate or advance: the verdict and the world are those of no result
     assert isinstance(v["decide.decision"], Permissible)
-    assert v["actuate.move_result"] == fx.MoveResult("no write", ())
+    assert v["actuate.move_result"] == fx.MoveResult("applied", ())
 
 
 def test_logical_fa1_a_refused_execute_returns_no_result_and_runs_no_oracle():
@@ -311,8 +323,8 @@ def analysis(seed: int) -> dict[str, object]:
     return {
         "seed": seed,
         "resolutions": len(run.resolutions),
-        "measured": tuple(g.measured(floor.store)),
-        "residuals": tuple(w.residual for w in g.windows(floor.store)),
+        "measured": tuple(g.measured(run.record)),
+        "residuals": tuple(w.residual for w in g.windows(run.record)),
         "failed": diagnosis.failed,
     }
 
@@ -484,7 +496,7 @@ def test_logical_fa1_considering_and_simulating_never_write_y_or_the_domain_in_t
         assert strip(plain) == strip(quiet), move
     assert (
         plain["held"].y[0] == quiet["held"].y[0]
-    )  # the measurement is a_y's alone, whatever the executes
+    )  # the assessment is a_y's alone, whatever the executes
 
 
 def test_logical_fa1_a_result_reaches_a_decision_only_through_a_declared_rule_in_the_game():
@@ -515,7 +527,7 @@ def test_logical_fa1_an_execute_without_a_bound_process_hook_or_measures_says_so
 def test_logical_fa1_a_read_or_an_execute_has_its_as_if_equal_to_its_belief_and_carries_no_rule():
     _, decl, _, ev = machine()
     x = at_what_if(ev)
-    obs = {k: fx.Read(v, t, "world", 0) for k, (v, t) in x["world"].items()}
+    obs = {k: fx.Read(v, t, "world", 0, "world lookup") for k, (v, t) in x["world"].items()}
     view = Action("view", frozenset(), (None,), kind="read", rel=frozenset({"defects"}))
     d = replace(decl, actions=(*decl.actions, view))
     for name in ("consider", "view"):

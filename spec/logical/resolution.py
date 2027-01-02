@@ -227,14 +227,14 @@ class LoopBinding(Binding):
 
 
 def full() -> LoopBinding:
-    """A game with every part and coupling present, an execute declared, the persisting hookup bound.
+    """A game with every part and coupling present, an execute declared.
 
     Returns
     -------
     LoopBinding
         Its binding, whose reduced resolution is :data:`RESOLUTION`.
     """
-    return LoopBinding(Filling(RESOLUTION, "full", byoo._GAME), "full deployment", byoo._DEPLOYMENT)
+    return LoopBinding(Filling(RESOLUTION, "full", byoo._GAME), "full rig", byoo._DEPLOYMENT)
 
 
 def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> LoopBinding:
@@ -242,8 +242,7 @@ def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> Loop
 
     Without one it is the functional game's: the metric part is null, so the measure and metric blocks and their wires,
     W-25 and W-26, W-54 and W-55 among them, leave. With one, the measure and metric blocks are filled by the hooks, not
-    null-filled (FR-12), and W-25, W-26, W-54 and W-55 stay. Its deployment binds the persisting hookup by default; a caller
-    leaves it unbound by setting the binding's ``verbose persistence`` entry to None.
+    null-filled (FR-12), and W-25, W-26, W-54 and W-55 stay.
 
     Parameters
     ----------
@@ -266,6 +265,4 @@ def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> Loop
         fills |= {"measure inputs": NullFill("no question"), "metric evaluation": NullFill("none")}
         binds["oracle calls"] = NullFill("the empty family")
         parts, cut = ("role", "metric", "ledger"), null_couplings
-    return LoopBinding(
-        Filling(RESOLUTION, "minimal", fills, parts, cut), "minimal deployment", binds
-    )
+    return LoopBinding(Filling(RESOLUTION, "minimal", fills, parts, cut), "minimal rig", binds)

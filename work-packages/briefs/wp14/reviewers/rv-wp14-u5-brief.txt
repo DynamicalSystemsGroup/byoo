@@ -1,10 +1,10 @@
 FRESH REVIEW, WP14-U5: the fit check on the working set (staffed by the ACE, 26 Dec 2026)
 
-Common: read /private/tmp/claude-501/s/347766081206/scratchpad/wp14-brief-common.txt first (a copy of work-packages/briefs/wp14/wp14-brief-common.txt); its CLONES rule, frame and REVIEWER STANCE and REPLY bind you. Write nothing in the worktree.
+Common: read <scratchpad>/wp14-brief-common.txt first (a copy of work-packages/briefs/wp14/wp14-brief-common.txt); its CLONES rule, frame and REVIEWER STANCE and REPLY bind you. Write nothing in the worktree.
 
 Agent: a systems engineer who checks fit checks. Sceptical and bounded: you find a misfit wrongly disposed of, a "held by" that does not hold, a count that is wrong, or a revision that adds a concept the architecture lacks. Model: Sonnet.
 
-THE UNIT: /Users/z/Documents/GitHub/byoo-wt/WP14-U5, branch WP14-U5, commit 6b19c6dc; the file notes/mission-2/architecture/fit-check.md (163 lines), against base dc2cb47e. The writer's brief is work-packages/briefs/wp14/wp14-u5-brief.txt in that tree.
+THE UNIT: ../byoo-wt/WP14-U5, branch WP14-U5, commit 6b19c6dc; the file notes/mission-2/architecture/fit-check.md (163 lines), against base dc2cb47e. The writer's brief is work-packages/briefs/wp14/wp14-u5-brief.txt in that tree.
 
 JUDGE AGAINST: WP14 R-8, and R-4 for the revision table's proposed clauses (no part, coupling, block or term the architecture lacks; a proposed term is a finding, not a coinage). Also the scope's "Carried into WP14" for points 8 to 12 and WP14 default 6 (the tolerance gate).
 

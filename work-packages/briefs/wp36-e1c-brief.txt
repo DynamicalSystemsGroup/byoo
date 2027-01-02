@@ -1,0 +1,18 @@
+WP36-E1c: E1's gaps 3 to 5 and C-P4.1's deviation clause (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp36-common.txt (read it whole; its rules hold). Read the closure README (notes/mission-3/closure/README.md): its gaps 3 to 5 and the rows S1, S2, C-P1, C-P2 and C-P4; WP36-E1b-trace.md (item 9: gaps 3 to 5 left as not yet run); the extended fishery (notes/mission-3/closure/fishery/); WP35-M1 (roundtrip/coverage); notes/mission-3/design/candidate.md section 4.
+
+Start: a worktree ../byoo-wt/WP36-E1c on branch WP36-E1c, from dev. Other units edit fishery/applied.py and the closure README (WP36-E3c, WP36-E5b, at gate pm15-39): keep your edits to shared files small and local, put your code in a module of its own where you can, and say in the trace which shared lines you touched.
+
+Scope, each by a named test, through the node where the clause concerns the node, otherwise in process, the expected outcome stated from the contract (R-4):
+1. Gap 3: lifecycle and AICC blocks, start actions and their assembly refusals (S2 F2 (c); C-P2.1, C-P2.2, C-P2.10). They are not in spec/: state what the contract expects, show what the closure can run, and stand in with a candidate item for the rest.
+2. Gap 4: kinds with authority, refused-confirm status, derived kinds and the version (S1 F2; C-P1), likewise.
+3. Gap 5: identity-less identical calls sent while the first waits become one move (G-T2, with F-2; C-B5.26), taking WP35's M1.
+4. C-P4.1's deviation clause: a declared deviation is a base event, always logged, including under a ledger slot that names no trigger for it (C-P2.7, C-K5.6; C-B5.18).
+Update the rows S1, S2, C-P1, C-P2 and C-P4, the counts line, and gaps 3 to 5; each stand-in cites its candidate item or an N number.
+
+The failed-read rule and the 09:55 rule hold.
+
+About 400 lines; if your estimate passes 600, stop before writing and propose a split by gap. In any fix round, stop at 60 changed lines (numstat insertions plus deletions over code, tests and documents; trace and re-pastes beside) and report. Send `git diff --cached --numstat` with each report. Each node started and stopped by its own PID; the four pins; the cached CometBFT on 127.0.0.1.
+
+Trace: work-packages/WP36-E1c-trace.md.

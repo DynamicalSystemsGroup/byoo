@@ -1,0 +1,9 @@
+WP40-G2.2: supply_chain, level 2, pragmatic (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-g-l2-common.txt. Worktree ../byoo-wt/WP40-G2.2, branch WP40-G2.2, from dev.
+
+Core, all shown by the end of level 2 (R-4): orders and shipments resolved across their delays; one role per echelon, the guards (one order a week, the target warning on the posterior, the week's close), and the hookups as your level 1 trace lists. Restore from the commit your level 1 trace names under "Left for level 2" what the core and the pragmatic level need.
+
+Folder: notes/mission-3/games/supply_chain/level2/. Trace: work-packages/WP40-G2.2-trace.md.
+
+About 450 lines. Stop at 600 changed lines and report; the rest goes in a new unit.

@@ -23,6 +23,7 @@ from logical import requirements as rq
 from logical.components import BASE
 from logical.examples import letters as ll
 from logical.examples import minimal as lm
+from support.record import record
 
 RESOLUTION = resolution.RESOLUTION
 LOGICAL = rq.LOGICAL
@@ -82,13 +83,13 @@ NEVER: dict[str, list[str]] = {
     ],
     "O-6": [
         CORE
-        + "test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement",
+        + "test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_an_assessment",
         CORE
         + "test_w5_only_advance_outputs_the_held_state_and_observation_last_feeds_only_a_check",
     ],
     "O-7": [
         CORE
-        + "test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check",
+        + "test_c2_k1_k2_o7_the_ledger_pipeline_feeds_nothing_and_no_control_action_feeds_a_check",
         HERE
         + "test_o7_the_raw_log_the_players_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in",
     ],
@@ -97,7 +98,7 @@ NEVER: dict[str, list[str]] = {
     "WB-3": [CORE + "test_w3_actuate_is_reached_by_a_decision_from_decide_alone"],
     "WB-4": [
         CORE
-        + "test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement"
+        + "test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_an_assessment"
     ],
     "WB-5": [
         CORE + "test_w5_only_advance_outputs_the_held_state_and_observation_last_feeds_only_a_check"
@@ -114,7 +115,7 @@ NEVER: dict[str, list[str]] = {
     ],
     "C-2": [
         CORE
-        + "test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check"
+        + "test_c2_k1_k2_o7_the_ledger_pipeline_feeds_nothing_and_no_control_action_feeds_a_check"
     ],
     "C-3": [
         HERE
@@ -139,7 +140,7 @@ NEVER: dict[str, list[str]] = {
     "K-1": [CORE + "test_k1_decide_is_fed_by_the_checks_and_the_metrics_alone"],
     "K-2": [
         CORE
-        + "test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check"
+        + "test_c2_k1_k2_o7_the_ledger_pipeline_feeds_nothing_and_no_control_action_feeds_a_check"
     ],
     "K-3": [
         CORE
@@ -148,7 +149,7 @@ NEVER: dict[str, list[str]] = {
     ],
     "K-4": [
         CORE
-        + "test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement",
+        + "test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_an_assessment",
         EXPECTED
         + "test_logical_fa1_a_long_running_oracle_holds_its_job_and_a_later_execute_asks_it",
     ],
@@ -234,11 +235,15 @@ def test_c1_c6_nothing_in_the_resolution_is_a_command_port_and_no_mandate_enters
     names += [i["item"] for i in board.ITEMS] + [t.__name__ for t in resolution_types()]
     assert [n for n in names if "command" in n.lower()] == []
     assert {i["boundary"] for i in board.ITEMS} == set(board.BOUNDARIES) - {"command"}
-    assert {b.name for b in RESOLUTION.blocks if not b.inputs} == {"request", "disturbance input"}
+    assert {b.name for b in RESOLUTION.blocks if not b.inputs} == {
+        "request",
+        "disturbance input",
+        "receipt input",
+    }
     assert not [
         w
         for w in (*RESOLUTION.wires, *RESOLUTION.cross)
-        if w.target.name in {"request", "disturbance input"}
+        if w.target.name in {"request", "disturbance input", "receipt input"}
     ]
     # a view of command (the log's entries, the positions, the series) has no port that takes it into the resolution
     assert not [b.name for b in RESOLUTION.blocks if any(p.type is byoo.Entries for p in b.inputs)]
@@ -256,12 +261,11 @@ def test_c5_the_only_source_of_an_actor_is_identify_so_command_is_no_actor_but_b
 
 
 def test_o7_the_raw_log_the_players_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in():
-    """O-7: the persisting blocks' only outputs are the resolution's own entries; no block takes Entries, Events or
+    """O-7: the ledger pipeline's only output is the resolution's own entries; no block takes Entries, Events or
     Payloads from a store, and reply's result carries none of them."""
-    for name in ("verbose persistence", "ledger pipeline"):
-        block = next(b for b in RESOLUTION.blocks if b.name == name)
-        assert [(p.name, p.type) for p in block.outputs] == [("entries", byoo.Entries)]
-        assert not out_of(name)
+    block = next(b for b in RESOLUTION.blocks if b.name == "ledger pipeline")
+    assert [(p.name, p.type) for p in block.outputs] == [("entries", byoo.Entries)]
+    assert not out_of("ledger pipeline")
     reply = next(b for b in RESOLUTION.blocks if b.name == "reply")
     assert not [p for p in reply.inputs if p.type in (byoo.Entries, byoo.Events, byoo.Payloads)]
     result = {f.name for f in dataclasses.fields(components.Replied)}
@@ -368,17 +372,19 @@ def ask(who, action, case, params=None):
     return {
         "request": {"credential": f"tok-{who}", "draft": Act(action, case, params or {})},
         "disturbance input": {"disturbance": Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 
 
-def entries_of(ev, moves):
+def resolutions_of(ev, moves):
+    """Every resolution's values over the moves."""
     x, out = X0, []
     for move in moves:
         x, v = ev.resolve(x, ask(*move))
-        out += list(v["verbose persistence.entries"] or ())
+        out.append(v)
     return out
 
 
@@ -397,8 +403,8 @@ LETTERS = [
 
 def test_each_envelope_names_the_versions_in_force_it_was_given_the_games_version_map_minimal():
     desk = fm.Desk(lm.review())
-    entries = entries_of(Evaluator(lm.board(desk), **BASE), MINIMAL)
-    assert entries and entries == desk.store
+    entries = record(desk, resolutions_of(Evaluator(lm.board(desk), **BASE), MINIMAL))
+    assert entries
     assert {z.env.versions["document review"] for z in entries} == {fm.VERSION}
     assert all(z.env.versions == {"document review": fm.VERSION} for z in entries)
     assert fm.VERSION == "1"
@@ -406,8 +412,9 @@ def test_each_envelope_names_the_versions_in_force_it_was_given_the_games_versio
 
 def test_each_envelope_names_the_versions_in_force_it_was_given_the_games_version_map_letters():
     office = fl.Office()
-    entries = entries_of(Evaluator(ll.board(office, ll.letters()), **BASE), LETTERS)
-    assert entries and entries == office.store
+    runs = resolutions_of(Evaluator(ll.board(office, ll.letters()), **BASE), LETTERS)
+    entries = [z for v in runs for z in v["ledger pipeline.entries"]]
+    assert entries
     assert all(z.env.versions == {} for z in entries)  # letters declares no version map
 
 

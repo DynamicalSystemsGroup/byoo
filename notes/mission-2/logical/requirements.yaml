@@ -35,7 +35,7 @@ requirements:
   # The board (D-1; R-1 to R-4)
   - id: LR-1
     statement: >-
-      The board shall classify each of the twenty blocks exactly once, as soldered, a base component
+      The board shall classify each of the nineteen blocks exactly once, as soldered, a base component
       or a slot, consistently with the block's tier: abstract blocks soldered, concrete blocks base
       components or function slots, bound blocks slots of the sensor, actuator, oracle, custodian or
       unassigned kind.
@@ -127,7 +127,7 @@ requirements:
     status: tested
   - id: LR-6a
     statement: >-
-      The board shall be the functional resolution plus exactly the additions of FA-1: twenty blocks, the
+      The board shall be the functional resolution plus exactly the additions of FA-1: nineteen blocks, the
       functional wires plus W-54 and W-55 and the loosened W-25 and W-26, the closed-loop wire CL-5,
       the new and widened types, and no other block, wire, type or tier.
     traces_to: [FA-1, FR-46]
@@ -232,7 +232,7 @@ requirements:
     status: tested
   - id: LR-13
     statement: >-
-      Only advance shall output the held state, and the last measurement that observation carries shall
+      Only advance shall output the held state, and the last assessment that observation carries shall
       feed a check alone, never a write to the measured metrics.
     traces_to: [FR-30, FR-31]
     serves: [R-5]
@@ -249,21 +249,21 @@ requirements:
     records: [boundaries.md]
     verified_by:
       - tests/logical/test_logical_core.py::test_o3_c1_w6_nothing_reaches_the_world_from_request_or_command_or_identify
-      - tests/logical/test_logical_core.py::test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check
+      - tests/logical/test_logical_core.py::test_c2_k1_k2_o7_the_ledger_pipeline_feeds_nothing_and_no_control_action_feeds_a_check
       - tests/logical/test_logical_records.py::test_c1_c6_nothing_in_the_resolution_is_a_command_port_and_no_mandate_enters_a_resolution
       - tests/logical/test_logical_records.py::test_c5_the_only_source_of_an_actor_is_identify_so_command_is_no_actor_but_by_a_role
       - "inspection: redeclaration is the custodian's medium (boundaries.md section 5), outside the resolution, so no test of the logical level can show it"
     status: tested
   - id: LR-15
     statement: >-
-      The record shall feed no check: no wire from a persisting block, store or event shall reach any
+      The record shall feed no check: no wire from the ledger pipeline, a store or an event shall reach any
       check, decide or the update, and the players shall read the record only through a read
       action or a view of command.
     traces_to: [FR-34, "19:13"]
     serves: [R-5]
     records: [boundaries.md]
     verified_by:
-      - tests/logical/test_logical_core.py::test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check
+      - tests/logical/test_logical_core.py::test_c2_k1_k2_o7_the_ledger_pipeline_feeds_nothing_and_no_control_action_feeds_a_check
       - tests/logical/test_logical_records.py::test_o7_the_raw_log_the_players_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in
       - "inspection: the players read the record through a read action or a view of command, and the view's reader is not specified at the logical level (boundaries.md section 8, item 5)"
     status: tested
@@ -320,14 +320,14 @@ requirements:
   - id: LR-20
     statement: >-
       Forecasts and analysis shall affect decisions only through declared checks and the players:
-      no processed result or estimate shall be written as a measurement or an observation, no wire
-      shall carry one to decide, actuate or advance, and only the measurement action shall write the
+      no processed result or estimate shall be written as an assessment or an observation, no wire
+      shall carry one to decide, actuate or advance, and only the assessment action shall write the
       measured metrics.
     traces_to: [FA-1 I-1, FR-28, FR-30, FR-31, "18:37"]
     serves: [R-8]
     records: [FA-1.md, boundaries.md]
     verified_by:
-      - tests/logical/test_logical_core.py::test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement
+      - tests/logical/test_logical_core.py::test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_an_assessment
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_no_processed_wire_reaches_decide_actuate_or_advance
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_letters
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_each_reduced_example
@@ -337,13 +337,12 @@ requirements:
   - id: LR-21
     statement: >-
       A processed result that informed an action shall be recorded exactly when a ledger rule names
-      the decision kind or verbose persistence is on (a persisting hookup is bound), and otherwise
-      nothing shall be persisted.
-    traces_to: [FA-1 I-1, FR-33, FR-38, FR-35, "18:35"]
+      the decision kind, and otherwise nothing shall be persisted.
+    traces_to: [FA-1 I-1, FR-33, FR-38, FR-36, "18:35"]
     serves: [R-8]
     records: [FA-1.md]
     verified_by:
-      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_w55_records_the_processed_result_when_named_or_a_persisting_hookup_is_bound
+      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_w55_records_the_processed_result_when_named_and_the_decision_event_carries_it
     status: tested
   - id: LR-22
     statement: >-
@@ -399,7 +398,7 @@ requirements:
     statement: >-
       Reads and executes shall be refused like any action, as not permissible to the role, not
       afforded or broken by a rule, and a read or execute shall be recorded exactly when a rule names
-      its kind or verbose persistence is on (a persisting hookup is bound).
+      its kind.
     traces_to: [FA-1 item 2, "18:17", "19:39", FR-52a, FR-8]
     serves: [R-8]
     records: [FA-1.md, crew-stations.md]
@@ -510,7 +509,7 @@ requirements:
     statement: >-
       A declared relevant information of an action shall replace the default whole, the default
       being the action's guard reads, its writes and the positions, with the measured metrics where a
-      guard reads them and for the measurement.
+      guard reads them and for the assessment.
     traces_to: [FA-1 item 1, "18:16"]
     serves: [R-7]
     records: [FA-1.md, crew-stations.md]
@@ -583,7 +582,7 @@ requirements:
       One game shall be bound by one `bind`, whatever fills its sensors and actuators, with its
       declarations unchanged: `bind` shall check no filling's type or origin, and an example's
       sensors and actuators shall rebind to a second source. The bindings made by `board()` are
-      the equivalence fittings, the functional examples' own.
+      the equivalence plugins, the functional examples' own.
     traces_to: [FR-62, "17:46", "18:13"]
     serves: [R-10]
     records: [crew-stations.md, boundaries.md]

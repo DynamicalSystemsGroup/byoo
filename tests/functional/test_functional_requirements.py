@@ -258,6 +258,7 @@ def test_actuate_reads_the_permissible_decision_the_disturbance_and_the_state_it
         "disturbance": "disturbance input",
         "world": "actuate",
         "held": "advance",
+        "receipts": "receipt input",
     }
 
 
@@ -267,16 +268,16 @@ def test_measure_outputs_reach_the_rule_check_on_the_estimate_and_decide_on_the_
     assert _feeds("metric evaluation", "metrics") == {"decide"}
 
 
-def test_reply_runs_beside_the_persisting_blocks():  # FR-39
+def test_reply_runs_beside_the_ledger_pipeline():  # FR-39
     assert _fed_by("reply") == {"decision": "decide", "move_result": "actuate"}
-    assert _feeds("verbose persistence") == _feeds("ledger pipeline") == set()
+    assert _feeds("ledger pipeline") == set()
 
 
-def test_raise_events_receives_the_actor_and_roles_and_feeds_both_persisting_chains():  # FR-33
+def test_raise_events_receives_the_actor_and_roles_and_feeds_the_ledger_rules():  # FR-33
     fed = _fed_by("raise events")
     assert (fed["actor"], fed["roles"]) == ("identify", "role assignment")
     assert fed["reports"] == "observation"  # E_D, from the outside changes the adapters report
-    assert _feeds("raise events") == {"verbose persistence", "ledger rules"}
+    assert _feeds("raise events") == {"ledger rules"}
 
 
 def test_intake_feeds_every_check_and_decide():  # FR-53
@@ -333,7 +334,7 @@ def test_no_reader_of_the_record_feeds_a_check_or_the_update():  # FR-68, rule 8
     control = {b.name for b in byoo.BLOCKS if b.role is Role.CONTROL}
     assert all(w.target.name in control for w in every if w.source.name in control)
     outside = {b.name for b in byoo.BLOCKS if b.role is Role.BOUNDARY}
-    assert outside == {"request", "disturbance input"}
+    assert outside == {"request", "disturbance input", "receipt input"}
     record = (byoo.Events, byoo.Payloads, byoo.Entries, byoo.Result)
     boundary = {p.type for b in byoo.BLOCKS if b.name in outside for p in b.outputs}
     assert not boundary & set(record)

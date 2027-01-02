@@ -1,0 +1,16 @@
+WP28-T5: the open-circuit check as contract text; H20's line (PM15, Fri 01 Jan 2027)
+
+The approval: MISSION-3-decisions, Fri 01 Jan 2027, 22:26 (his answers on the re-sorted packet: the open-circuit check "Refuse both"; H20 no rule), with the ACE's drafts at 22:06 and 22:19.
+
+1. The open-circuit check. In the contract that holds assembly's refusals (bindings.md, beside C-B1.6, C-B1.13 and C-B1.17; confirm by reading), add two refusals as conformance findings, each naming the open end:
+   (a) a read nothing can supply: a fact a guard, update or measure reads with no bound sensor, no oracle answer, no declared starting value, and no write by any move or update;
+   (b) a stage no path can reach.
+   Cite C-B1.6, C-B1.13, C-B1.17 and T5's oracle check (find it in WP28-T2's or WP40-T5's text) as the rest of the same check, so the clause reads as one check over the declaration's graph. Add test forms for both refusals in the file's form, and a revision note in the file's bold form citing his row.
+2. notes/mission-3/design/candidate.md section 4: base defect 13 (declarations not checked at assembly) now also covers these two refusals, built in phase 4 in spec/. Reword the H20 line to his answer: no rule. The engine and the ledger are distinct functions, and whether they fail together is a fact of the physical build. C-B5.18 stands as written, and the custodian's operating guide states it.
+3. The design record: H20's row in whole-design-review.md's table, and the design README's index and contracts table (the file's new Version), to match. Read how earlier rows and his-sight items are indexed; tests/scripts/test_trade_studies.py must pass.
+
+Versions: bindings.md's next minor (or the file that holds the clause). Old and new text in the trace (work-packages/WP28-T5-trace.md), one row per change. spec/ is not edited: the build is phase 4's (base defect 13).
+
+Where you work: worktree ../byoo-wt/WP28-T5 on branch WP28-T5, from dev. Write only the contract file, candidate.md, whole-design-review.md, the design README, and the trace. Checks after git add: tests/scripts/test_trade_studies.py, test_design_record.py, test_no_local_paths.py, test_record_pointers.py, and tests/contract_examples; ruff format --check on changed files; the vocabulary check (scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt). No records row uses the phrase that marks a row for his sight. His words are quoted only where approval records quote them.
+
+No AI attribution; record times from TZ=America/New_York date; commit only in your worktree; stage named files; no amend, reset, rebase or stash; never push. About 60 to 100 lines; stop at 600 changed lines and report. In any fix round, stop at 60 changed lines (numstat insertions plus deletions over code, tests and documents; trace beside) and report. Send `git diff --cached --numstat` with each report.

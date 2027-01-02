@@ -1,0 +1,65 @@
+WP41-F3: N6 and the inputs table (PM15, Sat 02 Jan 2027)
+
+**Read:**
+- AGENTS.md;
+- work-packages/WP41-scope-of-work.md (approved, with defaults 1 to 19), especially G4, G5, D-6, D-7, R-9 and R-10, defaults 4, 11, 14 and 19, and the blast radius;
+- work-packages/WP41-decisions.md;
+- the F2 trace (work-packages/WP41-F2-trace.md): the registry's form and hook;
+- work-packages/MISSION-3-phase-4-breakdown.md, its table "Where each phase 4 input goes" (as it stands on dev; the ACE has edited it today);
+- notes/mission-3/design/candidate.md, section 4;
+- the closure table, notes/mission-3/closure/README.md, and its *Not run* cells.
+
+**Start:** a worktree at ../byoo-wt/WP41-F3, on branch WP41-F3, from dev, after gate pm15-46. It holds F1 and F2.
+
+**Scope: D-6, R-9, R-10, and D-7's S12 sentence.** About 350 lines.
+1. **R-9, N6 taken in** (`tests/conformance/registry.yaml`'s N6 field, and a frame check in `tests/conformance/test_conformance_registry.py`, or a new module beside it).
+   - Every clause id in a *Not run* cell of the closure table becomes an entry naming its closure row and the package that runs it. There are 70 ids at the scope's draft, from the 17 of 19 cells that name ids, after expanding C-K2.6 to C-K2.10 and leaving out C-K4.3 and C-B5.29, which those cells cite as run or as context.
+   - S9's store behind `HeldState`, and S5's pointer to the C-B3 and C-P4 rows, are entered against the clauses they name.
+   - A share of a clause's test form is carried in its entry (default 11). A share that needs a live platform is marked N1's.
+   - The frame parses the *Not run* cells and compares them with the registry, with planted cases: a *Not run* id missing from the registry's N6 fields fails, and a stale N6 row fails.
+   - Don't change any entry's status or closing package unless an N6 row shows the registry wrong. If it does, report it first: that is a re-point, and it needs a reason.
+2. **D-6 and R-10, the inputs table** (`tests/conformance/inputs.yaml` and `tests/conformance/test_conformance_inputs.py`, default 14).
+   - One row per entry of the breakdown's table, with every item of candidate.md section 4 among them: base defects 1 to 37, N1 to N6, the engine inputs, and the other phase 4 inputs.
+   - Each row carries its package or *out of phase 4*, `open` or `closed` with its commit, and its source line in section 4.
+   - Base defect 23 is split between WP44 and WP46. N6's row closes at your commit (default 19).
+   - The check reads section 4's numbering, and fails on an item missing or entered twice, and on an entry of the breakdown's table missing. It prints the count of open rows for phase 4's packages.
+   - Add planted cases for each failure.
+3. **D-7's S12 sentence (default 4).** In `notes/mission-3/design/trade-studies/mcp-cli-adapter.md`'s Place sentence, drop the retired name `byoo-surface`, with its place (an adapter package outside the core) unchanged.
+   - Run `tests/scripts/test_trade_studies.py` after: it guards the studies.
+   - I write the row in WP41-decisions.md; you record it in your trace.
+4. **Re-paste the suite command's summary** (`uv run --frozen pytest -q -rxs -m conformance tests`) and the count in your trace. This is the last unit's trace (R-11, R-4).
+
+**Reuse (R-16):** `tests/scripts/trade_study_checks.py`'s table readers and `expand`; F2's registry loader. The first mission's engine: nothing fits.
+
+**Rules.**
+- No AI attribution.
+- No amend, reset, rebase or stash.
+- Stage only named files, and run tests/scripts/test_no_local_paths.py after `git add`.
+- Never push.
+- Record times come from `TZ=America/New_York date`.
+- Reference clones are read-only.
+- Open no private source, and never name a private repository or the chief engineer's pilot.
+- Stop only your own processes, by PID.
+- Merge local `dev` if you need it; never `git fetch`.
+
+**Method.**
+- Test first: each new check is shown red on a planted case, then green.
+- Use the glossary's words.
+- Synthesise, and quote him only where the records already do.
+- **Size is additions plus deletions** (the ACE's rule). The unit stops at about 600. **Send me the numstat before you commit:** report it and wait for my go. This is new for this package.
+- Run targeted tests only, and no `--full`. Run the suite command, `tests/scripts/test_vocabulary_renames.py` (it watches "deployment" and three other words in new files) and `tests/test_module_state_given_back.py`.
+- Before the commit, run ruff check and format --check; the vocabulary steps as scripts/check.sh runs them, with their allow files; and the records tests, `PYTHONDONTWRITEBYTECODE=1 uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_trade_studies.py tests/scripts/test_design_record.py tests/scripts/test_no_local_paths.py tests/scripts/test_record_pointers.py notes/mission-3/closure/fishery/tests/test_table.py`.
+
+**Records.** Keep a trace at `work-packages/WP41-F3-trace.md`: the runs, with red and green times, and what you reused.
+
+**Limits.**
+- No contract, `spec/`, glossary, MISSION-3.md, notes/mission-2/ or breakdown change.
+- No dependency change.
+- A finding outside the unit goes in your report, not into the code.
+
+**Report:**
+- the numstat, before committing;
+- then the commit;
+- N6's count and rows;
+- the inputs table's counts (open, by package);
+- R-9 and R-10, each with its evidence.

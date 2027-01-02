@@ -29,7 +29,9 @@ class Yard:
         state = {(CASE, "level"): 10.0, (CASE, "inflow"): 0.5, (CASE, "outflow"): 0.1}
         self.world = EmulatedWorld(state)
         self.clock = bd.clock_sensor(lambda: self.now, "now")
-        gauge = Sensor("gauge", self.world, {v: v for v in tk.WORLD_VARIABLES})
+        gauge = Sensor(
+            "gauge", self.world, {v: v for v in tk.WORLD_VARIABLES}, procedure="emulated read"
+        )
         decl = tk.tank()
         supply = lambda world, case, action, params: {"entered_at": self.clock.instant()}
         self.run = kit.Run(
@@ -87,7 +89,8 @@ def test_the_clock_is_a_sensor_read_through_observation_in_iso_8601_and_the_game
 def test_the_deadline_guard_allows_open_valve_before_the_deadline_and_refuses_it_after():
     before = Yard().started().at(DEADLINE - 1)
     permissible = before.run.resolve("valve_keeper", "open_valve", CASE, {"outflow": 0.5})
-    assert kit.permissible(permissible) and kit.actuated(permissible) == "actuated"
+    assert kit.permissible(permissible) and kit.actuated(permissible) == "applied"
+    assert permissible["actuate.move_result"].written
     after = Yard().started().at(DEADLINE + 1)
     refused = after.run.resolve("valve_keeper", "open_valve", CASE, {"outflow": 0.5})
     assert kit.refusals(refused) == (("state check", ("not admissible",), ("past_deadline",)),)
@@ -101,12 +104,15 @@ def test_the_deadline_guard_allows_open_valve_before_the_deadline_and_refuses_it
 def test_the_time_to_threshold_metric_responds_to_the_written_outflow_and_the_decision_is_logged():
     yard = Yard().started().at(30)
     take_reading = lambda: yard.run.resolve("valve_keeper", "a_y")["decide.decision"].metrics.values
+    assert tk.tank().metric.metrics[0].eps == tk.T_REQUIRED / 10  # the margin the process tolerates
     # 90 left at a net 0.4 a second: 225 s to overflow of 300 required
     assert take_reading() == (75.0,)
+    assert yard.run.resolve("valve_keeper", "a_y")["decide.decision"].metrics.within == (False,)
     yard.run.resolve(
         "valve_keeper", "open_valve", CASE, {"outflow": 0.5}
     )  # the net rate falls to nothing
     assert take_reading() == (0.0,)
+    assert yard.run.resolve("valve_keeper", "a_y")["decide.decision"].metrics.within == (True,)
     log = yard.run.store.logs["tank log"]
     kinds = [z.env.kind for z in log]
     assert "decision" in kinds  # C-K5: the process events the game declares are logged ...
@@ -114,3 +120,14 @@ def test_the_time_to_threshold_metric_responds_to_the_written_outflow_and_the_de
         z for z in log if z.env.kind == "stage entered" and z.payload["stage"] == "draining"
     ]
     assert entered.env.case == CASE and "from" in entered.payload  # ... with the position they left
+
+
+@kit.covers("part_metric", "c_k3", "kind_write", "emulated_bound", "time_salient")
+def test_a_shortfall_between_zero_and_the_tolerated_margin_is_within_the_range():
+    yard = Yard().started().at(30)
+    yard.run.resolve(
+        "valve_keeper", "open_valve", CASE, {"outflow": 0.18}
+    )  # net 0.32: 281.25 s to overflow
+    m = yard.run.resolve("valve_keeper", "a_y")["decide.decision"].metrics
+    assert m.values == (18.75,)  # strictly between 0 and the tolerated margin of 30
+    assert m.within == (True,)

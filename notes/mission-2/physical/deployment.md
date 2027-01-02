@@ -58,7 +58,7 @@ PD-1 settles only that the command line is a separate in-process adapter over th
 
 | Store | File | Volume | Single writer | Cited |
 |---|---|---|---|---|
-| `verbose_store`, each of `ledger_stores` | `<root>/<store>/date=<UTC date>/case=<slug>~<hash>/entries.jsonl`; `<root>/<store>/retention.jsonl` | `/var/lib/byoo/log` | one owning process per root; `O_APPEND` line writes, `fsync` | PD-4 |
+| each of `ledger_stores` | `<root>/<store>/date=<UTC date>/case=<slug>~<hash>/entries.jsonl`; `<root>/<store>/retention.jsonl` | `/var/lib/byoo/log` | one owning process per root; `O_APPEND` line writes, `fsync` | PD-4 |
 | `held_state` | `held.db` (`held(key, value, ver)`, keys `sigma:<case>`, `y`, `n`) | `/var/lib/byoo/state` | one process; every resolution writes `n`, which serialises resolutions | PD-5 |
 | `oracle_jobs` | `jobs.db` beside `held.db` | `/var/lib/byoo/state` | the server process, where the `Jobs` hooks run | PD-5 |
 | `authority_state` | the stand-in file, read only | not named (gap 9) | none: never written | PD-7 |
@@ -132,7 +132,7 @@ Lives behind the image and the volumes: authority, storage, oracle host, clock s
 8. **Resolution lock's owner.** PD-1 names PD-5 as the owner of the resolution lock's kind; PD-5 disclaims PD-1 and carries the kind to phase 4 (default an asyncio lock if the MCP adapter is async). The records agree it is undecided and disagree on who decides.
 9. **`authority_state` location.** PD-7 names the stand-in file, not where it sits; PD-9's volumes are two, and the stand-in is neither.
 10. **Reconciliation.** PD-5 requires the custodian to reconcile a divergence, with no tool or procedure in any record.
-11. **Command's read path.** `boundaries.md` section 4 says views are read by reporting pipelines "of the readers of S_chi, S, held and the systems"; scope D-4 allows only read actions. The log volume's read-only mount is undecided.
+11. **Command's read path.** `boundaries.md` section 4 says views are read by reporting pipelines "of the readers of S, held and the systems"; scope D-4 allows only read actions. The log volume's read-only mount is undecided.
 12. **No PD realises K-5** (rules versions published, fingerprinted, refused if undeclared). What is fingerprinted (the game's declarations, an image tag, an image digest?) and where a version is published are questions no record answers; PD-1 names a fingerprint only for an out-of-process fill's data part, and PD-9 says digests are recorded by whoever builds.
 13. **Extra mounts.** The RDF adapter writes a document by temp file and `os.replace`, and a SQLite world file belongs to the owner of the system of record; with `--read-only` and `/tmp` on tmpfs, both need their own mounts, and PD-9 has only two volumes. The temp file must share the document's filesystem. PD-6 adds that a `mode=ro` reader on a WAL database needs a writable directory or an existing `-shm` file, else the open fails and the adapter reports `Unreachable`: a read-only mount of a world file's directory would make every read cannot-be-determined.
 14. **Credentials for systems of record and the stdio credential** have no secret-delivery decision (PD-6, PD-7).

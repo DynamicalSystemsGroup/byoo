@@ -7,6 +7,10 @@ check that the list names both reference commits, that P descends from the M5 me
 paths (or lists each difference), that every deletion between P and HEAD falls under some row, and that
 every path of the kept set exists.
 
+One row reads otherwise (WP41, default 13). The first mission's engine, `src/`, is not restored: the base phase 4
+builds there is new work, so the row's check is that no file of `src/` at P is in the tree with its content at P,
+unless `RESTORED` names it with the brief that restored it under mission R-16.
+
 The checks are functions of a list text and a repository, so that the last block of tests can run them on
 a small repository built here and show that each one fails on the fault it is for. The real tests run
 them on this checkout and need its full history (CI fetches it); they skip, as `test_count_core.py`
@@ -41,6 +45,10 @@ CODE_PATHS = (
     "uv.lock",
     ".github",
 )
+ENGINE = "src/"
+"""The first mission's engine: its row reads as not restored, not as gone."""
+RESTORED: dict[str, str] = {}
+"""A file of the engine restored with its content at P, under mission R-16: path -> the brief that restored it."""
 MARKER = "PRUNING IN PROGRESS"
 HEX40 = re.compile(r"[0-9a-f]{40}")
 TICKED = re.compile(r"`([^`]+)`")
@@ -168,7 +176,26 @@ def reads_at(repo: Path, commit: str, path: str) -> bool:
 # --- the checks ---------------------------------------------------------------------------------
 
 
-def row_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
+def restores(repo: Path, p: str, folder: str, restored: dict[str, str]) -> list[str]:
+    """The files under `folder` in the tree holding the content of a file of `folder` at P, at any path, that
+    `restored` does not name with a brief in the tree; and a named brief that is not in the tree."""
+    at_p = {e.split("\t", 1)[0].split()[2] for e in names(repo, "ls-tree", "-r", p, "--", folder)}
+    found = []
+    for path in names(repo, "ls-files", "--cached", "--others", "--exclude-standard", "--", folder):
+        if not (repo / path).is_file() or git(repo, "hash-object", path).stdout.strip() not in at_p:
+            continue
+        if path not in restored:
+            found.append(f"{path} is in the tree with its content at P, and no brief restored it")
+        elif not in_tree(repo, restored[path]):
+            found.append(
+                f"{path} is named as restored by {restored[path]}, which is not in the tree"
+            )
+    return found
+
+
+def row_problems(
+    doc: Doc, repo: Path, head: str = "HEAD", engine: str = ENGINE, restored=RESTORED
+) -> list[str]:
     """What is untrue of the list's rows: a deleted group, then a kept-because-read group."""
     _, p = references(doc)
     problems: list[str] = []
@@ -182,8 +209,12 @@ def row_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
             problems.append(f"{group}: no path listed")
             continue
         problems += [
-            f"{group}: {path} is still in the working tree" for path in paths if in_tree(repo, path)
+            f"{group}: {path} is still in the working tree"
+            for path in paths
+            if path != engine and in_tree(repo, path)
         ]
+        if engine in paths:
+            problems += [f"{group}: {text}" for text in restores(repo, p, engine, restored)]
         problems += [
             f"{group}: {path} does not read at P" for path in paths if not reads_at(repo, p, path)
         ]
@@ -227,9 +258,13 @@ def listed_deleted_paths(doc: Doc) -> list[str]:
 
 
 def uncovered_deletions(doc: Doc, repo: Path, p: str, head: str = "HEAD") -> list[str]:
-    """Files deleted between P and `head` that no row of the list names."""
+    """Files deleted between P and `head` that no row of the list names.
+
+    Rename detection is made exhaustive (``-l0``): past git's rename limit a renamed file would come
+    back as a deletion, and whether the check passes would turn on how many files the diff holds.
+    """
     listed = listed_deleted_paths(doc)
-    deleted = names(repo, "diff", "--diff-filter=D", "--name-only", p, head)
+    deleted = names(repo, "diff", "-l0", "--diff-filter=D", "--name-only", p, head)
     return [path for path in deleted if not covered(path, listed)]
 
 
@@ -423,9 +458,11 @@ def list_text(
 """
 
 
-def small_problems(small: dict[str, str], **kwargs) -> list[str]:
+def small_problems(
+    small: dict[str, str], engine: str = ENGINE, restored=None, **kwargs
+) -> list[str]:
     doc = parse(list_text(small, **kwargs))
-    return row_problems(doc, Path(small["repo"]))
+    return row_problems(doc, Path(small["repo"]), engine=engine, restored=restored or {})
 
 
 def test_a_true_row_has_no_problem(small):
@@ -501,6 +538,24 @@ def test_a_folder_row_covers_the_files_under_it(small):
     assert uncovered_deletions(doc, Path(small["repo"]), small["p"]) == []
 
 
+def test_a_rename_past_the_rename_limit_is_not_a_deletion(tmp_path):
+    repo = tmp_path / "renamed"
+    repo.mkdir()
+    assert git(repo, "init", "-q").returncode == 0
+    # a low limit stands in for a diff too big for git's default one
+    assert git(repo, "config", "diff.renameLimit", "1").returncode == 0
+    record = [f"line {k} of a record\n" for k in range(10)]
+    write(repo, "notes/old.md", "".join(record))
+    p = commit(repo, "p")
+    (repo / "notes" / "old.md").unlink()
+    write(repo, "notes/new.md", "".join(record[:-1]) + "edited\n")
+    write(repo, "notes/other.md")
+    write(repo, "notes/third.md")
+    moving = commit(repo, "move and edit the note, add two more")
+    doc = parse(list_text({"m5": p, "p": p, "removing": moving}))
+    assert uncovered_deletions(doc, repo, p) == []
+
+
 def test_the_marker_is_read_from_the_header_only():
     assert in_progress(parse(f"# t\n{MARKER}\n\n## S\n"))
     assert not in_progress(parse(f"# t\n\n## S\n{MARKER}\n"))
@@ -522,3 +577,35 @@ def test_a_kept_path_that_is_missing_is_found(small):
     assert kept_set_missing(parse(list_text(small, kept="`keep/c.txt`; `keep/*.txt`")), repo) == []
     missing = parse(list_text(small, kept="`keep/c.txt`; `gone/`"))
     assert kept_set_missing(missing, repo) == ["gone/"]
+
+
+def test_the_engines_row_allows_a_new_file_at_an_engine_path(small):
+    """The engine's row reads as not restored: a file of its folder with other content is new work."""
+    write(Path(small["repo"]), "old/a.txt", "new content\n")
+    assert small_problems(small, engine="old/") == []
+    assert any("still in the working tree" in text for text in small_problems(small))
+
+
+def test_a_planted_restore_of_an_engine_file_with_its_content_at_p_is_found(small):
+    write(Path(small["repo"]), "old/deep/b.txt")  # its content at P
+    assert small_problems(small, engine="old/") == [
+        "Old: old/deep/b.txt is in the tree with its content at P, and no brief restored it"
+    ]
+
+
+def test_a_restore_named_with_the_brief_that_restored_it_passes(small):
+    repo = Path(small["repo"])
+    write(repo, "old/deep/b.txt")
+    named = {"old/deep/b.txt": "briefs/b.txt"}
+    assert small_problems(small, engine="old/", restored=named) == [
+        "Old: old/deep/b.txt is named as restored by briefs/b.txt, which is not in the tree"
+    ]
+    write(repo, "briefs/b.txt")
+    assert small_problems(small, engine="old/", restored=named) == []
+
+
+def test_a_restore_moved_to_another_engine_path_is_found(small):
+    write(Path(small["repo"]), "old/moved.txt")  # the content of old/a.txt at P
+    assert small_problems(small, engine="old/") == [
+        "Old: old/moved.txt is in the tree with its content at P, and no brief restored it"
+    ]

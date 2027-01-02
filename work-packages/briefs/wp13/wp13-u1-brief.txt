@@ -2,7 +2,7 @@ UNIT WP13-U1: the functional architecture (WP13 D-1)
 Agent:      a systems architect who writes functional architectures: what a system must do and must refuse, stated
             firmly enough that contracts and tests are written against it, with nothing physical smuggled in. Stance:
             every statement earns its place by a trace; small over complete; the base is a small core. Model Sonnet.
-Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt first; it binds you.
+Common:     read <scratchpad>/wp13-brief-common.txt first; it binds you.
 Task:       Write notes/mission-2/architecture/functional.md (WP13 G1, G5): what the base, a concrete class and a
             deployed instance must do and must refuse, at the functional level, across the three levels and the five
             parts as MISSION-2.md names them. State each statement as a numbered requirement (an F-id of your own),
@@ -23,7 +23,7 @@ Read:       the common brief's list; notes/mission-2/research/catalogue/summary.
             U5 tests it); notes/mission-2/research/RS6-mission-twin.md and RS7-rbac-authority.md where function
             depends on them; MISSION-2-primer.md (informative).
 Blast zone: notes/mission-2/architecture/functional.md only; branch WP13-U1; worktree
-            /Users/z/Documents/GitHub/byoo-wt/WP13-U1.
+            ../byoo-wt/WP13-U1.
 Acceptance: (WP13 R-2) no library, format or engine required at the functional level; every such name in the file
             justified as the mission's own or a logical need, listed in your reply with
             grep -niE 'sqlite|mongo|flexo|sysml|json|yaml|turtle|rdf|owl|shacl|pydantic|fastmcp|sdk|docker|oci|image|parquet|postgres|\bgit\b|python|markdown' notes/mission-2/architecture/functional.md

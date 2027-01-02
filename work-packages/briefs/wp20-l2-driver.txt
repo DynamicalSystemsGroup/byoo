@@ -160,10 +160,10 @@ Resolved 18 packages in 9ms
 ==> attribution
 ==> crosswalk (notes/mission-2/crosswalk/build.py)
 ==> vocabulary (scripts/check_vocabulary.py)
-vocabulary: no files to scan in /Users/z/Documents/GitHub/byoo-wt/WP20-L2/src/byoo
-imports: no files to scan in /Users/z/Documents/GitHub/byoo-wt/WP20-L2/src/byoo
+vocabulary: no files to scan in ../byoo-wt/WP20-L2/src/byoo
+imports: no files to scan in ../byoo-wt/WP20-L2/src/byoo
 ==> identifiers (scripts/check_vocabulary.py --identifiers)
-identifiers: no retired name in /Users/z/Documents/GitHub/byoo-wt/WP20-L2/spec, /Users/z/Documents/GitHub/byoo-wt/WP20-L2/tests (21 terms, 36 allowed hits)
+identifiers: no retired name in ../byoo-wt/WP20-L2/spec, ../byoo-wt/WP20-L2/tests (21 terms, 36 allowed hits)
 check passed
 exit 0
 
@@ -660,8 +660,8 @@ print("checks: no fault")
 #   bash replay.sh OUT          (this file's folder holds recs.py, kept.py, prune.py and checks.py)
 # W is the unit's worktree: it supplies the clone's source, the hand-written test file, and the files compared at the end.
 # The replay then checks that the unit's other files (the test; the driver record) are the only ones it takes from W.
-S=/private/tmp/claude-501/s/139381849355/scratchpad/l2
-W=/Users/z/Documents/GitHub/byoo-wt/WP20-L2
+S=<scratchpad>/l2
+W=../byoo-wt/WP20-L2
 BASE=2baf464b                                           # dev with the ACE's call on the two frozen points (L-3 merged); the unit's first commits were cut from 0f8dae72
 C1=5edb30378e9dfb384e1138f7c5f85dde63d9bb58            # the commit that moved the file (part 1 of the unit)
 WHERE='at `5edb3037` (unit L-2)'
@@ -692,8 +692,8 @@ done
 #!/bin/bash
 # The mutations: each plants one fault in a scratch clone of the unit's head and shows which check goes red.
 #   bash mut.sh MUT          MUT is a scratch directory (a clone of W at its head, made here)
-S=/private/tmp/claude-501/s/139381849355/scratchpad/l2
-W=/Users/z/Documents/GitHub/byoo-wt/WP20-L2
+S=<scratchpad>/l2
+W=../byoo-wt/WP20-L2
 R=$(cd "$(dirname "$0")" && pwd)
 M=$1
 rm -rf "$M" && git clone -q "$W" "$M" && cd "$M" || exit 1

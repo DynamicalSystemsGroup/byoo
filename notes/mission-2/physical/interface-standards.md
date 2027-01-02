@@ -19,14 +19,14 @@ The second is the pattern byoo wants. Conformance can come either way, by depend
 **Three mechanisms, loosest first:**
 1. **Data level.** byoo writes and reads the standard's format: Turtle, SCXML, CloudEvents JSON, Casbin `model.conf`, MCP tool JSON.
 2. **Protocol level.** A `typing.Protocol` mirrors the de facto API's method names and signatures. `runtime_checkable` checks only that the methods exist, so the proof is a `byoo.testing.check_*` suite.
-3. **Discovery (optional).** Once fittings ship as separate packages, a concrete package registers its fittings under `importlib.metadata` entry points (`byoo.sensors`, `byoo.actuators`, `byoo.processors`). The closest model is xarray's `xarray.backends` group with its `BackendEntrypoint`.
+3. **Discovery (optional).** Once plugins ship as separate packages, a concrete package registers its plugins under `importlib.metadata` entry points (`byoo.sensors`, `byoo.actuators`, `byoo.processors`). The closest model is xarray's `xarray.backends` group with its `BackendEntrypoint`.
 
 ## 2. What the current slots allow (findings)
 
 1. **The domain ontology has no slot.** `ClassDecl` declares no variables K or their types X_k, no stages S, initial stages S₀ or relaxation places, and no metric version. Variables appear only as strings in `reads`, `scope`, `beta` and `wr`, and X_k appears only as an `Action.valid` callable. So an RDF graph, SHACL shapes or a state-machine library has nothing to attach to.
 2. **Transitions are an opaque callable.** `ClassDecl.tau` is a function `(action, position, params) -> position`, yet every example writes a transition table. WP14d's flag F-2 already anticipates a table.
 3. **Every bound slot is a `Fill`**, a `Mapping -> dict` with string keys documented only in docstrings. The base's one `typing.Protocol` is `Fault`. PD-6 already proposes a named-method protocol for adapters.
-4. **The simulator demands exact types** (`bind` accepts only the kit's `Sensor`, `ClockSensor` and an unoverridden `Actuator.land`). That is right for the simulator's guarantee, but no pattern for concrete fittings.
+4. **The simulator demands exact types** (`bind` accepts only the kit's `Sensor`, `ClockSensor` and an unoverridden `Actuator.land`). That is right for the simulator's guarantee, but no pattern for concrete plugins.
 5. **The R-3 slot checker bans tool imports.** `slots.fills_only_slots` refuses imports off an allow-list, so a concrete class importing rdflib, transitions or numpy fails it. It governs the reduced examples only. It must not become the conformance test for concrete classes as written.
 6. **Smaller departures:**
    - `Plant.dynamics(values, t)` reverses scipy's `fun(t, y)`;
@@ -58,7 +58,7 @@ Cautions:
 A concrete class stays a value returned by a factory, as WP14d made it; the factory's arguments play the part of scikit-learn's `__init__` parameters. These changes would make it easy to build with standard tools:
 1. **A declared domain ontology:** variables with types, entities and their stages, as data that byoo emits as Turtle and SHACL. A user may author it in Turtle with rdflib and load it through a concrete adapter. The base never imports rdflib. This closes finding 1.
 2. **A declared transition table** for the process ontology: source, action, destination and guard names, emitted as SCXML. A user may run it on python-statemachine in a concrete instance. `tau` becomes a component reading the table. This closes finding 2 and F-2.
-3. **Named, typed slots.** The bound `Fill`s become `typing.Protocol`s with named methods (PD-6's adapter protocol, generalised). Entry-point discovery is an option beyond the findings, worth having only once fittings ship as separate packages. A `byoo.testing.check_sensor`, `check_actuator` and `check_processor` suite proves any fitting conforms, as `check_estimator` does. This closes findings 3 and 4.
+3. **Named, typed slots.** The bound `Fill`s become `typing.Protocol`s with named methods (PD-6's adapter protocol, generalised). Entry-point discovery is an option beyond the findings, worth having only once plugins ship as separate packages. A `byoo.testing.check_sensor`, `check_actuator` and `check_processor` suite proves any plugin conforms, as `check_estimator` does. This closes findings 3 and 4.
 4. **The metric as a mapping of named losses** with the scikit-learn signature, and oracles bind by name. byoo's losses read named variables of a state, not `(y_true, y_pred)`, so a scikit-learn metric drops in through a small adapter that selects the measured and estimated variables. This closes part of finding 6.
 5. **The R-3 checker re-scoped** to its purpose: the reduced examples fill only slots. A separate conformance suite judges concrete classes. This closes finding 5.
 

@@ -1,0 +1,18 @@
+WP27-U5c: the base guarantees a replay writes nothing (C-B5.26)
+
+Read the common brief, work-packages/briefs/wp26-brief-common.txt, first, then AGENTS.md, WP27's scope (item 4.3) and the U5a and U5c rows in work-packages/WP27-decisions.md.
+
+WHY. WP27-U5a gave a move its identity: a replay by the same verified actor returns the first decision, marked `repeat`. But the guard that stops a replay writing, `if d.repeat: return first_move`, is copied into each actuator (six examples under spec/functional/examples/ and tests/support/world.py) and enforced nowhere in the base. An actuator a game author writes without it would write on a replay. The ACE ruled this a defect: the base must guarantee C-B5.26 itself.
+
+WHAT.
+1. Red first. Plant an actuator with no repeat guard (in tests/functional/test_move_identity.py) that records every call, bind it on the minimal desk, spend an identity, replay it as the same actor, and assert the actuator was not called, the world is unchanged and the reply's move result is the first one. It must fail today on its own assertion, quoted in the report.
+2. The base (spec/functional/base.py, where `advance` routes a decision to the actuator) skips actuation for a repeat and returns the first move's result itself, from what U5a stores in `spent`. One place; no actuator sees a repeat.
+3. Remove the per-actuator guards from the six examples, tests/support/world.py and any kit actuator in spec/logical/components.py; grep `repeat` across spec and tests to find each. An inherited guard (dock gate's Lossy and Slow inherit the kit's) goes with its parent.
+4. Mutation: restore actuation for a repeat in the base; the planted test and U5a's replay tests must fail on their assertions.
+5. Events: a repeat still raises its lone decision event as today (`repeat_events`); check nothing else changes.
+
+RADIUS. base.py's `advance` and what it calls for the move; the actuators named above; tests/functional/test_move_identity.py; example anchors in notes/mission-3/examples/ only where a line number moves (line numbers only). Not: HeldState, the receipt, the queue, the unknown status, Belief (U5b's).
+
+SEQUENCE. After U5a merges, before U5b (both touch `advance`). Cut from origin/dev after U5a's merge.
+
+RUNS. The full battery and tests/scripts, one suite at a time in the background (the machine is shared); ruff check and format; both requirements.py --check; `git diff origin/dev HEAD` (two dots) with every removed line accounted for. Report each step in a line, the reds quoted, the runs and the head hash. Commit on the branch, no push.

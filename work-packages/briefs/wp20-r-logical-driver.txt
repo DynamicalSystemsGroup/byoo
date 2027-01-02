@@ -1191,7 +1191,7 @@ if WRITE:
 # any step fails or any file differs (with RFPATCH set, FA-1.md and boundaries.md differ by RF's lines alone: see the record).
 set -u
 D="$(cd "$(dirname "$0")" && pwd)"
-W=${W:-/Users/z/Documents/GitHub/byoo-wt/WP20-RL}
+W=${W:-../byoo-wt/WP20-RL}
 BASE=${BASE:-0083d8a0}
 OUT=$1
 rc=0

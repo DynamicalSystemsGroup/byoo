@@ -19,7 +19,7 @@ The base is the only code in the core. A class is data declared to it (C-P1 to C
 
 - [`logical.md`](logical.md): 1.1 the levels; 1.2 the blocks LB1 to LB13 and OB1 to OB6; 1.4 the shape
 - [`contracts/README.md`](contracts/README.md): 1 the sixteen ids
-- [`contracts/surface.md`](contracts/surface.md): C-B5.1 the five operations and no other
+- [`contracts/adapter.md`](contracts/adapter.md): C-B5.1 the five operations and no other
 
 ## Figure 2. Six pairs of parts meet, four never do
 
@@ -52,8 +52,8 @@ Identify first; then the role check and the state check run independently; the e
 **In the text.**
 
 - [`coupling-analysis.md`](coupling-analysis.md): 4 the order of checks (steps 1 to 6); 1.5 CA-24 to CA-30
-- [`contracts/surface.md`](contracts/surface.md): point 14: gating the estimate on the role check is phase 3's
-- [`contracts/surface.md`](contracts/surface.md): C-B5.2, C-B5.6 to C-B5.18: identification, intake, the checks, the estimate, deciding, landing, logging
+- [`contracts/adapter.md`](contracts/adapter.md): point 14: gating the estimate on the role check is phase 3's
+- [`contracts/adapter.md`](contracts/adapter.md): C-B5.2, C-B5.6 to C-B5.18: identification, intake, the checks, the estimate, deciding, landing, logging
 - [`contracts/bindings.md`](contracts/bindings.md): C-B1 the stale test and declared outcomes; C-B4 identification
 
 ## Figure 4. The two checks share no input, so they commute

@@ -31,7 +31,7 @@ Counts: case-insensitive whole-word grep over src / spec / notes/mission-2 / doc
 | logging policy | 0/5/159/0/1 | **tracking policy** (tracking socket) | his rename |
 | logging rules (block) | in logging 0/99/577/6/256 | **tracking rules** | same |
 | logging pipeline | same | **tracking store** (hookup) | custodian binds backends for tracked entries |
-| verbose mode χ / verbose persistence | 0/66/154/3/182; 0/27/107/2/28 | **event log** (custodian logging), setting `event_log` | this is the custodian's logging |
+| verbose mode χ / verbose persistence | 0/66/154/3/182; 0/27/107/2/28 | **event log** (custodian logging), setting `event_log` | this is the custodian's logging (the block and its mode are gone, WP27) |
 | log, log entry | 0/85/485/180/303 | **tracking entry** or **event-log entry**, by plane | three meanings today |
 | reporting pipeline | 0/0/2/0/0 | **reporting** (command plane) | command's read-only views |
 | class / concrete class | 201/403/747/173/942 | **game** in user text; "concrete class" in API docs | he speaks of configuring a game; `class` is also Python and RDF |

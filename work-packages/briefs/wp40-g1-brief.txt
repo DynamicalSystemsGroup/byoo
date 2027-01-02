@@ -1,0 +1,7 @@
+WP40-G1: guild (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-g-common.txt. Your game: the guild (G3's first bullet). Core (R-4): a claim admitted and credited from a contribution-credit reading through a sensor on the emulated repository, and a claim refused. Work is taken up from below: contributors claim it, the game checks the claim and credits the work. Take the sketch's roles, claim ageing and limit, credit from readings never from the claimant's say-so, and weights as revisions; the optional review steps only if room allows.
+
+Folder: notes/mission-3/games/guild/. Spike: notes/mission-3/games/guild/spike.md. Trace: work-packages/WP40-G1-trace.md.
+
+Stop at 600 changed lines and report; the rest goes in a new unit.

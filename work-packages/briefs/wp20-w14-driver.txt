@@ -232,8 +232,8 @@ print(f"{DONE} hand edits")
 ================== replay.sh
 #!/bin/bash
 # the unit from the commit before it: replay.sh DIR  (the stock tools of the worktree, the unit's scripts)
-S=/private/tmp/claude-501/s/139381849355/scratchpad/w14
-W=/Users/z/Documents/GitHub/byoo-wt/WP20-W14
+S=<scratchpad>/w14
+W=../byoo-wt/WP20-W14
 PY=$W/.venv/bin/python
 D=$1
 rm -rf $D && mkdir $D && (cd $W && git archive e2d8706d | tar -x -C $D) && cd $D && git init -q && git add -A >/dev/null && git -c user.name=x -c user.email=x@x commit -qm base
@@ -251,7 +251,7 @@ from pathlib import Path
 p = Path("work-packages/WP20-rename-list.md")
 text = p.read_text(encoding="utf-8")
 lines = text.split("\n")
-counts = [l.split(" ", 1) for l in Path("/private/tmp/claude-501/s/139381849355/scratchpad/w14/left_tier_counts.txt").read_text().splitlines()]
+counts = [l.split(" ", 1) for l in Path("<scratchpad>/w14/left_tier_counts.txt").read_text().splitlines()]
 
 A = "a level of abstraction (abstract, concrete, bound), kept and defined in the records' glossary (call 3): the class `Tier`, a block's and a type's `tier`, `of_tier`, `WrongTierError`, the messages and the tables that name them"
 SPECIAL = {

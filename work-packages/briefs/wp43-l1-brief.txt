@@ -1,0 +1,89 @@
+WP43-L1: the entry and the chain (PM15, Sat 02 Jan 2027)
+
+**Read:**
+- AGENTS.md;
+- work-packages/WP43-scope-of-work.md (approved 11:55 with defaults 1 to 21), all of it, especially D-1, R-1, R-2, R-7, R-11, the L1 row, defaults 2, 3, 8, 10, 19 and 21, and the blast radius;
+- work-packages/WP43-decisions.md;
+- work-packages/MISSION-3-decisions.md, Sat 02 Jan 2027, 11:40 and 11:50;
+- notes/mission-3/design/trade-studies/ S5 (the ledger's byte form).
+
+**Start:** a worktree at ../byoo-wt/WP43-L1, on branch WP43-L1, from dev.
+
+**Scope: the L1 row.** About 500 lines.
+- `src/byoo/ledger.py`: the bundle, the byte forms, hash, id, chain check and heads value.
+  - Version 1's byte form is S5's rules 1 to 7 as `spec/` merged them, byte for byte (R-7): a base-built version 1 entry has the hash and id `spec/`'s `entry` gives for the same covered values. The names inside the text stay `spec/`'s.
+  - Version 2 is added, under the closure's `V2` names, and moves no version 1 hash (defect 27, row 27).
+  - The chain check reads only the entries its caller passes (R-11).
+- Tests go in `tests/base/test_base_ledger.py`.
+- **Clauses:** C-B3.2, C-B3.4, C-B3.5, C-B3.9 and C-B3.14, moved to `passing` on `base`.
+- **WP43's thirteen re-points (R-2):** each entry's `closes`, with a reason comment citing `MISSION-3-decisions.md` 11:50.
+  - To WP45: C-K5.6, C-K6.7, C-B3.3, C-B3.17, C-P4.1, C-P4.4, C-P4.6, C-K5.4, C-K5.5, C-K6.5 and C-B3.1.
+  - To WP42: C-K5.8 and C-K6.8.
+  - Only the closing package changes; each stays failing.
+
+**The registry frame is WP42-W1's (my call under default 19).**
+- W1 commits the frame change first, on local branch WP42-W1. I'll send you its hash; then `git merge --no-ff <hash>` into WP43-L1.
+- Until then, write the ledger and its tests, and the re-points, which the present frame allows.
+- Move your clauses' subject to `base` only after the merge.
+- Don't touch the frame, the eleven passing entries or `spec_lag`.
+
+**Reuse (R-16):** the L1 row's list, from all three sources.
+- **`spec/`:** `functional/base.py` (Envelope, Entry, PROVENANCES, canonical, loggable, COVERED, _h, entry, intact, Chain, check_chain), `logical/clock.py` (`TimedEnvelope`), and `tests/functional/test_functional_chain.py` as the model.
+- **The closure:** `fishery/sequenced.py` (`V2`, `Sequenced`) and `fishery/ledger.py` (`chains`, `text`, `exported`, `check_export`).
+- **The first mission:** `step/canonical.py` (the bounded walk) and `records/kinds.py` (the id over every field). Nothing of its rdflib store is restored.
+
+Add the common rules file below, with <UNIT> = WP43-L1.
+
+**Rules.**
+- No AI attribution.
+- No amend, reset, rebase or stash.
+- Stage only named files, and run tests/scripts/test_no_local_paths.py after `git add`.
+- Never push.
+- Record times come from `TZ=America/New_York date`.
+- Reference clones are read-only. Read the first mission by `git show f2d8fcec7685:<path>`.
+- Open no private source, and never name a private repository or the chief engineer's pilot.
+- Stop only your own processes, by PID.
+- Merge local branches only as this brief says, and never `git fetch`.
+
+**Method.**
+- Test first: each clause's test is shown red, then green.
+- Use the glossary's words.
+- Synthesise, and quote him only where the records already do.
+- NumPy-style docstrings on the public API.
+- **Size is additions plus deletions** over code, tests and data, with the trace beside the count. The unit stops at about 600; the rest goes in a new unit. **Send me the numstat before each commit**, and wait for my go.
+- Run targeted tests only, and no `--full`. Run:
+  - your tests;
+  - the suite command, `uv run --frozen pytest -q -rxs -m conformance tests`;
+  - tests/conformance/;
+  - tests/physical/test_phys_unit_import_graph.py (the core imports only the standard library and its own modules);
+  - tests/scripts/test_vocabulary_renames.py;
+  - tests/test_module_state_given_back.py;
+  - `uv run --frozen python scripts/count_core.py`.
+- Before the commit, run:
+  - ruff check and format --check;
+  - the vocabulary steps as scripts/check.sh runs them, with their allow files;
+  - the records tests, `PYTHONDONTWRITEBYTECODE=1 uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_trade_studies.py tests/scripts/test_design_record.py tests/scripts/test_no_local_paths.py tests/scripts/test_record_pointers.py notes/mission-3/closure/fishery/tests/test_table.py`.
+- A registry entry moves to `passing` with subject `base` only with the test that shows it.
+- A clause passes only on its whole test form. A part a later package builds means the clause is not yours. A stand-in for an outside system is test support, named in the trace.
+- Close an inputs row in `tests/conformance/inputs.yaml` with your commit. I fill in the hash at the gate if you leave `TBD`; say which you did.
+
+**Records.** Keep a trace at `work-packages/<UNIT>-trace.md`, containing:
+- the runs, with red and green times;
+- each clause with its test;
+- each stand-in;
+- the reuse from all three sources (`spec/`, the closure, the first mission), or why nothing fits;
+- the count (`thin_core_lines`).
+
+**Limits.**
+- No contract, `spec/`, glossary, MISSION-3.md, notes/mission-2/ or breakdown change.
+- No dependency change.
+- Write only your blast radius's files.
+- A finding outside the unit goes in your report, not into the code.
+
+**Report:**
+- the numstat, before committing;
+- then the commit hash;
+- each clause moved to `base`, with its test;
+- the inputs rows closed;
+- the suite's summary line;
+- the count.

@@ -1,0 +1,15 @@
+WP40-L4: the firm's friction log (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-l-common.txt. Worktree ../byoo-wt/WP40-L4, branch WP40-L4, cut from WP40-G4.3's tip (b67c5c960), not from dev (the ACE: the friction logs are the critical path).
+
+Sources: the firm's spike; the traces of G4, G4.1, G4.2 and G4.3, with G4.3's kit notes and its "Left for the friction log"; the README. Kit note (a) is a face of base defect 17. Kit note (b) is C-B1.7 and C-B5.27, said with effort at rung 0 and not exercised. C-P5.5 is at rung 1, with candidate item 18 as its listing.
+
+D-3 for the firm also gives each concept of the two 16:50 rows: carried, carried beside the numbers, or left out for simplicity, with why. The firm's concepts cite only those rows (R-8).
+
+If a finding meets C-K7.4's fact schemas, cite L1's page, notes/mission-3/games/trades/c-k7-4-fact-schema.md. Don't write your own; send your case to the PM in your report.
+
+The firm's allocation is one of the two the log treats most fully (R-5): assignments from above under qualifications, capacity and conflicts.
+
+Folder: notes/mission-3/games/firm/friction.md. Trace: work-packages/WP40-L4-trace.md.
+
+About 350 lines in all. Stop at 600 changed lines and report; the rest goes in a new unit.

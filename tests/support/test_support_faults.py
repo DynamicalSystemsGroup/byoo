@@ -24,8 +24,8 @@ def test_a_sensor_faulted_alone_other_sensors_keep_reading_the_truth():
     world = EmulatedWorld(
         {("c1", "level"): 10.0}, dynamics=lambda v, t: {("c1", "level"): 10.0 + t}
     )
-    a = Sensor("sensor a", world, {"reading_a": "level"})
-    b = Sensor("sensor b", world, {"reading_b": "level"})
+    a = Sensor("sensor a", world, {"reading_a": "level"}, procedure="emulated read")
+    b = Sensor("sensor b", world, {"reading_b": "level"}, procedure="emulated read")
     bad = b.faulted(Bias(3.0))
     assert b.fault is None and bad.fault is not None  # the fault is a copy: b is not changed
     for _ in range(3):
@@ -51,21 +51,26 @@ def test_a_sensor_faulted_alone_other_sensors_keep_reading_the_truth():
 def test_the_fault_kinds():
     world = EmulatedWorld({("c1", "v"): 1.0})
     key = ("c1", "v")
-    fixed = Sensor("s", world).faulted(Stuck())
+    fixed = Sensor("s", world, procedure="emulated read").faulted(Stuck())
     assert fixed.read(key, 0).value == 1.0
     world.put(key, 5.0)
     held = fixed.read(key, 1)
     assert (
         held.value == 1.0 and held.token == 1
     )  # a stuck sensor keeps its old record, token and all
-    pinned = Sensor("s", world).faulted(Stuck(at=7.0))
+    pinned = Sensor("s", world, procedure="emulated read").faulted(Stuck(at=7.0))
     assert pinned.read(key, 2).value == 7.0
-    assert Sensor("s", world).faulted(Dropout()).read(key, 0) is None
-    assert Sensor("s", world).faulted(Dropout(rate=0.0)).read(key, 0).value == 5.0
+    assert Sensor("s", world, procedure="emulated read").faulted(Dropout()).read(key, 0) is None
+    assert (
+        Sensor("s", world, procedure="emulated read").faulted(Dropout(rate=0.0)).read(key, 0).value
+        == 5.0
+    )
     with pytest.raises(ValueError):
         Dropout(rate=1.5)
     with pytest.raises(TypeError):
-        Sensor("s", EmulatedWorld({key: "text"})).faulted(Bias(1.0)).read(key, 0)
+        Sensor("s", EmulatedWorld({key: "text"}), procedure="emulated read").faulted(
+            Bias(1.0)
+        ).read(key, 0)
 
 
 def test_noise_is_seeded_and_reproducible():
@@ -73,7 +78,7 @@ def test_noise_is_seeded_and_reproducible():
     key = ("c1", "v")
 
     def draws(seed):
-        s = Sensor("s", world).faulted(Noise(0.5, seed=seed))
+        s = Sensor("s", world, procedure="emulated read").faulted(Noise(0.5, seed=seed))
         return [s.read(key, n).value for n in range(4)]
 
     assert draws(3) == draws(3) and draws(3) != draws(4)

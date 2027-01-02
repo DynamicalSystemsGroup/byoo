@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 GUIDE = ROOT / "notes/mission-2/logical/placement.md"
 CONCEPTUAL = ROOT / "notes/mission-2/functional/conceptual.md"
 
-# The deployment: an authority, a store for the ledger pipeline and an emulated world, in memory.
+# The rig: an authority, a store for the ledger pipeline and an emulated world, in memory.
 
 
 class Rig:
@@ -39,12 +39,15 @@ class Rig:
     def __init__(self, decl, state, stage, people, *, measures=(), supply=None, sensors=None):
         self.decl, self.world, self.stores = decl, EmulatedWorld(state), {}
         self.claims = {f"tok-{n}": Who(n, tuple(c)) for n, c in people.items()}
-        sensing = sensors(self.world) if sensors else [Sensor("world", self.world)]
+        sensing = (
+            sensors(self.world)
+            if sensors
+            else [Sensor("world", self.world, procedure="emulated read")]
+        )
         act = Actuator(decl, self.world, supply=supply)
         pipe = self.pipeline if decl.ledger is not None else None
         self.stamper = bd.Stamper(bd.clock_sensor(lambda: datetime(2026, 12, 26, 9, tzinfo=UTC)))
-        custodian = components.Custodian(self.identify, None, pipe)
-        custodian = self.stamper.custodian(custodian) if pipe else custodian
+        custodian = components.Custodian(self.identify, pipe)
         oracle_calls = components.oracle_calls(tuple(measures)) if decl.metric else None
         self.binding = emulated_bind(decl, sensing, act, custodian, oracle_calls=oracle_calls)
         self.ev = Evaluator(self.binding, **BASE)
@@ -60,7 +63,7 @@ class Rig:
     def pipeline(self, i):
         out = []
         for e, payload, stores in i["payloads"]:
-            out.append(z := ex.entry(e, payload))
+            out.append(z := self.stamper.entry(e, payload))
             for s in stores:
                 self.stores.setdefault(s, []).append(z)
         return {"entries": tuple(out)}
@@ -69,7 +72,11 @@ class Rig:
         """One resolution; returns the decision as ``"permissible"`` or its refusals, and the actuation's kind."""
         req = {"credential": f"tok-{who}", "draft": Act(action, case, params or {})}
         shock = self.world.disturbance(outside)
-        inputs = {"request": req, "disturbance input": {"disturbance": shock}}
+        inputs = {
+            "request": req,
+            "disturbance input": {"disturbance": shock},
+            "receipt input": {"receipts": ()},
+        }
         self.x, v = self.ev.resolve(self.x, inputs)
         d, move_result = v["decide.decision"], v["actuate.move_result"]
         refusals = () if isinstance(d, Permissible) else d.refusals
@@ -78,6 +85,7 @@ class Rig:
             if isinstance(d, Permissible)
             else tuple((check, kind) for check, kinds, _ in refusals for kind in kinds)
         )
+        self.written = move_result.written if move_result else None  # what the move wrote
         return verdict, move_result and move_result.kind
 
     @property
@@ -89,7 +97,7 @@ class Rig:
 
 
 def total(cases):
-    """The deployment's measure: the first bound variable's value, summed over the held cases."""
+    """The rig's measure: the first bound variable's value, summed over the held cases."""
     return sum(next(iter(v.values())) for v in cases.values())
 
 
@@ -97,8 +105,7 @@ ROLE = ("role check", "not permissible to the role")
 GUARD = ("state check", "not admissible")
 UNDECIDED = ("state check", "cannot be determined")
 NOT_AFFORDED = ("state check", "not afforded")
-OK = ("permissible", "no write")
-ACTUATED = ("permissible", "actuated")
+APPLIED = ("permissible", "applied")
 
 # Who verifies and who validates.
 
@@ -110,10 +117,10 @@ def test_machines_verify_by_a_guard_and_validate_is_granted_to_the_game_s_choice
     assert GUARD in rig.resolve("bot", "verify")[0]  # the machine's check refuses an empty body
     rig.world.put(("c1", "body"), "text")
     assert ROLE in rig.resolve("hal", "verify")[0]  # a person is not granted verify
-    assert rig.resolve("bot", "verify") == OK and rig.stage == "verified"
+    assert rig.resolve("bot", "verify") == APPLIED and rig.written == () and rig.stage == "verified"
     ok, no = ("hal", "bot") if validator == "human" else ("bot", "hal")
     assert ROLE in rig.resolve(no, "validate")[0]
-    assert rig.resolve(ok, "validate") == OK and rig.stage == "validated"
+    assert rig.resolve(ok, "validate") == APPLIED and rig.written == () and rig.stage == "validated"
 
 
 def test_the_two_validation_games_differ_in_the_one_grant_alone():
@@ -145,7 +152,7 @@ def test_separation_of_concerns_each_role_holds_the_action_of_its_own_stage_alon
         ("ed", "review", "publishing"),
         ("pat", "publish", "published"),
     ]:
-        assert rig.resolve(who, action) == OK and rig.stage == stage
+        assert rig.resolve(who, action) == APPLIED and rig.written == () and rig.stage == stage
 
 
 def test_four_eyes_between_roles_the_role_that_prepares_cannot_approve_the_case():
@@ -154,20 +161,34 @@ def test_four_eyes_between_roles_the_role_that_prepares_cannot_approve_the_case(
     assert holds == {"preparer": {"prepare"}, "approver": {"approve"}}
     rig = Rig(decl, {("c1", "terms"): "x"}, "new", {"pru": ["preparers"], "abe": ["approvers"]})
     assert ROLE in rig.resolve("abe", "prepare")[0]
-    assert rig.resolve("pru", "prepare") == OK and rig.stage == "prepared"
+    assert (
+        rig.resolve("pru", "prepare") == APPLIED and rig.written == () and rig.stage == "prepared"
+    )
     assert ROLE in rig.resolve("pru", "approve")[0]  # the preparing role cannot approve
-    assert rig.resolve("abe", "approve") == OK and rig.stage == "approved"
+    assert (
+        rig.resolve("abe", "approve") == APPLIED and rig.written == () and rig.stage == "approved"
+    )
 
 
 def test_person_level_separation_of_duty_cannot_be_expressed_one_person_may_hold_both_roles():
     """R-18's exception: permission reads roles, never the actor (CON-11), so four eyes between persons fails."""
     rig = Rig(px.four_eyes(), {("c1", "terms"): "x"}, "new", {"pat": ["preparers", "approvers"]})
-    assert rig.resolve("pat", "prepare") == OK
+    assert rig.resolve("pat", "prepare") == APPLIED and rig.written == ()
     assert (
-        rig.resolve("pat", "approve") == OK and rig.stage == "approved"
+        rig.resolve("pat", "approve") == APPLIED and rig.written == () and rig.stage == "approved"
     )  # the same person, both eyes
     # nothing a game declares can see the actor: a condition reads the belief, which holds none
-    assert set(ex.Belief.__dataclass_fields__) == {"case", "positions", "observation", "measured"}
+    assert set(ex.Belief.__dataclass_fields__) == {
+        "case",
+        "positions",
+        "observation",
+        "measured",
+        "actuation",
+        "forecast",
+        "params",
+        "posterior",
+        "unknown",
+    }  # the move's parameters and its posterior state: nothing about the actor
 
 
 # Deadlines and check-ups: time is a sensor.
@@ -198,7 +219,9 @@ def clocked(now=EARLY):
     state = {("c1", "due"): DUE, ("c1", "last_check"): LAST}
     sensors = lambda world: [
         clock,
-        Sensor("world", world, {"due": "due", "last_check": "last_check"}),
+        Sensor(
+            "world", world, {"due": "due", "last_check": "last_check"}, procedure="emulated read"
+        ),
     ]
     supply = lambda world, case, action, params: {"last_check": clock.instant()}
     rig = Rig(px.deadline(), state, "open", {"wes": []}, supply=supply, sensors=sensors)
@@ -209,19 +232,23 @@ def clocked(now=EARLY):
 def test_a_deadline_guards_completion_and_affords_escalation_by_a_clock_read():
     rig = clocked()
     assert GUARD in rig.resolve("wes", "escalate")[0]  # not yet overdue
-    assert rig.resolve("wes", "complete") == OK and rig.stage == "done"
+    assert rig.resolve("wes", "complete") == APPLIED and rig.written == () and rig.stage == "done"
     late = clocked(LATE)
     assert GUARD in late.resolve("wes", "complete")[0]
-    assert late.resolve("wes", "escalate") == OK and late.stage == "escalated"
+    assert (
+        late.resolve("wes", "escalate") == APPLIED
+        and late.written == ()
+        and late.stage == "escalated"
+    )
 
 
 def test_a_check_up_falls_due_a_day_after_the_last_and_is_refused_until_then():
     rig = clocked()
-    assert rig.resolve("wes", "check up") == ACTUATED and rig.stage == "open"
+    assert rig.resolve("wes", "check up") == APPLIED and rig.written and rig.stage == "open"
     assert rig.value("last_check") == EARLY  # the check-up wrote the instant it read
     assert GUARD in rig.resolve("wes", "check up")[0]
     rig.source.at = datetime.fromisoformat(NEXT_DAY)
-    assert rig.resolve("wes", "check up") == ACTUATED and rig.value("last_check") == NEXT_DAY
+    assert rig.resolve("wes", "check up") == APPLIED and rig.value("last_check") == NEXT_DAY
 
 
 # Corroborating a surprise, by the pattern of logical.examples.sensing.
@@ -230,9 +257,9 @@ def test_a_check_up_falls_due_a_day_after_the_last_and_is_refused_until_then():
 def corroborating(a, b, accepted=10.0):
     state = {("c1", "reading_a"): a, ("c1", "reading_b"): b, ("c1", "accepted"): accepted}
     sensors = lambda world: [
-        Sensor("sensor a", world, {"reading_a": "reading_a"}),
-        Sensor("sensor b", world, {"reading_b": "reading_b"}),
-        Sensor("record", world, {"accepted": "accepted"}),
+        Sensor("sensor a", world, {"reading_a": "reading_a"}, procedure="emulated read"),
+        Sensor("sensor b", world, {"reading_b": "reading_b"}, procedure="emulated read"),
+        Sensor("record", world, {"accepted": "accepted"}, procedure="emulated read"),
     ]
     return Rig(px.corroboration(), state, "monitoring", {"wes": []}, sensors=sensors)
 
@@ -240,17 +267,19 @@ def corroborating(a, b, accepted=10.0):
 def test_a_surprising_reading_is_not_accepted_until_a_second_sensor_corroborates_it():
     rig = corroborating(30.0, 10.0)
     assert GUARD in rig.resolve("wes", "accept", params={"accepted": 30.0})[0]
-    assert rig.resolve("wes", "flag") == OK and rig.stage == "corroborating"
+    assert (
+        rig.resolve("wes", "flag") == APPLIED and rig.written == () and rig.stage == "corroborating"
+    )
     assert GUARD in rig.resolve("wes", "confirm", params={"accepted": 30.0})[0]  # b still says 10
     rig.world.put(("c1", "reading_b"), 29.5)  # the second sensor now agrees
-    assert rig.resolve("wes", "confirm", params={"accepted": 30.0}) == ACTUATED
+    assert rig.resolve("wes", "confirm", params={"accepted": 30.0}) == APPLIED and rig.written
     assert rig.stage == "monitoring" and rig.value("accepted") == 30.0
 
 
 def test_a_plausible_reading_is_accepted_and_needs_no_corroboration():
     rig = corroborating(12.0, 12.0)
     assert GUARD in rig.resolve("wes", "flag")[0]
-    assert rig.resolve("wes", "accept", params={"accepted": 12.0}) == ACTUATED
+    assert rig.resolve("wes", "accept", params={"accepted": 12.0}) == APPLIED and rig.written
     assert rig.value("accepted") == 12.0
 
 
@@ -262,15 +291,15 @@ def test_a_measured_metric_above_the_budget_blocks_the_spend_action_until_it_is_
     spend = lambda to: rig.resolve("amy", "spend", params={"spent": to})
     assert "y" in rig.decl.rel(
         "spend"
-    )  # C-K4: the guard reads the measurement, so a new one stales it
+    )  # C-K4: the guard reads the assessment, so a new one stales it
     assert UNDECIDED in spend(160.0)[0]  # nothing measured yet
-    assert rig.resolve("amy", "a_y", case=None) == ACTUATED  # L = 150, over the cap of 100
+    assert rig.resolve("amy", "a_y", case=None) == APPLIED  # L = 150, over the cap of 100
     assert GUARD in spend(160.0)[0]
-    rig.world.put(("c1", "spent"), 60.0)  # the world changes, so the last measurement is stale
-    assert GUARD in spend(70.0)[0]  # the gate reads the last measurement, not the world
-    assert rig.resolve("amy", "a_y", case=None) == ACTUATED
-    assert spend(130.0) == ACTUATED and rig.value("spent") == 130.0
-    assert rig.resolve("amy", "a_y", case=None) == ACTUATED
+    rig.world.put(("c1", "spent"), 60.0)  # the world changes, so the last assessment is stale
+    assert GUARD in spend(70.0)[0]  # the gate reads the last assessment, not the world
+    assert rig.resolve("amy", "a_y", case=None) == APPLIED
+    assert spend(130.0) == APPLIED and rig.value("spent") == 130.0
+    assert rig.resolve("amy", "a_y", case=None) == APPLIED
     assert GUARD in spend(140.0)[0]  # budget exhausted once measured
 
 
@@ -278,15 +307,18 @@ def test_a_quality_target_gates_shipping_on_the_measured_defects_and_rework_may_
     rig = Rig(px.quality(), {("c1", "defects"): 5.0}, "open", {"qua": []}, measures=[total])
     take_reading = lambda: rig.resolve("qua", "a_y", case=None)
     assert "y" in rig.decl.rel("ship") and "y" not in rig.decl.rel("rework")
-    assert take_reading() == ACTUATED and GUARD in rig.resolve("qua", "ship")[0]
+    assert take_reading() == APPLIED and GUARD in rig.resolve("qua", "ship")[0]
     assert rig.resolve("qua", "rework", params={"defects": 7.0}) == (
         (("rule check", "improvement rule broken"),),
         None,
     )
-    assert rig.resolve("qua", "rework", params={"defects": 1.0}) == ACTUATED
-    assert GUARD in rig.resolve("qua", "ship")[0]  # the last measurement still says 5
+    assert rig.resolve("qua", "rework", params={"defects": 1.0}) == APPLIED and rig.written
+    assert GUARD in rig.resolve("qua", "ship")[0]  # the last assessment still says 5
     assert (
-        take_reading() == ACTUATED and rig.resolve("qua", "ship") == OK and rig.stage == "shipped"
+        take_reading() == APPLIED
+        and rig.resolve("qua", "ship") == APPLIED
+        and rig.written == ()
+        and rig.stage == "shipped"
     )
 
 
@@ -324,8 +356,8 @@ def test_the_audit_trail_persists_exactly_the_named_kinds_with_actor_and_time():
 def test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cleared_cause_allows():
     people = {"wo": ["workers"], "mo": ["monitors"], "re": ["reviewers"]}
     rig = Rig(px.quarantine(), {("c1", "output"): "", ("c1", "cause"): ""}, "active", people)
-    assert rig.resolve("wo", "work", params={"output": "o"}) == ACTUATED
-    assert rig.resolve("mo", "quarantine", params={"cause": "bad batch"}) == ACTUATED
+    assert rig.resolve("wo", "work", params={"output": "o"}) == APPLIED and rig.written
+    assert rig.resolve("mo", "quarantine", params={"cause": "bad batch"}) == APPLIED and rig.written
     assert rig.stage == "quarantined"
     held = [("wo", "work", {"output": "o"}), ("mo", "quarantine", {"cause": "c"})]
     for who, action, params in held:  # granted, but the process affords neither here
@@ -334,8 +366,8 @@ def test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cl
     assert ROLE in rig.resolve("mo", "release")[0]  # a monitor cannot re-enter the case
     assert GUARD in rig.resolve("re", "release")[0]  # the cause is still held
     rig.world.put(("c1", "cause"), "")
-    assert rig.resolve("re", "release") == OK and rig.stage == "active"
-    assert rig.resolve("wo", "work", params={"output": "p"}) == ACTUATED
+    assert rig.resolve("re", "release") == APPLIED and rig.written == () and rig.stage == "active"
+    assert rig.resolve("wo", "work", params={"output": "p"}) == APPLIED and rig.written
 
 
 def test_a_quarantine_cause_is_unguarded_non_empty_a_game_s_choice():
@@ -343,10 +375,10 @@ def test_a_quarantine_cause_is_unguarded_non_empty_a_game_s_choice():
     people = {"mo": ["monitors"], "re": ["reviewers"]}
     rig = Rig(px.quarantine(), {("c1", "output"): "", ("c1", "cause"): ""}, "active", people)
     assert not [g for a in rig.decl.actions if a.name == "quarantine" for g in a.guards]
-    assert rig.resolve("mo", "quarantine", params={"cause": ""}) == ACTUATED
+    assert rig.resolve("mo", "quarantine", params={"cause": ""}) == APPLIED and rig.written
     assert rig.stage == "quarantined"
     assert (
-        rig.resolve("re", "release") == OK and rig.stage == "active"
+        rig.resolve("re", "release") == APPLIED and rig.written == () and rig.stage == "active"
     )  # the empty cause is cleared at once
 
 
@@ -364,18 +396,18 @@ def spied(decl, calls):
 
 
 def test_a_condition_s_fn_receives_only_a_belief_and_nothing_of_the_actor():
-    """C-K2: a condition reads the belief (case, positions, observation, measurement); no actor, roles or draft."""
+    """C-K2: a condition reads the belief (case, positions, observation, assessment); no actor, roles or draft."""
     calls = []
     people = {"hal": ["people"], "bot": ["bots"]}
     rig = Rig(spied(px.verification("human"), calls), {("c1", "body"): "x"}, "prepared", people)
-    assert rig.resolve("bot", "verify") == OK
+    assert rig.resolve("bot", "verify") == APPLIED and rig.written == ()
     rig = Rig(
         spied(px.quarantine(), calls),
         {("c1", "output"): "", ("c1", "cause"): ""},
         "quarantined",
         {"re": ["reviewers"]},
     )
-    assert rig.resolve("re", "release") == OK
+    assert rig.resolve("re", "release") == APPLIED and rig.written == ()
     assert {name for name, _, _ in calls} == {"consistent", "cleared"}
     for name, args, kw in calls:
         assert kw == {} and len(args) == 1 and isinstance(args[0], ex.Belief), name

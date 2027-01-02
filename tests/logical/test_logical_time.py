@@ -40,12 +40,11 @@ TOKENS = {"tok-valve_keeper": Who("valve_keeper", ("valve_keepers",))}
 
 @dataclass
 class Yard:
-    """The deployment's slots for the tank: the authority and the stores, in memory."""
+    """The rig's slots for the tank: the authority and the stores, in memory."""
 
     measures: tuple = tk.MEASURES
     entry: object = ex.entry
     """The entry factory the custodian gives the adapters: the stamper's, so what is stored carries the time."""
-    store: list = field(default_factory=list)
     stores: dict = field(default_factory=lambda: {"tank log": []})
 
     def identify(self, i):
@@ -58,11 +57,6 @@ class Yard:
             if who
             else ex.refused([("credential not verified", "credential")]),
         }
-
-    def persist(self, i):
-        z = tuple(self.entry(e) for e in i["events"])
-        self.store.extend(z)
-        return {"entries": z}
 
     def ledger_pipeline(self, i):
         out = []
@@ -113,7 +107,9 @@ class Run:
         # the custodian's own clock sensor, apart from the one observation reads: the same instant, another offset
         self.stamper = bd.Stamper(bd.clock_sensor(lambda: self.world.at.astimezone(CUSTODIAN_TZ)))
         self.yard = Yard(entry=self.stamper.entry)
-        gauge = Sensor("gauge", self.emulated, {v: v for v in tk.WORLD_VARIABLES})
+        gauge = Sensor(
+            "gauge", self.emulated, {v: v for v in tk.WORLD_VARIABLES}, procedure="emulated read"
+        )
         self.binding = emulated_bind(
             self.decl,
             [gauge, self.clock] if read_clock else [gauge],
@@ -122,7 +118,7 @@ class Run:
                 self.emulated,
                 supply=lambda emulated, case, action, params: {"entered_at": self.clock.instant()},
             ),
-            components.Custodian(self.yard.identify, self.yard.persist, self.yard.ledger_pipeline),
+            components.Custodian(self.yard.identify, pipeline=self.yard.ledger_pipeline),
             oracle_calls=components.oracle_calls(self.yard.measures),
         )
         self.ev = Evaluator(self.binding, **BASE)
@@ -136,7 +132,11 @@ class Run:
     def do(self, action, case=CASE, params=None, who="valve_keeper"):
         act = Act(action, case, params or {})
         request = {"credential": f"tok-{who}", "draft": act}
-        i = {"request": request, "disturbance input": {"disturbance": self.emulated.disturbance()}}
+        i = {
+            "request": request,
+            "disturbance input": {"disturbance": self.emulated.disturbance()},
+            "receipt input": {"receipts": ()},
+        }
         self.x, v = self.ev.resolve(self.x, i)
         return v
 
@@ -167,7 +167,7 @@ def test_the_tank_example_reads_time_and_rates_as_declared_variables_and_afford_
     """LR-42, in one run: the clock advances, the level rises, the check-up and the deadline guard bite."""
     run = Run()
     v = run.start(deadline=120, interval=60)
-    assert v["actuate.move_result"].kind == "actuated"
+    assert v["actuate.move_result"].kind == "applied"
     assert v["actuate.move_result"].written == ("deadline", "entered_at", "interval")
     assert (
         run.emulated.values()[(CASE, "entered_at")] == START
@@ -181,7 +181,11 @@ def test_the_tank_example_reads_time_and_rates_as_declared_variables_and_afford_
     assert run.x["held"].sigma[CASE].stage == "filling"  # a refusal moves no case
     run.elapse(1)  # exactly the interval: due
     v = run.do("check_up")
-    assert permissible(v) and v["actuate.move_result"].kind == "no write"
+    assert (
+        permissible(v)
+        and v["actuate.move_result"].kind == "applied"
+        and v["actuate.move_result"].written == ()
+    )
     assert run.x["held"].sigma[CASE].stage == "inspected"
     # the level rose by the net rate over the minute that passed: 10 + (0.5 - 0.1) * 60
     assert run.emulated.values()[(CASE, "level")] == pytest.approx(34.0)
@@ -199,7 +203,11 @@ def test_the_deadline_guard_allows_the_action_before_the_deadline_and_refuses_it
     early.elapse(119)
     late.elapse(121)
     ok, no = early.do("open_valve"), late.do("open_valve")
-    assert permissible(ok) and ok["actuate.move_result"].kind == "no write"
+    assert (
+        permissible(ok)
+        and ok["actuate.move_result"].kind == "applied"
+        and ok["actuate.move_result"].written == ()
+    )
     assert early.x["held"].sigma[CASE].stage == "draining"
     assert refusal(no) == ((("not admissible",), ("past_deadline",)),)
     assert late.x["held"].sigma[CASE].stage == "filling"
@@ -286,8 +294,8 @@ def test_a_clock_with_no_offset_is_no_instant_and_the_run_refuses_to_proceed():
 
 
 def stored(run):
-    """Every entry the deployment's stores hold: its persistence store and each named store."""
-    return [*run.yard.store, *(z for log in run.yard.stores.values() for z in log)]
+    """Every entry the rig's stores hold: each named store's."""
+    return [z for log in run.yard.stores.values() for z in log]
 
 
 def test_every_entry_the_custodian_stores_carries_the_custodians_time_and_is_intact():
@@ -295,8 +303,8 @@ def test_every_entry_the_custodian_stores_carries_the_custodians_time_and_is_int
     run.start()
     run.elapse(60)
     v = run.do("check_up")
-    entries = (*v["verbose persistence.entries"], *v["ledger pipeline.entries"])
-    assert entries and run.yard.store and run.yard.stores["tank log"]
+    entries = v["ledger pipeline.entries"]
+    assert entries and run.yard.stores["tank log"]
     for z in stored(run):  # what reaches the store, not a copy of it
         assert datetime.fromisoformat(z.env.time).utcoffset() is not None
         assert ex.intact(z)
@@ -331,7 +339,7 @@ def test_a_tank_with_its_clock_sensor_dropped_is_undetermined_not_permissible():
 
 
 def belief(**values):
-    obs = {(CASE, k): ex.Read(v, 1, "s", 0) for k, v in values.items()}
+    obs = {(CASE, k): ex.Read(v, 1, "s", 0, "fixture lookup") for k, v in values.items()}
     return SimpleNamespace(case=CASE, observation=obs)
 
 
@@ -362,7 +370,7 @@ def test_a_condition_with_an_input_unobserved_is_undetermined_not_true_or_false(
         assert tk.past_deadline(belief(**both | {missing: None})) is None
 
 
-def test_an_entry_the_factory_stamped_is_not_stamped_again_by_the_wrapping_fill_and_the_clock_reads_once():
+def test_the_factory_reads_the_clock_once_per_entry_and_the_stamper_keeps_what_it_built():
     reads = []
 
     def source():
@@ -370,13 +378,9 @@ def test_an_entry_the_factory_stamped_is_not_stamped_again_by_the_wrapping_fill_
         return datetime(2026, 12, 26, 9, tzinfo=UTC)
 
     stamper = bd.Stamper(bd.clock_sensor(source))
-    event = ex.Event("decision", None, 0, None, None, {})
-    wrapped = stamper.stamped(lambda i: {"entries": (stamper.entry(event),)})
-    (z,) = wrapped({})["entries"]
+    z = stamper.entry(ex.Event("decision", None, 0, None, None, {}))
     assert len(reads) == 1 and z.env.time == "2026-12-26T09:00:00+00:00" and ex.intact(z)
-    assert stamper.entries == (z,)
-    legacy = stamper.stamped(lambda i: {"entries": (ex.entry(event),)})({})["entries"][0]
-    assert len(reads) == 2 and legacy.env.time and ex.intact(legacy) and len(stamper.entries) == 2
+    assert stamper.stamp(z) is z and len(reads) == 1 and stamper.entries == (z,)
 
 
 # LR-42: the metric on time to the threshold.
@@ -420,7 +424,7 @@ def test_opening_the_valve_writes_the_outflow_so_the_metric_responds_to_the_actu
     before = run.take_reading()
     assert before > 0.0
     v = run.do("open_valve", params={"outflow": 0.9})
-    assert permissible(v) and v["actuate.move_result"].kind == "actuated"
+    assert permissible(v) and v["actuate.move_result"].kind == "applied"
     assert v["actuate.move_result"].written == ("outflow",)
     assert run.emulated.values()[(CASE, "outflow")] == 0.9  # the emulated world honours the write
     assert run.x["held"].sigma[CASE].stage == "draining"
@@ -439,14 +443,19 @@ def test_a_malformed_outflow_is_refused_and_a_good_one_or_none_still_behaves(bad
     assert run.emulated.values()[(CASE, "outflow")] == 0.1  # nothing written
     assert run.x["held"].sigma[CASE].stage == "filling"
     ok = run.do("open_valve", params={"outflow": 0.9})
-    assert permissible(ok) and ok["actuate.move_result"].kind == "actuated"
+    assert permissible(ok) and ok["actuate.move_result"].kind == "applied"
+    assert ok["actuate.move_result"].written
 
 
 def test_open_valve_with_no_outflow_is_permissible_and_writes_nothing():
     run = Run()
     run.start(deadline=120)
     v = run.do("open_valve")
-    assert permissible(v) and v["actuate.move_result"].kind == "no write"
+    assert (
+        permissible(v)
+        and v["actuate.move_result"].kind == "applied"
+        and v["actuate.move_result"].written == ()
+    )
 
 
 def test_the_measure_is_a_pure_function_over_readings():

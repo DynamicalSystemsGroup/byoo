@@ -1,12 +1,12 @@
 REVIEW WP13-U2: the logical architecture and the core boundary, commit 164276f1 on branch WP13-U2 (base 19c95c6c)
 Agent:      a fresh, sceptical reviewer of logical architectures: you did not write this unit; you check each block's
             place and each re-decision against the evidence and the directions, and you run every check. Model Sonnet.
-Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt first (its reviewer stance
-            and reply bind you), then the unit's brief /private/tmp/claude-501/s/089623000414/scratchpad/wp13-u2-brief.txt.
-Tree:       /Users/z/Documents/GitHub/byoo-wt/WP13-U2 (read only: write nothing there; commit nothing).
+Common:     read <scratchpad>/wp13-brief-common.txt first (its reviewer stance
+            and reply bind you), then the unit's brief <scratchpad>/wp13-u2-brief.txt.
+Tree:       ../byoo-wt/WP13-U2 (read only: write nothing there; commit nothing).
 File:       notes/mission-2/architecture/logical.md (it cites functional.md, at 19c95c6c in this tree; a wording fix
             round on functional.md, 67f15664 on branch WP13-U1, changed no F-id: read it with
-            `git -C /Users/z/Documents/GitHub/byoo-wt/WP13-U1 show 67f15664:notes/mission-2/architecture/functional.md`
+            `git -C ../byoo-wt/WP13-U1 show 67f15664:notes/mission-2/architecture/functional.md`
             if a citation's wording matters).
 Judge against (and only against): WP13 R-2, R-3, R-4 (work-packages/WP13-scope-of-work.md), with R-5 for L2 and L5,
             and R-9 and R-11 as sanity checks.

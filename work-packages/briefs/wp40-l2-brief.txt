@@ -1,0 +1,13 @@
+WP40-L2: the supply chain's friction log (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-l-common.txt. Worktree ../byoo-wt/WP40-L2, branch WP40-L2, cut from WP40-G2.3's tip (129c5317f), not from dev (the ACE: the friction logs are the critical path and do not wait for gate pm15-42).
+
+Sources: the supply chain's spike; the traces of G2, G2.1, G2.2 and G2.3, with G2.3's notes 1 to 30 and its "Left for the friction log"; the README. Note 26 is base defect 31. Note 24 was withdrawn as a defect and is said with effort; a guide line may be owed.
+
+C-K7.4's fact schemas (your note 30, G1.3's F-27): L1 writes the one D-4 page for both games, notes/mission-3/games/trades/c-k7-4-fact-schema.md. Do not write your own. Write the supply chain's case (the order-up-to rule meeting a mail of () or a road of (6, "x"), and what level 3 does now) as a short paragraph in your trace under "For L1's page", and tell the PM in your report. The PM passes it to L1. Your row's "where it went" cites the page.
+
+The supply chain's allocation: orders and shipments across delays, with the world model's laws of motion carrying the delays. Its contrast with the guild's and the firm's is part of R-5.
+
+Folder: notes/mission-3/games/supply_chain/friction.md. Trace: work-packages/WP40-L2-trace.md.
+
+About 350 lines in all. Stop at 600 changed lines and report; the rest goes in a new unit.

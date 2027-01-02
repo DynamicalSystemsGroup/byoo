@@ -21,7 +21,6 @@ from logical.components import BASE
 from logical.declarations import Action, Roles
 from logical.examples import sensing as lx
 from logical.slots import fills_only_slots
-from support.hookup import keep, own
 
 JUMP = Shock({("c1", "reading_a"): 30.0, ("c1", "reading_b"): 29.5})
 UNDRAWN_B = x0(a=30.0)
@@ -48,7 +47,7 @@ CASES = {
     "anomaly exactly at the plausible change": (x0(a=15.0), ["accept", "flag"]),
     "refusals": (
         x0(),
-        ["confirm", "reject", ("accept", Shock(disposition="no answer")), "accept"],
+        ["confirm", "reject", ("accept", Shock(disposition="no receipt")), "accept"],
     ),
 }
 
@@ -57,6 +56,7 @@ def ask(action, shock=None, who="wes", case="c1", params=None):
     return {
         "request": {"credential": f"tok-{who}", "draft": Act(action, case, params or {})},
         "disturbance input": {"disturbance": shock or Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 
@@ -69,17 +69,16 @@ def moves(script):
     ]
 
 
-def pair(bind):
-    """The functional post and the reduced one, each bound by ``bind`` (a post binds no persisting hookup itself)."""
+def pair():
+    """The functional post and the reduced one."""
     old, new = Post(), Post()
-    return old, bind(old.binding(), old), new, bind(lx.board(new), new)
+    return old, old.binding(), new, lx.board(new)
 
 
 @pytest.mark.parametrize("case", CASES)
-@pytest.mark.parametrize("hooked", [True, False])
-def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(hooked, case):
+def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(case):
     x, script = CASES[case]
-    old, ob, new, nb = pair(own if hooked else keep)
+    old, ob, new, nb = pair()
     a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
     xs = ys = x
     for move in moves(script):
@@ -87,7 +86,6 @@ def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution
         ys, vy = b.resolve(ys, ask(*move))
         assert xs == ys
         assert {k: vy[k] for k in vx} == vx
-    assert new.store == old.store and bool(old.store) == hooked
     assert new.stores == old.stores
     assert new.seen == old.seen
 
@@ -111,7 +109,7 @@ def test_the_anomaly_is_handled_by_declarations_alone():
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
-    _, ob, _, nb = pair(keep)
+    _, ob, _, nb = pair()
     assert {b.name for b in ob.reduce().blocks} <= {b.name for b in nb.reduce().blocks}
     assert nb.nulls == ob.nulls
     assert {"measure inputs", "oracle calls", "metric evaluation", "rule check"} <= nb.folded
@@ -126,14 +124,14 @@ def test_a_late_move_of_another_case_does_not_make_the_move_stale_on_either():
     x = x0(a=30.0)
     x["world"] |= {("c2", k): v for (_, k), v in x["world"].items()}
     x["held"] = HeldState({"c1": Pos("monitoring"), "c2": Pos("monitoring")})
-    _, ob, _, nb = pair(keep)
+    _, ob, _, nb = pair()
     a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
     other, _ = a.resolve(x, ask("flag", case="c2"))
     assert other["held"].sigma["c2"].stage == "corroborating"
     _, vx = a.resolve(x, ask("flag"), late=other)
     _, vy = b.resolve(x, ask("flag"), late=other)
     assert {k: vy[k] for k in vx} == vx
-    assert vy["actuate.move_result"].kind == "no write"
+    assert vy["actuate.move_result"].kind == "applied" and vy["actuate.move_result"].written == ()
     _, vz = a.resolve(x, ask("flag", case="c2"), late=other)
     _, vw = b.resolve(x, ask("flag", case="c2"), late=other)
     assert vz["actuate.move_result"].kind == vw["actuate.move_result"].kind == "stale"
@@ -160,7 +158,8 @@ def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
     seen = v["observation.observation"]
     assert seen[("c1", "reading_a")].value == 12.0 and seen[("c1", "reading_b")].value == 11.5
     assert seen[("c1", "reading_a")].source == "sensor a"
-    assert v["actuate.move_result"].kind == "no write" and nxt["world"] == x["world"]
+    assert v["actuate.move_result"].kind == "applied" and v["actuate.move_result"].written == ()
+    assert nxt["world"] == x["world"]
     assert nxt["held"].sigma == x["held"].sigma
 
 
@@ -175,7 +174,7 @@ def test_a_consider_execute_runs_its_process_and_changes_neither_the_world_nor_t
     x = x0(a=30.0)
     for before in (x, ev.resolve(x, ask("flag"))[0]):
         nxt, v = ev.resolve(before, ask("consider"))
-        assert v["actuate.move_result"].kind == "no write"
+        assert v["actuate.move_result"].kind == "applied" and v["actuate.move_result"].written == ()
         assert nxt["world"] == before["world"]
         assert nxt["held"].sigma == before["held"].sigma and nxt["held"].y == before["held"].y
         assert nxt["held"].n == before["held"].n + 1

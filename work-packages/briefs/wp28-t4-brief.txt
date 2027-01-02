@@ -1,0 +1,12 @@
+WP28-T4: C-K4.7 names C-B2.4's refusal under inform only (PM15, Fri 01 Jan 2027)
+
+The approval: WP36-decisions, the ACE's row giving his reading of C-K4.7 (Fri 01 Jan 2027): C-B2.4 refuses a malformed measure output on every call, under every form; C-K4.7's "never refuses" covers the verdict on a well-formed estimate only. The clause is a clarification; the ACE lists it for the chief engineer's sight.
+
+1. C-K4.7 (notes/mission-2/architecture/contracts/couplings.md): after "under inform only the estimate is shown and never refuses", add the fewest words that say a malformed measure output is still refused (C-B2.4), for example "; a malformed measure output is still refused, under every form (C-B2.4)". Its test form gains one stub: an oracle stub returning a malformed output (for example a negative count where the metric is non-negative) is refused as malformed measure output under each form, inform only included.
+2. Sources cell: add the ACE's row (WP36-decisions, Fri 01 Jan 2027).
+
+Versions: couplings.md's next minor, with a Revision line in the file's bold form naming the clause and citing this brief and the ACE's row; update the design README's contracts table to match; the his-sight item indexed in the design README in the same commit, as tests/scripts/test_trade_studies.py::test_his_sight_items requires (read how earlier his-sight items are indexed there). Old and new text in the trace (work-packages/WP28-T4-trace.md), one row per change.
+
+Where you work: worktree ../byoo-wt/WP28-T4 on branch WP28-T4, from dev. Write only couplings.md, the design README, and the trace. Checks: tests/scripts/test_trade_studies.py, test_design_record.py, test_no_local_paths.py, test_record_pointers.py and tests/contract_examples after git add; ruff format --check on changed files; the vocabulary check. No records row uses the phrase that marks a row for his sight. spec/ is not edited (its inform-only branch is base defect 20, the ACE's).
+
+No AI attribution; record times from TZ=America/New_York date; commit only in your worktree; stage named files; no amend, reset, rebase or stash; never push. About 15 lines; stop at 60 changed lines (additions plus removals, trace beside) and report.

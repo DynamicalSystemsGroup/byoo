@@ -2,7 +2,7 @@ WP21-U3: Phase A record. The census, design and order of the move of the approve
 Written Tue Dec 29 09:19:35 EST 2026 (TZ=America/New_York date). Base: dev 5b9e753e plus the ACE's 10981948 (branch WP21-U3, worktree byoo-wt/WP21-U3).
 Phase A edits nothing but this file. Phase B (the move) has not started and waits for WP20's acceptance. Pushed: nothing.
 Reference clones outside byoo: not touched. The first mission's engine and documentation: not drawn on (nothing in them bears on a move).
-Probes ran in three scratch clones of this worktree, under /private/tmp/claude-501/s/139381849355/scratchpad/ (u3a: move and pointers in one
+Probes ran in three scratch clones of this worktree, under <scratchpad>/ (u3a: move and pointers in one
 commit; u3b: the move alone, then the pointers; u3c: the whole of Phase B as proposed, to see every check). The worktree's tracked files are unchanged.
 
 State at the base, measured: the glossary is notes/mission-2/glossary-draft.md (208 lines, 41 commits blame it); the crosswalk folder holds

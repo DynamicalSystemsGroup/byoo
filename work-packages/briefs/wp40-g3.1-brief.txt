@@ -1,0 +1,9 @@
+WP40-G3.1: media_outlet, level 1, simplistic (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-g-l1-common.txt. Branch WP40-G3, worktree as before; your paused commit is the start.
+
+Core at level 1: an editorial move (an issue through its stages to sent) and a marketing move (a post). The engagement reading through a sensor and the judgement beside the numbers are level 2's.
+
+Folder: notes/mission-3/games/media_outlet/level1/. Trace: work-packages/WP40-G3.1-trace.md.
+
+Stop at 600 changed lines and report; the rest goes in a new unit.

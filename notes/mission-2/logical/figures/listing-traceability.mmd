@@ -10,7 +10,7 @@ flowchart LR
         p0_2["<b>review</b><br/><b>write</b>: ○&nbsp;reopen<br/>listed variables: evidence, requirements, σ"]
         p0_3["<b>attest</b><br/><b>write</b>: ●&nbsp;attest, ●&nbsp;reopen<br/>listed variables: attestation, evidence, requirements, σ"]
         p0_4["<b>closed</b><br/><b>write</b>: ●&nbsp;reopen<br/>listed variables: evidence, requirements, σ"]
-        m0(["<b>measurement a_y</b><br/>listed variables: y, σ"])
+        m0(["<b>assessment a_y</b><br/>listed variables: y, σ"])
         p0_0 ~~~ p0_1 ~~~ p0_2 ~~~ p0_3 ~~~ p0_4 ~~~ m0
     end
     subgraph r1 ["role: preparer"]
@@ -25,7 +25,7 @@ flowchart LR
     subgraph r2 ["role: reviewer"]
         direction TB
         p2_0["<b>review</b><br/><b>write</b>: ●&nbsp;pass, ●&nbsp;redirect<br/>listed variables: σ"]
-        m2(["<b>measurement a_y</b><br/>listed variables: y, σ"])
+        m2(["<b>assessment a_y</b><br/>listed variables: y, σ"])
         p2_0 ~~~ m2
     end
     r0 ~~~ r1 ~~~ r2

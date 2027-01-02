@@ -144,7 +144,7 @@ class Link:
     coupling : str or None
         For a wire of the resolution, the coupling declaration it rests on.
     droppable : bool
-        True when its target is a block a game or deployment may drop.
+        True when its target is a block a game or rig may drop.
     """
 
     source: str
@@ -176,27 +176,27 @@ NODES: Mapping[str, Node] = MappingProxyType({
     "N-9": Node(r"$\rho(\alpha_n)$", D, "role assignment", ("roles",)),
     "N-10": Node(r"$\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the "
                  "measured values under a C-K4 condition read (12:29); `reports`, the outside "
-                 "changes the adapters report", D, "observation",
-                 ("positions", "observation", "last", "afforded", "reports")),
+                 "changes the adapters report; `status`, the cases with an actuation sent and no receipt", D, "observation",
+                 ("positions", "observation", "last", "afforded", "reports", "status")),
     "N-11": Node("the role verdict", D, "role check", ("verdict",)),
     "N-12": Node(r"the first stage's verdict, with $\mathrm{Warn}$", D, "state check", ("verdict",)),
     "N-13": Node("the measure questions", D, "measure inputs", ("questions",)),
     "N-14": Node("the raw measure outputs", D, "oracle calls", ("raw",)),
     "N-15": Node(r"the estimate $\hat L$ and $\Delta(\hat x_n, u_n)$", D, LE, ("estimate",)),
-    "N-16": Node(r"the metrics $L(\hat x_n)$, for the measurement", D, LE, ("metrics",)),
+    "N-16": Node(r"the metrics $L(\hat x_n)$, for the assessment", D, LE, ("metrics",)),
     "N-17": Node("the rule verdict", D, "rule check", ("verdict",)),
     "N-18": Node(r"$d_n$", D, "decide", ("decision",)),
     "N-19": Node(r"$o_n$", D, "actuate", ("move_result",)),
     "N-20": Node(r"$\xi_{n+1}$", D, "actuate", ("world",)),
     "N-21": Node(r"$(\sigma_{n+1}, y_{n+1})$", D, "advance", ("held",)),
     "N-22": Node(r"$\mathcal E_n$", D, "raise events", ("events",)),
-    "N-23": Node("the verbose entries", D, "verbose persistence", ("entries",)),
     "N-24": Node("the log payloads", D, "ledger rules", ("payloads",)),
     "N-25": Node(r"the log entries $z_e$", D, "ledger pipeline", ("entries",)),
     "N-26": Node("the result", D, "reply", ("result",)),
     "N-27": Node(r"$L_i(\mathrm{ex}(x_{n+1}))$", U, LE, ("metrics",), "metric", lead=1),
+    "N-28": Node(r"$r_n$, the receipts", C, "receipt input", ("receipts",)),
 })  # fmt: skip
-"""The 27 nodes of section 5.1, by id: N-2 to N-27 in every slice, N-1 in slice 0 only."""
+"""The 27 nodes of section 5.1, by id: N-2 to N-28 but N-23 in every slice, N-1 in slice 0 only."""
 
 
 def _arc(source: str, target: str, *paths: str, lag: Lag = SAME) -> Arc:
@@ -217,9 +217,10 @@ ARCS = (
     _arc("N-8", "N-9", "W-11"),
     _arc("N-7", "N-10", "W-5"), _arc("N-8", "N-10", "W-13"),
     _arc("N-20", "N-10", "W-47", lag=BEFORE), _arc("N-21", "N-10", "W-50", lag=BEFORE),
+    _arc("N-28", "N-10", "W-56"),
     _arc("N-7", "N-11", "W-6"), _arc("N-9", "N-11", "W-15"), _arc("N-10", "N-11", "W-17/C-K1"),
     _arc("N-7", "N-12", "W-7"),
-    _arc("N-10", "N-12", "W-18", "W-19/C-K2", "W-20/C-K4:condition", "W-21"),
+    _arc("N-10", "N-12", "W-18", "W-19/C-K2", "W-20/C-K4:condition", "W-21", "W-59"),
     _arc("N-7", "N-13", "W-8"), _arc("N-12", "N-13", "W-24"),
     _arc("N-10", "N-13", "W-25/C-K4:binding", "W-26/C-K3"),
     _arc("N-13", "N-14", "W-27"),
@@ -232,22 +233,22 @@ ARCS = (
         for target in ("N-19", "N-20")
         for arc in (
             _arc("N-18", target, "W-33"), _arc("N-2", target, "W-37"), _arc("N-3", target, "W-37"),
+            _arc("N-28", target, "W-57"),
             _arc("N-20", target, "W-48", lag=BEFORE), _arc("N-21", target, "W-51", lag=BEFORE),
         )
     ),
-    _arc("N-18", "N-21", "W-34"), _arc("N-19", "N-21", "W-38"),
+    _arc("N-18", "N-21", "W-34"), _arc("N-19", "N-21", "W-38"), _arc("N-28", "N-21", "W-58"),
     _arc("N-21", "N-21", "W-52", lag=BEFORE),
     _arc("N-8", "N-22", "W-12"), _arc("N-9", "N-22", "W-16"), _arc("N-10", "N-22", "W-53"),
     _arc("N-15", "N-22", "W-31"),
     _arc("N-18", "N-22", "W-35"), _arc("N-19", "N-22", "W-39"), _arc("N-21", "N-22", "W-41"),
-    _arc("N-22", "N-23", "W-42"),
     _arc("N-22", "N-24", "W-43"), _arc("N-10", "N-24", "W-44/C-K5", "W-45/C-K6"),
     _arc("N-24", "N-25", "W-46"),
     _arc("N-18", "N-26", "W-36"), _arc("N-19", "N-26", "W-40"),
     _arc("N-20", "N-27", "W-47 W-26/C-K3 W-27 W-28"),
     _arc("N-21", "N-27", "W-50 W-25/C-K4:binding W-27 W-28"),
 )  # fmt: skip
-"""The 61 arc templates of section 5.3, in its order: by target, then parent."""
+"""The 65 arc templates of section 5.3, in its order: by target, then parent."""
 
 LOOP_BLOCKS = ("listing evaluation", "initial condition")
 """The closed loop's blocks (section 5.2). Request is refilled there as a Policy, not added."""
@@ -277,7 +278,7 @@ WIRING: Mapping[str, Link] = MappingProxyType(
     | {k: _link(w, BEFORE) for k, w in byoo.CROSS.items()}
     | dict(LOOP)
 )
-"""Every wire of the closed-loop DAG: W-1 to W-53 and CL-1 to CL-4."""
+"""Every wire of the closed-loop DAG: W-1 to W-53, W-56 to W-59 and CL-1 to CL-4."""
 
 
 READS: Mapping[str, str] = MappingProxyType({"world": "observation", "held": "positions"})

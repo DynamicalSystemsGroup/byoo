@@ -1,0 +1,13 @@
+WP24 GAME REVIEW (PM12): the fresh review of one game unit (U1 to U5). Read-only: edit or commit nothing; scratch copies and scratch changes only in the scratchpad or reverted with `git checkout -- <file>` at once (confirm `git status` clean at the end).
+
+Read first: AGENTS.md; work-packages/briefs/wp24-brief-common.txt and the unit's brief (wp24-u<N>-brief.txt); work-packages/WP24-scope-of-work.md (R-1 to R-10, defaults 2 to 7); work-packages/WP24-decisions.md (08:50: 'not expressible' is a finding; 08:51: the conditions; the load rule); notes/mission-3/examples/README.md (the form); the research record's rows the unit presses (notes/mission-3/research/README.md and WP22-discoveries.md).
+Load rule (the ACE's): run only the game's test file, tests/scripts/test_examples_record.py and ruff; never scripts/check.sh or the whole suite (the gate runs it).
+
+Check, running things:
+1. `git diff --stat dev...HEAD`: only the game's module, its test file and its entry; nothing under spec/ or tests/support/.
+2. Run the game's tests and the record check. The entry passes the record check's entry functions (`entry_problems`, `entry_rows_complete`) for its game.
+3. For each row: read the play against the contract line it cites and the glossary or mission line it is read against. Is the result kind right (wrong; held; not a fault; not expressible) by R-4 and the ACE's 08:50 note? Does the test pin today's behaviour (no xfail, no skip, no monkeypatching or wrapping of spec/)? For each **wrong** row read against a contract line, make the scratch change yourself and show the row's test go red (R-5); for a silent-contract row, confirm the entry names the unanswered question; for a not-expressible row, confirm the test shows the attempt (the closest declaration and what it lacks) and the entry names the missing part for phase 3.
+4. The game is small, synthetic, and as default 4 describes; the entry's world model and rules agree with the index's diversity row.
+5. New questions the builder flagged: are they real, and is each written with a proposed home so the last unit can put it in the discoveries table?
+6. Vocabulary (R-7): `grep -niwE 'measurements?|fittings?|trajector(y|ies)|deployments?|wins?|policy|operator|tier|loss|tolerance|plant|seal(ed)?'` over the three files; each hit is a listed use or a glossary term in its sense. No unit or package id in added lines under tests/; no AI attribution.
+Report numbered findings with file:line, severity (defect or note) and a one-sentence fix; end with PASS, PASS WITH FIXES or FAIL.

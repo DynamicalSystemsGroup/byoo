@@ -50,7 +50,7 @@ ACCEPTABLE_RANGE = 0.05
 
 @dataclass
 class Rig:
-    """The deployment: its credential check, a custodian's slot. The game is :mod:`logical.examples.tuning`'s."""
+    """The rig: its credential check, a custodian's slot. The game is :mod:`logical.examples.tuning`'s."""
 
     def identify(self, i):
         if stop := ex.ended(i["after"]):
@@ -87,7 +87,7 @@ class Run:
         self.move_result_kinds = []
         self.binding = emulated_bind(
             self.decl,
-            [Sensor("rig gauge", world)],
+            [Sensor("rig gauge", world, procedure="emulated read")],
             self.actuator,
             components.Custodian(Rig().identify),
             oracle_calls=components.oracle_calls(tu.MEASURES),
@@ -257,8 +257,8 @@ def test_the_stand_down_hold_is_afforded_only_while_adjusting():
 
 def test_the_run_is_bound_over_the_emulated_world_and_actuated_writes_depart_from_the_declared_ones():
     run, strategy = play(3)
-    actuated = [a for a in run.move_result_kinds if a == "actuated"]
-    assert actuated  # the strategy did actuate adjustments
+    written = [m for _, v in run.resolutions if (m := v["actuate.move_result"]) and m.written]
+    assert written  # the strategy did write adjustments
     assert any(c is not None for c in strategy.chosen)
     # the emulated world took the declared setting only within the bound: re-run the last actuation alone
     emulated = world(seed=11, drift=False)
@@ -295,7 +295,7 @@ def test_an_actuation_on_a_drifting_resolution_is_stale_so_the_interval_passes_i
     assert isinstance(v["decide.decision"], Permissible)
     assert run.world.values()[KEY] != 5.0  # nothing was written; only the drift moved the world
     run.adjust(5.0)  # on a quiet resolution the same actuation goes through
-    assert run.move_result_kinds[-1] == "actuated" and run.world.values()[KEY] == 5.0
+    assert run.move_result_kinds[-1] == "applied" and run.world.values()[KEY] == 5.0
 
 
 def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_permissible_decision():
@@ -314,7 +314,8 @@ def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_p
     open_ = Run(world(depart=False), bare)
     v = open_.adjust(5.0, tick=True)
     assert v["decide.decision"].reads["tokens"] == {}  # no rule, no estimate reads
-    assert open_.move_result_kinds[-1] == "actuated"
+    assert open_.move_result_kinds[-1] == "applied"
+    assert open_.resolutions[-1][1]["actuate.move_result"].written
 
 
 # The measured metric follows the choice.
@@ -412,15 +413,17 @@ def test_the_listing_the_tuner_reads_is_its_own_the_result_returns_on_reply_and_
     assert (
         sum(getattr(v["reply.result"], "processed", None) is not None for _, v in resolutions) == 5
     )
-    # the actuated action and the measurement fed back
+    # the adjusting action and the assessment fed back
     adjusted = sum(c is not None for c in mine.chosen)
+    results = [(d, v["actuate.move_result"]) for d, v in resolutions]
+    assert all(m.kind == "applied" for _, m in results)
     assert (
-        run.move_result_kinds.count("actuated") == adjusted + 5
-    )  # the adjustments, and each measurement
+        sum(bool(m.written) or d.action == A_Y for d, m in results) == adjusted + 5
+    )  # the adjustments, and each assessment, are what the moves wrote or measured
     take_reading_indexes = [n for n, (d, _) in enumerate(resolutions) if d.action == A_Y]
     assert len(take_reading_indexes) == 5 and run.x["held"].y[1] == take_reading_indexes[-1]
     assert run.x["held"].y[0] is not None
-    # the next round's listing reflects the new held state: the last measurement, the position, the setting
+    # the next round's listing reflects the new held state: the last assessment, the position, the setting
     before = run.world.record(KEY)
     run.interval()
     rows = run.listings[-1].rows
@@ -453,4 +456,4 @@ def test_the_considering_result_names_each_alternative_and_equals_the_formula():
     best = min(answers, key=forecast)
     assert best.act.params["setting"] == 5.0 and forecast(best) < 0  # J(5) = 5 + 2.5 is least
     assert run.world.values()[KEY] == START  # considering writes nothing to the world
-    assert run.x["held"].y is None  # and no oracle result is written as a measurement (I-1)
+    assert run.x["held"].y is None  # and no oracle result is written as an assessment (I-1)

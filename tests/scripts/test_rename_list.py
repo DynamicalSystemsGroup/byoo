@@ -141,6 +141,9 @@ TABLE_ONLY = {
 GLOSSARY_ONLY = {
     "loss vector": "a compound of `loss`, covered by its row",
     "skill file": "a compound of `skill`, which has no code form",
+    "Measurement": "a code name the 29 Dec rulings rename (to `Assessment`): a row of section 9, no row in the list",
+    "fitting": "a code name the 29 Dec rulings rename (to plugin or adapter): a row of section 9, no row in the list",
+    "envelope": "the ledger wrapper's retired word, a row of section 9 (his ruling of 31 Dec 2026, 15:47, 8.5: bundle); the 29 Dec rename list predates it, no row in the list",
 }
 
 
@@ -460,6 +463,15 @@ def test_the_words_of_a_glossary_table_are_its_first_cells_less_what_follows_a_c
     ]
 
 
+def test_the_narrowed_skill_row_still_reads_as_skill_and_skill_file():
+    text = (
+        "## 8. Words to avoid\n\n| Word | Why | Say |\n|---|---|---|\n"
+        "| skill, skill file (except as the way a play is implemented) | x | playbook |\n"
+    )
+    assert rl.glossary_words(text) == ["skill", "skill file"]
+    assert "skill" in rl.AVOID_WORDS and "skill file" not in rl.AVOID_WORDS
+
+
 def test_the_census_needs_python_3_12_and_a_file_that_does_not_parse_stops_it(mini, capsys):
     with pytest.raises(SystemExit) as stop:
         rl.require_python((3, 9))
@@ -573,7 +585,7 @@ def test_a_new_name_that_is_not_snake_case_is_found(mini):
 
 
 def test_retired_is_for_the_row_of_the_retired_switch_alone(mini):
-    row = "| `{}` | retired | row | {} | `verbose persistence` | - |"
+    row = "| `{}` | retired | row | {} | `verbose cache` | - |"
     doc = table_with(mini, row.format("step", "every sense"))
     only(rl.table_problems(doc, MINI_EXPECTED), "only the verbose row")
     doc = table_with(mini, row.format("verbose", "verbose"))

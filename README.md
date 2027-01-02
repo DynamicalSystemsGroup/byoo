@@ -37,7 +37,7 @@ There is nothing to install or run yet but the specification and its checks. byo
     uv sync --frozen
     scripts/check.sh
 
-`scripts/check.sh` runs the specification's tests and the checks (lint, format, lock, attribution, crosswalk, vocabulary); `--full` is the merge gate's tier.
+`scripts/check.sh` runs the specification's tests, the `notes/mission-3` tests that need only the locked dependencies, and the checks (lint, format, lock, attribution, crosswalk, vocabulary); `--full` is the merge gate's tier.
 
 ## What is here
 

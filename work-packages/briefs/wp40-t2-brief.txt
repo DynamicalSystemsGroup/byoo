@@ -1,0 +1,20 @@
+WP40-T2: the observed prior and a move's own write, worded (PM15, Fri 01 Jan 2027, on the ACE's call)
+
+Read first: AGENTS.md; WP40-scope-of-work.md (G5, D-4, R-6, defaults 7, 8); the design's reading of the state of play as three updates held apart and fused by a declared policy (an explicit move, a computed update, a measured update): the contracts in notes/mission-2/architecture/contracts/ (C-P1, above all C-P1.2, C-P1.7, C-P1.9, C-P1.11; C-P2.6; C-K2.5; C-B1, above all C-B1.2; C-B5.9, C-B5.25), the glossary's *world model* and *bare game*, notes/mission-3/design/candidate.md section 2 ("The simplest game") and section 4 items 1 to 4, notes/mission-3/design/proposals/bare-game-actuator.md; an existing trade page (notes/mission-3/games/trades/ on branch WP40-T1, or notes/mission-3/design/trade-studies/).
+
+The ambiguity (from the level 1 reviews; read their notes in work-packages/WP40-decisions.md, the rows on G1.1 and G4.1 reviews): C-P1.11 and the glossary's *world model* ("a move overwrites the facts it touches") read as if the game holds what a move writes; C-P2.6 defines a guard's prior as the observed state before the move. In spec/ a move's write lands in the world through the actuator and reaches the next guard only through a sensor; with no read, every write is admitted and then stale (C-B1.2). The reviewers found the contracts allow this and leave open whether a game may hold a write itself.
+
+What you write: notes/mission-3/games/trades/c-p2-6-prior.md, one page in the design record's form:
+- how C-P2.6's observed prior relates to a move's own write under the three-updates reading, clause by clause, with what spec/ does today (cite files and lines);
+- the smallest text that ends the ambiguity between C-P2.6, C-P1.11 and the glossary's *world model*, written out exactly, not applied;
+- whether that text only words what the design already means (then it is the ACE's call: say so) or changes what a base game does, for example settling a game-held write without a read-back (then it is his, beside T1's text: say so). Check it against candidate.md section 2's simplest-game change and say whether that change already covers it;
+- what the level 2 games should do meanwhile.
+Write nothing to the contracts, the glossary, spec/, tests/ or the game folders.
+
+Also work-packages/WP40-T2-trace.md: reads, calls with times (TZ=America/New_York date), checks.
+
+Checks: ruff format --check on both files; scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt; tests/scripts/test_no_local_paths.py after git add.
+
+About 150 to 250 lines. Commit in your worktree, no AI attribution, no amend, reset, rebase or stash; stage named files only; never push; scratch only under the session scratchpad in a folder named for your unit. Stop at 600 changed lines and report; the rest goes in a new unit.
+
+Report: the commit, the lines, the proposed text, and whose call it is.

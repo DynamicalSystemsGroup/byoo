@@ -29,7 +29,6 @@ from logical.declarations import (
 )
 from logical.examples import minimal as lx
 from logical.slots import fills_only_slots
-from support.hookup import drop, keep
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 DRAFT = ("ana", "write", "c1", {"text": "A first draft"})
@@ -60,7 +59,7 @@ SCRIPTS = {
 SHOCKS = {
     "stale": Shock({("c1", "text"): "Changed outside"}),
     "created": Shock({("c1", "text"): "Made outside"}),
-    "silent": Shock(disposition="no answer"),
+    "silent": Shock(disposition="no receipt"),
 }
 
 
@@ -69,6 +68,7 @@ def ask(who, action, case, params=None, shock=None):
     return {
         "request": {"credential": f"tok-{who}", "draft": draft},
         "disturbance input": {"disturbance": shock or Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 
@@ -81,8 +81,7 @@ def c2_unstarted(belief):
 
 
 VARIANTS = {
-    "hookup bound": {},
-    "hookup unbound": {"bind": drop},
+    "default": {},
     "uncoupled": {"coupled": False},
     "uncoupled, guards kept": {"coupled": False, "guards": fx.GUARDS},
     "a guard on write only": {"guards": {"write": fx.GUARDS["write"]}},
@@ -103,11 +102,11 @@ def test_an_actuation_on_another_case_a_condition_read_makes_the_permissible_dec
     assert values["actuate.move_result"].kind == "stale"
 
 
-def pair(bind=keep, **kw):
-    """The functional example's desk and the reduced one over the same deployment slots, both bound by ``bind``."""
+def pair(**kw):
+    """The functional example's desk and the reduced one over the same rig slots."""
     old = fx.Desk(fx.Review(**kw))
     new = fx.Desk(lx.review(**kw))
-    return old, bind(old.binding()), new, bind(lx.board(new))
+    return old.binding(), lx.board(new)
 
 
 def drive(old_binding, new_binding, moves):
@@ -128,30 +127,25 @@ def drive(old_binding, new_binding, moves):
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
 def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
-    kw = dict(VARIANTS[variant])
-    bind = kw.pop("bind", keep)
-    old, ob, new, nb = pair(bind, **kw)
+    ob, nb = pair(**VARIANTS[variant])
     drive(ob, nb, SCRIPTS[script])
-    assert new.store == old.store
-    assert bool(old.store) == (bind is keep)
 
 
 @pytest.mark.parametrize("name", SHOCKS)
 def test_outside_change_and_silent_systems_of_record_give_the_same_values(name):
-    old, ob, new, nb = pair()
+    ob, nb = pair()
     moves = [*TO_REVIEW, ("ben", "decide", "c1", {"verdict": "accept"}, SHOCKS[name])]
     drive(ob, nb, moves)
-    assert new.store == old.store
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
-    _, ob, _, nb = pair()
+    ob, nb = pair()
     assert [b.name for b in nb.reduce().blocks] == [b.name for b in ob.reduce().blocks]
     assert nb.nulls == ob.nulls and nb.folded == ob.folded
 
 
 def test_a_part_left_null_takes_its_null_filling():
-    _, _, _, nb = pair()
+    _, nb = pair()
     assert {
         "role assignment",
         "role check",
@@ -186,18 +180,19 @@ def grow_shrink():
     return replace(
         base,
         actions=(write, base.action("decide")),
-        metric=Metrics((Metric("shortfall", ("text",)),)),
+        # exact: computed from the state itself, so the range is zero
+        metric=Metrics((Metric("shortfall", ("text",), eps=0.0),)),
     )
 
 
 def measured(decl):
     desk = fx.Desk(decl)
 
-    # the move result of the systems of record for the measurement: it actuates and writes nothing
+    # the move result of the systems of record for the assessment: it actuates and writes nothing
     def actuate(i):
         d = i["decision"]
         if isinstance(d, Permissible) and d.move.action == "a_y":
-            return {"move_result": MoveResult("actuated"), "world": i["world"]}
+            return {"move_result": MoveResult("applied"), "world": i["world"]}
         return desk.actuate(i)
 
     def sense(i):  # the desk's adapters, also reading the metrics' variables of every held case
@@ -205,7 +200,9 @@ def measured(decl):
         if out["observation"] is not None:
             keys = {(c, k) for c in held.sigma for k in decl.reads(u.action)}
             out["observation"] |= {
-                k: Read(*i["world"][k], "documents", held.n) for k in keys if k in i["world"]
+                k: Read(*i["world"][k], "documents", held.n, "document lookup")
+                for k in keys
+                if k in i["world"]
             }
         return out
 
@@ -214,11 +211,11 @@ def measured(decl):
         sensors=sense,
         actuators=actuate,
         oracle_calls=components.oracle_calls((shortfall,)),
-        custodian=components.Custodian(desk.identify, desk.persist),
+        custodian=components.Custodian(desk.identify),
     )
 
 
-def test_a_metric_gives_a_measurement_and_an_elementwise_rule_refuses_a_rise():
+def test_a_metric_gives_an_assessment_and_an_elementwise_rule_refuses_a_rise():
     _, binding = measured(grow_shrink())
     ev, x, out = Evaluator(binding, **BASE), X0, []
     moves = [("ana", "write", "c1", {"text": "abcd"}), ("ana", "a_y", None, {})]
@@ -235,7 +232,7 @@ def test_a_metric_gives_a_measurement_and_an_elementwise_rule_refuses_a_rise():
         16.0,
     )  # six on c1 and ten on the unstarted c2
     assert out[1]["metric evaluation.metrics"].within == (False,)
-    assert x["held"].y == ((16.0,), 1)  # the measurement at index 1
+    assert x["held"].y == ((16.0,), 1)  # the assessment at index 1
     assert out[2]["decide.decision"].refusals == (
         ("rule check", ("improvement rule broken",), ("write",)),
     )
@@ -255,7 +252,7 @@ def test_the_game_wide_token_read_is_declared_and_the_default_is_per_action():
 
 def test_a_guard_on_write_only_still_makes_decide_stale_on_a_changed_text():
     guards = {"write": fx.GUARDS["write"]}
-    _, ob, _, nb = pair(guards=guards)
+    ob, nb = pair(guards=guards)
     moves = [*TO_REVIEW, ("ben", "decide", "c1", {"verdict": "accept"}, SHOCKS["stale"])]
     drive(ob, nb, moves)
     ev, x = Evaluator(nb, **BASE), X0
@@ -304,7 +301,8 @@ def metric_board(decl):
     decl = replace(
         decl,
         actions=(write, decl.action("decide")),
-        metric=Metrics((Metric("shortfall", ("text",)),)),
+        # exact: computed from the state itself, so the range is zero
+        metric=Metrics((Metric("shortfall", ("text",), eps=0.0),)),
     )
     desk = fx.Desk(decl)
     return Evaluator(
@@ -313,14 +311,14 @@ def metric_board(decl):
             sensors=desk.observation,
             actuators=desk.actuate,
             oracle_calls=components.oracle_calls((shortfall,)),
-            custodian=components.Custodian(desk.identify, desk.persist),
+            custodian=components.Custodian(desk.identify),
         ),
         **BASE,
     )
 
 
 def run_refusals(decl):
-    """The not-evaluated rule verdict (write after submission) and the two measurement intake refusals."""
+    """The not-evaluated rule verdict (write after submission) and the two assessment intake refusals."""
     ev, x = metric_board(decl), X0
     for m in TO_REVIEW:
         x, _ = ev.resolve(x, ask(*m))
@@ -330,20 +328,20 @@ def run_refusals(decl):
     return v["rule check.verdict"], with_case["intake.verdict"], with_params["intake.verdict"]
 
 
-def test_the_not_evaluated_reason_and_the_measurement_case_refusal_default_to_the_bases_wording():
+def test_the_not_evaluated_reason_and_the_assessment_case_refusal_default_to_the_bases_wording():
     d = lx.review()
-    assert (d.not_evaluated, d.measurement_case) == ("an earlier check refused", "malformed draft")
+    assert (d.not_evaluated, d.assessment_case) == ("an earlier check refused", "malformed draft")
     rule, with_case, with_params = run_refusals(d)
     assert (rule.status, rule.kinds) == ("not evaluated", ("an earlier check refused",))
     assert with_case.kinds == ("malformed draft",)
     assert with_params.kinds == ("malformed draft",)
 
 
-def test_a_game_declares_its_own_not_evaluated_and_measurement_case_wording():
+def test_a_game_declares_its_own_not_evaluated_and_assessment_case_wording():
     d = replace(
         lx.review(),
         not_evaluated="the first stage refused the action",
-        measurement_case="case not held",
+        assessment_case="case not held",
     )
     rule, with_case, with_params = run_refusals(d)
     assert (rule.status, rule.kinds) == ("not evaluated", ("the first stage refused the action",))
@@ -361,7 +359,7 @@ def test_a_cond_keeps_the_type_of_what_it_is_given_and_nonneg_does_not_coerce_an
 
 def test_a_pipeline_bound_while_ledger_is_null_is_refused_with_a_clear_message():
     desk = fx.Desk(lx.review())
-    cust = components.Custodian(desk.identify, desk.persist, lambda i: {"entries": ()})
+    cust = components.Custodian(desk.identify, lambda i: {"entries": ()})
     with pytest.raises(ValueError, match="declares no ledger: a bound ledger pipeline"):
         components.board(
             desk.review, sensors=desk.observation, actuators=desk.actuate, custodian=cust

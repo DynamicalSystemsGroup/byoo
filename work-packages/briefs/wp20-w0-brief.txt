@@ -1,6 +1,6 @@
 UNIT WP20-W0: Q2, the baseline ids, the rename table, the census, the file dispositions, the rename list's skeleton and its checker.
 
-Read first, to the end: work-packages/briefs/wp20-brief-common.txt, then this brief. Worktree: /Users/z/Documents/GitHub/byoo-wt/WP20-W0 (branch WP20-W0, cut from dev). Blast zone: new files work-packages/WP20-rename-list.md, work-packages/WP20-baseline-ids.txt, tests/scripts/test_rename_list.py (and one small helper under tests/scripts/ if you need it); the board and progress records are the PM's, not yours. No change to spec/, any other test, any record of the design set.
+Read first, to the end: work-packages/briefs/wp20-brief-common.txt, then this brief. Worktree: ../byoo-wt/WP20-W0 (branch WP20-W0, cut from dev). Blast zone: new files work-packages/WP20-rename-list.md, work-packages/WP20-baseline-ids.txt, tests/scripts/test_rename_list.py (and one small helper under tests/scripts/ if you need it); the board and progress records are the PM's, not yours. No change to spec/, any other test, any record of the design set.
 
 Q2. Q2 is the dev head your branch is cut from: take its full 40-character hash from `git rev-parse HEAD` at the start and write it in the list's header (the ACE named 7c6aaec2 or the dev head when W0 branches; use the actual head and say which).
 

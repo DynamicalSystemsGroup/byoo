@@ -1,0 +1,19 @@
+WP28-G4: the design README's stale index cells, and the his-sight index complete (PM15, Sat 02 Jan 2027)
+
+Read WP28-review.md's G-4, WP28-decisions.md's rows at 00:12 (Fri 01 Jan) and 01:05 (Sat 02 Jan), and notes/mission-3/design/README.md (Studies, Findings, Items for his sight).
+
+Start: a worktree ../byoo-wt/WP28-G4 on branch WP28-G4, from dev. G1 runs beside you on the studies; you touch only the design README (and your trace). G1's list of further stale cells comes to you from the PM as a round B.
+
+Scope:
+1. **The three known cells:** S10's row ("a per-call deadline is a proposal, not decided") against C-B2.6 as it stands; S3's ("the estimate and the three rules") against C-P3.5 as it stands; O-2's prose. Bring each to the current text of its contract and study, citing the clause and Version.
+2. **Other stale cells you find** in the Studies, Findings and Contracts sections against the contracts' current Versions (the Contracts table's Version column first): fix each, citing its source. A cell that rests on a study's recommendation waits for G1 (say so in the trace).
+3. **The his-sight index complete:** every decisions row from Thu 31 Dec 2026 onward, in any work-packages/*-decisions.md, whose text marks an item for his sight (grep "his sight", "for his sight", "H2[0-9]" and similar) has a row in "Items for his sight". Add any missing, in the section's form. Report the rows you checked and the rows you added. tests/scripts/test_trade_studies.py checks part of this; it must pass.
+
+Size: about 60 to 120 lines. Trace: work-packages/WP28-G4-trace.md.
+
+Rules: no AI attribution; no amend, reset, rebase or stash; stage named files only and run tests/scripts/test_no_local_paths.py after git add; never push; record times from TZ=America/New_York date; reference clones are read-only; open no private source and never name a private repository or the chief engineer's pilot; stop only your own processes, by PID. Synthesise; quote his words only where the records already do. A unit stops at about 600 changed lines; stop and report. Run the records tests before committing: PYTHONDONTWRITEBYTECODE=1 uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_trade_studies.py tests/scripts/test_design_record.py tests/scripts/test_no_local_paths.py tests/scripts/test_record_pointers.py notes/mission-3/closure/fishery/tests/test_table.py, and ruff format --check on any .md you touch (ruff formats python blocks in Markdown), and the vocabulary check (scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt). R-7 holds: no contract text, spec/, tests/ or glossary changes.
+
+Frozen list (the ACE, Fri 01 Jan 2027): a new finding goes to the ACE for a number in candidate.md section 4; anything else is a page note.
+Rounds past 60 (the ACE, Fri 01 Jan 2027): a fix round is sized by its whole content, not by its commits; a round whose estimate or build passes 60 goes to the ACE before it is sent or committed.
+
+Report: the commit, its numstat, each cell changed, and the his-sight rows added.

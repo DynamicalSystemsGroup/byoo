@@ -41,7 +41,7 @@ Sixteen rows: five part contracts, six couplings and five bindings (mission D-3)
 
 ## 3. The 21 open points (WP14 R-7)
 
-Points 1 to 14 carry a verdict or a clause; 15 is his; 16 to 21 carry their home and the logical need. "Surface" is `contracts/surface.md`, "Open points settled here"; "bindings" is `contracts/bindings.md`, "Points settled, and points named"; "fit-check" is `fit-check.md` section 4.2.
+Points 1 to 14 carry a verdict or a clause; 15 is his; 16 to 21 carry their home and the logical need. "Surface" is `contracts/adapter.md`, "Open points settled here"; "bindings" is `contracts/bindings.md`, "Points settled, and points named"; "fit-check" is `fit-check.md` section 4.2.
 
 | # | Open point | Verdict, clause or home | Where it lives |
 |---|---|---|---|
@@ -294,8 +294,8 @@ The items follow the same rule. Item (a): C-P5, C-K1, C-B4, C-B5. Item (b): C-P4
 
 **Other items in the contracts, for the ACE.**
 
-- C-B5.5: positions and versions in force are readable by any verified identity, with no role check; a class that wants more declares reads as actions. `contracts/surface.md` suggests the ACE consider saying this in the review package; it is said here.
-- Three items this package first listed (C-P4.1 against C-P2.7, the matrix's version line, and `contracts/surface.md`'s stale items on the case start and deviation logging) were fixed by WP14-TIDY2 (c8bfa207) and are not findings now.
+- C-B5.5: positions and versions in force are readable by any verified identity, with no role check; a class that wants more declares reads as actions. `contracts/adapter.md` suggests the ACE consider saying this in the review package; it is said here.
+- Three items this package first listed (C-P4.1 against C-P2.7, the matrix's version line, and `contracts/adapter.md`'s stale items on the case start and deviation logging) were fixed by WP14-TIDY2 (c8bfa207) and are not findings now.
 - A write a system declines for a reason other than a token mismatch: `contracts/bindings.md` (C-B1, "Refusals" and "Gaps and terms") said it had no refusal type; WP14-TIDY2 has fixed that line (C-B1 at 0.2). C-B1.7 and C-B5.15 cover it as a declared outcome (deferred, staged or compensated, named on the result), not a type, so only the choice in 4.13, option 1 (a type, if he wants one) remains.
 - `WP14-scope-of-work.md`, default 3, says a change that alters an invariant raises the major; `contracts/README.md` section 3 follows the ACE's ruling of 07:03 (the minor before 1.0). The 07:03 ruling supersedes the scope's default 3 (WP14's own record, not a WP13 record).
 - Gaps the contracts name and do not fill: the time slice of a partition; the partition of an event that belongs to no case; what the envelope's actor field holds for a call refused before identification; the source of the oracle's probe batch; whether an adapter can state its affordance on request; how a grant names a deviation place (C-K1.6, F-C6). Each is in `contracts/bindings.md`, `surface.md` or `couplings.md`.

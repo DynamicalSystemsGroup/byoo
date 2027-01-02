@@ -46,7 +46,7 @@ This file says what byoo is, before any mathematics. The functional architecture
 | Id | Statement | Source |
 |---|---|---|
 | CON-15 | The metric vector is a vector of non-negative real-valued metrics, each a surrogate. A metric may read where cases are in the process as well as the domain facts. | 09:05; 10:23 |
-| CON-16 | Two computations are held apart. The estimate is what the metrics would be after a proposed action, and so the change in a metric conditioned on that action; it writes nothing to the shared state. The measurement is the metric of the current state; it is an action that writes to the shared state, made on demand, and the process may require when it is made. | 10:26; 10:27 |
+| CON-16 | Two computations are held apart. The estimate is what the metrics would be after a proposed action, and so the change in a metric conditioned on that action; it writes nothing to the shared state. The assessment is the metric of the current state; it is an action that writes to the shared state, made on demand, and the process may require when it is made. | 10:26; 10:27 |
 | CON-17 | A game is analysed both by the expected reduction in its metrics and by the measured metrics. Once instantiated, it admits stability and convergence analysis, but no guarantee holds without the specific components and world dynamics. | 09:43; 10:17 |
 
 ## The record
@@ -56,7 +56,7 @@ This file says what byoo is, before any mathematics. The functional architecture
 | CON-18 | The ledger is the game's record of its own behaviour. It is not a record of the world the world model describes. | 09:54 |
 | CON-19 | The ledger slot acts on the raw log: it reads the raw events and triggers the ledger pipeline, which writes to the persistent store. | 09:05; 09:53 |
 | CON-20 | An action's expected consequences, its estimate, may be logged as the justification for taking it. | 10:28 |
-| CON-21 | byoo always supports a verbose mode that persists the raw log, every actuation included. It can be turned off because of volume, and it may run in production. Ledger rules are independent of it. With neither, the writes to the systems of record suffice as the record. | 09:52; 10:43; 10:47; 10:48 |
+| CON-21 | byoo always supports a verbose mode that persists the raw log, every actuation included. It can be turned off because of volume, and it may run in production. Ledger rules are independent of it. With neither, the writes to the systems of record suffice as the record. (Removed from the base by WP27: the verbose mode is gone, and the ledger rules are the one record, FR-36.) | 09:52; 10:43; 10:47; 10:48 |
 
 ## Structure
 

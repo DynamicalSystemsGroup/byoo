@@ -2,7 +2,7 @@ UNIT WP14-TIDY: the gaps in WP14's own contracts (staffed by the ACE, 26 Dec 202
 
 Agent: an interface architect who tidies contracts. Each item is a small, exact edit traced to its source; nothing new is added. Model: Sonnet.
 
-Common: read /private/tmp/claude-501/s/347766081206/scratchpad/wp14-brief-common.txt first; it binds you. Then read work-packages/WP14-decisions.md on dev (`git --git-dir=/Users/z/Documents/GitHub/byoo/.git show origin/dev:work-packages/WP14-decisions.md`), the ACE's rows from 06:4x on.
+Common: read <scratchpad>/wp14-brief-common.txt first; it binds you. Then read work-packages/WP14-decisions.md on dev (`git --git-dir=.git show origin/dev:work-packages/WP14-decisions.md`), the ACE's rows from 06:4x on.
 
 TASK: make these edits, and nothing else. Every touched contract's version moves by one minor step (ruling 1: before 1.0 every change raises the minor; a contract already at 0.2 from U5r goes to 0.3 only if this unit changes an invariant of it, and stays 0.2 for a pure wording fix of a Status line).
 1. contracts/README.md section 3: state the version rule before 1.0 (every change raises the minor, 0.1 to 0.2, whether it alters an invariant or clarifies one; the revision row says which; the major counts from 1.0, which follows M5).
@@ -19,7 +19,7 @@ Aim at well under 150 changed lines.
 
 READ: the common brief's list; the five contract files; fit-check.md section 2 and 5; functional.md (F-B12, F-B20, F-B30, F-B34, F-B35); logical.md LB10; coupling-analysis.md section 4.
 
-BLAST ZONE: notes/mission-2/architecture/contracts/*.md and the one line of fit-check.md. Branch WP14-TIDY; worktree /Users/z/Documents/GitHub/byoo-wt/WP14-TIDY (from the reviewed U5r commit named in your dispatch; diff check against it).
+BLAST ZONE: notes/mission-2/architecture/contracts/*.md and the one line of fit-check.md. Branch WP14-TIDY; worktree ../byoo-wt/WP14-TIDY (from the reviewed U5r commit named in your dispatch; diff check against it).
 
 ACCEPTANCE (paste each output): one line per item 1 to 10, old and new in brief; `grep -nE '^\*\*Version|Status' notes/mission-2/architecture/contracts/*.md`; the R-3 grep over changed lines; terms not in terms.md; the common brief's checks.
 

@@ -71,7 +71,7 @@ def render(glossary: dict) -> str:
         "",
         "Generated from `glossary.yaml` by `spec/functional/glossary.py`; do not edit by hand. Each term is bound to",
         "one symbol and one interpretation (WP14c, D-3). Tiers: abstract (fixed by the base), concrete (declared by",
-        "a game), bound (supplied by a deployment, or a value that exists only at run time), n/a (outside the resolution and not held by byoo, such as the strategies, or analysis only).",
+        "a game), bound (supplied by a rig, or a value that exists only at run time), n/a (outside the resolution and not held by byoo, such as the strategies, or analysis only).",
     ]
     for key, title in glossary["sections"].items():
         rows = [t for t in glossary["terms"] if str(t["section"]) == key]

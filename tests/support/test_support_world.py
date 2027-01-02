@@ -8,6 +8,7 @@ world's drift and departure by default). No test here binds, takes an observatio
 
 from __future__ import annotations
 
+import pytest
 from functional import base as ex
 from functional.base import HeldState, MoveResult, Pos, Read, Shock
 from logical.examples import sensing as ls
@@ -15,7 +16,14 @@ from logical.examples import tuning as tu
 
 from support.faults import Bias
 from support.harness import actuate, permissible
-from support.world import NOT_WRITTEN, Actuator, EmulatedWorld, Sensor, emulated_world
+from support.world import (
+    NOT_WRITTEN,
+    Actuator,
+    EmulatedWorld,
+    Sensor,
+    emulated_world,
+    resolution_instant,
+)
 
 KEY = (tu.CASE, "setting")
 
@@ -42,9 +50,9 @@ def test_the_emulated_world_holds_the_true_state_with_a_token_per_record_that_mo
 def test_the_disturbance_is_shock_and_by_default_the_emulated_world_does_not_drift():
     world = EmulatedWorld({("c1", "level"): 10.0})
     quiet = world.disturbance()
-    assert quiet == Shock({}, "answer")
-    loud = world.disturbance(outside={("c1", "level"): 12.0}, disposition="no answer")
-    assert loud == Shock({("c1", "level"): 12.0}, "no answer")
+    assert quiet == Shock({}, "receipt")
+    loud = world.disturbance(outside={("c1", "level"): 12.0}, disposition="no receipt")
+    assert loud == Shock({("c1", "level"): 12.0}, "no receipt")
     assert world.values()[("c1", "level")] == 10.0  # supplying a disturbance does not apply it
 
 
@@ -88,19 +96,31 @@ def test_writes_actuate_as_declared_by_default_and_a_deviation_departs_from_them
 
 def test_a_sensor_reads_the_emulated_world_through_a_view_and_returns_read_records():
     world = EmulatedWorld({("c1", "level"): 10.0})
-    sensor = Sensor("gauge", world)
-    assert sensor.read(("c1", "level"), 4) == Read(10.0, 1, "gauge", 4)
+    sensor = Sensor("gauge", world, procedure="emulated read")
+    assert sensor.read(("c1", "level"), 4) == Read(
+        10.0, 1, "gauge", 4, "emulated read", resolution_instant(4)
+    )
     assert sensor.read(("c1", "absent"), 4) is None
-    scaled = Sensor("gauge", world, view=lambda p, k: (p.record(k)[0] * 2, p.record(k)[1]))
+    scaled = Sensor(
+        "gauge",
+        world,
+        view=lambda p, k: (p.record(k)[0] * 2, p.record(k)[1]),
+        procedure="emulated read",
+    )
     assert scaled.read(("c1", "level"), 0).value == 20.0
-    assert Sensor("g", world, {"a": "level"}).read(("c1", "other"), 0) is None  # not its variable
+    assert (
+        Sensor("g", world, {"a": "level"}, procedure="emulated read").read(("c1", "other"), 0)
+        is None
+    )  # not its variable
 
 
 def test_a_sensor_can_be_faulted_alone_and_the_emulated_world_drifts_by_default():
     """LR-41: one sensor faulted, the others keep the truth; the emulated world moves and departs by itself."""
     world = emulated_world({("c1", "level"): 10.0, ("c1", "mark"): "five"}, seed=3)
-    a = Sensor("sensor a", world, {"reading_a": "level"})
-    b = Sensor("sensor b", world, {"reading_b": "level"}).faulted(Bias(2.0))
+    a = Sensor("sensor a", world, {"reading_a": "level"}, procedure="emulated read")
+    b = Sensor("sensor b", world, {"reading_b": "level"}, procedure="emulated read").faulted(
+        Bias(2.0)
+    )
     values = [world.values()[("c1", "level")]]
     for _ in range(4):
         world.apply(world.disturbance())  # no outside change: only the world's own drift
@@ -122,11 +142,11 @@ def test_a_sensor_can_be_faulted_alone_and_the_emulated_world_drifts_by_default(
 # The actuator, actuate bound to the emulated world.
 
 
-def test_actuate_stale_tests_tokens_positions_and_the_measurement_index_then_writes():
+def test_actuate_stale_tests_tokens_positions_and_the_assessment_index_then_writes():
     world = EmulatedWorld({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
     act = Actuator(ls.watch(), world, supply=lambda p, case, action, params: {"accepted": 12.0})
     ok = actuate(act, permissible(tokens={("c1", "reading_a"): 1}))
-    assert ok["move_result"] == MoveResult("actuated", ("accepted",))
+    assert ok["move_result"] == MoveResult("applied", ("accepted",))
     assert world.values()[("c1", "accepted")] == 12.0
     stale = actuate(act, permissible(tokens={("c1", "reading_a"): 9}))
     assert stale["move_result"] == MoveResult("stale")
@@ -137,7 +157,7 @@ def test_actuate_stale_tests_tokens_positions_and_the_measurement_index_then_wri
     )
     assert indexed["move_result"] == MoveResult("stale")
     assert actuate(act, permissible("flag"))["move_result"] == MoveResult(
-        "no write"
+        "applied"
     )  # flag writes nothing
 
 
@@ -151,8 +171,8 @@ def test_actuate_applies_outside_change_first_so_a_write_never_overwrites_it_and
         "stale"
     )  # the change moved the token the permissible decision relied on
     assert out["world"] == world.snapshot() and world.values()[("c1", "reading_a")] == 40.0
-    nope = actuate(act, permissible(), shock=Shock({("c1", "accepted"): 1.0}, "no answer"))
-    assert nope["move_result"] == MoveResult("cannot be determined")
+    nope = actuate(act, permissible(), shock=Shock({("c1", "accepted"): 1.0}, "no receipt"))
+    assert nope["move_result"] == MoveResult("queued")
     assert (
         world.values()[("c1", "accepted")] == 1.0
     )  # outside change arrives even when the systems of record are silent
@@ -168,8 +188,43 @@ def test_the_actuator_reports_actuated_while_a_departing_emulated_world_holds_an
     )
     act = Actuator(ls.watch(), world, supply=lambda *a: {"accepted": 12.0})
     out = actuate(act, permissible(tokens={("c1", "reading_a"): 1}))
-    assert out["move_result"] == MoveResult("actuated", ("accepted",))
+    assert out["move_result"] == MoveResult("applied", ("accepted",))
     assert world.values()[("c1", "accepted")] == 10.0  # the world departed from the declared write
+
+
+def test_a_supply_that_raises_or_gives_no_mapping_answers_cannot_be_determined_and_writes_nothing():
+    def raises(*a):
+        raise RuntimeError("the system of record failed")
+
+    for supply in (raises, lambda *a: None, lambda *a: ["accepted"]):  # C-B1.14: no receipt made up
+        world = EmulatedWorld({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
+        out = actuate(Actuator(ls.watch(), world, supply=supply), permissible())
+        assert out == {"move_result": MoveResult("queued"), "world": world.snapshot()}
+        assert world.record(("c1", "accepted")) == (10.0, 1)  # the case is unwritten
+
+    def interrupted(*a):
+        raise KeyboardInterrupt
+
+    world = EmulatedWorld({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
+    with pytest.raises(KeyboardInterrupt):  # a BaseException is not the system of record's answer
+        actuate(Actuator(ls.watch(), world, supply=interrupted), permissible())
+
+
+def test_a_supply_whose_mapping_lacks_a_declared_value_raises_and_writes_nothing():
+    world = EmulatedWorld({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
+    with pytest.raises(LookupError, match="nothing supplies"):  # wiring, not an answer
+        actuate(Actuator(ls.watch(), world, supply=lambda *a: {"other": 1.0}), permissible())
+    assert world.record(("c1", "accepted")) == (10.0, 1)
+
+
+def test_a_supply_that_writes_then_raises_returns_the_live_world():
+    def writes_then_raises(world, *a):
+        world.put(("c1", "reading_a"), 13.0)
+        raise RuntimeError("the system of record failed midway")
+
+    world = EmulatedWorld({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
+    out = actuate(Actuator(ls.watch(), world, supply=writes_then_raises), permissible())
+    assert out == {"move_result": MoveResult("queued"), "world": world.snapshot()}  # not stale
 
 
 # The defaults of the emulated world.

@@ -6,7 +6,7 @@ afforded positions, declared writes, guards and the two inform-only rules; the s
 position map tau; the two named conditions; the role map and grants; the two metrics with their acceptable ranges;
 E_P's ``attested`` kind; and the three ledger rules, with the one game function ``rerun`` that reads
 what the changed requirements outdate (C-K6, flagged F-3). The base components compute every block from
-them, and :func:`board` assembles the binding. The deployment's slots (authority, adapters, systems of record, measures,
+them, and :func:`board` assembles the binding. The rig's slots (authority, adapters, systems of record, measures,
 stores) are the functional example's :class:`~functional.examples.traceability.Office`, which are bound slots.
 """
 
@@ -18,7 +18,7 @@ from types import SimpleNamespace
 
 from functional import base as ex
 from functional.base import Pos
-from functional.examples.traceability import Office, changed
+from functional.examples.traceability import SHAPE, Office, changed, rerun_record
 
 from logical import components
 from logical.declarations import (
@@ -61,20 +61,20 @@ def all_evidenced(x: ex.Belief) -> bool | None:
     req, ev = (x.observation.get((x.case, k)) for k in ("requirements", "evidence"))
     if req is None or ev is None:
         return None
-    return req.value is not None and all(r in (ev.value or {}) for r in req.value)
+    return req.value is not None and all(r in ev.value for r in req.value)
 
 
 def outdated(x: ex.Belief) -> bool | None:
     """Some requirement of the case changed, outside byoo, after its evidence was recorded."""
     req, ev = (x.observation.get((x.case, k)) for k in ("requirements", "evidence"))
-    return None if req is None or ev is None else bool(changed(req.value, ev.value or {}))
+    return None if req is None or ev is None else bool(changed(req.value, ev.value))
 
 
 def rerun(e: ex.Event, positions: Mapping, obs: Mapping) -> dict[str, object]:
     """Log reads the observation (C-K6): the requirements revised after their evidence, to re-run."""
     req, ev = (obs.get((e.case, k)) for k in ("requirements", "evidence"))
     both = req is not None and ev is not None
-    return {"rerun": changed(req.value, ev.value or {}) if both else ()}
+    return rerun_record(req.value, ev.value) if both else {"rerun": ()}
 
 
 GUARDS = {
@@ -138,6 +138,7 @@ def trace(
         ),
         events=(EventKind("attested", action="attest", fields=("attestation", "estimate")),),
         sigma_reads="case",
+        shape=SHAPE,  # X_evidence and X_requirements: a move giving another shape is not admissible
     )
 
 
@@ -150,6 +151,5 @@ def board(office: Office, decl: GameDeclaration | None = None) -> components.Loo
         sensors=partial(Office.observation, own),
         actuators=office.actuate,
         oracle_calls=components.oracle_calls(office.measures),
-        # no persisting hookup is bound by default, as in the functional deployment's binding
-        custodian=components.Custodian(office.identify, None, office.ledger_pipeline),
+        custodian=components.Custodian(office.identify, pipeline=office.ledger_pipeline),
     )

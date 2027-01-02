@@ -25,8 +25,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 
 from functional import base as ex
-from functional.base import HeldState, MoveResult, Permissible, Read, Shock
-from logical.declarations import A_Y, GameDeclaration, Key
+from functional.base import HeldState, MoveResult, Permissible, Read, Shock, instant
+from logical.declarations import GameDeclaration, Key
 
 from support.faults import Fault, departing, drifting
 
@@ -87,7 +87,7 @@ class EmulatedWorld:
         return {k: v for k, (v, _) in self.snapshot().items()}
 
     def disturbance(
-        self, outside: Mapping[Key, object] | None = None, disposition: str = "answer"
+        self, outside: Mapping[Key, object] | None = None, disposition: str = "receipt"
     ) -> Shock:
         """The resolution's disturbance: the dynamics' drift and the test's outside change w, and the disposition of the systems of record.
 
@@ -142,6 +142,10 @@ def _record(world: EmulatedWorld, key: Key) -> tuple[object, int] | None:
     return world.record(key)
 
 
+resolution_instant = instant
+"""The emulated world's instant at resolution ``n``: the spec's own :func:`functional.base.instant`, one for both."""
+
+
 @dataclass(frozen=True)
 class Sensor:
     """A sensor: it reads the emulated world through a view and returns the records observation asks for.
@@ -161,6 +165,13 @@ class Sensor:
         The E_D kind it reports a changed reading as (W-53), none to report nothing.
     fault
         A fault on this sensor alone (:meth:`faulted`).
+    procedure
+        The procedure it declares, a name (C-B1.13), required: a sensor made with none is refused, and one set to none
+        or empty is refused at assembly. A fixture's procedure is an example's choice.
+    clock
+        ``clock(n) -> str``: the time it took the reading at resolution ``n``, ISO 8601 with offset. By default the
+        time is that of the emulated world's own resolution: the spec's :func:`functional.base.instant`, so every kit sensor
+        supplies a time and none is a stub that omits it.
     """
 
     name: str
@@ -169,6 +180,8 @@ class Sensor:
     view: Callable[[EmulatedWorld, Key], tuple[object, int] | None] | None = None
     reports: str | None = None
     fault: Fault | None = None
+    procedure: str = field(kw_only=True)
+    clock: Callable[[int], str] | None = None
     seen: dict[Key, int] = field(default_factory=dict)
     """The adapter's memory: the token each reading had when it last looked."""
 
@@ -193,7 +206,8 @@ class Sensor:
         )
         if got is None:
             return None
-        record = Read(got[0], got[1], self.name, n)
+        taken = (self.clock or resolution_instant)(n)
+        record = Read(got[0], got[1], self.name, n, self.procedure, taken)
         return self.fault.apply(key, record) if self.fault else record
 
     sense = read
@@ -253,6 +267,7 @@ class Actuator:
     supply
         ``supply(world, case, action, params) -> values``: the values of the variables an action writes where the
         systems of record, not the parameters, supply them (the declarations name the variables, not the values).
+        One that raises an ``Exception`` or gives no mapping leaves the move queued and the case unwritten (C-B1.14).
     """
 
     def __init__(
@@ -292,34 +307,50 @@ class Actuator:
         )
 
     def actuate(self, i: Mapping[str, object]) -> dict:
-        """Apply the outside change, then, on a permissible decision, give the move result: cannot be determined, stale, or actuated."""
+        """Apply the outside change, then, on a permissible decision, give the move result: queued where the systems of record return no receipt, stale, or applied."""
         d, held, shock = i["decision"], i["held"], i["disturbance"]
         self.world.apply(shock)  # w: outside change, never overwritten
         world_state = {"world": self.world.snapshot()}
         if not isinstance(d, Permissible):
             return {"move_result": None, **world_state}
-        if shock.disposition != "answer":
-            return {"move_result": MoveResult("cannot be determined"), **world_state}
-        if self._stale(d.reads, held):
-            return {"move_result": MoveResult("stale"), **world_state}
         u = d.move
-        names = self._written(u)
+        names, changes = self._written(u), ()
+        before, after = held.sigma.get(u.case), None
+        if u.case is not None and (a := self.decl.action(u.action)) and a.kind == "write":
+            after = self.decl.tau(u.action, before, u.params)  # τ_a, as advance applies it
+        assesses = (
+            self.decl.metric is not None and self.decl.action(u.action) is None
+        )  # the metric part supplies it
+        change = ex.declared_change(dict.fromkeys(names), after, assesses)
+        kind = ex.actuation_state(
+            bool(change), shock.disposition != "receipt", self._stale(d.reads, held)
+        )
+        if kind != "applied":
+            return {"move_result": MoveResult(kind), **world_state}
         if names:
-            values = dict(self.decl.writes(u.action, u.params))
+            state = {k: v for (c, k), v in self.world.values().items() if c == u.case}
+            values = dict(self.decl.writes(u.action, u.params, state, held.n))
+            if values and self.decl.action(u.action).update:
+                changes = (ex.Change("move", u.case, dict(values), held.n),)
             missing = names - values.keys()
             if missing:
-                supplied = (
-                    self.supply(self.world, u.case, u.action, u.params) if self.supply else {}
-                )
+                try:
+                    supplied = (
+                        self.supply(self.world, u.case, u.action, u.params) if self.supply else {}
+                    )
+                except Exception:  # noqa: BLE001  (no answer: cannot be determined)
+                    supplied = None
+                if not isinstance(supplied, Mapping):  # no receipt made up, no write (C-B1.14)
+                    kind = ex.actuation_state(bool(change), True, False)  # as "no receipt"
+                    return {"move_result": MoveResult(kind), "world": self.world.snapshot()}
                 if lacking := missing - supplied.keys():
                     raise LookupError(
                         f"nothing supplies the value of {sorted(lacking)} for {u.action!r}"
                     )
                 values |= {k: supplied[k] for k in missing}
             self.world.write(u.case, {self.alias.get(k, k): values[k] for k in sorted(names)})
-        kind = "actuated" if names or u.action == A_Y else "no write"
         return {
-            "move_result": MoveResult(kind, tuple(sorted(names))),
+            "move_result": MoveResult(kind, tuple(sorted(names)), changes),
             "world": self.world.snapshot(),
         }
 

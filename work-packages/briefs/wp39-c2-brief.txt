@@ -1,0 +1,8 @@
+WP39-C2 brief (PM15). Read wp39-common.txt first. Unit C2 (the scope's units and items tables): the queued move and the estimate. Cut from WP39-C1's tip (C1 is in review; if its review changes C1, the PM merges the fix into C2 before the gate), so build on C1's Versions (C-P4 0.9, C-B5 0.19) and raise each touched contract one more minor Version with its own Revision line citing the ACE's 15:11 call and "for his sight".
+- H13 (b): C-B5.31 and its test column, with nothing declared only (worker.md line 187, first half; design/whole-design-review.md line 97).
+- H15 (b, settle first): C-P3.5, C-B5.35 and C-P4.13 (research/mitigations/fourth-form.md lines 104 to 106), carrying line 108's rig-wide reading (default 18: where a potential reads several cases, the wait is on every earlier queued move of the rig, not of the case). C-B5.35 takes H15's replacing sentence and the engine slot's section 3.3 reach sentence is not added (default 5; C1 already marked P-4's test line for the CometBFT filling).
+- H16 (b): C-B5.2 only (research/mitigations/entries.md line 130). C-B4.4's cross-reference is C3's (default 6), not yours.
+- H17 (b): C-K3.6 (closure/trades/g3-as-if-update.md line 81).
+- H13, H15 and H16 name no filling: they reach any write left queued (default 17).
+- H15 and H16 have no drafted test forms: write them from the proofs their recommendations rest on, and cite the proof (default 8).
+About 200 lines. Update the README's contracts table. Add your rows to the C section of work-packages/WP39-trace.md, after C1's.

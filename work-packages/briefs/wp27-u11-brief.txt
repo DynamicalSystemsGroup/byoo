@@ -1,0 +1,19 @@
+WP27-U11: THE VOCABULARY SCANNER READS THE TREE IT GUARDS (WP27's closing vocabulary review; ACE, WP27-decisions, 31 Dec: closes his long-standing deferral of the vacuous step)
+
+Agent: Python developer, Sonnet. Read the common brief, work-packages/briefs/wp26-brief-common.txt, first (never git stash; edits by python or `sed -i ''`).
+
+Why. scripts/check_vocabulary.py's default and `--words` modes (and `--imports`) take `--base`, default `src/byoo`, which does not exist: they print "no files to scan" and exit 0, so check.sh's step "vocabulary (scripts/check_vocabulary.py)" proves nothing. Only `--identifiers` reads spec/ and tests/, and it reads names, not prose; nothing reads contract or spec prose for the glossary's section 8 words.
+
+The change (the ACE's ruling):
+1. Both prose modes fail (exit non-zero, naming the empty root) when they find no files to scan; a scanner that scans nothing never passes.
+2. They read spec/, tests/ and notes/mission-2/architecture/contracts/ (and docs/vocabulary/ only if the glossary's own section 8 does not then hit itself; say how you handle the glossary's own text). The terms are the glossary's section 8 avoided words (read from docs/vocabulary/glossary.md or a terms file derived from it, your call, stated) and its section 9 retired code names where they are prose words.
+3. An allow file where every row gives its reason (a kept row in WP20's or WP23's rename list cited by row; ordinary English with the sense named; a quoted standard's name). A row without a reason fails the check.
+4. The import rule: decide whether `--imports` still means anything with no `src/byoo`; if it guards nothing, say so and make it fail on no files like the others, or remove the mode and its check.sh step with the reason.
+5. check.sh's step calls the mode with the new roots.
+
+Today's genuine hits are fixed in this unit (spec, tests, records) or listed for WP27-U10 (the *outcome* hits, which U10 is fixing; don't touch them). Contract text hits other than *outcome*: list them for the ACE, don't edit (except under an allow row with its reason, where WP20 kept the word: C-B2.5's "three modes").
+
+SIZE FIRST. Before building, run a prototype of the scan in scratch over the three roots and count the hits by word and file. Estimate the hand lines (the script change, the allow rows, the fixes). If over about 60, stop and report the estimate, the hit counts and a proposed split; the PM takes it to the ACE. Otherwise build test first (tests/scripts has the check's tests: a planted empty root fails; a planted section 8 word in a spec docstring fails; an allow row without a reason fails; an allowed hit passes), red on its own assertion, and stop and report at 60.
+
+Where: branch WP27-U11 from origin/dev, worktree ../byoo-wt/WP27-U11. Radius: scripts/check_vocabulary.py, its allow and terms files, scripts/check.sh's step, tests/scripts' tests of it, and the files holding today's hits.
+Runs, one at a time in the background: tests/scripts; scripts/check.sh (not --full); ruff. Account for every removed line in `git diff origin/dev...HEAD`. Report the head, the hand lines, the red runs, the hit counts before and after, each allow row. Commit with no attribution. Don't push.

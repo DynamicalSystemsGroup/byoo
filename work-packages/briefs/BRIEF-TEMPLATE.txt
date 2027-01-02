@@ -1,5 +1,5 @@
 BRIEF TEMPLATE (PM6, 24 Dec 2026): every writer and reviewer brief carries these lines, in its own words where it must, beside the unit's own basis, worktree, DO list, guards, files, size and reply.
-- Read AGENTS.md first; never open /Users/z/Documents/GitHub/dsg-ant-private (report "none opened").
+- Read AGENTS.md first; use public sources only, name no private repository or source, and report "no private source opened".
 - READ-ONLY CLONES (ACE, 24 Dec): glossary-complex, ant-rdf, scat-tools upstream and every other clone outside byoo are read only by file reads or `git --git-dir=<clone>/.git show/rev-parse/log`; never `git status`, `git diff`, `git -C <clone>` or any command with the clone as the working directory (each can rewrite the clone's index: glossary-complex's .git/index was rewritten on 24 Dec 14:51).
 - Red first, failing on assertions; expected values from contracts, never from the code under test.
 - No AI attribution anywhere; no work-package or unit ids in source; never `git commit --amend`; never reset or switch the shared checkout's branch.
