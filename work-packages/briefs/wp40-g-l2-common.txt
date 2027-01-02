@@ -20,3 +20,4 @@ Checks, pasted in the trace: your tests and level 1's; ruff format --check and r
 Report: the commit, lines added and removed, the core tests and results, the level's change against level 1, what is left out and why, and the friction notes in brief.
 
 Counting a fix round (the ACE): the 60-line stop counts code, tests and documents; trace notes and a mechanical re-paste of run output are reported beside it.
+Measuring the count (the ACE, MISSION-3-decisions, Fri 01 Jan 2027): a round's count is `git diff --numstat` insertions plus deletions over code, tests and documents; trace notes and re-pastes are reported beside it. Send the numstat with each report.
