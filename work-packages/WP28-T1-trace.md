@@ -44,3 +44,7 @@ All run in the worktree after `git add` of the six files, on Fri 01 Jan 2027, 19
 - `tests/scripts/test_trade_studies.py`, `test_design_record.py`, `test_no_local_paths.py` and `tests/contract_examples`: 347 passed, 14 xfailed. `tests/test_example_traceability.py` is not present.
 - `ruff format --check` on the four contract files, the design README and this trace: already formatted.
 - `scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt`: no listed word.
+
+## Follow-up (PM15's default, the ACE told), Fri 01 Jan 2027, 19:36
+
+- The design README's engine paragraph: "from the same signals and replies, gives the same order and results on every replay" becomes "from the same signals, replies and recorded answers (each estimate's, execute's and coupling's answer as the record holds it), gives the same order and results on every replay, which asks no oracle or coupling", word for word as C-P4's new Interface text. The research and design notes stay as records of their time. Checks: `test_trade_studies`, `test_design_record` and `test_no_local_paths` (after `git add`) pass; `ruff format --check` is clean.
