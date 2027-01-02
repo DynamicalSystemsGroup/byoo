@@ -21,3 +21,4 @@ Checks, pasted in the trace: your tests; ruff format --check and ruff check --no
 Report: the commit, lines added and removed, the level 1 core tests and results, the deploy totals, and the friction notes in brief.
 
 Counting a fix round (the ACE, MISSION-3-decisions, Fri 01 Jan 2027): the 60-line stop counts code, tests and documents, what a reviewer reads. Report trace notes beside the count; they do not count toward it.
+Pasted run output (the ACE, MISSION-3-decisions, Fri 01 Jan 2027): a mechanical re-paste of run output counts like trace notes. Report it beside the count, not toward the 60.
