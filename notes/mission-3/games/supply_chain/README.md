@@ -216,38 +216,45 @@ the chain record: 20 entries
 
 The order-up-to rule flags the shop in week 4, the first week of the higher demand. The rule would rebuild the supply line for 10 crates a week at once, and the policy adds only the step. The amplification passes its range in week 8, a week before the cost does, and peaks in week 15, when the works orders 134 crates against a shop ordering 7. The four accounts' costs sum to 5,173 tokens, the sum of the week costs from the start through week 19: each close logs the counts its week opened with.
 
-The tests, `uv run --frozen pytest notes/mission-3/games/supply_chain/level3/tests -v`, run of Fri 01 Jan 2027 22:28. The header lines naming the platform and the local root folder are left out, and the test path is shortened to the file name:
+The tests, `uv run --frozen pytest notes/mission-3/games/supply_chain/level3/tests -v`, run of Fri 01 Jan 2027 22:41. The header lines naming the platform and the local root folder are left out, and the test path is shortened to the file name:
 
 ```text
 ============================= test session starts ==============================
 
-test_crate_relay_l3.py::test_an_order_and_its_shipment_still_resolve_across_their_delays PASSED [  4%]
-test_crate_relay_l3.py::test_the_week_advances_only_by_the_timekeepers_move PASSED [  9%]
-test_crate_relay_l3.py::test_a_weeks_orders_land_in_any_order_with_the_same_state PASSED [ 13%]
-test_crate_relay_l3.py::test_each_echelon_sees_its_own_books_and_the_shared_demand_is_a_revision PASSED [ 18%]
-test_crate_relay_l3.py::test_the_listing_gives_an_echelon_its_rows_its_books_and_the_plays PASSED [ 22%]
-test_crate_relay_l3.py::test_the_playbook_is_guidance_and_changes_no_move PASSED [ 27%]
-test_crate_relay_l3.py::test_each_echelon_keeps_an_account_that_drills_into_the_chain_cost PASSED [ 31%]
-test_crate_relay_l3.py::test_the_chain_record_holds_the_bases_own_refusals_and_assessments_linked_in_order PASSED [ 36%]
-test_crate_relay_l3.py::test_the_amplification_over_a_window_the_close_keeps_is_a_metric_with_its_range PASSED [ 40%]
-test_crate_relay_l3.py::test_the_order_up_to_coupling_warns_an_order_far_from_the_rule[2-False] PASSED [ 45%]
-test_crate_relay_l3.py::test_the_order_up_to_coupling_warns_an_order_far_from_the_rule[10-False] PASSED [ 50%]
-test_crate_relay_l3.py::test_the_order_up_to_coupling_warns_an_order_far_from_the_rule[1-True] PASSED [ 54%]
-test_crate_relay_l3.py::test_the_order_up_to_coupling_warns_an_order_far_from_the_rule[11-True] PASSED [ 59%]
-test_crate_relay_l3.py::test_carrier_scans_gone_dark_leave_the_coupling_undetermined_and_the_refusal_logged PASSED [ 63%]
-test_crate_relay_l3.py::test_each_fact_is_read_through_one_of_six_hookups_with_its_procedure PASSED [ 68%]
-test_crate_relay_l3.py::test_a_malformed_window_from_outside_is_refused_not_crashed[x] PASSED [ 72%]
-test_crate_relay_l3.py::test_a_malformed_window_from_outside_is_refused_not_crashed[window1] PASSED [ 77%]
-test_crate_relay_l3.py::test_a_malformed_window_from_outside_is_refused_not_crashed[None] PASSED [ 81%]
-test_crate_relay_l3.py::test_a_malformed_window_from_outside_is_refused_not_crashed[window3] PASSED [ 86%]
-test_crate_relay_l3.py::test_a_malformed_order_is_refused_before_the_coupling_not_crashed[params0] PASSED [ 90%]
-test_crate_relay_l3.py::test_a_malformed_order_is_refused_before_the_coupling_not_crashed[params1] PASSED [ 95%]
+test_crate_relay_l3.py::test_an_order_and_its_shipment_still_resolve_across_their_delays PASSED [  3%]
+test_crate_relay_l3.py::test_the_week_advances_only_by_the_timekeepers_move PASSED [  6%]
+test_crate_relay_l3.py::test_a_weeks_orders_land_in_any_order_with_the_same_state PASSED [ 10%]
+test_crate_relay_l3.py::test_each_echelon_sees_its_own_books_and_the_shared_demand_is_a_revision PASSED [ 13%]
+test_crate_relay_l3.py::test_the_listing_gives_an_echelon_its_rows_its_books_and_the_plays PASSED [ 17%]
+test_crate_relay_l3.py::test_the_playbook_is_guidance_and_changes_no_move PASSED [ 20%]
+test_crate_relay_l3.py::test_each_echelon_keeps_an_account_that_drills_into_the_chain_cost PASSED [ 24%]
+test_crate_relay_l3.py::test_the_chain_record_holds_the_bases_own_refusals_and_assessments_linked_in_order PASSED [ 27%]
+test_crate_relay_l3.py::test_the_amplification_over_a_window_the_close_keeps_is_a_metric_with_its_range PASSED [ 31%]
+test_crate_relay_l3.py::test_the_order_up_to_coupling_warns_an_order_far_from_the_rule[2-False] PASSED [ 34%]
+test_crate_relay_l3.py::test_the_order_up_to_coupling_warns_an_order_far_from_the_rule[10-False] PASSED [ 37%]
+test_crate_relay_l3.py::test_the_order_up_to_coupling_warns_an_order_far_from_the_rule[1-True] PASSED [ 41%]
+test_crate_relay_l3.py::test_the_order_up_to_coupling_warns_an_order_far_from_the_rule[11-True] PASSED [ 44%]
+test_crate_relay_l3.py::test_carrier_scans_gone_dark_leave_the_coupling_undetermined_and_the_refusal_logged PASSED [ 48%]
+test_crate_relay_l3.py::test_each_fact_is_read_through_one_of_six_hookups_with_its_procedure PASSED [ 51%]
+test_crate_relay_l3.py::test_the_amplification_is_the_works_spread_when_only_the_works_varies PASSED [ 55%]
+test_crate_relay_l3.py::test_a_malformed_window_from_outside_is_refused_not_crashed[x-True] PASSED [ 58%]
+test_crate_relay_l3.py::test_a_malformed_window_from_outside_is_refused_not_crashed[window1-True] PASSED [ 62%]
+test_crate_relay_l3.py::test_a_malformed_window_from_outside_is_refused_not_crashed[None-True] PASSED [ 65%]
+test_crate_relay_l3.py::test_a_malformed_window_from_outside_is_refused_not_crashed[window3-True] PASSED [ 68%]
+test_crate_relay_l3.py::test_a_malformed_window_from_outside_is_refused_not_crashed[window4-True] PASSED [ 72%]
+test_crate_relay_l3.py::test_a_malformed_window_from_outside_is_refused_not_crashed[window5-False] PASSED [ 75%]
+test_crate_relay_l3.py::test_a_malformed_window_from_outside_is_refused_not_crashed[window6-False] PASSED [ 79%]
+test_crate_relay_l3.py::test_a_malformed_fact_leaves_the_coupling_undetermined_not_failed[hub_mail-value0] PASSED [ 82%]
+test_crate_relay_l3.py::test_a_malformed_fact_leaves_the_coupling_undetermined_not_failed[hub_inbound-value1] PASSED [ 86%]
+test_crate_relay_l3.py::test_the_coupling_counts_what_the_supplier_owes PASSED [ 89%]
+test_crate_relay_l3.py::test_a_malformed_order_is_refused_before_the_coupling_not_crashed[params0] PASSED [ 93%]
+test_crate_relay_l3.py::test_a_malformed_order_is_refused_before_the_coupling_not_crashed[params1] PASSED [ 96%]
 test_crate_relay_l3.py::test_a_malformed_order_is_refused_before_the_coupling_not_crashed[None] PASSED [100%]
 
-============================== 22 passed in 0.32s ==============================
+============================== 29 passed in 0.55s ==============================
 ```
 
-R-4's core holds at level 3 with every part in place, and the situation of the spike's section 4 is shown whole. Its participants and positions are the four echelons and the timekeeper. Its actions are the orders, granted per echelon. Its information is each echelon's books, with the shared-demand variant. Its control is the laws of motion, with the coupling judging each order. Its outcomes and payoffs are the metrics, the potential and the accounts. Levels 1 and 2's 18 and 23 tests still pass unchanged, and the three levels' 63 tests pass in one process.
+R-4's core holds at level 3 with every part in place, and the situation of the spike's section 4 is shown, save what the list below leaves out. Its participants and positions are the four echelons and the timekeeper. Its actions are the orders, granted per echelon. Its information is each echelon's books, with the shared-demand variant. Its control is the laws of motion, with the coupling judging each order. Its outcomes and payoffs are the metrics, the potential and the accounts. Levels 1 and 2's 18 and 23 tests still pass unchanged, and the three levels' 70 tests pass in one process.
 
 **What level 3 still leaves out, and why (R-11).**
 
@@ -255,6 +262,10 @@ R-4's core holds at level 3 with every part in place, and the situation of the s
 - *Random or seasonal demand, capacity limits, lost sales, and order and transport costs*: the genre's standard game has none of them (ST-WEB; CDKS, p. 6). Each is a change of the world model the sources do not ask for.
 - *The other variants* (shared stock after CD-06, known constant demand after CDKS): each is a revision of the reads or of the world like the one shown, and adds no new kind of saying.
 - *Response paths*: no source of the genre gives one beyond the plays, and the fishery's paths are WP36's.
+- *The ship notice* (H3), a source at level 2: what left is the first reading of the road, so level 3 gives the road to the carrier scans, and two sources may not claim one fact (`bind`).
+- *Each order as a case* (placed, acknowledged, shipped, received), and so *the ledger's entries for acknowledgment, shipment and receipt*: an order here is a count in a pipeline, moved by the close's laws of motion. A case per order would make the delays queued moves settled by later readings, the fieldsite's form (spike, open question 2), not the genre's.
+- *Readings that disagree with the facts* (DR-08): the stand-in world holds one record per fact, so a reading is the fact. A disagreement needs a second record beside it, the game's own count, and a rule for which stands (spike, open question 4).
+- *Section 2.2's other measures*: phase lag, the rule's alpha and beta as diagnostics, and the orders' deviation from equilibrium. Each is another measure over the same window and adds no new kind of saying; alpha and beta also need a fit over a player's orders, an estimator outside the game.
 - *Order batching, price swings and shortage gaming* (LPW-SMR's other sources): each needs what the genre's game lacks, an ordering cycle longer than a week, prices, or rationing and cancelled orders (the designer's reading).
 
-**The level's change.** Three new files, the game (313 lines), its tests (183) and their `conftest.py` (9), and this section. No line of levels 1 or 2 is edited (`git diff --stat` in the trace). The command puts the folders of levels 1 and 2 on the path.
+**The level's change.** Three new files, the game (323 lines), its tests (220) and their `conftest.py` (9), and this section. No line of levels 1 or 2 is edited (`git diff --stat` in the trace). The command puts the folders of levels 1 and 2 on the path.

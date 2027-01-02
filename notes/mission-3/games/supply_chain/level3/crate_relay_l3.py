@@ -89,7 +89,10 @@ def amplification(cases: Mapping[str, Mapping[str, object]]) -> float | base.Unk
     windows = [c.get("order_window") for c in cases.values()]
     if not windows or not all(map(window_kept, windows)):  # a malformed read: unknown
         return base.UnknownFact("no reading of 'order_window' of its declared form")
-    spreads = [[pstdev(col) for col in zip(*w, strict=True)] for w in windows]
+    try:
+        spreads = [[pstdev(col) for col in zip(*w, strict=True)] for w in windows]
+    except OverflowError:  # counts too large to measure: unknown, not a fault (C-P2.6)
+        return base.UnknownFact("a count in 'order_window' too large to measure")
     return max(s[i + 1] / max(s[i], 1.0) for s in spreads for i in range(4))
 
 
@@ -119,6 +122,8 @@ def up_to(e: str):
     def answer(f: Mapping[str, object]) -> bool | dl.Undetermined:
         if unknown := [v for v in f.values() if isinstance(v, dl.Undetermined)]:
             return unknown[0]  # an unknown fact never counts as false (C-K7.3)
+        if not all(schema(k)(v) for k, v in f.items()) or f[incoming(e)] == ():
+            return dl.Undetermined("a fact outside its schema, or an empty mail")
         asks = f[incoming(e)] if e == "shop" else f[incoming(e)][0]
         line = sum(f[f"{e}_inbound"])
         if e in SUPPLIER:
@@ -129,9 +134,14 @@ def up_to(e: str):
     return answer
 
 
+def schema(k: str):
+    """A fact's schema for the coupling: a pipeline of whole numbers, or a whole number."""
+    return _pipe if k.endswith(("_inbound", "_mail")) else _whole
+
+
 def coupling(e: str) -> dl.Coupling:
     """The order-up-to rule as a coupling (C-K7): it reads the echelon's books, each fact with its schema."""
-    facts = {k: _pipe if k.endswith(("_inbound", "_mail")) else _whole for k in books(e) - {"week"}}
+    facts = {k: schema(k) for k in books(e) - {"week"}}
     answers = lambda v: isinstance(v, bool | dl.Undetermined)
     return dl.Coupling(f"{e}_order_up_to", f"{e}_near_rule", facts, answers, up_to(e))
 

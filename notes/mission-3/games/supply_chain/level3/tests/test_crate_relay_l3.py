@@ -53,8 +53,8 @@ def test_a_weeks_orders_land_in_any_order_with_the_same_state():
     orders, seen = {"works": 7, "hub": 5, "depot": 9, "shop": 4}, set()
     for order in permutations(g.ECHELONS):
         run = opened()
-        week(run, {e: orders[e] for e in order})
-        seen.add(tuple(sorted(run.facts().items())))
+        said = dict(zip([*order, "close"], week(run, {e: orders[e] for e in order}), strict=True))
+        seen.add((tuple(sorted(run.facts().items())), tuple(sorted(said.items()))))
     assert len(seen) == 1
 
 
@@ -113,11 +113,13 @@ def test_each_echelon_keeps_an_account_that_drills_into_the_chain_cost():
 
 def test_the_chain_record_holds_the_bases_own_refusals_and_assessments_linked_in_order():
     run = opened()
+    week(run, STEADY)
     run.act("shop", "close_week")
     run.assess()
     assert [k for k, _ in run.account("chain record")] == ["refusal", "measurement"]
     assert run.account("chain record")[1][1]["y"][0] == (72.0, 0.0)
-    assert base.check_chain([z for _, z in run.entries if z.env.case == g.CHAIN], None).ok
+    chain = [z for _, z in run.entries if z.env.case == g.CHAIN]
+    assert len(chain) > 1 and base.check_chain(chain, None).ok
 
 
 def test_the_amplification_over_a_window_the_close_keeps_is_a_metric_with_its_range():
@@ -127,13 +129,17 @@ def test_the_amplification_over_a_window_the_close_keeps_is_a_metric_with_its_ra
     window = run.facts()["order_window"]
     assert len(window) == g.WINDOW and window[-1] == (6, 4, 9, 5, 7) and window[0] == (6,) * 5
     run, values = opened(), []
-    for w in range(1, 13):
+    for w in range(1, 16):
         if w == 4:
             run.sell(10)
         week(run, {e: l1.policy(run.facts(), e) for e in g.ECHELONS})
         values.append(run.assess())
     assert values[2].values == (72.0, 0.0) and values[2].within == (True, True)
     assert values[7].values[1] > g.AMP_RANGE and values[7].within[1] is False
+    assert [round(values[w].values[1], 2) for w in (7, 14)] == [
+        2.13,
+        10.97,
+    ]  # the run's weeks 8, 15
     assert all(g.potential(y.values) == y.values[0] >= 0 for y in values)  # C-P3.8
 
 
@@ -167,13 +173,44 @@ def test_each_fact_is_read_through_one_of_six_hookups_with_its_procedure():
     assert sources == {(n, p) for n, (p, _) in g.SOURCES.items()}
 
 
-@pytest.mark.parametrize("window", ["x", ((1, 2),), None, ((6,) * 4,) * 8])
-def test_a_malformed_window_from_outside_is_refused_not_crashed(window):
-    """The 09:55 rule: a window of the wrong form cannot be assessed and the close keeping it is refused."""
+def test_the_amplification_is_the_works_spread_when_only_the_works_varies():
+    window = ((6,) * 5,) * 7 + ((6, 6, 6, 6, 14),)  # the works' orders: seven 6s and a 14
+    run = opened(chains={g.CHAIN: g.start() | {"order_window": window}})
+    assert run.assess().values[1] == pytest.approx(7**0.5)
+
+
+STEADY_ROWS = ((6,) * 5,) * 7
+
+
+@pytest.mark.parametrize(
+    ("window", "close_refused"),
+    [("x", True), (((1, 2),), True), (None, True), (((6,) * 4,) * 8, True)]
+    + [(STEADY_ROWS + ((6, 6, 6, 6, "x"),), True), (STEADY_ROWS, False)]
+    + [(STEADY_ROWS + ((10**400, 6, 6, 6, 6),), False)],
+)
+def test_a_malformed_window_from_outside_is_refused_not_crashed(window, close_refused):
+    """The 09:55 rule: a window of the wrong form, or too large to measure, cannot be assessed; the close keeping a
+    malformed one is refused (a short window or a huge count it makes whole, or carries as whole numbers)."""
     run = opened()
     run.world.apply(base.Shock({(g.CHAIN, "order_window"): window}))
     assert g.said(run.assess()) == "refused (cannot be determined)"
-    assert week(run, STEADY)[-1].startswith("refused")
+    assert not close_refused or week(run, STEADY)[-1].startswith("refused")
+
+
+@pytest.mark.parametrize(("fact", "value"), [("hub_mail", ()), ("hub_inbound", (6, "x"))])
+def test_a_malformed_fact_leaves_the_coupling_undetermined_not_failed(fact, value):
+    run = opened()
+    run.world.apply(base.Shock({(g.CHAIN, fact): value}))
+    warned = run.act("hub", "order_hub", {"crates": 6}).decision.warnings
+    assert ("cannot be determined", "hub_near_rule") in warned
+
+
+def test_the_coupling_counts_what_the_supplier_owes():
+    """With 4 crates owed by the depot the position is 40, so the rule orders 2: an order of 7 strays by 5."""
+    run = opened(chains={g.CHAIN: g.start() | {"depot_backlog": 4}})
+    assert ("not met", "shop_near_rule") in run.act(
+        "shop", "order_shop", {"crates": 7}
+    ).decision.warnings
 
 
 @pytest.mark.parametrize("params", [{"crates": -1}, {"crates": "6"}, None])
