@@ -125,13 +125,18 @@ class Run:
     ``rules`` (the rules and their binding) the application's rule check in place of ``spec/``'s.
     ``shaped`` turns E1a's declaration into the run's (WP36-E2's slots), and ``fills`` maps a fill's
     name to ``(declaration, spec/'s fill) -> fill``, bound in its place (E2's estimate); ``rules``
-    overrides a rule check ``fills`` names."""
+    overrides a rule check ``fills`` names. ``slot`` is the ledger slot's rules and event kinds, and
+    ``reports`` maps a gauge to the kind it reports a changed reading as (WP36-E4's ledger)."""
 
-    def __init__(self, rules=None, shaped=None, fills=()):
+    def __init__(self, rules=None, shaped=None, fills=(), slot=(LEDGER, EVENTS), reports=()):
         decl = d.extended() if shaped is None else shaped(d.extended())
-        self.decl = dataclasses.replace(decl, ledger=LEDGER, events=EVENTS)
+        self.decl = dataclasses.replace(decl, ledger=slot[0], events=slot[1])
         self.world, self.ledger, self.heads = EmulatedWorld(d.RECORDS, dynamics=regrowth), [], {}
-        sensors = [Sensor(n, self.world, r, procedure=p) for n, (r, p) in d.GAUGES.items()]
+        told = dict(reports)
+        sensors = [
+            Sensor(n, self.world, r, procedure=p, reports=told.get(n))
+            for n, (r, p) in d.GAUGES.items()
+        ]
         b = emulated_bind(
             self.decl,
             sensors,

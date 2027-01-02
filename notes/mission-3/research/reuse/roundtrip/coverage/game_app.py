@@ -46,8 +46,8 @@ def inputs(case, act, receipts, change, unreachable):
 
 
 def outcome(game, v):
-    """One resolution's outcome in WP33's form, with the game's reading in place of the bay's."""
-    return [*fa.outcome(v)[:4], game.reading(v)]
+    """One resolution's outcome in WP33's form, with the game's reading, typed, in place of the bay's."""
+    return [*fa.outcome(v)[:4], fa.typed(game.reading(v))]
 
 
 class GameApp(fa.FisheryApp):

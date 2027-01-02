@@ -1,18 +1,17 @@
 # Board
 State values: `todo`, `active`, `built` (written, reviewed or awaiting review or gate), `review`, `merged`, `accepted`, `absorbed`, `blocked`. One row per unit of work. Updated by the PM. The finished rows of the first and second missions were dropped by WP18 (the board was reset at Sun 27 Dec 2026, 18:39); `git log -p work-packages/board.md` has them, and `INDEX.md` has each package's status.
 
-## Handover from PM15 (kept current; last Fri 01 Jan 2027, 19:15; the rotation waits for his click)
+## Handover from PM15 (kept current; last Fri 01 Jan 2027, 20:12; the rotation waits for his click)
 
-**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-31. pm15-29: WP40's four spikes. pm15-30: WP36-E2 (E2b), WP37-F1, F2, H1, H2. pm15-31: WP40-G1.1 to G4.1 (level 1) and WP39-G2, R2 (`df2d8a887`; the first CI run was red on an unindexed row, fixed; the merge was made before the CI result was read, a recorded slip; dev was pushed only after the second run was green).
+**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-35. pm15-32: WP40-T3. pm15-33: WP40-T1, T2, T4, T5's page, WP37-F2b. pm15-34: WP28-T1, WP40-L1b, WP37-F1b (`91bc25284`). pm15-35: WP28-T2, WP37-H3, WP36-E3a (`f27e29ba1`).
 
 **In flight:**
-- **Gate pm15-32** (`byoo-wt/gate-trees/gate-pm15-32`): WP40-T3 (branch WP28-G5b, with T3b and its fixes); `--full` running. Then L1b copies play() into the four level 1 games.
-- **Next WP40 gate:** branch WP40-T4 holds T1, T2 and T4 (his rulings applied: C-P2.6, C-K2.3, C-B5.8, C-B5.9, the glossary's *rules* and *world model*; C-P1.11 by the ACE's call); T4's fresh review running.
-- **WP36, the critical path:** E3a, E3b and E4 built and in fresh review; E3c (made from E3b) and E5 writing; E4b briefed, starts after E4's review (made from E4). Missing rows: 4 across the branches (S12, S13 with E5; GitHub and Drive with E3c). Stand-in rows cite a candidate number or N1 to N4.
-- **WP37:** F2b's review fixes with its writer; F1b in fresh review; H3 (the harness's unknown-reading crash) writing. F1c and F2c wait on E4.
-- **WP40:** T5 (update inputs) in fresh review; its pick is his. The scope is frozen at amendment 2 (the ACE).
-- **WP39:** acceptance review running.
-- **WP28:** the oracle re-ask sweep running (read only); G-1 and G-4 at the final head.
+- **Next gate, pm15-36:** WP36-E4 (round 3 accepted; merging dev in by union over the closure READMEs), WP36-E5 (round 3 accepted), WP36-T6 (trade page, (a) accepted by the ACE; recording his 20:05 call).
+- **WP36, the critical path:** E3a2 (made from E3a) rounds A and B writing, B under the ACE's one-reader condition; E3c (holds E3b) in delta review, then a round including Slack's token fix (the post count misses an edit, C-B1.1); E5b writing (made from E5; item 6 is the ACE's "cannot be determined" on a lost reply); E4b briefed (C-P4.5's closure, C-P4.7, C-P4.13), starts after E4 gates; E1c and K2 to brief (E1c names C-P4.1's deviation clause).
+- **WP28:** T3 writing (C-K4.5's locator, C-P2.6's recording stub).
+- **WP37:** F1c and F2c wait on E4.
+- **WP40:** G0 and G1.2 to G4.2 writing (level 2 unblocked, issued on the ACE's word); levels 3 follow each game's level 2; L1 to L4 and K after; INDEX.md needs a WP40 row. Scope frozen at amendment 2.
+- **WP39:** accepted.
 
 **Packages:** WP33, WP34, WP35 and WP38 accepted. WP36 counts on dev: 5 working, 18 in part, 2 stand-in in part, 3 stand-in, 13 missing of 41; across the unmerged branches missing falls to 4.
 
@@ -352,14 +351,15 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP39-review | reviewer | | review | | the fresh acceptance review, then the ACE's acceptance |
 | WP40-S1 to S4 (with S1b, S3b, S4a) | researchers | | merged | | the four spikes; gate pm15-29 |
 | WP40-G1.1 to G4.1 | writers | | merged | | the four level 1 games; gate pm15-31 |
-| WP40-T1 | researcher | WP40-T1 | built | T4's gate | C-P2.6 and the actor: 2a, his ruling option A |
-| WP40-T2 | researcher | WP40-T2 | built | T4's gate | the observed prior: deliberate; C-P1.11 wording, the ACE's call |
-| WP40-T3 | writer | WP28-G5b | review | gate pm15-32 | the designer's page's play() says how a move ends (with T3b and fixes) |
-| WP40-T4 | writer | WP40-T4 | review | fresh review | T1's and T2's text applied, with his *world model* ruling |
-| WP40-T5 | researcher | WP40-T5 | review | fresh review | an update whose inputs no condition reads; pick (a), his |
-| WP40-L1b | writer | | todo | gate pm15-32 | the fixed play() into the four level 1 games; deploys re-run |
-| WP40-G0 | writer | | todo | L1b | the fishery baseline deploy count |
-| WP40-G1.2 to G4.2, G1.3 to G4.3 | writers | | todo | L1b | levels 2 and 3 |
+| WP40-T1 | researcher | | merged | | C-P2.6 and the actor: 2a, his ruling option A; gate pm15-33 |
+| WP40-T2 | researcher | | merged | | the observed prior: deliberate; C-P1.11 wording, the ACE's call; gate pm15-33 |
+| WP40-T3 | writer | | merged | | the designer's page's play() says how a move ends (with T3b and fixes); gate pm15-32 |
+| WP40-T4 | writer | | merged | | T1's and T2's text applied, with his *world model* ruling; gate pm15-33 |
+| WP40-T5 | researcher | | merged | | an update whose inputs no condition reads: pick (a), his ruling 19:30; page gate pm15-33, text applied by WP28-T2 (gate pm15-35) |
+| WP40-L1b | writer | | merged | | the fixed play() into the four level 1 games; deploys re-run; gate pm15-34 |
+| WP40-G0 | writer | WP40-G0 | writing | | the fishery's baseline deploy count, beside the four level 1 games |
+| WP40-G1.2 to G4.2 | writers | WP40-G1.2 to G4.2 | writing | | levels 2, pragmatic, one writer a game (brief wp40-g-l2-common.txt) |
+| WP40-G1.3 to G4.3 | writers | | todo | each game's level 2 | levels 3 |
 | WP40-L1 to L4 | writers | | todo | level 3 | each game's friction log |
 | WP40-K | writer | | todo | L1 to L4, T | the cross-case page and the records |
 | WP28-G1, G4 | PM | | todo | the final head | the packet's last checks |

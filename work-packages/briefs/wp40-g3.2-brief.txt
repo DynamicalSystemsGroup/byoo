@@ -1,0 +1,9 @@
+WP40-G3.2: media_outlet, level 2, pragmatic (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-g-l2-common.txt. Worktree ../byoo-wt/WP40-G3.2, branch WP40-G3.2, from dev.
+
+Core, all shown by the end of level 2 (R-4): an editorial and a marketing move, an engagement reading through a sensor, and a judgement carried beside the numbers. Restore from the commit your level 1 trace names under "Left for level 2" what the core and the pragmatic level need.
+
+Folder: notes/mission-3/games/media_outlet/level2/. Trace: work-packages/WP40-G3.2-trace.md.
+
+About 450 lines. Stop at 600 changed lines and report; the rest goes in a new unit.

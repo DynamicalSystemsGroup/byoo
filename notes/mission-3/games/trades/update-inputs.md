@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP40's D-4 page for one contract silence (unit T5; `work-packages/WP40-scope-of-work.md`, G5, D-4, R-6, default 7, a contract silent where a game forces an answer; `work-packages/WP40-decisions.md`, Fri 01 Jan 2027, 19:01, the ACE approving the PM's default). A recommendation. The pick changes a read set and some decisions, so its text is proposed for the chief engineer (R-15) in section 5 and applied nowhere. Written on Fri 01 Jan 2027 from 19:06 (`TZ=America/New_York date`); the trace is `work-packages/WP40-T5-trace.md` |
+| **Status** | WP40's D-4 page for one contract silence (unit T5; `work-packages/WP40-scope-of-work.md`, G5, D-4, R-6, default 7, a contract silent where a game forces an answer; `work-packages/WP40-decisions.md`, Fri 01 Jan 2027, 19:01, the ACE approving the PM's default). A recommendation. The pick changes a read set and some decisions, so its text is proposed for the chief engineer (R-15) in section 5 and applied in WP28-T2 by his ruling of 19:30. Written on Fri 01 Jan 2027 from 19:06 (`TZ=America/New_York date`); the trace is `work-packages/WP40-T5-trace.md` |
 | **Findings** | WP40-T2's item (ii) (`c-p2-6-prior.md`, section 6) and the G2.1 review of the supply chain (`WP40-decisions.md`, 18:49): the crate relay keeps one posterior MUST on its close only so that the close's update runs at the decision (`WP40-G2`, `notes/mission-3/games/supply_chain/level1/crate_relay.py`, docstring) |
 | **Read at** | `dev` at `c6ce379ca`: C-P1 (Version 0.7) and C-P2 (0.8) in `parts.md`; C-B1 (0.8) in `bindings.md`; C-B5 (0.22) in `adapter.md`; C-K2 (0.6) and C-K3 (0.4) in `couplings.md`, all under `notes/mission-2/architecture/contracts/`; `notes/mission-3/design/candidate.md` section 4; `WP26-decisions.md`, 15:54, 16:23 and 16:30 |
 | **Probed** | In the session's scratch folder, not in the repository: the crate relay as written, and the same game with the close's MUST removed, each with a malformed outside value, a value of the wrong shape and an outside change between check and actuation; and the test suite with the update's reads always joined to the prior (section 3) |
@@ -61,7 +61,7 @@ The ACE named the `rel` effect (an action's relevant information holding the upd
 
 **Whose call.** Wording only would be the ACE's, and (d) is the only wording-only option. (a) widens C-B5.9's read set, and it changes decisions: the probes' malformed demand, wrong-shape week and outside change, admitted today, are refused or found stale under it. So it is his (R-15, as `WP35-decisions.md` 11:22 reads it: a change that moves a clause's meaning is his). The WP26 precedent does not make it the ACE's: that call added reads under a guard that already rested on them, while this one refuses moves that no guard reads. WP35-C8b's option (a) (11:22), which the ACE approved as changing no clause, already writes the engine's computed values on the node, so C-B5.14's sentence alone might be read as wording. It is the read set that makes (a) his.
 
-## 5. Proposed text for him (R-15), not applied
+## 5. Proposed text for him (R-15), applied in WP28-T2 by his ruling of 19:30
 
 **C-P2.6** (C-P2, Version 0.9 to 0.10, after WP40-T4's application of T1's text). After "and its read of the prior is as before.", add:
 

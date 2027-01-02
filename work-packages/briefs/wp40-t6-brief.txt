@@ -1,0 +1,9 @@
+WP40-T6: the designer's page names the one more part a metric or a ledger binds (PM15, Fri 01 Jan 2027)
+
+Finding (WP40-G0's review): a game that adds a metric, bound the way docs/guides/simple-game.md binds its game, stops at bind with NullPartError ('oracle calls' is null, its owner 'metric' present); the same holds for a ledger's pipeline (owner 'ledger'). The guide is written for a bare game and is not wrong, but its advice to copy rig() as it is fails for either; a strain (default 7), met under amendment 2 by a T unit on the designer's page.
+
+Scope: docs/guides/simple-game.md's "What a simple game can skip" (or where it lists what may be skipped) gains one sentence, to the effect: a game that adds a metric or a ledger binds one more part for it: its measures, bind(..., oracle_calls=oracle_calls(MEASURES)), or its ledger's pipeline, Custodian(identify, pipeline); bind names any part left out. Check each call against spec/ as it is (names, signatures) and word it from there. tests/guides/ changes only if its tests check the page's text or code blocks (they may; read them). spec/'s bind docstring, which documents neither oracle_calls nor NullPartError, is not edited: it is a spec/ gap for the candidate's list (the ACE's).
+
+Test first where the guides' tests cover the page: a test that the sentence's code is valid against spec/ (for example, that a metric game bound with oracle_calls binds, and without it raises NullPartError), red before the sentence if the test reads the page.
+
+Worktree ../byoo-wt/WP40-T6, branch WP40-T6, from dev. About 20 lines; stop at 60 changed lines and report. Trace: work-packages/WP40-T6-trace.md. Checks: the guides' tests, mkdocs build --strict if the docs build is in check.sh, ruff format --check on the page, the vocabulary check, test_no_local_paths after git add. Commit; never push; no AI attribution.

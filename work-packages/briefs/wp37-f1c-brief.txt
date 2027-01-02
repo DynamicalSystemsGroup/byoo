@@ -1,0 +1,11 @@
+WP37-F1c: F1's rows that waited on WP36-E4 (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp37-common.txt (read it whole; its rules hold). Read notes/mission-3/response-paths/fishery/README.md's F1 table (rows N1, N6 and N10), the F1 and F1b traces, WP37-decisions.md, and E4's ledger on dev (notes/mission-3/closure/fishery/ledger.py, its tests, the closure README's C-B3, C-K5, C-K6 and S11 rows and E4's section; trades/own-write.md for how byoo's own write is logged). Worktree ../byoo-wt/WP37-F1c, branch WP37-F1c, from dev.
+
+Scope (the rows' own "not shown" text, now that E4 is on dev), each through the node with E4's ledger, output pasted, test first:
+ 1. N1: assessments recorded and read out: the ledger rule recording each assessment (C-K5), read back from the export.
+ 2. N6's chain part: the closed chain checked against the holder's anchor; a queued harvest settled by its late receipt before the closing write.
+ 3. N10's in-game part: the register's *unrecorded* reading on E4's ledger through the node. C-B5.18's binding option waits on his ruling (the packet's H20): if it is not ruled on dev (MISSION-3-decisions), the row keeps naming it as what it waits on, and only the unrecorded reading runs.
+Update those rows and the table's status line; name them in the trace. Where E4's stand-ins bound what can run (PC3's default 4, base defect 25 on byoo's own write logged observed), the row says so with the candidate number. About 350 lines; stop at 600 changed lines (trace and pasted output beside) and report; in any fix round stop at 60 changed lines (code, tests and documents; trace and re-pastes beside) and report.
+
+Run with the four pins (grpcio-tools 1.86.1, grpcio 1.86.1, protobuf 7.37.1, websockets 17.4) and the cached CometBFT on 127.0.0.1, each node started and stopped by its own PID. Checks: ruff format --check, ruff check --no-force-exclude, the vocabulary check, test_no_local_paths after git add; the response-paths tests. No AI attribution; times from TZ=America/New_York date; commit only in your worktree; stage named files; no amend, reset, rebase or stash; never push.

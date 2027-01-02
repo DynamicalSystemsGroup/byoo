@@ -1,28 +1,9 @@
-WP36-K1 brief (PM15). Read wp36-common.txt first. Unit: D-1, the closure table, as it stands now, in notes/mission-3/closure/README.md; and D-5, the amendment, in notes/mission-3/closure/mission-amendment.md. Documents only: write no code and run no node. About 250 lines.
+WP36-K1: the kit's actuator answers cannot be determined when a supply raises (PM15, Fri 01 Jan 2027)
 
-README.md:
-1. A short opening: what the closure is. It shows the architecture working end to end. It is provisional and replaceable behind each contract, and it is proof at phase 3, not the base (02:21; R-18).
-2. The table, with one row per part. List every one of:
-   - S1 to S13 (the design README's rows);
-   - the engine (WP32's call, WP33's round trip);
-   - the ledger's evidence-grade profile (PC3);
-   - C-P1 to C-P6, C-K1 to C-K7, and C-B1 to C-B5 (the contracts README's ids);
-   - the hookups for Slack, GitHub and Google Drive.
+Finding (WP40-G3.2's note 16, traced by the PM): tests/support/world.py's Actuator calls the emulated systems' supply (around line 337, `self.supply(self.world, u.case, u.action, u.params)`) with no guard, so a supply that raises crashes the whole resolution. C-B1.14 has the adapter answer cannot be determined and invent no receipt. The kit is byoo's own test support (WP27's), not spec/: a phase 3 defect under the 09:55 rule, fixed now (the ACE).
 
-   Columns:
-   - part;
-   - contract;
-   - provisional component (the study's recommendation, WP32's engine, WP34's leading call once it exists, else "own code, smallest that meets the contract" per default 2);
-   - trade or reason (cite the study file or the decisions row);
-   - status now (working, stand-in or missing);
-   - the test that shows it, or the unit that will (E1 to E5).
+Scope: tests/support/world.py and its tests (tests/support/test_support_world.py), nothing else. A supply that raises (any Exception), or returns something that is not a mapping, leaves the case unwritten and answers as C-B1.14 says, the way the kit already answers a missing receipt or a fault (read the kit's existing cannot-be-determined paths, faults.py and the Shock dispositions, and use the same one; invent no new value). A BaseException still propagates. The LookupError for a value nothing supplies is unchanged unless the same rule covers it: say which in the trace.
 
-   Status now is honest. Today most parts have no test through the node, so they read missing with the unit that will close them. WP33's round trip shows some parts working on the fishery: the engine, parts of C-P1, C-P2, C-P4 and C-B5. Check each against WP33's README and tests before marking it working, and cite the test. Stand-ins follow defaults 3 to 5.
-3. The gaps the table shows now, one line each, with the unit or T page that closes it.
-4. A short "how the table closes" paragraph: K2 closes it when no row reads missing.
+Test first: a supply that raises and one that returns a non-mapping, each red (the crash) before the fix; then the kit's tests, tests/closure, tests/contract_examples and the guides' tests green; and the four level 1 games' tests (notes/mission-3/games/*/level1/tests) on the lock alone.
 
-mission-amendment.md: carry the scope's first draft (its section "The amendment, first draft") into a short page for the ACE to put to him. It holds the current phase 3 row and D-6 row quoted from MISSION-3.md, the proposed text beside each, and the row it cites (MISSION-3-decisions, 02:21). Synthesize his intent; quote him only as the decisions row does.
-
-For K2 (the ACE, WP36-decisions, Fri 01 Jan 2027): every stand-in row in the closure table, in part or whole, cites the phase 4 item that causes it by its number in notes/mission-3/design/candidate.md section 4 (a base defect, or one of the other phase 4 inputs). K2 checks that none is uncited and pastes the check.
-
-Stand-in citations (the ACE, WP36-decisions, Fri 01 Jan 2027): a stand-in row cites either a phase 4 item by its number in notes/mission-3/design/candidate.md section 4, or a non-defect cause from that section's short list by its N number (N1 emulated platforms; N2 reported provenance, H18, his; N3 the persistence rule, phase 5). K2's check accepts either and finds none uncited.
+Worktree ../byoo-wt/WP36-K1, branch WP36-K1, from dev. About 30 lines; stop at 60 changed lines and report; the rest goes in a new unit. Trace: work-packages/WP36-K1-trace.md. Commit in the worktree, no AI attribution, no amend, reset, rebase or stash; stage named files; test_no_local_paths after git add; never push. Report the commit, the counted lines (additions plus removals) and the test counts.

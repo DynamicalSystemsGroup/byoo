@@ -88,8 +88,8 @@ def on_base(game, steps):
 
 
 def cells(o):
-    """WP33's cells, with a reading that is not a number shown as it is."""
-    if o[4] is None or isinstance(o[4], int | float):
+    """WP33's cells, with a reading that is not a number or the unknown mark shown as it is."""
+    if o[4] is None or isinstance(o[4], int | float | dict):
         return compare.cells(o)
     return f"{compare.cells([*o[:4], None])[:-6]}{o[4]!s:>6}"
 
