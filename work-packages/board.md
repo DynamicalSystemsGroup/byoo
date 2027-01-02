@@ -9,7 +9,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 - WP28's G-3 (marking the not-yet sight rows in the design README) and G-5 (recording his read of the packet) are his acts, recorded after his read.
 - **Phase 4 waits on his read.** Its inputs are candidate.md's section 4 (base defects 1 to 37, N1 to N6) and the H items.
 
-**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-45.
+**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-46 (pm15-46: WP41-F1 and F2).
 - pm15-41: WP36-E3c, E4c, E5c, E1c.
 - pm15-42: WP40's G and L units, K, WP37-N10 and WP36-K5.
 - pm15-43: WP36-K2.
@@ -36,7 +36,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 
 Baseline: `--full` 4291 passed, 4 skipped, 20 xfailed; notes step 495 passed, 36 skipped, 1 xfailed.
 
-**Left for PM16:** WP41 (phase 4's first package; scope approved by the ACE at 09:46): F1 and F2 writing side by side, F3 after F2, then the ACE's acceptance. The report to the ACE at each gate covers the critical path, blockers, rework and deferrals.
+**Left for PM16:** WP41 (phase 4's first package): F1 and F2 merged in gate pm15-46; F3 writing (numstat before commit); then its review, gate and the ACE's acceptance. Every brief says a round's size is additions plus deletions (the ACE). The report to the ACE at each gate covers the critical path, blockers, rework and deferrals.
 
 ## Handover from PM14 (Thu 31 Dec 2026, 23:43; taken over by PM15 at 23:44)
 
@@ -389,8 +389,8 @@ Baseline: `--full` 4291 passed, 4 skipped, 20 xfailed; notes step 495 passed, 36
 | WP37-C | writer | | merged | | N4 cited from E3c; N11 shown on F2c's build; the driver's 10**400 crash fixed; gate pm15-44; WP37 accepted by the ACE, Sat 02 Jan 2027 |
 | WP28-G1 | writer | | merged | | the thirteen studies re-read at `f9534773b`; no flips; S2 rescored; gate pm15-45 |
 | WP28-G4 | writer | | merged | | the README's stale cells; twelve his-sight rows; gate pm15-45; WP28 accepted by the ACE, Sat 02 Jan 2027 |
-| WP41-F1 | writer | WP41-F1 | active | | the package, the import graph's phase 4 half, the count, the checks reaching src/ |
-| WP41-F2 | writer | WP41-F2 | active | | the registry of 208 clauses, run against spec/ |
-| WP41-F3 | writer | | todo | F2 | N6, the inputs table, the records |
+| WP41-F1 | writer | | merged | | src/byoo built and empty; the import graph's five rules; the count; gate pm15-46 |
+| WP41-F2 | writer | | merged | | the registry of 208 clauses against spec/ (11 passing, 190 failing, 7 not runnable); gate pm15-46 |
+| WP41-F3 | writer | WP41-F3 | active | | N6 into the registry, the inputs table, S12's sentence |
 | WP28-T4 | writer | | merged | | C-K4.7's clause: malformed measure output refused under every form; gate pm15-37 |
 | WP28-T5 | writer | | merged | | the open-circuit check as C-B1.18; H20's line; gate pm15-40 |
