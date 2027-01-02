@@ -162,7 +162,7 @@ FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_assembl
 1 failed, 27 deselected in 0.25s
 ```
 
-The two tests that expected the probe's refusal are removed from `test_c_b2_3`'s parameters. The C-B2 row drops the probe, cites his ruling of 19:30, and cites base defect 20 as reworded on `dev`; the S10 row counts 26 tests and says assembly calls no oracle. The removal came to 37 changed lines, under the 30-line removal bound in code (oracle.py +9 -15), so the rows stay as they were and do not become a stand-in citing the ruling. After the fix, `test_oracle.py -q` (with the node run), 19:39:50 to 19:40:05: `26 passed in 14.82s`. The re-paste follows in its own commit.
+The two tests that expected the probe's refusal are removed from `test_c_b2_3`'s parameters. The C-B2 row drops the probe, cites his ruling of 19:30, and cites base defect 20 as reworded on `dev`; the S10 row counts 26 tests and says assembly calls no oracle. The removal in code is +9 and -15 in `oracle.py`, under the 30-line bound, and the round is 37 changed lines, so it was done here rather than left as a stand-in citing the ruling for a new unit. After the fix, `test_oracle.py -q` (with the node run), 19:39:50 to 19:40:05: `26 passed in 14.82s`. The re-paste follows in its own commit.
 
 ```text
 $ uv run --frozen ruff format --check notes/mission-3/closure
@@ -173,4 +173,19 @@ $ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-
 vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 2 passed in 0.70s
+```
+
+## The re-paste after rounds D and E
+
+The node run of 19:40:25 to 19:40:39, exit status 0, its output the same as at `cb371463d`; `test_oracle.py -v`, 19:40:39 to 19:40:54, `26 passed in 14.60s`; both re-pasted whole in `fishery/README.md` (+28 and -24, the test lines' percentages moving). Each node was started and stopped by its own PID.
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/closure
+16 files already formatted
+$ uv run --frozen ruff check --no-force-exclude notes/mission-3/closure
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
+vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+2 passed in 0.68s
 ```
