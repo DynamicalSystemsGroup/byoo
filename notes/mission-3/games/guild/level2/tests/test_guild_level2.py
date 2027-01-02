@@ -1,6 +1,7 @@
 """WP40-G1.2: the guild at level 2 (``guild_level2.py``, loaded from its file), played in process on the base."""
 
 import importlib.util
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -52,13 +53,15 @@ def test_a_claim_on_an_issue_already_claimed_is_refused_the_first_to_arrive_hold
     assert guild.host.values()[("i1", "claimant")] == "alice"
 
 
-def test_a_claim_past_the_claim_limit_is_refused_until_a_release_frees_one(g):
+def test_a_claim_past_the_claim_limit_is_refused_until_a_release_or_a_merge_frees_one(g):
     guild = g.Guild()
     for issue in ("i1", "i2"):
         assert guild.move("tok-alice", "claim", issue, claimant="alice").move_state == "applied"
     assert "under_claim_limit" in why(guild.move("tok-alice", "claim", "i3", claimant="alice"))
     assert guild.move("tok-alice", "release", "i1").move_state == "applied"
     assert guild.move("tok-alice", "claim", "i3", claimant="alice").move_state == "applied"
+    g.merge(guild.host, "i2", "alice")  # a merged claim no longer counts against the limit
+    assert guild.move("tok-alice", "claim", "i1", claimant="alice").move_state == "applied"
 
 
 def test_a_claim_on_an_issue_not_labelled_help_wanted_is_refused(g):
@@ -80,10 +83,10 @@ def test_credit_waits_for_the_claimants_merge_and_a_credit_reading_both_read(g):
 
 
 def test_a_credit_reading_that_is_not_a_number_of_credit_is_refused(g):
-    for cred in (-1.0, "5", True, None):
+    for cred in (-1.0, "5", True, None, math.inf, math.nan):
         guild = g.Guild()
         claimed_merged_and_run(g, guild, cred=cred)
-        assert guild.move("tok-cy", "credit", "i1").decision_state == "refused", cred
+        assert "credit_read" in why(guild.move("tok-cy", "credit", "i1")), cred
         assert ("i1", "credited") not in guild.host.values()
 
 
@@ -93,6 +96,8 @@ def test_credit_takes_no_amount_and_only_a_curator_credits_only_a_contributor_cl
     assert "malformed draft" in why(guild.move("tok-cy", "credit", "i1", amount=100.0))
     assert "not permissible to the role" in why(guild.move("tok-alice", "credit", "i1"))
     assert "not permissible to the role" in why(guild.move("tok-cy", "claim", "i2", claimant="cy"))
+    assert "not permissible to the role" in why(guild.move("tok-alice", "expire", "i1"))
+    assert "not permissible to the role" in why(guild.move("tok-cy", "release", "i1"))
     assert ("i1", "credited") not in guild.host.values()
 
 
@@ -102,9 +107,9 @@ def test_credit_takes_no_amount_and_only_a_curator_credits_only_a_contributor_cl
 def test_a_maintainer_expires_a_claim_only_past_the_age_limit_and_the_issue_reopens(g):
     guild = g.Guild()
     assert guild.move("tok-alice", "claim", "i1", claimant="alice").move_state == "applied"
-    guild.days = 10
+    guild.days = g.AGE_LIMIT - 1
     assert "claim_aged" in why(guild.move("tok-mia", "expire", "i1"))
-    guild.days += g.AGE_LIMIT
+    guild.days = g.AGE_LIMIT
     assert guild.move("tok-mia", "expire", "i1").move_state == "applied"
     assert guild.host.values()[("i1", "claimant")] is None
     assert guild.move("tok-bob", "claim", "i1", claimant="bob").move_state == "applied"
@@ -152,7 +157,19 @@ def test_bad_inputs_are_refused_not_crashed(g):
         assert said.decision_state == "refused", (action, issue, params)
 
 
-def test_level_2_extends_level_1_its_issues_accounts_stages_and_claim_check(g):
+def test_any_contributor_may_claim_in_anothers_name_and_release_anothers_claim_f18(g):
+    guild = g.Guild()  # no guard sees the actor yet (trades/c-p2-6-actor.md, section 7)
+    assert guild.move("tok-bob", "claim", "i1", claimant="alice").move_state == "applied"
+    assert guild.move("tok-bob", "release", "i1").move_state == "applied"
+
+
+def test_an_assignee_that_is_not_text_on_the_host_is_not_counted_not_crashed(g):
+    guild = g.Guild()
+    guild.host.put(("i2", "claimant"), ["bob"])
+    assert guild.move("tok-alice", "claim", "i1", claimant="alice").move_state == "applied"
+
+
+def test_level_2_extends_level_1_its_issues_accounts_and_claim_check(g):
     assert set(g.l1.ISSUES) < set(g.ISSUES) and set(g.l1.CARDS) < set(g.ACCOUNTS)
     assert g.l1.names_a_claimant in {c.fn for c in g.guild().conditions}
     g.guild().check_grants()

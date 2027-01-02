@@ -10,13 +10,16 @@ Versions, on C-P2.6 as ``spec/`` has it (no actor in a guard yet, base defect 18
 designer's, marked so.
 """
 
+import math
 import sys
 from collections import Counter
 from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "level1"))
+LEVEL1 = str(Path(__file__).resolve().parents[1] / "level1")
+if LEVEL1 not in sys.path:
+    sys.path.insert(0, LEVEL1)
 import guild_level1 as l1  # level 1, imported as it stands
 from functional import base as ex
 from functional.base import ALLOWED, Act, HeldState, Pos, Shock, Who
@@ -91,7 +94,8 @@ def credit_read(weights: str):
         if r is None:
             return None
         number = isinstance(r.value, int | float) and not isinstance(r.value, bool)
-        return number and r.value >= 0 and r.procedure == procedure(weights)
+        finite = number and math.isfinite(r.value) and r.value >= 0
+        return finite and r.procedure == procedure(weights)
 
     return credit_read
 
@@ -182,7 +186,8 @@ class Host(EmulatedWorld):
             return super().record(key)
         rows = [k for k in self.held() if k[1] in ("claimant", "merged_by")]
         value = lambda case, v: (super(Host, self).record((case, v)) or (None, 0))[0]
-        cases = {c for c, _ in rows if value(c, "claimant") and value(c, "merged_by") is None}
+        held = lambda c: isinstance(value(c, "claimant"), str) and value(c, "merged_by") is None
+        cases = {c for c, _ in rows if held(c)}  # an assignee that is not text is not an account
         counts = Counter(value(c, "claimant") for c in cases)
         return dict(counts), sum(super(Host, self).record(k)[1] for k in rows)
 

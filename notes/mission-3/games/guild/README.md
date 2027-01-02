@@ -87,25 +87,27 @@ registry:
   credited i2 by cy    {'cred': 4.0, 'merged_by': 'bob', 'claimant': 'bob', 'reading': ('contribution credit', 'credit run, weights w2')} {'guild': 'w2'}
 ```
 
-The tests, `uv run --frozen pytest notes/mission-3/games/guild/level2/tests -v`, run Fri 01 Jan 2027, 21:00. This is the whole run from the collection line down, with each test's path prefix removed:
+The tests, `uv run --frozen pytest notes/mission-3/games/guild/level2/tests -v`, run Fri 01 Jan 2027, 21:11, after the review's round A. This is the whole run from the collection line down, with each test's path prefix removed:
 
 ```text
-collecting ... collected 12 items
+collecting ... collected 14 items
 
-test_a_claim_is_admitted_and_credited_from_a_credit_reading_through_a_sensor PASSED [  8%]
-test_a_claim_on_an_issue_already_claimed_is_refused_the_first_to_arrive_holds_it PASSED [ 16%]
-test_a_claim_past_the_claim_limit_is_refused_until_a_release_frees_one PASSED [ 25%]
-test_a_claim_on_an_issue_not_labelled_help_wanted_is_refused PASSED [ 33%]
-test_credit_waits_for_the_claimants_merge_and_a_credit_reading_both_read PASSED [ 41%]
-test_a_credit_reading_that_is_not_a_number_of_credit_is_refused PASSED [ 50%]
-test_credit_takes_no_amount_and_only_a_curator_credits_only_a_contributor_claims PASSED [ 58%]
-test_a_maintainer_expires_a_claim_only_past_the_age_limit_and_the_issue_reopens PASSED [ 66%]
-test_a_reweighting_is_a_revision_and_a_reading_under_the_old_weights_is_refused PASSED [ 75%]
-test_bad_inputs_are_refused_not_crashed PASSED [ 83%]
-test_level_2_extends_level_1_its_issues_accounts_stages_and_claim_check PASSED [ 91%]
+test_a_claim_is_admitted_and_credited_from_a_credit_reading_through_a_sensor PASSED [  7%]
+test_a_claim_on_an_issue_already_claimed_is_refused_the_first_to_arrive_holds_it PASSED [ 14%]
+test_a_claim_past_the_claim_limit_is_refused_until_a_release_or_a_merge_frees_one PASSED [ 21%]
+test_a_claim_on_an_issue_not_labelled_help_wanted_is_refused PASSED [ 28%]
+test_credit_waits_for_the_claimants_merge_and_a_credit_reading_both_read PASSED [ 35%]
+test_a_credit_reading_that_is_not_a_number_of_credit_is_refused PASSED [ 42%]
+test_credit_takes_no_amount_and_only_a_curator_credits_only_a_contributor_claims PASSED [ 50%]
+test_a_maintainer_expires_a_claim_only_past_the_age_limit_and_the_issue_reopens PASSED [ 57%]
+test_a_reweighting_is_a_revision_and_a_reading_under_the_old_weights_is_refused PASSED [ 64%]
+test_bad_inputs_are_refused_not_crashed PASSED [ 71%]
+test_any_contributor_may_claim_in_anothers_name_and_release_anothers_claim_f18 PASSED [ 78%]
+test_an_assignee_that_is_not_text_on_the_host_is_not_counted_not_crashed PASSED [ 85%]
+test_level_2_extends_level_1_its_issues_accounts_and_claim_check PASSED [ 92%]
 test_the_command_plays_a_season_and_prints_its_moves_and_the_registry PASSED [100%]
 
-============================== 12 passed in 0.26s ==============================
+============================== 14 passed in 0.21s ==============================
 ```
 
 R-4's core is shown by the first three tests: a claim admitted and credited from a reading through a sensor; a claim refused because the issue is held; and a claim refused past the limit. The other core items have their own tests: roles, claim ageing, credit from readings only, and weights as revisions.
@@ -116,6 +118,7 @@ R-4's core is shown by the first three tests: a claim admitted and credited from
 - **The metrics** (credit concentration, stale claims, time to first response): they are measured across contributors and over intervals, while facts are held per issue (F-5, F-8), so each needs more derived kinds and an estimate. The level's insight does not rest on them; level 3.
 - **The submitted stage:** a reading cannot move a stage (F-7), so the merge is a guard on the credit move.
 - **H3 (standards readings), H7, the playbook and the fake-account review:** level 3's, with couplings and potentials.
+- **Retroactive re-credit** (S03's retroactive weights): a credited issue is closed, so a rerun under new weights does not change a credit already entered.
 - **"Only the claimant releases":** no guard sees the caller in `spec/` yet (F-4; base defect 18), so any contributor may release a claim.
 
-**The level's change (R-11).** Two new files: the game, 311 lines, and its tests, 168 lines. This README gains this section. No line of level 1 was edited: `git diff --stat` against dev shows `level1/` unchanged.
+**The level's change (R-11).** Two new files: the game, 316 lines, and its tests, 185 lines. This README gains this section. No line of level 1 was edited: `git diff --stat` against dev shows `level1/` unchanged.
