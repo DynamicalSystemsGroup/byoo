@@ -1,0 +1,186 @@
+"""WP40-G1.3: the guild at level 3 (``guild_level3.py``, loaded from its file), played in process on the base."""
+
+import importlib.util
+import math
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+from functional.base import Shock
+
+GAME = Path(__file__).resolve().parents[1] / "guild_level3.py"
+PASS = {"code_review": 8, "ci_tests": 9}  # the change's checks, each at or over the floor
+
+
+@pytest.fixture(scope="module")
+def g():
+    spec = importlib.util.spec_from_file_location("guild_level3", GAME)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def why(reply):  # the kinds and the names a refusal gives; empty for a decision admitted
+    if reply.decision_state != "refused":
+        return set()
+    return {x for _, kinds, names in reply.decision.refusals for x in (*kinds, *names)}
+
+
+def ready(g, guild, issue, who, cred, checks=PASS):  # claimed, merged, checked, the credit tool run
+    assert guild.move(f"tok-{who}", "claim", issue, claimant=who).move_state == "applied"
+    g.l2.merge(guild.host, issue, who)
+    g.checks_run(guild.host, {issue: checks})
+    g.l2.credit_run(guild.host, {issue: cred})
+
+
+def credited(g, guild, issue, who, cred, checks=PASS):  # and then credited by the curator
+    ready(g, guild, issue, who, cred, checks)
+    return guild.move("tok-cy", "credit", issue)
+
+
+# The steward distributes from the credit entered (H5), under the allocation rule
+
+
+def test_the_steward_distributes_the_pool_by_credit_entered_and_no_one_else_nor_from_nothing(g):
+    guild = g.Guild()
+    assert credited(g, guild, "i1", "alice", 6.0).move_state == "applied"
+    assert credited(g, guild, "i2", "bob", 2.0).move_state == "applied"
+    assert guild.move("tok-sam", "distribute", g.LIBRARY).move_state == "applied"
+    assert guild.host.values()[(g.LIBRARY, "payouts")] == {"alice": 750.0, "bob": 250.0}
+    (entry,) = [e for e in guild.entries if e.env.kind == "distributed"]
+    assert entry.payload["credit_by"] == {"alice": 6.0, "bob": 2.0}
+    assert "not permissible to the role" in why(guild.move("tok-cy", "distribute", g.LIBRARY))
+    for pool in (0.0, "x", math.nan, math.inf, None):
+        guild.host.put((g.LIBRARY, "pool"), pool)
+        assert "pool_funded" in why(guild.move("tok-sam", "distribute", g.LIBRARY)), pool
+    assert "credit_entered" in why(g.Guild().move("tok-sam", "distribute", g.LIBRARY))
+
+
+# The standards readings (H3): a coupling answers the credit's standards guard; a metric reads the library's
+
+
+def test_credit_waits_for_the_changes_checks_to_meet_the_floor_as_the_coupling_answers(g):
+    low, text = {"code_review": 6, "ci_tests": 9}, {"code_review": "9", "ci_tests": 9}
+    for checks, found in (
+        (low, "not admissible"),
+        (text, "not admissible"),
+        (None, "cannot be determined"),
+    ):
+        assert {found, "standards"} <= why(credited(g, g.Guild(), "i1", "alice", 5.0, checks))
+    assert credited(g, g.Guild(), "i1", "alice", 5.0).move_state == "applied"
+
+
+# The metrics, with their derived kinds and the credit's estimate
+
+
+def test_the_assessment_gives_each_metric_against_its_range_and_moves_with_the_clock(g):
+    guild = g.Guild()
+    credited(g, guild, "i1", "alice", 6.0)
+    assert guild.move("tok-bob", "claim", "i2", claimant="bob").move_state == "applied"
+    metrics = lambda: dict(zip(g.METRICS, zip(*guild.assess("tok-mia")[:2], strict=True)))
+    assert metrics() == {
+        "concentration": (1.0, False),  # alice holds all the credit entered
+        "stale_claims": (0.0, True),
+        "first_claim_days": (0.0, True),
+        "standards_shortfall": (2.0, True),  # the library's security policy reads 5, under 7
+    }
+    guild.days = g.l2.AGE_LIMIT  # bob's claim ages; i3 waits with no claim
+    assert metrics()["stale_claims"] == (1.0, False) and metrics()["first_claim_days"] == (
+        10.0,
+        True,
+    )
+    assert "not permissible to the role" in why(guild.assess("tok-alice"))
+
+
+def test_the_curator_reads_an_estimate_of_concentration_and_a_credit_is_never_refused_for_it(g):
+    guild = g.Guild()
+    ready(g, guild, "i1", "alice", 6.0)
+    (row,) = [r for r in guild.listing("tok-cy").rows if (r.action, r.case) == ("credit", "i1")]
+    assert row.estimate.l_hat[0] == 1.0 and row.estimate.delta[0] == 1.0
+    assert guild.move("tok-cy", "credit", "i1").move_state == "applied"  # out of range: inform only
+
+
+# Retroactive re-credit (S03's retroactive weights), and the playbook
+
+
+def test_after_a_reweighting_the_curator_recredits_a_credited_issue_from_the_rerun(g):
+    guild = g.Guild()
+    credited(g, guild, "i1", "alice", 6.0)
+    guild.revise("w2", rerun=False)
+    assert "credit_read" in why(guild.move("tok-cy", "recredit", "i1"))
+    guild.revise("w2", rerun=True)
+    g.l2.credit_run(guild.host, {"i1": 4.0})
+    assert guild.move("tok-cy", "recredit", "i1").move_state == "applied"
+    assert guild.host.values()[("i1", "credited")] == 4.0
+    kinds = [(e.env.kind, e.env.versions["guild"]) for e in guild.entries if e.env.case == "i1"]
+    assert kinds == [("claimed", "w1"), ("credited", "w1"), ("recredited", "w2")]
+    assert "not afforded" in why(guild.move("tok-cy", "recredit", "i2"))
+
+
+def test_the_listing_gives_each_role_the_contributing_guides_plays_for_the_stage(g):
+    guild = g.Guild()
+    plays = {(r.action, r.case): [p.role for p in r.plays] for r in guild.listing("tok-alice").rows}
+    assert plays[("claim", "i1")] == ["contributor"]
+    plays = {(r.action, r.case): [p.role for p in r.plays] for r in guild.listing("tok-sam").rows}
+    assert plays[("distribute", g.LIBRARY)] == ["steward"]
+
+
+# Sequencing: two claims at once are ordered by the base filling, with no sequencing rule
+
+
+def test_two_claims_at_once_the_one_landing_second_is_found_stale_not_applied_over(g):
+    guild = g.Guild()  # bob's claim lands on the host between alice's decision and her write
+    bob_first = Shock({("i1", "claimant"): "bob"})
+    reply = guild.move("tok-alice", "claim", "i1", bob_first, claimant="alice")
+    assert reply.decision_state == "admitted" and reply.move_state == "stale"
+    assert guild.host.values()[("i1", "claimant")] == "bob"
+    guild = g.Guild()  # nor can two at once take a contributor past the claim limit
+    assert guild.move("tok-alice", "claim", "i1", claimant="alice").move_state == "applied"
+    her_other = Shock({("i3", "claimant"): "alice"})  # her claim on i3 lands first
+    assert guild.move("tok-alice", "claim", "i2", her_other, claimant="alice").move_state == "stale"
+    assert guild.host.values()[("i2", "claimant")] is None
+
+
+# The actor guards stay gap tests (base defect 18); bad inputs are refused, never a crash
+
+
+def test_any_contributor_may_still_claim_in_anothers_name_and_release_it_f18(g):
+    guild = g.Guild()  # no guard sees the actor yet (trades/c-p2-6-actor.md, section 7)
+    assert guild.move("tok-bob", "claim", "i1", claimant="alice").move_state == "applied"
+    assert guild.move("tok-bob", "release", "i1").move_state == "applied"
+
+
+def test_bad_inputs_are_refused_not_crashed(g):
+    bad = [
+        ("tok-sam", "distribute", g.LIBRARY, {"amount": 5}),
+        ("tok-sam", "distribute", "i1", {}),
+        ("tok-cy", "recredit", "i1", {}),
+        ("tok-cy", "credit", g.LIBRARY, {}),
+        ("tok-alice", "claim", g.LIBRARY, {"claimant": "alice"}),
+        ("tok-sam", "distribute", ["library"], {}),
+    ]
+    for card, action, case, params in bad:
+        assert g.Guild().move(card, action, case, **params).decision_state == "refused", action
+    guild = g.Guild()  # a metric over a dark source cannot be determined; a malformed one, refused
+    del guild.host._rec[("i2", "help_wanted")]  # the host's webhook for i2 is never delivered
+    assert "cannot be determined" in why(guild.assess("tok-mia"))
+    guild.host.put((g.LIBRARY, "checks"), ["code_review"])
+    assert "malformed measure output" in why(guild.assess("tok-mia"))
+
+
+def test_level_3_extends_level_2_its_actions_conditions_and_grants_unedited(g):
+    lower, decl = g.l2.guild(), g.guild()
+    assert {a.name for a in lower.actions} < {a.name for a in decl.actions}
+    assert {c.name for c in lower.conditions} < {c.name for c in decl.conditions}
+    assert lower.roles.grants < decl.roles.grants and lower.metric is None
+    decl.check_grants()
+
+
+def test_the_command_plays_a_season_and_prints_the_assessment_and_the_payouts():
+    root = GAME.parents[5]
+    env = {"PYTHONPATH": f"{root / 'spec'}:{root / 'tests'}"}
+    out = subprocess.run(
+        [sys.executable, str(GAME)], capture_output=True, text=True, check=True, env=env
+    ).stdout
+    assert "distribute" in out and "payouts:" in out and "stale" in out

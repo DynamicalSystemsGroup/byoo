@@ -1,6 +1,6 @@
 # The guild
 
-This is a phase 3 design test of the contracts (WP40, D-2), not one of phase 5's examples. A guild keeps an open-source library on a hosted repository, and work is taken up from below: contributors claim it, the game checks the claim and credits the work. The research behind it is [`spike.md`](spike.md). The game is built at three levels, on the ACE's plan (WP40 amendment 1): level 1, simplistic, easy to build and deploy; level 2, pragmatic; level 3, exhaustive. Each level adds to the one below. Levels 2 and 3 will add their own sections here.
+This is a phase 3 design test of the contracts (WP40, D-2), not one of phase 5's examples. A guild keeps an open-source library on a hosted repository, and work is taken up from below: contributors claim it, the game checks the claim and credits the work. The research behind it is [`spike.md`](spike.md). The game is built at three levels, on the ACE's plan (WP40 amendment 1): level 1, simplistic, easy to build and deploy; level 2, pragmatic; level 3, exhaustive. Each level adds to the one below, and each has its section here.
 
 ## Level 1: simplistic
 
@@ -122,3 +122,73 @@ R-4's core is shown by the first three tests: a claim admitted and credited from
 - **"Only the claimant releases":** no guard sees the caller in `spec/` yet (F-4; base defect 18), so any contributor may release a claim.
 
 **The level's change (R-11).** Two new files: the game, 316 lines, and its tests, 185 lines. This README gains this section. No line of level 1 was edited: `git diff --stat` against dev shows `level1/` unchanged.
+
+## Level 3: exhaustive
+
+[`level3/guild_level3.py`](level3/guild_level3.py) is the game, one file, a change on top of level 2, which it imports unedited. It adds a repository-wide case, `library`, and from the spike's sketch: the steward and `distribute`, which pays the reserve's pool (H5, emulated: no money moves) under an allocation rule, each contributor's share being its credit entered over all credit entered (after S15's share of weights; designer's); the curator's `recredit` after a reweighting (S03's retroactive weights); the standards readings (H3), answered on each credit by a coupling over the merged change's checks and measured for the library; the metrics credit concentration (after S22's Contributor Absence Factor), stale claims (S32) and days to a first claim (after S22's Time to First Response), with an estimate of concentration that the curator reads in the listing before crediting; and the contributing guide as the playbook, one play per role and stage. Concentration is bound to the credit by an inform-only rule: a rule that refused a credit for raising it would credit by something other than the work, the failure S10 records.
+
+**Sequencing.** The game declares no sequencing rule, and needs none: the base filling orders two claims at once (the spike's question 2). Moves played in process are resolved one at a time in arrival order, so the second claim on a held issue is refused as not afforded (level 2). Where the other claim lands on the host between a claim's decision and its write, the stale test finds the later write stale and does not apply it over, and the same holds for two claims that together would pass the claim limit. No node was started.
+
+The command, from the repository's root:
+
+```sh
+PYTHONPATH=spec:tests uv run --frozen python notes/mission-3/games/guild/level3/guild_level3.py
+```
+
+Its output, run Fri 01 Jan 2027, 22:30, pasted whole. Lines in brackets are events outside the game or what the listing shows:
+
+```text
+guild level 3, weights w1; pool 1000.0, check floor 7
+  tok-alice claim      i1      claimant=alice -> admitted and applied
+  tok-bob   claim      i2      claimant=bob   -> admitted and applied
+  [host: alice's change closes i1, code review 6; credit run w1: 6.0]
+  tok-cy    credit     i1                     -> refused (not admissible, standards)
+  [host: a second review of i1's change, code review 8]
+  [listing: the curator's estimate of concentration]
+    1.0
+  tok-cy    credit     i1                     -> admitted and applied
+  [host: bob self-assigns i3 while alice's claim on it is decided]
+  tok-alice claim      i3      claimant=alice -> admitted and stale
+  [host: bob's change closes i2; credit run w1: 2.0]
+  tok-cy    credit     i2                     -> admitted and applied
+  [revision: weights w2; the credit tool reruns: i1 3.0]
+  tok-cy    recredit   i1                     -> admitted and applied
+  tok-cy    distribute library                -> refused (distribute, not permissible to the role)
+  tok-sam   distribute library                -> admitted and applied
+  [clock: 30 days on]
+assessment: concentration 0.6 (outside its range)
+assessment: stale_claims 0
+assessment: first_claim_days 10
+assessment: standards_shortfall 2
+payouts: {'alice': 600.0, 'bob': 400.0}
+```
+
+The tests, `uv run --frozen pytest notes/mission-3/games/guild/level3/tests -v`, run Fri 01 Jan 2027, 22:30. This is the whole run from the collection line down, with each test's path prefix removed:
+
+```text
+collecting ... collected 11 items
+
+test_the_steward_distributes_the_pool_by_credit_entered_and_no_one_else_nor_from_nothing PASSED [  9%]
+test_credit_waits_for_the_changes_checks_to_meet_the_floor_as_the_coupling_answers PASSED [ 18%]
+test_the_assessment_gives_each_metric_against_its_range_and_moves_with_the_clock PASSED [ 27%]
+test_the_curator_reads_an_estimate_of_concentration_and_a_credit_is_never_refused_for_it PASSED [ 36%]
+test_after_a_reweighting_the_curator_recredits_a_credited_issue_from_the_rerun PASSED [ 45%]
+test_the_listing_gives_each_role_the_contributing_guides_plays_for_the_stage PASSED [ 54%]
+test_two_claims_at_once_the_one_landing_second_is_found_stale_not_applied_over PASSED [ 63%]
+test_any_contributor_may_still_claim_in_anothers_name_and_release_it_f18 PASSED [ 72%]
+test_bad_inputs_are_refused_not_crashed PASSED [ 81%]
+test_level_3_extends_level_2_its_actions_conditions_and_grants_unedited PASSED [ 90%]
+test_the_command_plays_a_season_and_prints_the_assessment_and_the_payouts PASSED [100%]
+
+============================== 11 passed in 0.21s ==============================
+```
+
+**Left out at level 3, and why (R-11):**
+
+- **H7 (tagging, with consent) and recognition of non-code work (S31):** written and probed, then cut at the size stop; it goes to a new unit. Its probe found F-28.
+- **The fake-account review** (S37): optional in the spike, and outside this unit's brief.
+- **Sequencing on the node:** not needed (above).
+- **"A contributor claims for themselves" and "only the claimant releases":** still gap tests, until `spec/` follows C-P2.6 0.9 (base defect 18).
+- **A stage moved by a reading** (the submitted stage; an assignment made on the host outside the game): cannot be said (F-7), so the held stage can disagree with the host's assignee.
+
+**The level's change (R-11).** Two new files: the game, 377 lines, and its tests, 186. This README gains this section and one changed line. No line of level 1 or level 2 was edited: `git diff --stat` against dev shows `level1/` and `level2/` unchanged.
