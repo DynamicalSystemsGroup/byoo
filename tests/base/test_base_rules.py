@@ -288,12 +288,16 @@ def test_c_p2_9_an_event_kind_is_named_apart_from_every_other_name_of_the_rules(
         EventKind("open"),
         EventKind("quota_left"),
         EventKind("close_early"),
+        EventKind("season"),
+        EventKind("ask"),
     )
     assert refused(but(event_kinds=kinds)) == [
         "a declared name is declared once: rules (harvest)",
         "a declared name is declared once: rules (open)",
         "a declared name is declared once: rules (quota_left)",
         "a declared name is declared once: rules (close_early)",
+        "a declared name is declared once: rules (season)",
+        "a declared name is declared once: rules (ask)",
     ]
 
 

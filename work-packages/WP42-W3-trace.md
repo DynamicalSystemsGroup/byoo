@@ -242,3 +242,11 @@ Size: 59 (`game.py` 10, `rules.py` 4, the test 45).
 |---|---|---|
 | 13:13:39 | F8 and the C-P2.9 test | red: C-P2.9 (1 failed); F8 green |
 | 13:13:47 | the event kinds read against the rules' other names | green: `tests/base`, `tests/conformance` 345 passed, 7 skipped, 171 xfailed |
+
+## W3g: the re-check's one pin
+
+C-P2.9's test now also reuses the lifecycle name `season` and the step `ask` as event kinds, and each is refused as "a declared name is declared once". At 13:17 the two mutants that had survived each made the test fail:
+- `named` built without `self.every`, the lifecycle names;
+- `seen` without the loops' steps.
+
+With `rules.py` restored, `tests/base` and `tests/conformance` passed: 345 passed, 7 skipped, 171 xfailed. Size: 4.
