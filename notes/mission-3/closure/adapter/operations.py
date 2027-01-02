@@ -33,6 +33,10 @@ from tendermint.abci import types_pb2 as abci
 
 carrier, compare, queries, d = ap.carrier, ap.compare, ap.queries, ap.d
 UNREACHED = [{"kinds": ["code failure"], "names": ["node"]}]  # out of reach, or unreadable (C1)
+UNKNOWN = [{"kinds": ["cannot be determined"], "names": ["node"]}]  # an act's reply lost (C-B5.25)
+MAX_TX = 500_000
+"""The most bytes an act's transaction may hold: the node's RPC carries it in hex in the request line,
+two characters a byte, under CometBFT's ``max_header_bytes`` (1048576, its config as written)."""
 LOST = (OSError, RuntimeError, ValueError, LookupError, TypeError, AttributeError)
 LOST += (http.client.HTTPException,)  # a reply cut short, or not in a query's form
 
@@ -106,6 +110,8 @@ class Operations:
         try:
             body = json.loads(base64.b64decode(compare.rpc(self.rpc, ask)["response"]["value"]))
             refused = body.pop("refused", [])
+            if not isinstance(refused, list) or not all(isinstance(r, dict) for r in refused):
+                raise ValueError(refused)  # not the form a refusal takes: the node's reply unread
         except LOST:
             return {"operation": operation, "refused": UNREACHED}
         return {"operation": operation, "refused": refused, "result": body}
@@ -127,11 +133,14 @@ class Operations:
         tx = self.entry.enter(
             json.dumps({"request": request | {"credential": credential}}).encode()
         )
+        unsent = {"operation": "act", "move": None, "n": "-", "block": "-", "index": "-"}
+        if len(tx) > MAX_TX:  # too big to carry: refused here, before the node, no index taken
+            return unsent | {"decision": "refused", "refused": drafted(action)}
         try:
             ((o, block, index),) = carrier.on_node(self.rpc, [[tx]])
         except LOST:  # no decision known: the node may have taken the move (C-B5.25; read the case)
-            o, block, index = [None, [[["code failure"], ["node"]]], None, "-"], "-", "-"
-        refused = [{"kinds": k, "names": n} for k, n in o[1]] if o[0] in ("refused", None) else []
+            return unsent | {"decision": None, "refused": UNKNOWN}
+        refused = [{"kinds": k, "names": n} for k, n in o[1]] if o[0] == "refused" else []
         return {
             "operation": "act",
             "decision": o[0],
@@ -144,13 +153,22 @@ class Operations:
         }
 
 
+def entry_key():
+    """Entry's key from ``BYOO_ENTRY_KEY``, in hex, or None; a ValueError naming it if not hex."""
+    said = os.environ.get("BYOO_ENTRY_KEY")
+    try:
+        return said and bytes.fromhex(said)
+    except ValueError:
+        raise ValueError("BYOO_ENTRY_KEY is not hex") from None
+
+
 @contextlib.contextmanager
 def from_env(game=ap.APPLIED):
     """``Operations`` on the node at ``BYOO_NODE_RPC``; with none set, a node started here beside the
     game's application and stopped with it, by its own PID (C-B5.23's one process that starts and
     stops them together). ``BYOO_ENTRY_KEY``, in hex, is entry's key where the node's carrier runs in
     another process."""
-    key = bytes.fromhex(os.environ["BYOO_ENTRY_KEY"]) if "BYOO_ENTRY_KEY" in os.environ else None
+    key = entry_key()
     if rpc := os.environ.get("BYOO_NODE_RPC"):
         yield Operations(int(rpc), game, key)
         return

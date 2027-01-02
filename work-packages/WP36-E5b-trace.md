@@ -1,0 +1,173 @@
+# WP36-E5b: trace
+
+The adapter's rest: the seven items of `work-packages/briefs/wp36-e5b-brief.txt`, with `wp36-common.txt`. Worktree `../byoo-wt/WP36-E5b`, branch `WP36-E5b`, cut from E5's `7aae96368` with `dev` merged in first (`19b3caff5`, clean). The first time recorded from `date` was Fri 01 Jan 2027, 20:11:00.
+
+## Read
+
+The two briefs; `WP36-decisions.md`, the rows "E5's items (ACE)" (19:27) and "E5's lost reply: cannot be determined, not code failure (ACE default)" (19:58); E5's trace; the closure README's C-B5, S12 and S13 rows; C-B5.2, C-B5.5, C-B5.20 to C-B5.23, C-B5.25 and C-B5.29 (`notes/mission-2/architecture/contracts/adapter.md`, Version 0.24 as merged; Version 0.25 on `dev` since, whose C-B5.22 reads "calls no oracle or coupling", the form the brief's item 4 gives and the one run here); `candidate.md` section 4 (base defects 19 to 25, N1 to N5); `fishery/slots.py` (`COUPLED`, the two watches); the harness, imported and not edited: `carrier.py` (`on_node`), `compare.py`, `node/configure.py` (`node_home`, `free_numbers`); the node's `config.toml` as CometBFT v0.38.17 writes it (`max_header_bytes`, `max_tx_bytes`); the `mcp` 2.4.1 package from uv's cache: `Client`, `streamable_http_client`, `Server.streamable_http_app`, `TransportSecuritySettings`, `AuthSettings`, `TokenVerifier`, `AccessToken`, the request context's `request` and `meta`. No private source was opened.
+
+## Calls, each with its reason
+
+1. **Files.** New: `closure/adapter/wire.py` (the signed-digest check, 23 lines) and `adapter/tests/test_adapter_rest.py`. Changed: `operations.py`, `seam.py`, `command.py`, and `tests/test_adapter.py` (the lost reply's two asserts and `cli`'s extra environment). Rows touched in `closure/README.md`: S12, C-B5 (from "E5, through the node" to the cell's end) and the counts line. No contract, `spec/`, `tests/` or harness file changes; `uv.lock` and `pyproject.toml` are unchanged, and no library is added: `uvicorn` and `httpx2` come with `mcp==2.4.1`.
+2. **Item 1, C-B5.21.** The wire is the SDK's: `seam.http_app` serves the same server over Streamable HTTP on 127.0.0.1, its `TransportSecuritySettings` admitting only that host and origin, each request's bearer token passed unchanged as its credential (none gives none, so identification refuses credential not verified). The token's audience is the SDK's too: with a `TokenVerifier`, `AuthSettings(validate_token_resource=True)` refuses a token issued for another resource at the wire. The stand-in's tokens carry no audience, so the test's verifier is a stub naming each token's audience, as the clause's "stub wire" allows. A signed request: `wire.digest` is SHA-256 over the canonical call (tool name and arguments); the signed digest comes in the call's `_meta` as `byoo/digest` over MCP and in `BYOO_DIGEST` on the command line, and `wire.checked` drops the credential on a mismatch. The signature itself stays the authority's (C-B4).
+3. **Item 2, C-B5.2.** `tok-down` on each of the five, on both adapters: the same body, authority unreachable; a wrapped `compare.rpc` shows no read reaching the node, and the act's only node traffic is entry's refusal record (C-B5.29), with no index taken and `n` unchanged.
+4. **Item 3, C-B5.5.** The fishery's `survey` is its declared fact read: a skipper is refused not permissible to the role, the scientist admitted; a visitor's case read returns the position; the rig's state holds no fact.
+5. **Item 4, C-B5.22.** An oracle stub that counts (`oracled`, wrapping the game's `oracle calls`): fetching the tool list counts none, an act counts; the entries equal the listing's rows less those the first stage refuses as not afforded or not admissible, one per action and case, then the four reads. The coupling count does not hold on this rig (finding below).
+6. **Item 5, C-B5.20.** Two fresh rigs per adapter, the applied fishery's sequence and the coupled fishery's (E1b's `slots.COUPLED`, whose quota watch answers outside its schema at a catch equal to the quota), then a node out of reach: eleven refusal types, each body equal on MCP and on the command line, block and index included, every refusal an error and no success one. Cannot be determined is item 6's, on both adapters.
+7. **Item 6, the ACE's default.** A lost reply now answers `decision: None`, refused cannot be determined naming the node (`operations.UNKNOWN`); code failure (`UNREACHED`) stays for byoo's own faults, a read's reply that is cut, garbled or unreachable. The test lets `broadcast_tx_commit` reach the node and then loses its reply: both adapters answer cannot be determined, and a state read shows both moves applied.
+8. **Item 7.** (a) The bound: `MAX_TX = 500000` bytes for an act's signed transaction. Its source is the node's own configuration: CometBFT's RPC carries the transaction in hex in the request line, two characters a byte, and `max_header_bytes` is 1048576 as the node writes it (the mempool's `max_tx_bytes`, also 1048576, binds later). Past it the adapter refuses a malformed draft with no index; just under it the node's intake answers. (b) A node body whose `refused` is not a list of objects is an unreadable reply, the node's code failure. (c) A `BYOO_ENTRY_KEY` not in hex: `operations.entry_key` raises a `ValueError` naming it; the command line answers a body refused code failure naming `BYOO_ENTRY_KEY`, exit 1, and the seam exits 1 with one line on standard error, neither with a traceback. (d) `from_env`: the seam run with no node named starts a CometBFT child beside the application, plays a move through it, and the child is gone once the session ends.
+9. **Test first.** The tests were written against E5's code and run red on a scratch copy of `HEAD` with only the new tests and `wire.py` laid over it (the run below: 7 failed, 1 error). The items whose clauses E5's code already met (2, 3, 4, 5 and 7 (d)) passed there, so each was shown red by a planted fault on a scratch copy of the new code (`e5b_plants.sh`, `e5b_plant_aud.sh`), each failing its named test.
+10. **Statuses.** No row moves: S12 stays working, now naming the HTTP wire and `from_env`; C-B5 stays working in part, its E5b clauses and the ones not run named. Counts unchanged: 6/18/2/4/11 of 41.
+
+## Findings and reports to the PM
+
+- **E5b-F1 (new, standing rule 1):** on the applied fishery, a measure output of -1.0 for the restock gives `admitted with a warning`, not a refusal as malformed measure output (C-B2.4); the node's own outcome row reads so (probe below). Why is not traced; the outcome row carries no warning's reasons, so neither adapter can show them either (C-B5.9's warning travels with the result). No section 4 item names either.
+- **E5b-F2 (new):** an act past `MAX_TX` is refused by the adapter, so its refusal event reaches no chain (C-B5.29 records a refusal at entry in the chain of no case). Recording it needs a small record the node can carry, a carrier change outside this unit.
+- **C-B5.22's coupling count (base defect 23):** over the coupled fishery, each fetch of the tool list asks the floor watch once (probe below), where Version 0.25 says a fetch calls no coupling.
+- **Not run, with reasons:** C-B5.2's no identity kept between calls (outside E5b's items; reported); C-B5.3's guidance (base defect 24); C-B5.5's execute answer by identity (base defect 19); C-B5.20's malformed measure output (E5b-F1) and conformance finding (a signal's, carried by no adapter call, C-B5.29).
+- **No past trade reopened.** S12's point 17 now has its HTTP part run: the 2.x SDK's wire gives the host, origin and audience checks behind the one seam file.
+- **At the 600 stop:** 486 changed lines (code 126, tests 354, README 6), this trace and its re-pastes beside.
+
+Lines by file (`git diff --cached --numstat`, insertions and deletions): README 3/3; `command.py` 19/8; `operations.py` 21/3; `seam.py` 47/5; `tests/test_adapter.py` 8/4; `tests/test_adapter_rest.py` 342/0; `wire.py` 23/0. Total 463 insertions, 23 deletions: 486 changed lines.
+
+## Checks
+
+This unit's nodes were started and stopped by `compare.serving`, and the seam's own by `from_env`, each by its own PID. After the runs one CometBFT process was up, another unit's (parent `pytest … scratchpad/rev-e3a2b/…/test_oracle.py`), and was not touched.
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/closure
+21 files already formatted
+$ uv run --frozen ruff check --no-force-exclude notes/mission-3/closure
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
+vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q   # after git add
+2 passed in 0.46s
+$ grep -rnE '([0-9]{1,3}\.){3}[0-9]{1,3}' notes/mission-3/closure | grep -v '127\.0\.0\.1'   # R-8: empty
+$ grep -rnoE 'v0\.[0-9]+\.[0-9]+' notes/mission-3/closure | grep -v 'v0\.38\.17'   # R-8: empty
+$ git diff --exit-code $(git merge-base dev HEAD) -- uv.lock pyproject.toml   # R-5: unchanged
+```
+
+## Runs
+
+Red, on a scratch copy of `HEAD` with the new tests and `wire.py` over it (`pytest …/adapter/tests -q`, the failing lines):
+
+```text
+Fri Jan  1 20:30:10 EST 2027
+E       AttributeError: module 'seam' has no attribute 'http_app'
+E       AttributeError: module 'operations' has no attribute 'UNKNOWN'
+E       AttributeError: module 'operations' has no attribute 'UNKNOWN'
+E       AttributeError: module 'operations' has no attribute 'UNKNOWN'
+E       AttributeError: module 'operations' has no attribute 'UNKNOWN'
+E       AttributeError: module 'operations' has no attribute 'UNKNOWN'
+E       AttributeError: module 'operations' has no attribute 'MAX_TX'
+E       AssertionError: assert {'operation':... 'result': {}} == {'operation':...': ['node']}]}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'refused': 'x'} != {'refused': [{'kinds': ['code failure'], 'names': ['node']}]}
+E         Left contains 1 more item:
+E         {'result': {}}
+E         Use -v to get more diff
+FAILED test_adapter.py::test_s12_c1_malformed_calls_and_a_node_out_of_reach_are_refused_not_raised
+FAILED test_adapter.py::test_s12_c1_a_reply_cut_or_garbled_is_the_node_s_code_failure[reply0]
+FAILED test_adapter.py::test_s12_c1_a_reply_cut_or_garbled_is_the_node_s_code_failure[reply1]
+FAILED test_adapter.py::test_s12_c1_a_reply_cut_or_garbled_is_the_node_s_code_failure[None]
+FAILED test_adapter_rest.py::test_item_6_an_act_whose_reply_is_lost_cannot_be_determined_its_fate_read_from_the_case
+FAILED test_adapter_rest.py::test_item_7_an_act_too_big_to_carry_is_a_malformed_draft
+FAILED test_adapter_rest.py::test_item_7_a_garbled_refusal_and_a_key_not_hex_are_refused_with_their_own_type
+ERROR test_adapter_rest.py::test_c_b5_21_the_wire_s_checks_on_both_adapters
+7 failed, 10 passed, 1 error in 67.92s (0:01:07)
+Fri Jan  1 20:31:19 EST 2027
+```
+
+Planted faults on a scratch copy of the new code, each run on its named test:
+
+```text
+Fri Jan  1 20:31:34 EST 2027
+== plant P1a: seam.py; test_c_b5_21_the_wire_s_checks_on_both_adapters
+E               assert 200 == 401
+E                +  where 200 = <Response [200 OK]>.status_code
+1 failed in 3.93s
+== plant P1b: seam.py; test_c_b5_21_the_wire_s_checks_on_both_adapters
+E       AssertionError: assert [] == [{'kinds': ['...credential']}]
+E         
+E         Right contains one more item: {'kinds': ['credential not verified'], 'names': ['credential']}
+== plant P1c: seam.py; test_c_b5_21_the_wire_s_checks_on_both_adapters
+E           AssertionError: assert 200 == 421
+E            +  where 200 = <Response [200 OK]>.status_code
+E            +    where <Response [200 OK]> = <function post at 0x10b101b20>('http://127.0.0.1:59333/mcp', json={'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list', 'params': {}}, headers=({'Authorizat
+== plant P1d: command.py; test_c_b5_21_the_wire_s_checks_on_both_adapters
+E       AssertionError: assert ([] == [{'kinds': ['...credential']}]
+E         
+E         Right contains one more item: {'kinds': ['credential not verified'], 'names': ['credential']}
+Fri Jan  1 20:31:54 EST 2027
+Fri Jan  1 20:31:54 EST 2027
+== plant P2: operations.py; test_c_b5_2_an_unreachable_authority_refuses_each_of_the_five_first
+E       AssertionError: assert (['status', 's...'status', ...] == ['broadcast_t...st_tx_commit']
+E         
+E         At index 0 diff: 'status' != 'broadcast_tx_commit'
+== plant P3: operations.py; test_c_b5_5_a_read_copies_no_fact_and_a_fact_read_is_a_granted_action
+E       assert ('stock' not in '{"operation...sion": "1"}}'
+E         
+E         'stock' is contained here:
+== plant P4: seam.py; test_c_b5_22_a_fetch_is_one_listing_calling_no_oracle
+E           assert [1, 1, 1, 1, 1, 1, ...] == []
+E             
+E             Left contains 7 more items, first extra item: 1
+== plant P5: command.py; test_c_b5_20_every_refusal_type_gives_one_body_on_both_adapters
+E       AssertionError: assert ([(False, {'op...e, ...}), ...] == [(False, {'bl...e, ...}), ...]
+E         
+E         At index 1 diff: (True, {'operation': 'act', 'decision': 'refused', 'refused': [{'kinds': ['not admissible'], 'names': ['under_quota']}], 'move': None, 'n': 1, 'block': 3, 'index': 1}) != (F
+== plant P7: operations.py; test_item_7_from_env_starts_and_stops_the_node_with_the_seam
+E       AssertionError: assert (None == 'admitted')
+1 failed in 1.38s
+Fri Jan  1 20:32:49 EST 2027
+```
+
+Green, the whole adapter and image folders (`uv run --frozen` with the six pins, `pytest notes/mission-3/closure/adapter/tests notes/mission-3/closure/image/tests -v`):
+
+```text
+Fri Jan  1 20:32:57 EST 2027
+adapter/tests/test_adapter.py::test_c_b5_1_and_c_b5_19_five_operations_and_one_file_touches_the_sdk PASSED
+adapter/tests/test_adapter.py::test_s12_an_mcp_client_plays_a_move_and_reads_the_listing_through_the_node PASSED
+adapter/tests/test_adapter.py::test_s12_the_command_line_plays_a_move_and_reads_the_listing_through_the_node PASSED
+adapter/tests/test_adapter.py::test_c_b5_20_both_adapters_give_the_same_body_for_the_same_call PASSED
+adapter/tests/test_adapter.py::test_c_b5_22_the_tool_list_is_the_listing_less_the_first_stage_s_refusals PASSED
+adapter/tests/test_adapter.py::test_s12_c1_malformed_calls_and_a_node_out_of_reach_are_refused_not_raised PASSED
+adapter/tests/test_adapter.py::test_s12_c1_a_reply_cut_or_garbled_is_the_node_s_code_failure[reply0] PASSED
+adapter/tests/test_adapter.py::test_s12_c1_a_reply_cut_or_garbled_is_the_node_s_code_failure[reply1] PASSED
+adapter/tests/test_adapter.py::test_s12_c1_a_reply_cut_or_garbled_is_the_node_s_code_failure[None] PASSED
+adapter/tests/test_adapter_rest.py::test_c_b5_21_the_wire_s_checks_on_both_adapters PASSED
+adapter/tests/test_adapter_rest.py::test_c_b5_2_an_unreachable_authority_refuses_each_of_the_five_first PASSED
+adapter/tests/test_adapter_rest.py::test_c_b5_5_a_read_copies_no_fact_and_a_fact_read_is_a_granted_action PASSED
+adapter/tests/test_adapter_rest.py::test_c_b5_22_a_fetch_is_one_listing_calling_no_oracle PASSED
+adapter/tests/test_adapter_rest.py::test_c_b5_20_every_refusal_type_gives_one_body_on_both_adapters PASSED
+adapter/tests/test_adapter_rest.py::test_item_6_an_act_whose_reply_is_lost_cannot_be_determined_its_fate_read_from_the_case PASSED
+adapter/tests/test_adapter_rest.py::test_item_7_an_act_too_big_to_carry_is_a_malformed_draft PASSED
+adapter/tests/test_adapter_rest.py::test_item_7_a_garbled_refusal_and_a_key_not_hex_are_refused_with_their_own_type PASSED
+adapter/tests/test_adapter_rest.py::test_item_7_from_env_starts_and_stops_the_node_with_the_seam PASSED
+image/tests/test_containerfile.py::test_r_3_the_containerfile_parses_and_names_the_pinned_engine_release PASSED
+image/tests/test_containerfile.py::test_s13_two_stages_pinned_by_digest_and_the_lock_installed_as_locked PASSED
+image/tests/test_containerfile.py::test_s13_a_numeric_user_one_volume_and_exec_forms PASSED
+======================== 21 passed in 72.86s (0:01:12) =========================
+Fri Jan  1 20:34:11 EST 2027
+```
+
+E5b-F1's probe (`e5b_warn_probe2.py`: the applied fishery, the measure output made -1.0 once the bay's catch is 1, then a restock of 5, the node's own outcome row):
+
+```text
+Fri Jan  1 20:31:29 EST 2027
+[(['admitted with a warning', [], 'applied', 2, 39.0], 4, 2)]
+```
+
+The coupling count's probe (`e5b_coupled_probe.py`: `slots.COUPLED` through the node, the floor watch's recorded calls counted around each fetch of the tool list):
+
+```text
+Fri Jan  1 20:31:19 EST 2027
+{'operation': 'act', 'decision': 'admitted', 'refused': [], 'move': 'applied', 'n': 0, 'block': 2, 'index': 0}
+fetch 1 1 ['harvest.bay', 'restock.bay', 'declarations', 'listing', 'case', 'state']
+fetch 2 1
+{'operation': 'act', 'decision': 'refused', 'refused': [{'kinds': ['malformed answer'], 'names': ['quota_watch']}], 'move': None, 'n': 1, 'block': 3, 'index': 1}
+after act 2
+```

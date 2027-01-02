@@ -76,8 +76,12 @@ def mcp(rpc, key, credential, *calls):
     return names, replies
 
 
-def cli(rpc, key, credential, *argv):
-    env = {"BYOO_NODE_RPC": str(rpc), "BYOO_ENTRY_KEY": key.hex(), "BYOO_CREDENTIAL": credential}
+def cli(rpc, key, credential, *argv, env=None):
+    env = {
+        "BYOO_NODE_RPC": str(rpc),
+        "BYOO_ENTRY_KEY": key.hex(),
+        "BYOO_CREDENTIAL": credential,
+    } | (env or {})
     got = CliRunner().invoke(command.byoo, list(argv), env=env)
     print(f"cli {credential}: {' '.join(argv)} -> exit {got.exit_code} {got.stdout.strip()}")
     if got.stderr:
@@ -189,7 +193,7 @@ def test_s12_c1_malformed_calls_and_a_node_out_of_reach_are_refused_not_raised(r
     lost = gone.act(
         "tok-warden", "survey", "bay"
     )  # no decision known: its fate is read from the case
-    assert lost["refused"] == op.UNREACHED and lost["decision"] is None
+    assert lost["refused"] == op.UNKNOWN and lost["decision"] is None
     reads = [gone.declarations, gone.listing, gone.state, lambda c: gone.case(c, "bay")]
     assert all(r("tok-stranger")["refused"] == NOT_VERIFIED for r in reads)  # before any RPC
     assert gone.state("tok-warden") == body == cli(rpc, key, "tok-warden", "state")[1]
@@ -212,5 +216,5 @@ def test_s12_c1_a_reply_cut_or_garbled_is_the_node_s_code_failure(monkeypatch, r
     key, body = secrets.token_bytes(32), {"operation": "state", "refused": op.UNREACHED}
     ops = op.Operations(1, key=key)
     assert ops.state("tok-warden") == body == cli(1, key, "tok-warden", "state")[1]
-    assert ops.act("tok-warden", "survey", "bay")["refused"] == op.UNREACHED
+    assert ops.act("tok-warden", "survey", "bay")["refused"] == op.UNKNOWN
     assert [t.name for t in seam.tools(ops, "tok-warden")] == [*seam.READS]  # the list falls back
