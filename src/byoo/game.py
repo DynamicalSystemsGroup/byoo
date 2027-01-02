@@ -8,7 +8,6 @@ couplings) joins it as its unit builds it.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from dataclasses import dataclass
 
 from byoo.declared import DeclaredNames, Slot
@@ -19,10 +18,10 @@ __all__ = ["Declaration", "Game"]
 @dataclass(frozen=True)
 class Declaration:
     """What a game declares, read once at assembly: its `name`, exact text, and the `slots` that bring their own
-    assembly check, a tuple or a list."""
+    assembly check, a tuple."""
 
     name: str
-    slots: Sequence[Slot] = ()
+    slots: tuple[Slot, ...] = ()
 
 
 @dataclass(frozen=True)

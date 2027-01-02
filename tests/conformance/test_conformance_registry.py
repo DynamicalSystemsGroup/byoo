@@ -194,7 +194,7 @@ def disagreements(rows: list[dict], marked: set[str]) -> list[str]:
     }
     return [
         f"{t}: strict-xfail, and no failing entry names it" for t in sorted(marked - failing - lag)
-    ]
+    ] + [f"{t}: in spec_lag, and not strict-xfail" for t in sorted(lag - marked)]
 
 
 # --- R-6 -------------------------------------------------------------------------------------------------------
@@ -347,6 +347,9 @@ def test_a_planted_strict_xfail_with_no_failing_entry_fails():
     ]
     lag = {**PASSING, "spec_lag": ["tests/x.py::test_b"]}
     assert disagreements([{**named, "tests": ["tests/x.py::test_a"]}, lag], marked) == []
+    assert disagreements([named, {**PASSING, "spec_lag": ["tests/x.py::test_c"]}], marked) == [
+        "tests/x.py::test_c: in spec_lag, and not strict-xfail"
+    ]
     assert disagreements(
         [{**named, "tests": ["tests/x.py::test_a"]}, {**lag, "subject": "spec"}], marked
     )

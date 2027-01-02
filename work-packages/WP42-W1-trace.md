@@ -11,7 +11,7 @@ The seam (WP42's W1 row; D-1, D-2's frame, D-8's frame changes; defaults 1, 2, 4
 | Time | Run | Result |
 |---|---|---|
 | 11:57:47 | the new plants and samples, on the old frame | red: 17 failed (every malformed-entry case, since the good samples on `base` were refused, and the strict-xfail plant) |
-| after 11:57:47 (not timed) | the frame's changes | green on the plants; red on the real registry, the eleven passing entries naming no `closes` |
+| not kept | the frame's changes (the run's time was not recorded) | green on the plants; red on the real registry, the eleven passing entries naming no `closes` |
 | 11:58:22 | the eleven edits and the two re-points | green: `tests/conformance/` 40 passed, 7 skipped, 187 xfailed; the suite below |
 | 11:58:46 | ruff check and format; the vocabulary and identifier steps; the import graph, renames and module-state tests; the count | clean; 125 passed |
 
@@ -30,7 +30,7 @@ Count: `thin_core_lines 18 of 14998`, outside the core `stores 1`, no dependenci
 
 ## Commit 2: the seam
 
-- `src/byoo/values.py` (D-1): `finite`, the finiteness check (base defect 34, row 34). An `int`'s bit length is read before any conversion, and the conversion is guarded, so `10**400` answers `False` and never raises. `is_name`: a declared name is exactly a `str`, not empty. `comparable`: an `int` or a non-empty tuple of `int` (default 15).
+- `src/byoo/values.py` (D-1): `finite`, the finiteness check (base defect 34, row 34). The conversion is guarded, so `10**400` answers `False` and never raises. `is_name`: a declared name is exactly a `str`, not empty. `comparable`: an `int` or a non-empty tuple of `int` (default 15).
 - `src/byoo/declared.py` (D-1):
   - `Refusal`: the check, the part or coupling, and the declared names or places, never a value (LR-6, K-S2). It holds only exact text, names are shown cut and escaped, and it raises `TypeError` if the base builds one from anything else.
   - `AssemblyRefused(ValueError)`: every refusal, with a message bounded at 4,000 characters that counts the rest.
@@ -62,13 +62,12 @@ No clause of R-1 is closed here. The tests of the seam:
 ### Reuse (R-16)
 
 - **`spec/`:** `logical/declarations.py`'s `OutsideDeclared` (a `ValueError` subclass) gives `AssemblyRefused` its base class, and its `__post_init__` refusal style gives `Refusal`'s. `refuse_envelope` is the model for a refusal that names declared names, not values. `logical/clock.py::duration_iso` is the planted overflow site (not edited; default 10).
-- **The games and the closure:** `firm3.py::_amount` (an int past float range is not an amount, caught at `OverflowError`) is `finite`'s guard, with the bit length read first. `fishery/declared.py::check_world`'s version test is `comparable`.
+- **The games and the closure:** `firm3.py::_amount` (an int past float range is not an amount, caught at `OverflowError`) is `finite`'s guard. `fishery/declared.py::check_world`'s version test is `comparable`.
 - **The first mission (at `f2d8fcec7685`):**
   - `process/assembly.py`: `AssemblyError` and its bounded `_message` become `AssemblyRefused` and `_message`. `Rejection`'s shape becomes `Refusal`, without `found`, which states the offending value (LR-6).
   - `assembly/reason.py`: one reason type for every check.
   - `assembly/__init__.py`: `check` and `assemble` run their independent checks and report every reason (the retired `Outcome` is not kept).
   - `process/kinds.py`: the `Names` collector, simplified to `read_names`.
-  - `shown.py::int_text`: the bit length read before any conversion.
   - `kinds_of.py::kind_among`: kinds compared by identity (`type(x) is ...`).
 
 ### Runs
@@ -104,3 +103,25 @@ by package, of the inputs open in phase 4 (R-10): WP42 9, WP43 5, WP44 11, WP45 
 ### Size
 
 Commit 1 was 103 (code, tests and data). Commit 2's count is in the numstat sent to PM15 before the commit.
+
+## Round A (the fresh review's findings 1 to 6 and 8, and the ACE's int bound)
+
+The round came to 92 counted lines, past its 60. I stopped and reported before committing, and the ACE took it as one round (option (a); PM15's relay).
+
+- **F1:** a slot's check must give a tuple of `Refusal`. Anything else (`None`, a text) is refused at `slots[k]` as "a slot's check gives a tuple of refusals", so no value reaches the message. The protocol is annotated `tuple[Refusal, ...]`.
+- **F2:** only a tuple of slots is accepted ("the slots are a tuple"), and `Declaration.slots` is `tuple[Slot, ...]`. There is no early return, so the other checks still run (R-6).
+- **F3:** `read_names` takes a tuple or a list only, since a set's places are unstable.
+- **F4:** a refusal's line over `2 * NAME_SHOWN` is cut and escaped, so one over-long refusal hides no other.
+- **F5:** `finite`'s bit-length pre-read is gone (`math.isfinite` raises `OverflowError`, which is caught). The reuse is `firm3._amount` alone; `shown.py::int_text` guards text conversion, not float, and is struck from the reuse list above.
+- **F6:** `disagreements` also names a `spec_lag` test that is not strict-xfail, with one plant.
+- **F8:** the frame's middle run time was not kept, and the table says so.
+- **The ACE's ruling (WP42-decisions):** a comparable version's ints are bounded to 64-bit signed. The ruling also lets W6 or WP44 extend `DeclaredNames` with defaulted fields, or pass more to `refusals`, without breaking WP43's L2; that needs no code change here.
+
+| Time | Run | Result |
+|---|---|---|
+| 12:13:02 | the tests of F1 to F4 and F6, on the committed code | red: 7 failed |
+| 12:13:43 | the fixes | green: `tests/base`, `tests/conformance` 79 passed, 7 skipped, 187 xfailed |
+| 12:14:31 | the 64-bit bound's test, with the bound | green: 22 passed |
+| 12:14:41 | the same values against `HEAD`'s `values.py`, loaded from the scratchpad | red: all four accepted as comparable |
+
+12:15:56: the suite unchanged from commit 2 (79 passed, 7 skipped, 207 xfailed; WP42 39 clauses, 9 open rows); `tests/conformance`, import graph, renames, module state and `tests/base` 205 passed; ruff and the vocabulary steps clean; `thin_core_lines 284 of 14998`.

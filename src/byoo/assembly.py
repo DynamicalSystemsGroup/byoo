@@ -31,14 +31,18 @@ def check(declaration: object) -> tuple[Refusal, ...]:
     if not is_name(declaration.name):
         refusals.append(Refusal("a declared name is exact text", GAME, ("name",)))
     names = _names(declaration)
-    slots = declaration.slots
-    if type(slots) is not tuple and type(slots) is not list:
-        return (*refusals, Refusal("the slots are a tuple or a list", GAME, ("slots",)))
+    slots = declaration.slots if type(declaration.slots) is tuple else ()
+    if type(declaration.slots) is not tuple:
+        refusals.append(Refusal("the slots are a tuple", GAME, ("slots",)))
     for k, slot in enumerate(slots):
-        if isinstance(slot, Slot):
-            refusals.extend(slot.refusals(names))
-        else:
+        if not isinstance(slot, Slot):
             refusals.append(Refusal("a slot brings its own check", GAME, (f"slots[{k}]",)))
+        elif type(got := slot.refusals(names)) is tuple and all(type(r) is Refusal for r in got):
+            refusals.extend(got)
+        else:
+            refusals.append(
+                Refusal("a slot's check gives a tuple of refusals", GAME, (f"slots[{k}]",))
+            )
     return tuple(refusals)
 
 

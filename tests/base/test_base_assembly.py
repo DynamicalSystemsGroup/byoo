@@ -37,7 +37,7 @@ def test_assembly_reads_each_slots_check_once_over_the_declared_names():
 
 def test_every_refusal_of_a_declaration_is_reported_at_once():
     a, b = Counted("ledger", "a trigger names a declared event kind"), Counted("hookups", "c", "d")
-    declaration = Declaration(10**400, [a, "not a slot", b])
+    declaration = Declaration(10**400, (a, "not a slot", b))
     with pytest.raises(AssemblyRefused) as refused:
         assemble(declaration)
     assert [str(r) for r in refused.value.refusals] == [
@@ -55,7 +55,19 @@ def test_a_value_that_is_no_declaration_is_refused_never_raised(value):
     assert [str(r) for r in check(value)] == ["a game supplies a declaration: game"]
 
 
-def test_slots_held_in_a_text_or_a_mapping_are_refused_by_their_place():
-    assert [str(r) for r in check(Declaration("fishery", "ledger"))] == [
-        "the slots are a tuple or a list: game (slots)"
+@pytest.mark.parametrize("slots", ["ledger", [Counted("ledger")], {"ledger": None}])
+def test_slots_held_in_anything_but_a_tuple_are_refused_and_the_other_checks_still_run(slots):
+    assert [str(r) for r in check(Declaration("", slots))] == [
+        "a declared name is exact text: game (name)",
+        "the slots are a tuple: game (slots)",
+    ]
+
+
+def test_a_slots_check_giving_no_tuple_of_refusals_is_refused_never_raised_nor_shown():
+    none, text = Counted("ledger"), Counted("hookups")
+    none.refusals, text.refusals = (lambda names: None), (lambda names: "secret value 123")
+    refused = [str(r) for r in check(Declaration("fishery", (none, text)))]
+    assert refused == [
+        "a slot's check gives a tuple of refusals: game (slots[0])",
+        "a slot's check gives a tuple of refusals: game (slots[1])",
     ]

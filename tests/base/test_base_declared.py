@@ -42,6 +42,8 @@ def test_the_error_holds_every_refusal_and_its_message_is_bounded():
     assert isinstance(error, ValueError) and error.refusals == many
     assert len(str(error)) <= TEXT_BOUND and str(error).endswith("more refusals)")
     assert str(AssemblyRefused(many[:2])) == "\n".join(map(str, many[:2]))
+    long = Refusal("c", "p\nq", tuple("n" * 150 for _ in range(100)))
+    assert str(AssemblyRefused((long, many[0]))).splitlines()[1] == str(many[0])
 
 
 def test_the_declared_names_are_fixed_and_each_is_empty_until_a_part_declares_it():
@@ -74,11 +76,12 @@ def test_a_collection_of_names_is_read_with_a_refusal_per_fault_naming_the_place
         "a declared name is declared once: world model (catch)",
         "a declared name is exact text: world model (kinds[3])",
     ]
-    assert read_names("world model", "kinds", frozenset({"a"})) == (frozenset({"a"}), ())
-    names, refusals = read_names("world model", "kinds", "catch")
-    assert names == frozenset() and [str(r) for r in refusals] == [
-        "names are a tuple, list or set: world model (kinds)"
-    ]
+    assert read_names("world model", "kinds", ("a",)) == (frozenset({"a"}), ())
+    for values in ("catch", frozenset({"catch"})):
+        names, refusals = read_names("world model", "kinds", values)
+        assert names == frozenset() and [str(r) for r in refusals] == [
+            "names are a tuple or a list: world model (kinds)"
+        ]
 
 
 def test_a_slot_brings_its_own_check_over_the_declared_names():

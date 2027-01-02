@@ -39,7 +39,12 @@ def test_a_declared_name_is_exact_nonempty_text():
 
 
 def test_a_comparable_version_is_an_int_or_a_nonempty_tuple_of_ints():  # default 15
-    for value in (1, 0, (1,), (1, 2, 0), HUGE):
+    for value in (1, 0, (1,), (1, 2, 0), 2**63 - 1, (-(2**63),)):
         assert comparable(value)
     for value in ("1", "1.0", 1.0, True, (), (1, "2"), (1, True), [1, 2], None):
+        assert not comparable(value)
+
+
+def test_a_version_part_outside_64_bit_signed_is_not_comparable():  # the ACE's bound
+    for value in (2**63, -(2**63) - 1, (1, 2**63), HUGE):
         assert not comparable(value)
