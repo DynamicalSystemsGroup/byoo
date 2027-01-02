@@ -5,9 +5,12 @@ Three runs of the cached CometBFT v0.38.17 on 127.0.0.1, each node started and s
 carrier, and the listing as a query. One test needs no node: the stand-in authority's three replies.
 """
 
+from types import SimpleNamespace
+
 import applied as ap
 import pytest
 from functional import base as ex
+from logical import components, oracles
 
 LAST = len(ap.SEQUENCES["season"]) - 1
 
@@ -124,3 +127,56 @@ def test_the_09_55_rule_a_case_of_no_text_is_refused_not_a_crash():
         steps = [("open_season", {}), ("harvest", {"case": odd, "params": {"haul": 1.0}})]
         got = ap.actors.on_base(ap.GAME, steps, ap.CREDENTIAL)[-1]
         assert got[0] == "refused" and got[4] is None, got
+
+
+def judged(value, measures=ap.d.MEASURES):
+    """The harvest's estimate on the cove's quota ``value`` (none: unread), measures asked, verdicts."""
+    decl, asked, move = ap.d.extended(), [], ex.Act("harvest", "bay", {"haul": 1.0})
+    values = {k: v for k, v in {**ap.d.RECORDS, ("cove", "quota"): value}.items() if v is not None}
+    seen = oracles.inputs(decl, dict.fromkeys(ap.d.CASES), values)
+    fns = [lambda c, f=f: (asked.append(f), f(c))[1] for f in measures]
+    q = ex.Questions(seen, seen, {})
+    raw = ap.readable(decl, components.oracle_calls(fns))({"questions": q})
+    est, plain = components.metric_evaluation(decl)(raw)["estimate"], components.rule_check(decl)
+    fills = (ap.several(decl, plain, ap.d.RULES, e) for e in ({}, ap.d.ENTRIES))
+    return est, asked, [f({"move": move, "estimate": est})["verdict"] for f in fills]
+
+
+def test_an_unreadable_input_reads_unknown_before_the_measure_warned_alone_refused_when_bound():
+    """A quota unread or of no form (C-P2.6; base defect 29, spec/'s side): no overcatch measure, so cannot
+    be determined naming the input; inform only alone warns (C-K4.7, C-B5.24), a bound rule refuses."""
+    for value in (None, float("nan"), float("inf")):
+        est, asked, (alone, bound) = judged(value)
+        assert asked == [ap.d.depletion] * 2 and est.names == ("overcatch",)
+        assert est.kinds == ("cannot be determined",) and alone == ex.informed(est) and bound == est
+        why = "of no form" if value else "not read"
+        assert est.reasons == {"overcatch": f"the input 'quota' of 'cove' is {why}"}
+
+
+def test_c_b2_4_a_malformed_output_over_readable_inputs_is_refused_under_every_form():
+    """A measure giving -1.0 over readable inputs: malformed measure output under both (C-B2.4)."""
+    est, asked, verdicts = judged(12.0, (lambda c: -1.0, ap.d.depletion))
+    assert len(asked) == 4 and est.kinds == ("malformed measure output",) and verdicts == [est] * 2
+
+
+SHAPE = ap.d.extended().shape
+
+
+def read(row, shape=SHAPE):
+    """``readable`` on one reading: an extra case's unread quota beside the cove's ``row``."""
+    q = ex.Questions(({"extra": {"quota": None}, "cove": row},), None, {})
+    fill = ap.readable(SimpleNamespace(shape=shape), lambda i: i["questions"].now[0])
+    return fill({"questions": q})
+
+
+def test_an_input_of_a_case_not_the_fishery_s_is_left_alone():
+    """A case not the fishery's, such as a report's, whose inputs no measure reads: its unread input stays."""
+    assert read({"quota": 1.0}) == {"extra": {"quota": None}, "cove": {"quota": 1.0}}
+
+
+def test_a_bool_is_of_no_form_and_an_input_of_no_numeric_shape_is_left_alone():
+    """True is not a plain number, so marked of no form; an input shaped as text, or not shaped, stays."""
+    no_form = ex.UnknownFact("the input 'quota' of 'cove' is of no form")
+    assert read({"quota": True})["cove"] == {"quota": no_form}
+    assert read({"quota": None}, {"quota": str})["cove"] == {"quota": None}
+    assert read({"quota": None}, None)["cove"] == {"quota": None}
