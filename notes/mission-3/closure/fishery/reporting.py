@@ -208,7 +208,8 @@ class Hooked(EmulatedWorld):
 
     def snapshot(self):
         """The records held, one that cannot say marked unknown (C-P2.6) and one gone since left out,
-        so the actuator's read of the whole world never fails on a record outside the write."""
+        so the actuator's read of the whole world never fails on a record outside the write; a listing
+        that cannot say still fails it, leaving the move queued."""
         out = {}
         for k in self.held():
             try:

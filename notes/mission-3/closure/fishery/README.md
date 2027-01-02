@@ -267,7 +267,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_reporting.py -v
 ```
 
-The run of Fri 01 Jan 2027, 21:33:43 to 21:34:04, after E3c's rounds H1 to H5, pasted whole, with its exit status, then the tests' run of 21:34:04 to 21:35:05:
+The run of Fri 01 Jan 2027, 22:26:51 to 22:27:11, after E3c's rounds J1 and J2, pasted whole, with its exit status, then the tests' run of 22:27:11 to 22:28:31:
 
 ```text
 sequence report, option (g), the application's rule check, the Slack hookup
@@ -286,29 +286,30 @@ r1 escalate                 | admitted  -            applied   9      - | queued
 
 10 calls, 0 differ
 a fresh application given the node's stored blocks:
-  first run app hash 40e3ce5f054c2efd, 10 results, 8 ledger entries, the last b709341908e43214
-  replay    app hash 40e3ce5f054c2efd, 10 results, 8 ledger entries, the last b709341908e43214
+  first run app hash 1775e27ff5fc6add, 10 results, 8 ledger entries, the last b709341908e43214
+  replay    app hash 1775e27ff5fc6add, 10 results, 8 ledger entries, the last b709341908e43214
   results, ledger, app hash: same, same, same
   sensor reads: first run 117, replay 0
   r1's chain: reported (observed), refusal (observed), refusal (observed), triaged (observed), escalated (observed); check_chain ok: True
   assessments out of range in a row, to the last: 2
   posts in C-WARDENS: 1
-    1767225601.000100 'severity 2: a report on the bay' {"case": "r1", "fact": "notice", "player": "https://authority.test#warden", "asked": "{\"action\": \"escalate\", \"case\": \"r1\", \"params\": {}, \"identity\": null}", "arrival": "2027-01-02T02:34:01.200014Z", "source": "2027-01-02T02:34:01.200014Z", "key": "15"}
+    1767225601.000100 'severity 2: a report on the bay' {"case": "r1", "fact": "notice", "player": "https://authority.test#warden", "asked": "{\"action\": \"escalate\", \"case\": \"r1\", \"params\": {}, \"identity\": null}", "arrival": "2027-01-02T03:27:09.166270Z", "source": "2027-01-02T03:27:09.166270Z", "key": "15"}
 exit 0
 
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_the_slack_hookup_posts_through_the_worker_and_its_sensor_reads_the_post PASSED [  9%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_t2_a_report_raised_triaged_and_escalated_through_the_node PASSED [ 18%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_p_3_the_hookup_s_sides_hold_one_scope_each_and_a_resend_posts_nothing PASSED [ 27%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b3_2_ruled_in_the_report_s_entry_would_read_reported PASSED [ 36%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_triage_s_severity_is_an_int_one_to_three PASSED [ 45%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_the_09_55_rule_a_keyed_post_of_no_form_gives_no_reading PASSED [ 54%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_the_09_55_rule_a_refusal_or_a_page_of_no_form_cannot_say PASSED [ 63%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_10_a_read_that_cannot_say_at_the_worker_leaves_the_move_queued PASSED [ 72%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_p2_6_the_world_s_snapshot_marks_a_record_that_cannot_say_and_leaves_out_one_gone PASSED [ 81%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_1_a_person_s_edit_of_the_post_moves_the_token_and_is_reported PASSED [ 90%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_the_slack_hookup_posts_through_the_worker_and_its_sensor_reads_the_post PASSED [  8%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_t2_a_report_raised_triaged_and_escalated_through_the_node PASSED [ 16%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_p_3_the_hookup_s_sides_hold_one_scope_each_and_a_resend_posts_nothing PASSED [ 25%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b3_2_ruled_in_the_report_s_entry_would_read_reported PASSED [ 33%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_triage_s_severity_is_an_int_one_to_three PASSED [ 41%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_the_09_55_rule_a_keyed_post_of_no_form_gives_no_reading PASSED [ 50%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_the_09_55_rule_a_refusal_or_a_page_of_no_form_cannot_say PASSED [ 58%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_10_a_read_that_cannot_say_at_the_worker_leaves_the_move_queued[failed0] PASSED [ 66%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_10_a_read_that_cannot_say_at_the_worker_leaves_the_move_queued[failed1] PASSED [ 75%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_p2_6_the_world_s_snapshot_marks_a_record_that_cannot_say_and_leaves_out_one_gone PASSED [ 83%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_1_a_person_s_edit_of_the_post_moves_the_token_and_is_reported PASSED [ 91%]
 notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_1_through_the_node_a_person_s_edit_between_two_reads_reaches_the_readings PASSED [100%]
 
-======================== 11 passed in 60.70s (0:01:00) =========================
+======================== 12 passed in 79.49s (0:01:19) =========================
 ```
 
 ## E3c: the GitHub and Google Drive hookups
@@ -322,7 +323,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_hookups.py -v
 ```
 
-The run of Fri 01 Jan 2027, 21:35:05 to 21:35:20, after rounds H1 to H5, pasted whole, with its exit status, then the tests' run of 21:35:20 to 21:36:12:
+The run of Fri 01 Jan 2027, 22:28:31 to 22:28:47, after rounds J1 and J2, pasted whole, with its exit status, then the tests' run of 22:28:47 to 22:29:38:
 
 ```text
 sequence hookups, option (g), the application's rule check, GitHub and Drive
@@ -338,21 +339,21 @@ tok-scientist None a_y      | admitted  -            applied   6 overcatch=0 dep
 
 7 calls, 0 differ
 a fresh application given the node's stored blocks:
-  first run app hash 14f38f08c0ece6a6, 7 results, 5 ledger entries, the last 3fe4b66b0fdf9f56
-  replay    app hash 14f38f08c0ece6a6, 7 results, 5 ledger entries, the last 3fe4b66b0fdf9f56
+  first run app hash 51fa8d860a6b0a01, 7 results, 5 ledger entries, the last 3fe4b66b0fdf9f56
+  replay    app hash 51fa8d860a6b0a01, 7 results, 5 ledger entries, the last 3fe4b66b0fdf9f56
   results, ledger, app hash: same, same, same
   sensor reads: first run 63, replay 0
   commits in fishery-office/season:
     a5c4a26443c6 quota/bay '10.0' the custodian's commit
     2fce48ba2037 quota/cove '20.0' the custodian's commit
     63a4a99ffde5 quota/shoal '5.0' the custodian's commit
-    85c99343848f quota/bay '5.0' {"player": "https://authority.test#warden", "asked": "{\"action\": \"set_quota\", \"case\": \"bay\", \"params\": {\"quota\": 5.0}, \"identity\": null}", "arrival": "2027-01-02T02:35:11.260570Z", "source": "2027-01-02T02:35:11.260570Z", "key": "4"}
+    85c99343848f quota/bay '5.0' {"player": "https://authority.test#warden", "asked": "{\"action\": \"set_quota\", \"case\": \"bay\", \"params\": {\"quota\": 5.0}, \"identity\": null}", "arrival": "2027-01-02T03:28:38.004086Z", "source": "2027-01-02T03:28:38.004086Z", "key": "4"}
   returns in F-RETURNS:
     seed-0 catch-bay '0.0' {"case": "bay", "fact": "catch"}
     seed-1 catch-cove '0.0' {"case": "cove", "fact": "catch"}
     seed-2 catch-shoal '0.0' {"case": "shoal", "fact": "catch"}
-    gen-0 catch-bay '4.0' {"case": "bay", "fact": "catch", "player": "https://authority.test#skipper-1", "asked": "{\"action\": \"harvest\", \"case\": \"bay\", \"params\": {\"haul\": 4.0}, \"identity\": null}", "arrival": "2027-01-02T02:35:09.167760Z", "source": "2027-01-02T02:35:09.167760Z", "key": "2"}
-    gen-1 catch-bay '5.0' {"case": "bay", "fact": "catch", "player": "https://authority.test#skipper-1", "asked": "{\"action\": \"harvest\", \"case\": \"bay\", \"params\": {\"haul\": 1.0}, \"identity\": null}", "arrival": "2027-01-02T02:35:15.469306Z", "source": "2027-01-02T02:35:15.469306Z", "key": "8"}
+    gen-0 catch-bay '4.0' {"case": "bay", "fact": "catch", "player": "https://authority.test#skipper-1", "asked": "{\"action\": \"harvest\", \"case\": \"bay\", \"params\": {\"haul\": 4.0}, \"identity\": null}", "arrival": "2027-01-02T03:28:35.739102Z", "source": "2027-01-02T03:28:35.739102Z", "key": "2"}
+    gen-1 catch-bay '5.0' {"case": "bay", "fact": "catch", "player": "https://authority.test#skipper-1", "asked": "{\"action\": \"harvest\", \"case\": \"bay\", \"params\": {\"haul\": 1.0}, \"identity\": null}", "arrival": "2027-01-02T03:28:42.356862Z", "source": "2027-01-02T03:28:42.356862Z", "key": "8"}
 exit 0
 
 notes/mission-3/closure/fishery/tests/test_hookups.py::test_c_b1_the_github_hookup_commits_the_quota_through_the_worker_and_its_sensor_reads_it PASSED [  7%]
@@ -369,7 +370,7 @@ notes/mission-3/closure/fishery/tests/test_hookups.py::test_the_09_55_rule_a_pag
 notes/mission-3/closure/fishery/tests/test_hookups.py::test_the_09_55_rule_a_write_side_reply_of_no_form_is_a_refusal PASSED [ 92%]
 notes/mission-3/closure/fishery/tests/test_hookups.py::test_e3c_g1_the_precondition_is_the_sha_at_the_decision_s_token PASSED [100%]
 
-============================= 13 passed in 51.57s ==============================
+============================= 13 passed in 50.34s ==============================
 ```
 
 ## E4: the ledger and the logs
