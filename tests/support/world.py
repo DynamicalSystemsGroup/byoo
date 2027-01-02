@@ -342,7 +342,7 @@ class Actuator:
                     supplied = None
                 if not isinstance(supplied, Mapping):  # no receipt made up, no write (C-B1.14)
                     kind = ex.actuation_state(bool(change), True, False)  # as "no receipt"
-                    return {"move_result": MoveResult(kind), **world_state}
+                    return {"move_result": MoveResult(kind), "world": self.world.snapshot()}
                 if lacking := missing - supplied.keys():
                     raise LookupError(
                         f"nothing supplies the value of {sorted(lacking)} for {u.action!r}"

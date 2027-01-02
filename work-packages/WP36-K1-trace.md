@@ -36,19 +36,3 @@ $ grep -rnoE 'v0\.[0-9]+\.[0-9]+' notes/mission-3/closure | grep -v 'v0\.38\.17'
 ```
 
 No Python was written, so `ruff check` has nothing to check. Section 8 was read by eye against both pages. `tests/scripts/test_no_local_paths.py`, run after staging: 2 passed.
-
-## The kit's supply (the second K1, `work-packages/briefs/wp36-k1-brief.txt`)
-
-The brief names this file, which already holds the first K1's trace, so this section is added below it. Worktree `WP36-K1`, branch `WP36-K1` from dev at `5d4fafecf`, Fri 01 Jan 2027 from 21:07 (`TZ=America/New_York date`). No private source opened; no reference clone read; no node run.
-
-**Read:** the brief; `tests/support/world.py` (`Actuator.actuate`) and its tests; `tests/support/harness.py`; `spec/functional/base.py` (`declared_change`, `settled`, `actuation_state`, `MoveResult`); C-B1.14 in `bindings.md`.
-
-**Calls:**
-
-1. **The same path as "no receipt".** A supply that raises an `Exception`, or gives anything that is not a `Mapping`, settles the move by `actuation_state(has_change, True, False)`, the call the Shock's "no receipt" disposition takes: queued, with no names, no changes and no write, and the world returned as it stood after the outside change. No new value.
-2. **A `BaseException` propagates** (`except Exception`, marked `noqa: BLE001` as the brief asks for any exception).
-3. **The `LookupError` is unchanged.** A mapping that lacks a value the declarations name, or no supply at all, is a test's wiring, not an answer of the systems of record; C-B1.14's rule does not cover it.
-
-**Red first** (before the fix): the new test failed with the supply's `RuntimeError` out of `actuate`; a scratch run gave `AttributeError` (`.keys()`) for a supply returning `None` and one returning a list.
-
-**Checks** (after the fix): `ruff check` and `ruff format --check` on `tests/support`, clean. `tests/support` 46 passed; `tests/closure` 3 passed; `tests/contract_examples` 157 passed, 14 xfailed; `tests/guides` 7 passed; `tests/logical` and `tests/physical` 1899 passed, 6 xfailed. The level 1 games on the lock alone: firm 19, guild 16, media_outlet 8, supply_chain 18 passed. The closure's fishery and the coverage tests need the `--with` packages their READMEs name and were not run.
