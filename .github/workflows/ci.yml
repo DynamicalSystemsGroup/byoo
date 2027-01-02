@@ -27,8 +27,8 @@ jobs:
           fetch-depth: 0 # tests read git history (git show <commit>:, the pruning list's commits)
       - uses: astral-sh/setup-uv@v6
       - run: uv run --frozen pytest -q -p no:cacheprovider
-      # the notes/mission-3 tests on the lock alone, as check.sh runs them (WP36-K0)
-      - run: BYOO_LOCK_ONLY=1 uv run --frozen pytest -q -p no:cacheprovider -rs notes/mission-3
+      # the notes/mission-3 tests on the lock alone, with the roundtrip group, as check.sh runs them (WP36-K0, K4)
+      - run: BYOO_LOCK_ONLY=1 uv run --frozen --group roundtrip pytest -q -p no:cacheprovider -rs notes/mission-3
 
   # check.sh's checks without its tests: lint, format, lock, attribution, crosswalk and vocabulary.
   checks:

@@ -1,13 +1,14 @@
-"""The notes tests on the lock alone (WP36-K0).
+"""The notes tests on the lock alone (WP36-K0, WP36-K4).
 
-``scripts/check.sh`` and CI run ``notes/mission-3`` with ``BYOO_LOCK_ONLY=1``, where only the locked
-dependencies are installed. A test module listed in ``PINNED`` needs a ``uv run --with`` pin or the cached
-CometBFT binary, so in that run it is skipped, and not imported, with the reason naming what it needs. Without
-the variable nothing changes: run with the pins, as each folder's README or ``run.sh`` says, and it runs.
+``scripts/check.sh`` and CI run ``notes/mission-3`` with ``BYOO_LOCK_ONLY=1`` and ``--group roundtrip``, where
+only the locked dependencies are installed, the round trip's four pins among them (the ``roundtrip`` group). A
+test module listed in ``PINNED`` needs what the lock does not hold (mcp and click, or the cached CometBFT
+binary), so in that run it is skipped, and not imported, with the reason naming what it needs. Without the variable nothing
+changes: run with the pins and the binary, as each folder's README or ``run.sh`` says, and it runs.
 
-The list was found by import: on the lock alone every round-trip entry fails to import ``google.protobuf``
-(directly, or through WP33's round trip), and ``test_node.py`` imports cleanly but starts the cached binary.
-Each folder's own conftest still puts its paths on ``sys.path``.
+The list was found by import and by run: with the group and without the binary, each listed module either
+starts a node (some of its tests fail for want of the binary, or skip by their own check) or, for the adapter,
+fails to import ``anyio``. Each folder's own conftest still puts its paths on ``sys.path``.
 """
 
 import os
@@ -16,39 +17,21 @@ from pathlib import Path
 import pytest
 
 HERE = Path(__file__).resolve().parent
-ROUND_TRIP = (
-    "the round trip's uv run --with pins (grpcio-tools, grpcio, protobuf, websockets; "
-    "a test that starts a node also needs the cached CometBFT binary)"
-)
+NODE = "the cached CometBFT binary (node/fetch.py): it starts a node"
 ADAPTER = (
-    "the closure adapter's uv run --with pins (the round trip's four, mcp and click) "
+    "the closure adapter's uv run --with pins (mcp and click) "
     "and the cached CometBFT binary: it starts nodes"
 )
-ROUND_TRIP_TESTS = (
-    "app",
-    "compare",
-    "framing",
-    "gaps",
-    "latency",
-    "profile",
-    "server",
-    "smoke",
-    "worker",
-)
+FISHERY = ("applied", "ledger", "oracle", "sequenced", "slots")
+ROUND_TRIP_TESTS = ("gaps", "latency", "node", "profile", "smoke")
+COVERAGE = ("c7b", "c7c", "c7d", "c8", "c8b")
 PINNED = {
     "closure/adapter/tests/test_adapter.py": ADAPTER,
-    "closure/fishery/tests/test_applied.py": ROUND_TRIP,
-    "closure/fishery/tests/test_ledger.py": ROUND_TRIP,
-    "closure/fishery/tests/test_oracle.py": ROUND_TRIP,
-    "closure/fishery/tests/test_sequenced.py": ROUND_TRIP,
-    "closure/fishery/tests/test_slots.py": ROUND_TRIP,
-    "response-paths/fishery": ROUND_TRIP,
-    "research/mitigations/proofs": ROUND_TRIP,
-    "research/reuse/roundtrip/coverage": ROUND_TRIP,
-    **{f"research/reuse/roundtrip/tests/test_{n}.py": ROUND_TRIP for n in ROUND_TRIP_TESTS},
-    "research/reuse/roundtrip/tests/test_node.py": (
-        "the cached CometBFT binary (node/fetch.py): it starts a node"
-    ),
+    **{f"closure/fishery/tests/test_{n}.py": NODE for n in FISHERY},
+    "response-paths/fishery": NODE,
+    "research/mitigations/proofs": NODE,
+    **{f"research/reuse/roundtrip/coverage/tests/test_{n}.py": NODE for n in COVERAGE},
+    **{f"research/reuse/roundtrip/tests/test_{n}.py": NODE for n in ROUND_TRIP_TESTS},
 }
 """What each pinned folder or file needs, by its path under ``notes/mission-3``."""
 
