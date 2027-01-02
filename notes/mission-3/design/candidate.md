@@ -88,6 +88,12 @@ Earlier readings, each revisable, listed so he sees them and never has to rule o
 
 A fourth WP40 finding, that `spec/` keeps no state of play apart from what is observed, waits on WP40-T2's reading of C-P2.6 against C-P1.11. It joins this list if T2 finds it a `spec/` gap.
 
+**Stand-ins that are not defects** (cited by the closure table; each is by design, his, or a later phase):
+
+- **N1. Emulated platforms** (WP34's conditions; WP40 default 6): the chat, repository and document-store hookups run against emulated platforms shaped by each platform's public interface, not live accounts. Connecting a live account is the custodian's, at deployment.
+- **N2. Reported provenance** (H18, his): a report carries the provenance its reporter gives, and byoo does not verify it.
+- **N3. The persistence rule** (phase 5's template game): what a game keeps between runs is settled with the template game, not in phase 3.
+
 **Inputs for the engine that settles writes by a later receipt** (WP35's observations trade, with the list in its mitigations README): six engine-side phase 4 inputs (O-4, O-5, O-8, O-10, O-11, O-13). Three of them make one design point: with several validators, a node must judge another proposer's block as it judges its own intake and reads. Six observations were accepted, each with its reach, among them O-3 (a refusal held at a crash is not reloaded on restart) and O-15 (a log buffer grows with stray receipts until the next request); neither is a design gap, since the design rebuilds held state from the blocks and the rig's file.
 
 **Other phase 4 inputs:** the four places where `spec/` lags the contracts (WP35's mitigations README, section 7: G-N2, C-K4.3, M7d's listing gap, F-4), and O-21's bound on a game's own timestamps in the contract example's copy of stock gauging (applied in the harness by C8j). The step bound's meter (C-B5.38) is chosen then too, and C8h's build: the proposer records each coupling's answer in the block, and every replay reads the record.
