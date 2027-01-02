@@ -234,3 +234,53 @@ notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b3_2_ruled_in_th
 
 ============================== 4 passed in 19.85s ==============================
 ```
+
+## E3c: the GitHub and Google Drive hookups
+
+`hookups.py` (trace `work-packages/WP36-E3c-trace.md`) plays one sequence through the actuator worker under (g), then replays the stored blocks, on the cached CometBFT v0.38.17, one validator on 127.0.0.1, the node started and stopped by its own PID. The base is `spec/` alone; the node runs the application's rule check. Each case's quota is a file in a repository on an emulated GitHub, and its catch the latest landing return in a folder on an emulated Google Drive (N1). The worker files a haul of 4 as a return and commits the warden's quota of 5; the under-quota guard, reading both platforms, refuses a haul of 2; a skipper's quota is refused; a haul of 1 is filed. The last lines list the commits and returns.
+
+```sh
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 python notes/mission-3/closure/fishery/hookups.py
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_hookups.py -v
+```
+
+The run of Fri 01 Jan 2027, 19:21:10 to 19:21:25, pasted whole, with its exit status, then the tests' run of 19:21:25 to 19:21:42:
+
+```text
+sequence hookups, option (g), the application's rule check, GitHub and Drive
+call                        | base (spec/)                             | reply   | settled through the worker
+                            | decision  refused by   move      n gauges | move    | decision  refused by   move      n gauges |
+open_season                 | admitted  -            applied   0  40.00 | queued  | admitted  -            applied   0  40.00 | same    block 2, receipt 3
+tok-skipper-1 harvest 4     | admitted  -            applied   1  40.00 | queued  | admitted  -            applied   1  40.00 | same    block 4, receipt 5
+set_quota 5                 | admitted  -            applied   2  36.00 | queued  | admitted  -            applied   2  36.00 | same    block 6, receipt 7
+tok-skipper-1 harvest 2     | refused   under_quota  -         3  36.00 | -       | refused   under_quota  -         3  36.00 | same    block 8
+tok-skipper-1 set_quota 50  | refused   set_quota    -         4  36.00 | -       | refused   set_quota    -         4  36.00 | same    block 9
+tok-skipper-1 harvest 1     | admitted  -            applied   5  36.00 | queued  | admitted  -            applied   5  36.00 | same    block 10, receipt 11
+tok-scientist None a_y      | admitted  -            applied   6 overcatch=0 depletion=0 | queued  | admitted  -            applied   6 overcatch=0 depletion=0 | same    block 12, receipt 13
+
+7 calls, 0 differ
+a fresh application given the node's stored blocks:
+  first run app hash a710e734686a0fcf, 7 results, 5 ledger entries, the last 3fe4b66b0fdf9f56
+  replay    app hash a710e734686a0fcf, 7 results, 5 ledger entries, the last 3fe4b66b0fdf9f56
+  results, ledger, app hash: same, same, same
+  sensor reads: first run 63, replay 0
+  commits in fishery-office/season:
+    a5c4a26443c6 quota/bay '10.0' the custodian's commit
+    2fce48ba2037 quota/cove '20.0' the custodian's commit
+    63a4a99ffde5 quota/shoal '5.0' the custodian's commit
+    85c99343848f quota/bay '5.0' {"player": "https://authority.test#warden", "asked": "{\"action\": \"set_quota\", \"case\": \"bay\", \"params\": {\"quota\": 5.0}, \"identity\": null}", "arrival": "2027-01-02T00:21:16.415428Z", "source": "2027-01-02T00:21:16.415428Z", "key": "4"}
+  returns in F-RETURNS:
+    seed-0 catch-bay '0.0' {"case": "bay", "fact": "catch"}
+    seed-1 catch-cove '0.0' {"case": "cove", "fact": "catch"}
+    seed-2 catch-shoal '0.0' {"case": "shoal", "fact": "catch"}
+    gen-0 catch-bay '4.0' {"case": "bay", "fact": "catch", "player": "https://authority.test#skipper-1", "asked": "{\"action\": \"harvest\", \"case\": \"bay\", \"params\": {\"haul\": 4.0}, \"identity\": null}", "arrival": "2027-01-02T00:21:14.295410Z", "source": "2027-01-02T00:21:14.295410Z", "key": "2"}
+    gen-1 catch-bay '5.0' {"case": "bay", "fact": "catch", "player": "https://authority.test#skipper-1", "asked": "{\"action\": \"harvest\", \"case\": \"bay\", \"params\": {\"haul\": 1.0}, \"identity\": null}", "arrival": "2027-01-02T00:21:20.662588Z", "source": "2027-01-02T00:21:20.662588Z", "key": "8"}
+exit 0
+
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_c_b1_the_github_hookup_commits_the_quota_through_the_worker_and_its_sensor_reads_it PASSED [ 33%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_c_b1_the_drive_hookup_files_each_catch_through_the_worker_and_its_sensor_reads_it PASSED [ 66%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_p_3_each_hookup_holds_its_scopes_a_stale_sha_is_refused_and_a_resend_files_nothing PASSED [100%]
+============================== 3 passed in 15.71s ==============================
+```

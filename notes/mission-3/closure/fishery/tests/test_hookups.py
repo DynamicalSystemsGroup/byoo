@@ -1,0 +1,112 @@
+"""WP36-E3c: the GitHub and Google Drive hookups on emulated platforms, through the actuator worker;
+each test names its clause or trade.
+
+One run of the cached CometBFT v0.38.17 on 127.0.0.1, the node started and stopped by its own PID
+(WP33's ``compare.started``): the quota sequence through the worker under (g), then a replay of the
+stored blocks. The last test needs no node: each hookup's scopes, GitHub's stale ``sha`` and Drive's
+repeated upload.
+"""
+
+import json
+
+import declaration as d
+import hookups as h
+import pytest
+
+ap = h.ap
+OPEN, HAUL, SET, OVER, SKIPPER, AGAIN, ASSESS = range(7)
+
+
+@pytest.fixture(scope="module")
+def played():
+    base, rows, lines, same, (first, again), source = h.proved()
+    return base, rows, lines, same, first, again, source
+
+
+def names(line):
+    return [n for _, ns in line[1] for n in ns]
+
+
+def test_c_b1_the_github_hookup_commits_the_quota_through_the_worker_and_its_sensor_reads_it(
+    played,
+):
+    """GitHub hookup (N1, the platform emulated; GH-2 (a), GH-1 (a)'s reads): the warden's new quota is
+    queued at its reply, the worker commits it through the acting side with the blob ``sha`` read, the
+    commit message carrying C-B1.15's fields, and the receipt settles the move a block later; the
+    reading side's quota then refuses a haul past it (the under-quota guard), a skipper's quota is
+    refused, and a replay reads no sensor (C-B1.4)."""
+    base, rows, lines, same, first, again, source = played
+    node = [s for _, s, _, _ in rows]
+    assert not ap.c8.compare_worker.differs(base, rows)
+    reply, settled, at, receipt = rows[SET]
+    assert reply[2] == "queued" and settled[:3] == ["admitted", [], "applied"] and at < receipt
+    assert names(node[OVER]) == ["under_quota"] and names(node[SKIPPER]) == ["set_quota"]
+    repo = source.github.repos[h.REPO]
+    commits = [c for c in repo["commits"] if c["path"] == "quota/bay"]
+    assert [c["content"] for c in commits] == ["10.0", "5.0"]
+    said = json.loads(commits[-1]["message"].split("\n\n", 1)[1])
+    assert said["player"] == f"{ap.ISSUER}#warden" and json.loads(said["asked"])["params"] == {
+        "quota": 5.0
+    }
+    assert source.hookups.github.replies == [(commits[-1]["sha"], h.blob("5.0"))]
+    assert source.hookups.github.record(("bay", "quota")) == (5.0, 2)
+    assert same and again.reads == 0 and first.reads > 0
+    assert "results, ledger, app hash: same, same, same" in lines[-1]
+    quota_set = [z for z in first.run.ledger if z.env.kind == "quota_set"]
+    assert [z.env.actor.subject for z in quota_set] == [f"{ap.ISSUER}#warden"]
+
+
+def test_c_b1_the_drive_hookup_files_each_catch_through_the_worker_and_its_sensor_reads_it(played):
+    """Google Drive hookup (N1, the platform emulated; GD-1 (d), GD-2's changes feed): each admitted
+    haul's catch is a new file, uploaded by the worker through the acting side with a pre-generated
+    ID, its properties carrying C-B1.15's fields, its receipt settling the move; the reading side
+    catches up from its saved page token, so the guard and the assessment read the latest catch."""
+    _, rows, _, _, _, _, source = played
+    node = [s for _, s, _, _ in rows]
+    for k in (HAUL, AGAIN):
+        reply, settled, at, receipt = rows[k]
+        assert reply[2] == "queued" and settled[2] == "applied" and at < receipt
+    assert node[ASSESS][4] == "overcatch=0 depletion=0"
+    files = [f for f in source.drive.files.values() if f["properties"].get("case") == "bay"]
+    assert [f["media"] for f in files] == ["0.0", "4.0", "5.0"]
+    said = files[-1]["properties"]
+    assert said["player"] == f"{ap.ISSUER}#skipper-1" and said["arrival"] == said["source"]
+    assert source.hookups.drive.replies == [f["id"] for f in files[1:]]
+    assert source.hookups.drive.record(("bay", "catch")) == (5.0, 3)
+
+
+def test_p_3_each_hookup_holds_its_scopes_a_stale_sha_is_refused_and_a_resend_files_nothing():
+    """C-B1.9 and P-3: each reading side cannot write, and Drive's acting side reaches only its own files;
+    a repository the binding does not name is not found; a commit made since the hookup read the
+    file is refused with 409 and nothing is written (C-B1.2 at the platform); an upload repeated
+    under one actuation's case, player and key returns 409 and makes no second file (C-B5.26),
+    while another player's move of the same bare key files its own; a quota's type is checked
+    strictly, so True and text are malformed."""
+    hub = h.GitHub()
+    hub.seed(h.REPO, "quota/bay", "10.0")
+    reading, acting = hub.client(h.GH_READER), hub.client(h.GH_WRITER)
+    put = {"message": "x", "content": h.b64("1.0"), "sha": h.blob("10.0")}
+    assert reading.put(f"/repos/{h.REPO}/contents/quota/bay", put)[0] == 403
+    assert acting.put("/repos/other/repo/contents/quota/bay", put)[0] == 404
+    github = h.Repository(hub)
+    assert github.record(("bay", "quota")) == (10.0, 1)
+    hub.seed(h.REPO, "quota/bay", "8.0")  # a person's commit since the read
+    with pytest.raises(ConnectionError, match="409"):
+        github.write(("bay", "quota"), 5.0)
+    assert github.replies == [] and github.record(("bay", "quota")) == (8.0, 2)
+    store = h.Drive()
+    drive = h.Folder(store)
+    assert store.client(h.GD_READER).post("/upload/drive/v3/files", {})[0] == 403
+    seeded = store.seed("catch-bay", "0.0", {"case": "cove", "fact": "catch"}, parent="F-OTHER")
+    assert store.client(h.GD_WRITER).get(f"/drive/v3/files/{seeded['id']}", {})[0] == 404
+    drive.asking = dict.fromkeys(h.CARRIED, "7")
+    drive.write(("bay", "catch"), 3.0)
+    drive.write(("bay", "catch"), 3.0)
+    assert len(store.files) == 2 and len(drive.replies) == 1
+    drive.asking = {**drive.asking, "player": "another"}  # the same bare key, another player's move
+    drive.write(("bay", "catch"), 4.0)
+    assert len(store.files) == 3 and drive.record(("bay", "catch")) == (4.0, 2)
+    drive.asking = None
+    decl = h.with_quota(d.extended()).action("set_quota")
+    assert [decl.valid({"quota": q}) for q in (5, 5.0, True, "5", 0, -1.0)] == [1, 1, 0, 0, 0, 0]
+    assert drive.held() == (("bay", "catch"),)

@@ -1,0 +1,29 @@
+# WP36-E3c: trace
+
+The GitHub and Google Drive hookups on emulated platforms, through the actuator worker on the extended fishery (`work-packages/briefs/wp36-e3c-brief.txt`, `wp36-common.txt`). Worktree `../byoo-wt/WP36-E3c`, branch `WP36-E3c`, cut from `WP36-E3b` at `dfd57c682`, so E3b's `reporting.py` and `applied.py`'s subclassable `Run` are present. The first time recorded from `date` was Fri 01 Jan 2027, 19:14:22.
+
+## Read
+
+`AGENTS.md`; the two briefs; `WP36-E3b-trace.md`; `notes/mission-3/closure/README.md`; `fishery/applied.py`, `declaration.py`, `reporting.py`, `README.md` and `tests/test_reporting.py`; WP34's `hookup-layer/recommendation.md` and `gaps.md` (GH-1, GH-2, GD-1, GD-2, section 5, section 8's sources); `notes/mission-3/design/candidate.md` section 4 (its N list read in the main checkout); the harness, imported and not edited: `coverage/c8.py` (`GameWorker`, `Worked`, `on_node`), `mitigations/proofs/replay_g.py` (`Gated`, `attachment`), `coverage/game_app.py` (`outcome`), `compare.py` (`differs`, `serving`), `app/worker_app.py` (`FIELDS`), `tests/support/world.py`; `spec/logical/declarations.py` (`Action`); `tests/contract_examples/fishery.py`. No public page was fetched in this unit: the calls' shapes follow the references WP34 cites ([G-CT], [G-BP], [D-UP], [D-FR], [D-PU]), and GitHub's list-commits call by `path`. No private source was opened.
+
+## Missing rows turned (the ACE's rule)
+
+- **GitHub hookup**: missing to **stand-in** on its platform side, cause N1 (emulated platforms; no base defect of `candidate.md` section 4 applies), by `test_c_b1_the_github_hookup_commits_the_quota_through_the_worker_and_its_sensor_reads_it` and the in-process `test_p_3_...`; byoo's side working for the reads and writes the row names, with what is not built named (change notifications, C-B1.4's deletion in a gap, C-B1.14's refusal through the worker).
+- **Google Drive hookup**: missing to **stand-in**, cause N1, by `test_c_b1_the_drive_hookup_files_each_catch_through_the_worker_and_its_sensor_reads_it` and `test_p_3_...`, with the same limits named.
+- Counts move from 5/18/2/5/11 to **5/18/2/7/9** of 41; of the nine missing, two read stand-in at the close by default (S13, PC3).
+
+## Calls, each with its reason
+
+1. **E3b's pattern, followed.** A `Hooked` world (E3b's class, reused through a router, `Hookups`) keeps the quota on GitHub and the catch on Drive, so the kit's `Sensor` reads them and the kit's `Actuator` writes them through the worker (E3b's `Worker`, reused, hands both hookups the actuation's fields); under (g) the proposer's copy reads through the system of record and the replay reads `Unread`, never a platform (`sensor reads: ... replay 0`). No move update here needs E3b-G1's Rel workaround: the harvest's update reads the catch and the stock, which its guards and metrics already read, and `set_quota` takes its value from its parameter. (That workaround holds in E3b only because the fishery declares a read action, `survey`; otherwise `spec/`'s `rel_reads` is empty.)
+2. **The facts.** The quota and the catch are facts the fishery's guard and metric use, so each platform is read by the under-quota guard and the assessment. Each platform is seeded as the season opens (the custodian's commit; a nil return per case) rather than through the hookup, so no write without an actuation is made. E1a's tally gauge is split into `quotas` and `returns`, one per platform, so readings stay apart by sensor.
+3. **GitHub** (GH-2 (a)). The token is the count of commits to the file, not the blob `sha`: `spec/`'s `Read.token` is an integer, and a rewrite of the same content keeps its `sha`. The precondition is the blob `sha` the hookup last saw (read or written); through the worker the actuator's stale test reads just before writing.
+4. **Drive** (GD-1 (d)). The pre-generated ID is kept per (case, player, key), not per key alone (E3b's review: `spec/`'s `key_of` repeats a bare key across players). C-B1.15's fields go in public `properties`, since `appProperties` are private to the client that set them and the two sides are separate clients (P-3).
+5. **`set_quota`**: the warden's at *open*, its value type checked strictly (`True` and text are malformed), *open*'s scope widened by the quota; a `quota_set` ledger rule credits the warden.
+6. **Test first.** The tests were written before the module; the in-process test passed at its first run, the node tests at theirs. The pasted run is the third, after the review's fold-ins and a trim to the line bound.
+7. **Shared lines touched**: none. `closure/README.md` gains the two rows, the counts line and an E3c paragraph.
+8. **Reported to the PM.** (a) *E3c-G1, a new gap (02:22 (1))*: the kit's `Actuator` passes no token to the world's `put`, so a platform precondition can use only the token the hookup last saw, not the one the decision read (C-B1.2); alternatives: the hookup's last-seen `sha` (used), the actuator passing the read tokens (a harness change), or the worker passing C-B1.15's `tokens` field, which `worker_app.FIELDS` carries. Not traded here, because of the line bound. (b) *Evidence on a past trade (02:22 (2))*: GD-1 (c)'s W3 cell reads the key in `appProperties` as readable in the changes feed; with P-3's separate clients the reading side cannot see it.
+9. **Not done**: webhooks and push channels; GitHub's ETag reads; a feed of several pages; Drive updates through Google's hosted server; a platform refusal through the worker.
+
+## Checks
+
+Pasted in `fishery/README.md`: the run of 19:21:10 to 19:21:25 (7 calls, 0 differ; replay the same; exit 0) and `test_hookups.py -v`, 19:21:25 to 19:21:42 (`3 passed in 15.71s`). Each node was started and stopped by `compare.serving`, by its own PID; the CometBFT processes seen at 19:18:50 belonged to other units and none was touched.
