@@ -31,16 +31,25 @@ Each row gives the text replaced and the text put in its place; unchanged text a
 
 Versions, each with a dated Revision line: C-P2 0.9 to 0.10, C-P3 0.7 to 0.8, C-K7 0.4 to 0.5, C-B2 0.8 to 0.9, C-B5 0.24 to 0.25 (one minor for both (1) and (2)). The design README's contracts table follows. No clause id is added.
 
-## Left open, for the ACE
+## Second commit (PM15's defaults, the ACE told), Fri 01 Jan 2027, 19:42
 
-- **WP40-T5's page is not on this branch** (nor on `dev`), so its section 5 heading is not marked applied here, and `tests/scripts/test_record_pointers.py` fails on the cited `notes/mission-3/games/trades/update-inputs.md` until WP40-T5 is merged before or with this unit.
-- **Two more clauses still say a listing calls a coupling**, outside the brief's list: C-B5.3 ("calls no oracle but a coupled guard's coupling as C-B5.4 says") and C-B5.22 (the same words, and its test form: "over a coupling stub, a first fetch counts one"). The fewest-words fix would be "calls no oracle or coupling (C-B5.4)", and "a first fetch counts none".
-- **`bindings.md` still names the probe outside C-B2**: its opening ("except one probe call to an oracle (C-B2)") and the gap "The source of the oracle's probe batch (C-B2) [...] Home: point 19", which the ruling retires.
+The first commit left three items open, as consequences of the same rulings outside the brief's list. PM15's defaults close them, in the same Versions, since nothing merged between (C-B5 0.25, C-B2 0.9; their Revision lines name the added clauses). Local `dev` was merged in first (`git merge --no-ff dev`), bringing WP40-T5's page from gate pm15-33. Each text was checked against PM15's quote first and matched.
+
+| # | Clause | Old text | New text | Source |
+|---|---|---|---|---|
+| 19 | C-B5.3 (`adapter.md`) | "calls no oracle but a coupled guard's coupling as C-B5.4 says" | "calls no oracle or coupling (C-B5.4)" | The sweep's #3 |
+| 20 | C-B5.22 | "calls no oracle but a coupled guard's coupling as C-B5.4 says" | "calls no oracle or coupling (C-B5.4)" | The sweep's #3 |
+| 21 | C-B5.22, test form | "a first fetch counts one" | "a first fetch counts none" | The sweep's #3 |
+| 22 | `bindings.md`, opening | "an outside system of record is called only at run time, except one probe call to an oracle (C-B2)." | "an outside system of record is called only at run time." | The sweep's #4 |
+| 23 | `bindings.md`, gaps list | "The source of the oracle's probe batch (C-B2): the game author, or states built from the declared input names. Home: point 19." | "The source of the oracle's probe batch (C-B2): settled by his ruling of 1 Jan 2027, 19:30 (C-B2.3: assembly calls no oracle, so there is no probe batch)." (the list's form for a settled gap, as C-B3.8's entry) | The sweep's #4 |
+
+WP40-T5's page (`notes/mission-3/games/trades/update-inputs.md`): section 5's heading "Proposed text for him (R-15), not applied" becomes "Proposed text for him (R-15), applied in WP28-T2 by his ruling of 19:30".
 
 ## Checks
 
 All run in the worktree after `git add` of the six files, on Fri 01 Jan 2027, 19:41:
 
-- `tests/scripts/test_trade_studies.py`, `test_design_record.py`, `test_no_local_paths.py`, `test_record_pointers.py` and `tests/contract_examples`: 351 passed, 14 xfailed, 1 failed: `test_record_pointers`, on `update-inputs.md` only, as above. WP40-T5 touches none of this unit's files, so merging it clears the failure. `tests/scripts/test_his_sight_items.py` is not present.
+- `tests/scripts/test_trade_studies.py`, `test_design_record.py`, `test_no_local_paths.py`, `test_record_pointers.py` and `tests/contract_examples`: 351 passed, 14 xfailed, 1 failed: `test_record_pointers`, on `update-inputs.md` only, as WP40-T5's page was not yet on the branch. `tests/scripts/test_his_sight_items.py` is not present.
 - `ruff format --check` on the four contract files, the design README and this trace: already formatted.
 - `scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt`: no listed word.
+- Second commit, after `git add` of its four files, on Fri 01 Jan 2027, 19:43: the same tests with `test_record_pointers.py`, 352 passed, 14 xfailed; `ruff format --check` clean; the vocabulary check finds no listed word.

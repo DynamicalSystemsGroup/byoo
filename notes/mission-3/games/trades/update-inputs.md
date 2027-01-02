@@ -61,7 +61,7 @@ The ACE named the `rel` effect (an action's relevant information holding the upd
 
 **Whose call.** Wording only would be the ACE's, and (d) is the only wording-only option. (a) widens C-B5.9's read set, and it changes decisions: the probes' malformed demand, wrong-shape week and outside change, admitted today, are refused or found stale under it. So it is his (R-15, as `WP35-decisions.md` 11:22 reads it: a change that moves a clause's meaning is his). The WP26 precedent does not make it the ACE's: that call added reads under a guard that already rested on them, while this one refuses moves that no guard reads. WP35-C8b's option (a) (11:22), which the ACE approved as changing no clause, already writes the engine's computed values on the node, so C-B5.14's sentence alone might be read as wording. It is the read set that makes (a) his.
 
-## 5. Proposed text for him (R-15), not applied
+## 5. Proposed text for him (R-15), applied in WP28-T2 by his ruling of 19:30
 
 **C-P2.6** (C-P2, Version 0.9 to 0.10, after WP40-T4's application of T1's text). After "and its read of the prior is as before.", add:
 

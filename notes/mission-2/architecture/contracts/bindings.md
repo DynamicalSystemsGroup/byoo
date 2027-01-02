@@ -6,7 +6,7 @@
 | **Contracts** | C-B1 domain adapter, C-B2 oracle, C-B3 ledger with the event schema, C-B4 identity and role authority. The form, the version rule, the change rule and the refusal types are in `README.md` of this folder; the parts these bindings serve are C-P1, C-P3, C-P4 and C-P5 in `parts.md`, cited by id. |
 | **Not here** | C-B5, the MCP and command-line adapter with the operations interface and the action contract (`adapter.md`): the order of the checks, what an action does when a binding refuses, and the form of "stale" at actuation are cited there by id. The couplings (`couplings.md`). |
 
-**How to read it.** Each contract has the five fields of `README.md` section 2; the last column of an invariant table is its test form. A binding is a part's drop-in interface to one kind of outside system of record (`coupling-analysis.md` section 3; F-I2): it swaps on its own, and the core needs no library of any representation, provider or store (F-B3, F-B4). Declarations are read once at assembly (LB1); an outside system of record is called only at run time, except one probe call to an oracle (C-B2). Refusals name the check, the kind and the declared names and never copy a value (LR-6). Where a word is not in the approved glossary (`docs/vocabulary/glossary.md`; `terms.md` is where the older words came from), the section "Gaps and terms" says so; none is coined.
+**How to read it.** Each contract has the five fields of `README.md` section 2; the last column of an invariant table is its test form. A binding is a part's drop-in interface to one kind of outside system of record (`coupling-analysis.md` section 3; F-I2): it swaps on its own, and the core needs no library of any representation, provider or store (F-B3, F-B4). Declarations are read once at assembly (LB1); an outside system of record is called only at run time. Refusals name the check, the kind and the declared names and never copy a value (LR-6). Where a word is not in the approved glossary (`docs/vocabulary/glossary.md`; `terms.md` is where the older words came from), the section "Gaps and terms" says so; none is coined.
 
 ## C-B1 Domain adapter
 
@@ -103,7 +103,7 @@
 
 **Revision 0.7 to 0.8 (1 Jan 2027, the ACE's call on WP28-T1, 19:24).** Interface (run time) and C-B2.7's test form worded so no test form assumes an oracle or coupling answers the same when asked twice (`work-packages/WP28-oracle-sweep.md` items 3 and 9); no meaning changes (`work-packages/WP28-T1-trace.md`).
 
-**Revision 0.8 to 0.9 (1 Jan 2027, his ruling of 19:30 on the sweep's #4).** Interface (assembly), C-B2.3 and its test form, and Refusals: assembly checks the call, signature, names, version and bound without calling the oracle, in place of the probe call (`work-packages/WP28-T2-trace.md`).
+**Revision 0.8 to 0.9 (1 Jan 2027, his ruling of 19:30 on the sweep's #4).** Interface (assembly), C-B2.3 and its test form, and Refusals: assembly checks the call, signature, names, version and bound without calling the oracle, in place of the probe call; the file's opening and its gap on the probe batch to match (`work-packages/WP28-T2-trace.md`).
 
 **Rests on.** F-B2, F-B6, F-B8, F-B20, F-B29, F-B30, F-I2, F-I7; LB9, OB2; CA-9; rec 3 (the interface; names, version and acceptable range in the declaration); rec 1 (the vector apart from the oracles, via C-P3.1). Point 19 is named below.
 
@@ -231,7 +231,7 @@
 
 - The as-if read and "conform" of LB12 have no adapter side in rec 2 (C-B1).
 - A write the system of record declines for a reason other than a token mismatch is a declared status, not a refusal type: deferred, staged or compensated, named on the result (C-B1.7, C-B5.15).
-- The source of the oracle's probe batch (C-B2): the game author, or states built from the declared input names. Home: point 19.
+- The source of the oracle's probe batch (C-B2): settled by his ruling of 1 Jan 2027, 19:30 (C-B2.3: assembly calls no oracle, so there is no probe batch).
 - The time slice of a partition, and the partition of events that belong to no case: moved with the partitions to the custodian (C-B3.7, moved). The chain for events that belong to no case: settled by C-B3.8 (one chain of no case, which also takes every entry of a case the rig does not hold and every event with no sequence index but one whose caller was identified and whose case the rig holds).
 - The refusal type for a pipeline that definitively declines or errors on append: none in `README.md` section 5's set (F-B20), and none fits. An unreachable pipeline, or an append of unknown outcome, is read as cannot be determined (C-B3.13). Named for M5.
 
