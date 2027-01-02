@@ -46,7 +46,7 @@
 
 **Revision 0.6 to 0.7 (31 Dec 2026, his ruling 12:58, 8.2 (c)).** C-P1.9 (each sensor's reading held apart; a fusion only where declared).
 
-**Revision 0.7 to 0.8 (1 Jan 2027, the ACE's call on WP40-T2).** C-P1.11 and its test form: where a move's write overwrites a fact, and that a later prior holds it only as observed.
+**Revision 0.7 to 0.8 (1 Jan 2027, the ACE's call on WP40-T2, 19:02).** C-P1.11 and its test form: where a move's write overwrites a fact, and that a later prior holds it only as observed.
 
 **Rests on.** F-B1, F-B2, F-B3, F-B5, F-B22, F-B23, F-B25, F-B27, F-B35, F-C1; LB1, LB2, LB12; LR-1 to LR-3; CA-2; rec 2 (the declaration slots the adapter interface consumes: authority and refused-confirm status; the version token and the interface are C-B1's; rec 2 and `domain-interface.md` D1 also have each write declare its consistency scope, which this contract leaves to C-B1 by id and does not decide, a gap: the term is not in `terms.md`); rec 4 (the state space is the kinds of fact: vocabulary only).
 

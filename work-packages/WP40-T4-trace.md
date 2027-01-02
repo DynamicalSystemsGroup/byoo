@@ -54,3 +54,7 @@ Checks:
 - `uv run --frozen ruff format --check` on the seven changed files: 7 files already formatted.
 - The vocabulary check: no listed word (13 terms, 43 allowed hits).
 - `uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_no_local_paths.py` after `git add`: 2 passed.
+
+## Round 3
+
+PM15's fixes from the fresh review, Fri 01 Jan 2027, 19:23 (`TZ=America/New_York date`), one line each: T1's page, section 5, now says the text was proposed, he ruled for it at 18:54 (option A) and WP40-T4 applied it; the design README's sight row for `WP40-decisions.md` 19:01 now reads "seen: his word on *world model*, option A, at 19:03"; the glossary's header now cites his rulings of 18:14 (*role*, *identity*, *slot*, *integration*), 18:54 (*rules*) and 19:03 (*world model*); C-P1's revision line now ends "the ACE's call on WP40-T2, 19:02". Checks: test_glossary_rulings, test_vocabulary_renames, test_trade_studies and test_logical_requirements_glossary, 225 passed; the crosswalk check, exit 0; `ruff format --check` on the four files, all formatted; the vocabulary check, exit 0, no listed word; test_no_local_paths after `git add`, 2 passed.
