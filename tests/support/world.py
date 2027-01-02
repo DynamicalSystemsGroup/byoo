@@ -267,6 +267,7 @@ class Actuator:
     supply
         ``supply(world, case, action, params) -> values``: the values of the variables an action writes where the
         systems of record, not the parameters, supply them (the declarations name the variables, not the values).
+        One that raises an ``Exception`` or gives no mapping leaves the move queued and the case unwritten (C-B1.14).
     """
 
     def __init__(
@@ -333,9 +334,15 @@ class Actuator:
                 changes = (ex.Change("move", u.case, dict(values), held.n),)
             missing = names - values.keys()
             if missing:
-                supplied = (
-                    self.supply(self.world, u.case, u.action, u.params) if self.supply else {}
-                )
+                try:
+                    supplied = (
+                        self.supply(self.world, u.case, u.action, u.params) if self.supply else {}
+                    )
+                except Exception:  # noqa: BLE001  (no answer: cannot be determined)
+                    supplied = None
+                if not isinstance(supplied, Mapping):  # no receipt made up, no write (C-B1.14)
+                    kind = ex.actuation_state(bool(change), True, False)  # as "no receipt"
+                    return {"move_result": MoveResult(kind), **world_state}
                 if lacking := missing - supplied.keys():
                     raise LookupError(
                         f"nothing supplies the value of {sorted(lacking)} for {u.action!r}"
