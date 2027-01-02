@@ -79,9 +79,11 @@ def churn(cases: Mapping) -> float | base.UnknownFact:
     return left / (left + held) if left + held else base.UnknownFact("no paid reader this month")
 
 
-def regularity_shortfall(cases: Mapping) -> float:
-    """How far the share of paid readers seen in the last week lies below target (S6, S7; a shortfall, C-P3.3)."""
-    return max(0.0, TARGET_SEEN - cases["list"]["seen_week"])
+def regularity_shortfall(cases: Mapping) -> float | base.UnknownFact:
+    """How far the share of paid readers seen in the last week lies below target (S6, S7; a shortfall, C-P3.3); a
+    share outside 0 to 1, or not a number, cannot be determined."""
+    seen = cases["list"]["seen_week"]
+    return max(0.0, TARGET_SEEN - seen) if 0 <= seen <= 1 else base.UnknownFact("not a share")
 
 
 def revenue_shortfall(cases: Mapping) -> float:
@@ -163,8 +165,9 @@ def supply(w: EmulatedWorld, case: str, action: str, params: Mapping) -> dict:
         seg = params["segment"]
         n = sum(count(("list", s)) for s in ("paid", "free") if seg in (s, "all"))
         return {"email_status": "sent", "delivered": n}
-    w.put(("account", "budget"), count(("account", "budget")) - POST_COST)
-    cid = hashlib.sha256(params["text"].encode()).hexdigest()[:12]
+    if isinstance(left := w.values().get(("account", "budget")), int):
+        w.put(("account", "budget"), left - POST_COST)
+    cid = hashlib.sha256(params["text"].encode("utf-8", "surrogatepass")).hexdigest()[:12]
     return {"uri": f"feed://outlet/post/{case}", "cid": cid}
 
 

@@ -80,13 +80,13 @@ All four parts of the core (R-4) are named tests here: the editorial move with i
 - Offers and prices, and governance's slower loop.
 - Three clocks at once (open question 6): nothing here needs a sequencing rule, so the game stays on the base filling (default 2).
 
-**The level's change.** 3 files and 450 lines added, all under `level2/`, and 0 lines of level 1 edited. This is `git diff --stat bb8134bab -- level1 level2`, run in this folder, against level 1 as it stands on dev:
+**The level's change.** 3 files and 463 lines added, all under `level2/`, and 0 lines of level 1 edited. This is `git diff --stat bb8134bab -- level1 level2`, run in this folder, against level 1 as it stands on dev:
 
 ```text
-.../games/media_outlet/level2/media_outlet2.py     | 299 +++++++++++++++++++++
+.../games/media_outlet/level2/media_outlet2.py     | 302 +++++++++++++++++++++
 .../games/media_outlet/level2/tests/conftest.py    |   8 +
-.../level2/tests/test_media_outlet_level2.py       | 143 ++++++++++
-3 files changed, 450 insertions(+)
+.../level2/tests/test_media_outlet_level2.py       | 153 +++++++++++
+3 files changed, 463 insertions(+)
 ```
 
 Run from the repository's root:
@@ -146,5 +146,5 @@ notes/mission-3/games/media_outlet/level2/tests/test_media_outlet_level2.py::tes
 notes/mission-3/games/media_outlet/level2/tests/test_media_outlet_level2.py::test_bad_inputs_are_refused_not_crashed PASSED [ 90%]
 notes/mission-3/games/media_outlet/level2/tests/test_media_outlet_level2.py::test_malformed_readings_from_outside_are_refused_or_warned_not_crashed PASSED [100%]
 
-============================== 10 passed in 0.12s ==============================
+============================== 10 passed in 0.09s ==============================
 ```

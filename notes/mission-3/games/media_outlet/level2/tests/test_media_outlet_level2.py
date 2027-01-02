@@ -23,10 +23,12 @@ def test_editorial_move_sends_a_reviewed_issue_and_the_list_supplies_its_receipt
     assert o.move("tok-ed", "send", "i1", segment="paid") == "admitted and applied; i1 is sent"
     world = o.world.values()
     assert (world[("i1", "email_status")], world[("i1", "delivered")]) == ("sent", 180)
-    assert (
-        "i1",
-        "opened",
-    ) not in world  # delivered is not read: only a later reading says who opened
+    o.readers(
+        {("i1", "opened"): 131}
+    )  # delivered is not read: only a later reading says who opened
+    said = o.move("tok-ed", "assess", "i1", reply="a reply")
+    assert said == "admitted and applied; i1 is assessed"
+    assert o.seen["observation.observation"][("i1", "opened")].source == m.LIST
 
 
 def test_marketing_move_posts_and_the_feed_supplies_its_uri_and_content_id():
@@ -36,6 +38,8 @@ def test_marketing_move_posts_and_the_feed_supplies_its_uri_and_content_id():
     world = o.world.values()
     assert world[("p1", "uri")] == "feed://outlet/post/p1" and len(world[("p1", "cid")]) == 12
     assert world[("account", "budget")] == 5000 - m.POST_COST
+    said = o.move("tok-mar", "post", "p2", text="half \ud800")  # not UTF-8: hashed, not crashed
+    assert said == "admitted and applied; p2 is posted"
 
 
 def test_engagement_reaches_the_game_only_as_a_reading_through_the_feed_sensor():
@@ -98,6 +102,8 @@ def test_a_post_past_the_write_budget_warns_and_is_not_refused():
     said = o.move("tok-mar", "post", "p1", text="A post")
     assert said == "admitted with a warning (not met) and applied; p1 is posted"
     assert o.seen["reply.result"].decision.warnings == (("not met", "over_budget"),)
+    just = m.Outlet(points=m.POST_COST).move("tok-mar", "post", "p1", text="A post")
+    assert just == "admitted and applied; p1 is posted"
 
 
 def test_a_send_repeated_under_its_identity_actuates_once():
@@ -137,6 +143,10 @@ def test_malformed_readings_from_outside_are_refused_or_warned_not_crashed():
     assert none_held.move("tok-ed", A_Y, None).startswith("refused (cannot be determined)")
     said = o.move("tok-mar", "post", "p1", text="A post")
     assert said == "admitted with a warning (cannot be determined) and applied; p1 is posted"
+    assert o.world.values()[("account", "budget")] == "lots"  # left as the feed holds it
+    for share in (float("nan"), 1.5):
+        none_held.readers({("list", "paid"): 180, ("list", "seen_week"): share})
+        assert none_held.move("tok-ed", A_Y, None).startswith("refused (cannot be determined)")
     o.readers({("p1", "likes"): "many"})  # a count read as the measure it is, whatever its shape
     assert o.move("tok-mar", "counts", "p1") == "admitted and applied; p1 is posted"
     reviewed(o)
