@@ -50,6 +50,12 @@ def test_the_steward_distributes_the_pool_by_credit_entered_and_no_one_else_nor_
     assert guild.host.values()[(g.LIBRARY, "payouts")] == {"alice": 750.0, "bob": 250.0}
     (entry,) = [e for e in guild.entries if e.env.kind == "distributed"]
     assert entry.payload["credit_by"] == {"alice": 6.0, "bob": 2.0}
+    paid = entry.payload["move_result"].changes[0].facts  # the entry carries the payouts
+    assert paid == {"payouts": guild.host.values()[(g.LIBRARY, "payouts")]}
+    assert guild.assess("tok-mia").values[0] == 0.75  # concentration with two contributors
+    guild.host.put((g.LIBRARY, "pool"), 400.0)
+    assert guild.move("tok-sam", "distribute", g.LIBRARY).move_state == "applied"
+    assert guild.host.values()[(g.LIBRARY, "payouts")] == {"alice": 300.0, "bob": 100.0}
     assert "not permissible to the role" in why(guild.move("tok-cy", "distribute", g.LIBRARY))
     for pool in (0.0, "x", math.nan, math.inf, None):
         guild.host.put((g.LIBRARY, "pool"), pool)
@@ -64,11 +70,14 @@ def test_credit_waits_for_the_changes_checks_to_meet_the_floor_as_the_coupling_a
     low, text = {"code_review": 6, "ci_tests": 9}, {"code_review": "9", "ci_tests": 9}
     for checks, found in (
         (low, "not admissible"),
+        ({"code_review": 9, "ci_tests": 6}, "not admissible"),
         (text, "not admissible"),
         (None, "cannot be determined"),
     ):
         assert {found, "standards"} <= why(credited(g, g.Guild(), "i1", "alice", 5.0, checks))
     assert credited(g, g.Guild(), "i1", "alice", 5.0).move_state == "applied"
+    at_floor = {"code_review": 7, "ci_tests": 7}
+    assert credited(g, g.Guild(), "i1", "alice", 5.0, at_floor).move_state == "applied"
 
 
 # The metrics, with their derived kinds and the credit's estimate
@@ -115,6 +124,8 @@ def test_after_a_reweighting_the_curator_recredits_a_credited_issue_from_the_rer
     assert guild.host.values()[("i1", "credited")] == 4.0
     kinds = [(e.env.kind, e.env.versions["guild"]) for e in guild.entries if e.env.case == "i1"]
     assert kinds == [("claimed", "w1"), ("credited", "w1"), ("recredited", "w2")]
+    assert guild.entries[-1].payload["reading"] == (g.l2.CREDIT, "credit run, weights w2")
+    assert guild.x["held"].sigma["i1"].stage == "credited"
     assert "not afforded" in why(guild.move("tok-cy", "recredit", "i2"))
 
 
@@ -139,6 +150,7 @@ def test_two_claims_at_once_the_one_landing_second_is_found_stale_not_applied_ov
     assert guild.move("tok-alice", "claim", "i1", claimant="alice").move_state == "applied"
     her_other = Shock({("i3", "claimant"): "alice"})  # her claim on i3 lands first
     assert guild.move("tok-alice", "claim", "i2", her_other, claimant="alice").move_state == "stale"
+    assert "under_claim_limit" in why(guild.move("tok-alice", "claim", "i2", claimant="alice"))
     assert guild.host.values()[("i2", "claimant")] is None
 
 
@@ -167,6 +179,24 @@ def test_bad_inputs_are_refused_not_crashed(g):
     assert "cannot be determined" in why(guild.assess("tok-mia"))
     guild.host.put((g.LIBRARY, "checks"), ["code_review"])
     assert "malformed measure output" in why(guild.assess("tok-mia"))
+    for key, value in ((("i1", "opened_at"), "not a time"), (("i1", "claimed_at"), 7)):
+        guild = g.Guild()  # a malformed time is unknown, not a code failure
+        assert guild.move("tok-alice", "claim", "i1", claimant="alice").move_state == "applied"
+        guild.host.put(key, value)
+        assert "cannot be determined" in why(guild.assess("tok-mia")), key
+    del guild.host._rec[(g.LIBRARY, "checks")]  # the library's checks never read
+    assert "cannot be determined" in why(guild.assess("tok-mia"))
+
+
+def test_a_release_and_a_reclaim_keep_the_issues_first_claim_time(g):
+    guild = g.Guild()
+    assert guild.move("tok-alice", "claim", "i1", claimant="alice").move_state == "applied"
+    first = guild.host.values()[("i1", "first_claimed_at")]
+    assert guild.move("tok-alice", "release", "i1").move_state == "applied"
+    guild.days = 5
+    assert guild.move("tok-bob", "claim", "i1", claimant="bob").move_state == "applied"
+    assert guild.host.values()[("i1", "first_claimed_at")] == first
+    assert guild.host.values()[("i1", "claimed_at")] == guild.now().isoformat() != first
 
 
 def test_level_3_extends_level_2_its_actions_conditions_and_grants_unedited(g):

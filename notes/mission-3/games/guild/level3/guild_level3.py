@@ -2,8 +2,8 @@
 
 Level 2 (``../level2/guild_level2.py``) and, through it, level 1 are imported unedited. Level 3 adds, from the spike's
 sketch (section 7): a repository-wide case, ``library``; the steward and ``distribute`` over the emulated reserve
-(H5) under an allocation rule; the curator's re-credit after a reweighting (S03's retroactive weights); the standards readings (H3), answered by a coupling on
-the credit and measured for the library; the metrics credit concentration, stale claims and days to a first claim,
+(H5) under an allocation rule; the curator's re-credit after a reweighting (S03's retroactive weights); the
+standards readings (H3), answered by a coupling on the credit and measured for the library; the metrics credit concentration, stale claims and days to a first claim,
 with an estimate on each credit; and the contributing guide as the playbook. Hookups are emulated, with no network
 call and no credential (R-9). No sequencing rule is declared: the base filling orders two claims at once (the README).
 Written against the contracts at ``CONTRACTS``'s Versions, on C-P2.6 as ``spec/`` has it (no actor in a guard, base
@@ -95,13 +95,17 @@ def allocate(state: Mapping, params: Mapping, time: int) -> dict:
 
 
 def _over_issues(measure):
-    """A measure over the issues alone; the unknown mark where an issue's label was never read."""
+    """A measure over the issues alone; the unknown mark where an issue's label was never read, or a
+    time does not read as one (the 09:55 rule: a malformed read is unknown, not a code failure)."""
 
     def over(cases: Mapping) -> float | ex.UnknownFact:
         issues = [v for c, v in cases.items() if c in l2.ISSUES]
         if any(v.get("help_wanted") is None for v in issues):  # a dark source, never an empty one
             return ex.UnknownFact("no reading of 'help_wanted' for an issue")
-        return measure(issues)
+        try:
+            return measure(issues)
+        except (TypeError, ValueError) as bad:
+            return ex.UnknownFact(f"an issue's time does not read as one: {type(bad).__name__}")
 
     return over
 
@@ -145,9 +149,10 @@ def first_claim_days(issues: list) -> float:
     return sum(days) / len(days) if days else 0.0
 
 
-def standards_shortfall(cases: Mapping) -> float | None:
-    """The library's checks' total shortfall under ``FLOOR`` (S25); None, a malformed reading."""
-    checks = cases.get(LIBRARY, {}).get("checks")
+def standards_shortfall(cases: Mapping) -> float | ex.UnknownFact | None:
+    """The library's checks' total shortfall under ``FLOOR`` (S25); unknown if unread; None, malformed."""
+    if (checks := cases.get(LIBRARY, {}).get("checks")) is None:
+        return ex.UnknownFact("no reading of the library's checks")
     if not isinstance(checks, Mapping) or not all(map(_real, checks.values())):
         return None
     return float(sum(max(0, FLOOR - v) for v in checks.values()))
@@ -195,8 +200,15 @@ def guild(weights: str = l2.WEIGHTS) -> dl.GameDeclaration:
     actions = (
         *(replace(a, **extend.get(a.name, {})) for a in lower.actions),
         _act("recredit", (), ("credited",), {"credited"}, ("credit_read",), update="credit"),
-        _act("distribute", (), ("kept",), {"payouts"}, ("pool_funded", "credit_entered"), update="allocate"),
-    )  # fmt: skip
+        _act(
+            "distribute",
+            (),
+            ("kept",),
+            {"payouts"},
+            ("pool_funded", "credit_entered"),
+            update="allocate",
+        ),
+    )
     conditions = (
         dl.Condition("standards", lambda x: None, frozenset({"checks"})),  # the coupling answers
         dl.Condition("pool_funded", pool_funded, frozenset({"pool"})),
@@ -205,9 +217,17 @@ def guild(weights: str = l2.WEIGHTS) -> dl.GameDeclaration:
     grants = {("steward", "distribute", "kept")}
     grants |= {("curator", "recredit", "credited")} | {(r, dl.A_Y, None) for r in ROLES[1:]}
     ledger = (  # the registry's new entries, each from its move's event
-        (dl.LogRule("recredited", "registry", (), observation_variables=("cred",), derive=l2._source), "recredit"),
-        (dl.LogRule("distributed", "registry", (), observation_variables=("credit_by", "pool")), "distribute"),
-    )  # fmt: skip
+        (
+            dl.LogRule(
+                "recredited", "registry", (), observation_variables=("cred",), derive=l2._source
+            ),
+            "recredit",
+        ),
+        (
+            dl.LogRule("distributed", "registry", ("move_result",), False, ("credit_by", "pool")),
+            "distribute",
+        ),
+    )
     up = lower.updates
     scope = {"open": lower.scope["open"] | first, "credited": {"credited"}, "kept": {"payouts"}}
     return replace(
@@ -219,16 +239,26 @@ def guild(weights: str = l2.WEIGHTS) -> dl.GameDeclaration:
         roles=dl.Roles({r: frozenset({r}) for r in ROLES}, lower.roles.grants | grants),
         metric=dl.Metrics(tuple(dl.Metric(n, b, eps=e) for n, (_, b, e) in METRICS.items())),
         ledger=(*lower.ledger, *(rule for rule, _ in ledger)),
-        events=(*lower.events, *(dl.EventKind(r.kind, action=a, fields=r.fields or ()) for r, a in ledger)),
+        events=(
+            *lower.events,
+            *(dl.EventKind(r.kind, action=a, fields=r.fields or ()) for r, a in ledger),
+        ),
         updates=dl.Updates(
             {**up.moves, "allocate": allocate},
             writes={**up.writes, "allocate": frozenset({"payouts"})},
             reads={**up.reads, "allocate": frozenset({"credit_by", "pool"})},
         ),
         playbook=GUIDE,
-        couplings=(dl.Coupling("standards_met", "standards", {"checks": lambda v: isinstance(v, Mapping)},
-                               lambda v: v is None or isinstance(v, bool), standards_met),),
-    )  # fmt: skip
+        couplings=(
+            dl.Coupling(
+                "standards_met",
+                "standards",
+                {"checks": lambda v: isinstance(v, Mapping)},
+                lambda v: v is None or isinstance(v, bool),
+                standards_met,
+            ),
+        ),
+    )
 
 
 class Host(l2.Host):
@@ -332,7 +362,11 @@ def season() -> None:
     g, ok, low = Guild(), {"code_review": 9, "ci_tests": 9}, {"code_review": 6, "ci_tests": 9}
 
     def done(issue, who, cred, checks):  # the host merges, the checks run, the credit tool runs
-        return lambda: (l2.merge(g.host, issue, who), checks_run(g.host, {issue: checks}), l2.credit_run(g.host, {issue: cred}))  # fmt: skip
+        return lambda: (
+            l2.merge(g.host, issue, who),
+            checks_run(g.host, {issue: checks}),
+            l2.credit_run(g.host, {issue: cred}),
+        )
 
     def estimate():
         rows = g.listing("tok-cy").rows
@@ -342,21 +376,30 @@ def season() -> None:
     steps = (
         ("tok-alice", "claim", "i1", {"claimant": "alice"}),
         ("tok-bob", "claim", "i2", {"claimant": "bob"}),
-        ("host: alice's change closes i1, code review 6; credit run w1: 6.0", done("i1", "alice", 6.0, low)),
+        (
+            "host: alice's change closes i1, code review 6; credit run w1: 6.0",
+            done("i1", "alice", 6.0, low),
+        ),
         ("tok-cy", "credit", "i1", {}),
-        ("host: a second review of i1's change, code review 8", lambda: checks_run(g.host, {"i1": ok})),
+        (
+            "host: a second review of i1's change, code review 8",
+            lambda: checks_run(g.host, {"i1": ok}),
+        ),
         ("listing: the curator's estimate of concentration", lambda: print("   ", estimate())),
         ("tok-cy", "credit", "i1", {}),
         ("host: bob self-assigns i3 while alice's claim on it is decided", lambda: None),
         ("tok-alice", "claim", "i3", {"claimant": "alice"}, bob_first),
         ("host: bob's change closes i2; credit run w1: 2.0", done("i2", "bob", 2.0, ok)),
         ("tok-cy", "credit", "i2", {}),
-        ("revision: weights w2; the credit tool reruns: i1 3.0", lambda: (g.revise("w2", True), l2.credit_run(g.host, {"i1": 3.0}))),
+        (
+            "revision: weights w2; the credit tool reruns: i1 3.0",
+            lambda: (g.revise("w2", True), l2.credit_run(g.host, {"i1": 3.0})),
+        ),
         ("tok-cy", "recredit", "i1", {}),
         ("tok-cy", "distribute", LIBRARY, {}),
         ("tok-sam", "distribute", LIBRARY, {}),
         (f"clock: {l2.AGE_LIMIT} days on", lambda: setattr(g, "days", l2.AGE_LIMIT)),
-    )  # fmt: skip
+    )
     print(f"guild level 3, weights {g.weights}; pool {POOL}, check floor {FLOOR}")
     for step in steps:
         if len(step) == 2:
