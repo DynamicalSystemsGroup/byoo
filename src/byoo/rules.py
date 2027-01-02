@@ -216,6 +216,8 @@ class _Reading:
     def _lifecycle(self, k: int, b: Lifecycle) -> frozenset[str]:
         self._once(b.name, f"blocks[{k}].name", self.every)
         stages = self._read(f"blocks[{k}].stages", b.stages)
+        if type(b.stages) is tuple and not b.stages:
+            self._refuse("a block has stages or steps (C-P2.1)", f"blocks[{k}]")
         for name in sorted(stages & self.stages):
             self._refuse("a declared name is declared once", name)
         self.stages |= stages
@@ -224,6 +226,8 @@ class _Reading:
     def _loop(self, k: int, b: Loop) -> None:
         place = f"blocks[{k}]"
         items = self._seq(f"{place}.aicc", b.aicc)
+        if type(b.aicc) is tuple and not b.aicc:
+            self._refuse("a block has stages or steps (C-P2.1)", place)
         nested = {f"{place}.aicc[{j}]" for j, s in enumerate(items) if type(s) is Lifecycle}
         stage = _named(b.stage, f"{place}.stage")
         if not is_name(b.stage) or b.stage not in self.stages:

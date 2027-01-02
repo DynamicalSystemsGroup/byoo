@@ -175,7 +175,7 @@ by package, of the inputs open in phase 4 (R-10): WP42 6, WP43 4, WP44 11, WP45 
 168 passed, 7 skipped, 4510 deselected, 191 xfailed
 ```
 
-Count: `thin_core_lines 1299 of 14998` (1292 at the merge), no dependencies. W3b's size is 97, in the numstat sent to PM15 before its commit.
+Count: `thin_core_lines 1299 of 14998` (1292 at the merge), no dependencies. W3b's size is 99. The numstat first sent said 97, because it counted `base_minimal.py`, then untracked, as 10 lines, not 12.
 
 ## W3c: tuples only, and C-P1.4 end to end (PM15's round; the ACE's ruling)
 
@@ -191,3 +191,27 @@ Count: `thin_core_lines 1299 of 14998` (1292 at the merge), no dependencies. W3b
 |---|---|---|
 | 12:56:30 | the tuple-only assertions and the C-P1.4 test | red: 4 failed (the tuple-only cases); C-P1.4 green |
 | 12:56:39 | `read_names` and `_seq` take tuples only | green: `tests/base` 284 passed |
+
+## W3d: the review's round A (F1 to F3, F6, F7)
+
+The fresh review of `67e817be4` found merge after fix rounds. Round A:
+
+- **F1, tuples only (rest).** The malformed-part test gains a list in each place that takes one: blocks, event kinds, an action's afforded positions and its guidance. It also gains a `Rules` subclass, refused as not the rules' form. The first test checks that the game holding the rules hashes.
+- **F2, an empty block.** A lifecycle with no stages and a loop with no steps are each refused as "a block has stages or steps (C-P2.1)", naming `blocks[k]`, as the closure's `check_blocks` does. New test: `test_c_p2_1_an_empty_block_is_refused`. The empty lifecycle's entry is also refused as outside its stages.
+- **F3, four checks pinned.** `test_a_stage_an_aicc_name_or_a_lifecycle_name_declared_twice_or_a_lifecycle_named_for_a_role_is_refused` pins four checks that survived mutation:
+  - a stage in two lifecycles;
+  - a step repeated in two loops of one stage;
+  - a lifecycle name declared twice;
+  - a lifecycle named for a role.
+  The malformed-part test pins the `Rules` subclass.
+- **F6.** `game.py`'s module docstring, `Declaration`'s docstring and the two field comments now say the world model and the rules are required, and that `None` is refused at assembly.
+- **F7.** W3b's size is corrected to 99 above.
+- In the every-refusal test, the loop outside a stage is given a step, so it keeps one refusal.
+
+| Time | Run | Result |
+|---|---|---|
+| 13:05:58 | the new tests and cases | red: the empty block (1 failed); the other new cases pin existing checks and pass |
+| 13:06:21 | the empty-block refusals; `tests/base`, `tests/conformance` | green: 342 passed, 7 skipped, 171 xfailed |
+| 13:06:47 | `game.py`'s wording, trimmed to keep the round under 60; ruff | green; clean |
+
+Size: 59 (`game.py` 10, `rules.py` 4, the test 45).

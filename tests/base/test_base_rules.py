@@ -45,6 +45,7 @@ GOOD = Rules(
     places=("close_early",),
 )
 NONE = DeclaredNames()
+LISTED = "a collection is a tuple: rules (actions[0]."
 
 
 def refused(rules, names=NONE):
@@ -73,6 +74,9 @@ def test_the_rules_assemble_and_the_game_object_holds_them_with_their_names():
         places=frozenset({"close_early"}),
     )
     assert names_of(None) == {} and refused(None) == []
+    assert hash(game) == hash(
+        assemble(declaring(GOOD))
+    )  # tuples only: the game holding the rules hashes
 
 
 def test_c_p2_1_a_third_block_form_is_refused_at_assembly():
@@ -239,6 +243,31 @@ def test_defect_24_each_action_carries_its_guidance_with_a_strength_and_an_unkno
     ]
 
 
+def test_c_p2_1_an_empty_block_is_refused():
+    assert refused(but(blocks=(*GOOD.blocks, Loop("open", ())))) == [
+        "a block has stages or steps (C-P2.1): rules (blocks[2])"
+    ]
+    assert refused(
+        but(blocks=(SEASON, Lifecycle("harbour", (), Position("open")), GOOD.blocks[1]))
+    ) == [
+        "a block has stages or steps (C-P2.1): rules (blocks[1])",
+        "a lifecycle's entry is one of its stages (C-P2.10): rules (harbour, open)",
+    ]
+
+
+def test_a_stage_an_aicc_name_or_a_lifecycle_name_declared_twice_or_a_lifecycle_named_for_a_role_is_refused():
+    again = Lifecycle("season", ("closed", "survey"), Position("survey"))
+    rules = but(blocks=(SEASON, again, Loop("open", AICC), Loop("open", ("ask",))))
+    assert refused(rules) == [
+        "a declared name is declared once: rules (season)",
+        "a declared name is declared once: rules (closed)",
+        "a declared name is declared once: rules (ask)",
+        "a lifecycle's entry affords a start action (C-P2.10): rules (season, survey)",
+    ]
+    roles = DeclaredNames(roles=frozenset({"season"}))
+    assert refused(GOOD, roles) == ["the rules name no role (C-P2.4): rules (season)"]
+
+
 @pytest.mark.parametrize(
     ("rules", "wanted"),
     [
@@ -249,6 +278,20 @@ def test_defect_24_each_action_carries_its_guidance_with_a_strength_and_an_unkno
             "a collection is a tuple: rules (actions)",
         ),
         (but(places=["close_early"]), "names are a tuple: rules (places)"),
+        (Rules(list(GOOD.blocks)), "a collection is a tuple: rules (blocks)"),
+        (but(event_kinds=list(GOOD.event_kinds)), "a collection is a tuple: rules (event_kinds)"),
+        (
+            but(actions=(Action("start", list(START.afforded)), *GOOD.actions[1:])),
+            LISTED + "afforded)",
+        ),
+        (
+            but(actions=(Action("start", START.afforded, [*START.guidance]), *GOOD.actions[1:])),
+            LISTED + "guidance)",
+        ),
+        (
+            type("Subrules", (Rules,), {})(GOOD.blocks),
+            "the rules are declared in the rules' form: rules",
+        ),
         (
             but(actions=(*GOOD.actions, "close")),
             "an action is declared in the rules' form: rules (actions[3])",
@@ -268,7 +311,7 @@ def test_every_refusal_of_the_rules_is_reported_at_once_and_no_value_is_shown():
         blocks=(
             Lifecycle("season", ("open", "open"), Position("open")),
             ["secret"],
-            Loop(["secret"], ()),
+            Loop(["secret"], ("ask",)),
         ),
         actions=(
             Action("harvest", (Position("open"), Position("open", None, "secret"))),
