@@ -25,3 +25,4 @@ Report: the commit, its numstat, the tests and results, the level's change again
 
 Counting a fix round (the ACE): the 60-line stop counts code, tests and documents; trace notes and a mechanical re-paste of run output are reported beside it.
 Measuring the count (the ACE, MISSION-3-decisions, Fri 01 Jan 2027): a round's count is `git diff --numstat` insertions plus deletions over code, tests and documents; trace notes and re-pastes are reported beside it. Send the numstat with each report.
+Formatted size (the ACE, Fri 01 Jan 2027): a unit is counted on formatted code; a `# fmt: skip` (or any marker that keeps the formatter off) put in to fit under a stop counts at its formatted size.
