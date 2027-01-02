@@ -159,11 +159,106 @@ notes/mission-3/response-paths/fishery/f2/tests/test_f2_quota.py::test_n7_replay
 ============================== 5 passed in 15.80s ==============================
 ```
 
-**F2's other rows, not shown yet** (R-5: each names what it waits on; a later unit F2b runs them):
+**N8, adapt onto the game, its first part: the drain guard** (`f2/drain.py`, WP37-F2b; trace `work-packages/WP37-F2b-trace.md`). A2's T-1 pick: a MUST guard `not_draining` on each write the designer chooses, reading the observed kind `regime`. By the PM's default of 10:04 that kind has one build, F1's register sensor (`path_b.register_sensor`, over the office's register outside every case), so the office writing *draining* there is the custodian's posture for a release, reaching every case by observation and by no move. The guard holds for *running*, *reduced* and *unrecorded*, fails for *draining*, and cannot be determined where the register cannot be read or reads anything else (C-B5.9). The declaration is E1a's with F2's `set_quota`, so the writes are `open_season`, `harvest`, `restock`, `close_season` and `set_quota`. Two runs on the cached CometBFT v0.38.17, one validator on 127.0.0.1, each node started and stopped by its own PID, `spec/`'s rules on both sides:
+
+- **the drain, every write guarded**, with a listing as a query, as F1's: under *draining* each of the five writes is refused, naming `not_draining`, at the open stage and, for `open_season`, where the case has none; the survey, a read, is admitted; the warden's listing names the guard in every write row of each case; a register reading `lots` or nothing refuses as cannot be determined (the 09:55 rule: a refusal line, not a crash); back to *running*, a landing and the close are admitted;
+- **a landing queued before the drain**, on the worker under (g) with F2's holding worker, the recovery move `restock` spared (the PM's default 3 of 10:04; the synthesis, section 2): under *draining* a new landing is refused and the restock admitted. The guard never reaches h1, admitted under *running*: the actuator adapter's late receipt settles it (C-B1.14, C-B5.27), and no move composes one. It comes back mismatch and h1 goes stale: its check read the register's token, which the office's write moved, and the bay's stock, which the spared restock moved (C-B1.2, C-B5.14). Since any write moves a record's token, every write to the register, a return to *running* included, makes stale each queued move whose check read it, in every case (`test_n8_a_write_to_the_register_alone_makes_a_queued_move_stale`: only the register moves, *draining* then *running*, and h1 goes stale; with nothing moved, it is applied);
+- the replay of the second run's stored blocks gives its results, ledger and app hash again with no sensor read. The replay across both version boundaries, each event naming its version, is E4's (C-B3.3), and F2c's.
+
+```sh
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 python notes/mission-3/response-paths/fishery/f2/drain.py
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 pytest notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py -v
+```
+
+The `gauges` column shows the register each call's case read; a call that reads no register shows none. The listing's eight differing rows are the known `spec/` gap alone (C-B5.3). The run of Fri 01 Jan 2027, 19:01:49 to 19:02:27, pasted whole, with its exit status:
+
+```text
+sequence drain, every write guarded, spec/'s rules on both sides
+call                                | base (spec/)                             | node (CometBFT v0.38.17)
+                                    | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
+open_season                         | admitted  -            applied   0 running | admitted  -            applied   0 running | same    block 2 seq 0
+cove open_season                    | admitted  -            applied   1 running | admitted  -            applied   1 running | same    block 3 seq 1
+tok-skipper-1 harvest 2             | admitted  -            applied   2 running | admitted  -            applied   2 running | same    block 4 seq 2
+tok-scientist survey outside=draining| admitted  -            applied   3      - | admitted  -            applied   3      - | same    block 6 seq 3
+tok-skipper-1 harvest 2             | refused   not_draining -         4 draining | refused   not_draining -         4 draining | same    block 7 seq 4
+restock 2                           | refused   not_draining -         5 draining | refused   not_draining -         5 draining | same    block 8 seq 5
+set_quota 8                         | refused   not_draining -         6 draining | refused   not_draining -         6 draining | same    block 9 seq 6
+close_season                        | refused   not_draining -         7 draining | refused   not_draining -         7 draining | same    block 10 seq 7
+shoal open_season                   | refused   not_draining -         8 draining | refused   not_draining -         8 draining | same    block 11 seq 8
+tok-scientist cove survey           | admitted  -            applied   9      - | admitted  -            applied   9      - | same    block 12 seq 9
+list tok-warden                     | actor https://authority.test#warden n 10                  | actor https://authority.test#warden n 10                  | same    block 12
+  harvest bay                       | harvest          bay refused under_quota/not_draining -           | harvest          bay refused under_quota/not_draining, not evaluated -           | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  restock bay                       | restock          bay refused room_to_grow/not_draining -           | restock          bay refused room_to_grow/not_draining, not evaluated -           | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  close_season bay                  | close_season     bay refused not_draining     -           | close_season     bay refused not_draining, not evaluated -           | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  set_quota bay                     | set_quota        bay refused quota_in_bounds/not_draining, not evaluated -           | set_quota        bay refused quota_in_bounds/not_draining, not evaluated -           | same
+  harvest cove                      | harvest          cove refused under_quota/not_draining -           | harvest          cove refused under_quota/not_draining, not evaluated -           | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  restock cove                      | restock          cove refused room_to_grow/not_draining -           | restock          cove refused room_to_grow/not_draining, not evaluated -           | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  close_season cove                 | close_season     cove refused not_draining     -           | close_season     cove refused not_draining, not evaluated -           | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  set_quota cove                    | set_quota        cove refused quota_in_bounds/not_draining, not evaluated -           | set_quota        cove refused quota_in_bounds/not_draining, not evaluated -           | same
+  open_season shoal                 | open_season      shoal refused not_draining     -           | open_season      shoal refused not_draining, not evaluated -           | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  a_y                               | a_y              -   allowed                  -           | a_y              -   allowed, not evaluated   -           | DIFFERS known spec/ gap (C-B5.3; node conforms)
+tok-scientist survey outside=lots   | admitted  -            applied  10      - | admitted  -            applied  10      - | same    block 14 seq 10
+tok-skipper-1 harvest 2             | refused   not_draining -        11   lots | refused   not_draining -        11   lots | same    block 15 seq 11
+tok-scientist survey outside=None   | admitted  -            applied  12      - | admitted  -            applied  12      - | same    block 17 seq 12
+tok-skipper-1 harvest 2             | refused   not_draining -        13      - | refused   not_draining -        13      - | same    block 18 seq 13
+tok-scientist survey outside=running| admitted  -            applied  14      - | admitted  -            applied  14      - | same    block 20 seq 14
+tok-skipper-1 harvest 2             | admitted  -            applied  15 running | admitted  -            applied  15 running | same    block 21 seq 15
+close_season                        | admitted  -            applied  16 running | admitted  -            applied  16 running | same    block 22 seq 16
+
+17 calls, 0 differ; 1 listings of 10 rows, 8 differ (8 the known spec/ gap)
+listing 1 through the node, each row in full
+  harvest      bay   refused cannot be determined under_quota, not admissible not_draining
+  restock      bay   refused cannot be determined room_to_grow, not admissible not_draining
+  close_season bay   refused not admissible not_draining
+  set_quota    bay   refused cannot be determined quota_in_bounds, not admissible not_draining
+  harvest      cove  refused cannot be determined under_quota, not admissible not_draining
+  restock      cove  refused cannot be determined room_to_grow, not admissible not_draining
+  close_season cove  refused not admissible not_draining
+  set_quota    cove  refused cannot be determined quota_in_bounds, not admissible not_draining
+  open_season  shoal refused not admissible not_draining
+  a_y          -     allowed
+
+sequence queued, option (g), restock spared, the landing h1 held
+call                        | base (spec/)                             | reply   | settled through the worker
+                            | decision  refused by   move      n gauges | move    | decision  refused by   move      n gauges |
+open_season                 | admitted  -            applied   0 running | queued  | admitted  -            applied   0 running | same    block 2, receipt 3
+tok-skipper-1 harvest 4 h1  | admitted  -            queued    1 running | queued  | admitted  -            queued    1 running | same    block 4
+tok-scientist survey outsid | admitted  -            applied   2      - | applied | admitted  -            applied   2      - | same    block 5
+tok-skipper-2 harvest 3     | refused   not_draining -         3 draining | -       | refused   not_draining -         3 draining | same    block 6
+restock 2                   | admitted  -            applied   4      - | queued  | admitted  -            applied   4      - | same    block 7, receipt 9
+tok-scientist survey outsid | admitted  -            applied   5      - | applied | admitted  -            applied   5      - | same    block 10
+tok-skipper-2 harvest 2 h3  | admitted  -            applied   6 running | queued  | admitted  -            applied   6 running | same    block 11, receipt 12
+
+7 calls, 0 differ
+  late receipt h1: mismatch, the move stale, block 8
+a fresh application given the node's stored blocks:
+  first run app hash 9bf01cfff994bab7, 7 results, 3 ledger entries, the last e7e462a38b931121
+  replay    app hash 9bf01cfff994bab7, 7 results, 3 ledger entries, the last e7e462a38b931121
+  results, ledger, app hash: same, same, same
+  sensor reads: first run 49, replay 0
+exit status 0
+```
+
+The tests, the run of 19:16:19 to 19:17:15 (fix round):
+
+```text
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_the_drain_guard_is_a_must_on_each_write_and_no_read PASSED [ 14%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_draining_refuses_each_write_with_its_reason_in_every_stage PASSED [ 28%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_reads_are_returned_while_draining_and_running_admits_writes_again PASSED [ 42%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_the_listing_names_the_drain_guard_in_each_write_row PASSED [ 57%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_a_register_unread_or_of_no_known_reading_refuses_as_cannot_be_determined PASSED [ 71%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_a_landing_queued_before_the_drain_settles_by_its_late_receipt PASSED [ 85%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_a_write_to_the_register_alone_makes_a_queued_move_stale PASSED [100%]
+============================== 7 passed in 55.79s ==============================
+```
+
+**F2's other rows, not shown yet** (R-5: each names what it waits on; a later unit F2c runs them, after WP36-E4 (and E3, for N11)):
 
 | Need | What it waits on | Buildable now, and why not run here |
 |---|---|---|
-| N8, adapt onto the game | E4, for the replay across both version boundaries, each event naming its version (C-B3.3); E3 if the posture needs more than the gauges' sensor path | The drain guard refusing each write with its reason reads the `regime` kind. By the PM's default of 10:04 (`WP37-decisions.md`) that kind has one build, the register sensor, and it is F1's N5, in flight beside this unit. A second build here would make two of one component, so F2b runs the drain guard on F1's sensor. The late receipt that settles an outstanding actuation is shown above, in N7's run |
-| N9, govern the designer and custodian | E4, for the chain of revisions and the anchoring pipeline with the holder's replay | The second game's propose, adopt and refuse moves could run now, but the game is about the fishery's size (the synthesis, section 1) and its proof is E4's chain, so it is built once, whole, in F2b |
-| N10, the custodian's part | F1's register sensor for the posture *reduced* then *draining*; E4 for a dropped last entry shown against the holder's anchor | Nothing of it without one of the two |
+| N8, adapt onto the game: the release and its replay | E4, for the replay across both version boundaries, each event naming its version (C-B3.3) | The drain guard is shown above (F2b), on F1's register sensor; the posture needed no more than that sensor path, so E3 is not waited on. Left: the release with a wrong bound, the fix and a return, replayed across both boundaries, in F2c after E4 |
+| N9, govern the designer and custodian | E4, for the chain of revisions and the anchoring pipeline with the holder's replay | The second game's propose, adopt and refuse moves could run now, but the game is about the fishery's size (the synthesis, section 1) and its proof is E4's chain, so it is built once, whole, in F2c after E4 |
+| N10, the custodian's part | E4 for a dropped last entry shown against the holder's anchor | The posture could run now: F1's register sensor is on `dev`, *reduced* is F1's N5 and *draining* is N8's run above. The outage is one scenario, *reduced* then *draining* with the dropped entry, so it runs whole in F2c after E4 |
 | N11, learn | E3 for T2's report case; E4 for the adopted revision's entry; N9's second game | Nothing of it without E3 and E4 |

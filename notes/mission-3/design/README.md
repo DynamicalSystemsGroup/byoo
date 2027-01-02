@@ -88,14 +88,14 @@ Each of the eighteen contracts, with its invariant ids and its Version as the co
 
 | Contract | Invariants | Version | Study |
 |---|---|---|---|
-| C-P1 | C-P1.1 to C-P1.13 | 0.7 | S1 |
-| C-P2 | C-P2.1 to C-P2.11 | 0.8 | S2 |
+| C-P1 | C-P1.1 to C-P1.13 | 0.8 | S1 |
+| C-P2 | C-P2.1 to C-P2.11 | 0.9 | S2 |
 | C-P3 | C-P3.1 to C-P3.8 | 0.7 | S3 |
 | C-P4 | C-P4.1 to C-P4.13 | 0.10 | S5, S11 |
 | C-P5 | C-P5.1 to C-P5.6 | 0.2 | S4 |
 | C-P6 | C-P6.1 to C-P6.8 | 0.1 | S6 |
 | C-K1 | C-K1.1 to C-K1.8 | 0.2 | S2, S4 |
-| C-K2 | C-K2.1 to C-K2.10 | 0.6 | S1, S2 |
+| C-K2 | C-K2.1 to C-K2.10 | 0.7 | S1, S2 |
 | C-K3 | C-K3.1 to C-K3.8 | 0.4 | S1, S3 |
 | C-K4 | C-K4.1 to C-K4.9 | 0.5 | S2, S3 |
 | C-K5 | C-K5.1 to C-K5.8 | 0.3 | S2, S5 |
@@ -105,7 +105,7 @@ Each of the eighteen contracts, with its invariant ids and its Version as the co
 | C-B2 | C-B2.1 to C-B2.8 | 0.7 | S10 |
 | C-B3 | C-B3.1 to C-B3.18 | 0.11 | S5, S11 |
 | C-B4 | C-B4.1 to C-B4.8 | 0.2 | S4 |
-| C-B5 | C-B5.1 to C-B5.38 | 0.22 | S4, S6, S9, S12, S13 |
+| C-B5 | C-B5.1 to C-B5.38 | 0.23 | S4, S6, S9, S12, S13 |
 
 ### Studies
 
@@ -237,7 +237,7 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 17:46 | The glossary's *role*, *identity*, *slot* and *integration* brought in line with C-P5.2 and R-10 | his word: option A |
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 18:52 | WP40-T1: may a guard see who is moving (C-P2.6, C-B5.8, C-B5.9, C-K2.3, glossary *rules*) | his word: option A |
 | WP40-decisions.md | Fri 01 Jan 2027, 18:59 | T2: the state of play's prior is observed, and a move records the posterior (the Kalman reading of WP26's 17:38 row) | seen: WP26's 17:38 row, left standing on 31 Dec at 08:32; the ACE puts nothing new to him |
-| WP40-decisions.md | Fri 01 Jan 2027, 19:01 | The ACE withdraws the Kalman challenge. T5 words C-P1.9's silence on an update run only at actuation. The glossary's *world model*, *action* and *move* go to him together | not yet: the glossary lines come with T2's page |
+| WP40-decisions.md | Fri 01 Jan 2027, 19:01 | The ACE withdraws the Kalman challenge. T5 words C-P1.9's silence on an update run only at actuation. The glossary's *world model*, *action* and *move* go to him together | seen: his word on *world model*, option A, at 19:03 (`MISSION-3-decisions.md`); *action* and *move* stand |
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 19:02 | The glossary's *world model*: where a move's write holds (with *action* and *move* read together) | his word: option A; *action* and *move* stand |
 | WP40-decisions.md | Fri 01 Jan 2027, 19:27 | T5's page gates as a proposal for his sight: always run a move's update at the decision, (a) | his word: (a) |
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 19:27 | Packet: T5's (a); the oracle sweep's #3 (a listing reads the recorded coupling answer) and #4 (assembly checks without calling) | his word: all three as recommended |
