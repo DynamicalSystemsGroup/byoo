@@ -83,6 +83,8 @@ Earlier readings, each revisable, listed so he sees them and never has to rule o
 16. **A credential that isn't text crashes instead of being refused** (WP40): `spec/`'s port check raises `ValueTypeError` where C-B4.1 and C-B5.29 give a refusal. It shows in three games and in the guide's tool library.
 17. **The stale test reads the world, not the sensor** (WP40): the actuator's stale test reads `world.record`, not the sensor's view, so a derived kind with a nonzero token makes every admitted move stale.
 18. **A guard may read the mover's identity** (his ruling on WP40-T1): `spec/`'s `Belief` gains the actor's issuer and subject, and `decide` and the listing pass it. The contract text is applied in phase 3, and the base follows in phase 4.
+19. **No execute answer held as a signal** (WP36-E3a; closure README gap 9): `spec/` takes an execute's answer only in the resolution that asks for it, and holds none under the move's identity. C-B2.6, as he ruled on 31 Dec, makes that answer a signal byoo holds whenever it's given (C-B5.34, C-B5.36, C-B5.37), and the contract states the departure. E3a's oracle rows stand in for now, for this reason.
+20. **`spec/`'s oracle lags C-B2** (S10 findings 2 and 3; closure README gap 6): there's no assembly probe or signature check (C-B2.3); +inf passes `nonneg` (C-B2.4); a wrong output count fails as a `zip` error rather than a refusal; and the estimate's measures have no call bound (C-B2.6).
 
 A fourth WP40 finding, that `spec/` keeps no state of play apart from what is observed, waits on WP40-T2's reading of C-P2.6 against C-P1.11. It joins this list if T2 finds it a `spec/` gap.
 
