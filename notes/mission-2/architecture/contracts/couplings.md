@@ -83,7 +83,7 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 
 **Revision 0.5 to 0.6 (31 Dec 2026, his ruling 09:51, C-B2.5 followed).** C-K2.3 (where a coupling answers a condition, its failure reads as its own type, not as cannot be determined with a reason, C-K7.5); Refusals.
 
-**Revision 0.6 to 0.7 (his ruling on WP40-T1).** C-K2.3 (a condition may read the actor's issuer and subject, C-P2.6).
+**Revision 0.6 to 0.7 (1 Jan 2027, his ruling on WP40-T1, 18:54).** C-K2.3 (a condition may read the actor's issuer and subject, C-P2.6).
 
 **Rests on.** F-B2, F-B13, F-B16, F-B17, F-B19, F-B20, F-B22, F-B24, F-C2, F-C8, F-I7; LB6, LB8, LB12; CA-8, CA-26; L1; rec 1 (stages, and steps inside them, as the places a scope is declared); rec 2 (observation with source and time; the adapter interface itself is C-B1's); rec 4 (the read dependency and writable kinds of a transition: vocabulary only, through `terms.md`); K-S1 to K-S4.
 

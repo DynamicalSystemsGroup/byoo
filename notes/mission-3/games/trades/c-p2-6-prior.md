@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP40's D-4 page for one ambiguity of wording (unit T2; `work-packages/WP40-scope-of-work.md`, G5, D-4, R-6, defaults 7 and 8; `work-packages/WP40-decisions.md`, Fri 01 Jan 2027, 18:45 and 18:46, with the G2.1 review's evidence sent by PM15 at 18:51). A recommendation for the ACE. Its contract text words what the design already means and is the ACE's call; its glossary line changes no meaning but the glossary changes only by his word, so it goes to him beside T1's. Nothing is applied. Written on Fri 01 Jan 2027 from 18:48 (`TZ=America/New_York date`); the trace is `work-packages/WP40-T2-trace.md` |
+| **Status** | WP40's D-4 page for one ambiguity of wording (unit T2; `work-packages/WP40-scope-of-work.md`, G5, D-4, R-6, defaults 7 and 8; `work-packages/WP40-decisions.md`, Fri 01 Jan 2027, 18:45 and 18:46, with the G2.1 review's evidence sent by PM15 at 18:51). A recommendation for the ACE. Its contract text words what the design already means and is the ACE's call; its glossary line changes no meaning but the glossary changes only by his word, so it goes to him beside T1's. Applied in WP40-T4 (section 3). Written on Fri 01 Jan 2027 from 18:48 (`TZ=America/New_York date`); the trace is `work-packages/WP40-T2-trace.md` |
 | **Findings** | The guild's F-1 (WP40-G1.1) and the firm's level 1 note (WP40-G4.1): a bare game keeps no fact of its own that changes in play; the G1.1, G2.1 and G4.1 reviews of them |
 | **Read at** | `dev` at `933cf6a6c`: C-P1 (Version 0.7), C-P2 (0.8) in `parts.md`; C-B1 (0.8) in `bindings.md`; C-B5 (0.22) in `adapter.md`; C-K2 (0.6) in `couplings.md`, all under `notes/mission-2/architecture/contracts/`; the glossary; `notes/mission-3/design/candidate.md`; `notes/mission-3/design/proposals/bare-game-actuator.md`; `MISSION-3-decisions.md`, 30 Dec 2026, 13:10, 13:33 and 13:34; `WP26-decisions.md`, 17:38 and 17:44, with `tests/contract_examples/stock_gauging.py` |
 | **Ladder** | WP37's (amendments 5 and 6), as WP40 default 8 applies it. This is not a *cannot be said* finding: the designer's statement can be said at rung 0 (section 4). The ladder is used only to place the one alternative that would change behaviour |
@@ -37,7 +37,9 @@ Under this reading, gap (a) of the G4.1 review ("no state of play is kept apart 
 
 **Against his ruling of 30 Dec (13:10, 13:33, 13:34).** The estimator he asked to keep buildable is built under this reading (`tests/contract_examples/stock_gauging.py`): a declared `record` move writes the corrected posterior to its authority, and the next observation update carries it to the reading's time by the game's own law and then corrects it. So the last posterior is carried forward at its authority, not the measurement alone. The base does not keep a correction that no move records.
 
-## 3. The smallest text (proposed, not applied)
+## 3. The smallest text (proposed, applied in WP40-T4)
+
+*Applied in WP40-T4: C-P1.11 by the ACE's call of Fri 01 Jan 2027, 19:02, and the* world model *line by his ruling of 19:03 (option A).*
 
 **C-P1.11** (C-P1, Version 0.7 to 0.8). Keep its first sentence, "A move's update and an observation's update overwrite the facts they touch and no other fact.", and add after it:
 

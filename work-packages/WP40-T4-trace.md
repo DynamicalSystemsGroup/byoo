@@ -33,3 +33,24 @@ Nothing in `spec/`, `tests/` or the game folders changed. The revision lines car
 - `uv run --frozen ruff format --check` on the six changed files: 6 files already formatted.
 - `uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt`: no listed word (13 terms, 43 allowed hits).
 - `uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_no_local_paths.py` after `git add`: 2 passed.
+
+## Round 2
+
+PM15's round 2, Fri 01 Jan 2027, from 19:07 (`TZ=America/New_York date`). `WP40-T2` merged in (T2's page, `notes/mission-3/games/trades/c-p2-6-prior.md`), then `dev` (`677caba93`). Read: T2's page, the status row and sections 3 and 4; `MISSION-3-decisions.md`, 19:02 and 19:03; C-P1 (0.7; C-P1.11, Version and revision lines); the glossary's *world model*.
+
+C-P1.11's first sentence matched the page's quotation word for word, and the glossary held "A move or an observation overwrites the facts it touches;" once, so I did not stop.
+
+- **C-P1.11** (`parts.md`): the page's three sentences added after the first; the page's test-form sentence appended; trace appended "the ACE's call, MISSION-3-decisions, Fri 01 Jan 2027, 19:02 (`notes/mission-3/games/trades/c-p2-6-prior.md`)", as PM15 gave it in place of the page's `WP40-decisions.md`, `<time>`. C-P1 Version 0.7 to 0.8; revision line "Revision 0.7 to 0.8 (1 Jan 2027, the ACE's call on WP40-T2)", as the page gives it.
+- **Glossary, *world model***: the phrase replaced by his ruling of 19:03, option A. *Action* and *move* stand.
+- **Round 1's revision lines**: C-P2 0.8 to 0.9, C-K2 0.6 to 0.7 and C-B5 0.22 to 0.23 each now open "(1 Jan 2027, his ruling on WP40-T1, 18:54)".
+- **Design README**: C-P1 0.8 in the contracts table. No his-sight row: neither 19:02 nor 19:03 says `his sight`.
+- **T1's page**: section 6's heading now reads "Text for him (R-15), applied by his ruling"; the status row and section 5 say "applied in WP40-T4 by his ruling of Fri 01 Jan 2027, 18:54" where they said "applied nowhere".
+- **T2's page**: an italic line under section 3's heading says what was applied and by whose call; "Nothing is applied." in the status row is now "Applied in WP40-T4 (section 3).", and section 3's heading says "(proposed, applied in WP40-T4)".
+
+Checks:
+
+- `uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_glossary_rulings.py tests/scripts/test_vocabulary_renames.py tests/logical/test_logical_requirements_glossary.py tests/scripts/test_trade_studies.py tests/contract_examples tests/functional/test_example_traceability.py`: 413 passed, 14 xfailed in 16.19s.
+- `uv run --frozen python docs/vocabulary/crosswalk/build.py --check`: exit 0.
+- `uv run --frozen ruff format --check` on the seven changed files: 7 files already formatted.
+- The vocabulary check: no listed word (13 terms, 43 allowed hits).
+- `uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_no_local_paths.py` after `git add`: 2 passed.

@@ -88,7 +88,7 @@ Each of the eighteen contracts, with its invariant ids and its Version as the co
 
 | Contract | Invariants | Version | Study |
 |---|---|---|---|
-| C-P1 | C-P1.1 to C-P1.13 | 0.7 | S1 |
+| C-P1 | C-P1.1 to C-P1.13 | 0.8 | S1 |
 | C-P2 | C-P2.1 to C-P2.11 | 0.9 | S2 |
 | C-P3 | C-P3.1 to C-P3.8 | 0.7 | S3 |
 | C-P4 | C-P4.1 to C-P4.13 | 0.10 | S5, S11 |
