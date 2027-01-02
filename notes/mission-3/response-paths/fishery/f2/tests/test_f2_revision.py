@@ -180,3 +180,41 @@ def test_c_b5_16_an_enactment_whose_receipt_never_comes_stays_queued_and_unknown
     assert [m.move.identity for m in first.run.x["held"].queue[rv.DEPLOYMENT]] == ["e1"]
     assert w.world.record((rv.DEPLOYMENT, "in_force"))[0] == "1" and same
     assert node[4][1] == [[["cannot be determined"], ["settled"]]]
+
+
+@pytest.fixture(scope="module")
+def reported():
+    """WP36-E3's report sequence through the node: the report case ``r1`` raised by the report move,
+    triaged and escalated (``reporting.proved``, imported)."""
+    import reporting
+
+    return reporting.proved()[4][0].run.ledger
+
+
+def test_n11_a_proposal_names_the_report_case_it_answers_and_its_entry_records_it(reported):
+    """N11: a proposal in the second game names the report case it answers, one the reporting run
+    raised; governance adopts it, the custodian enacts it, and the record of revisions gives back
+    the report case each enacted version answers."""
+    cases = rv.raised(reported)
+    assert cases == ("r1",)
+    steps = [rv.move("designer", "propose", version="2", bound=12.0, answers="r1")]
+    run = rv.through(rv.answering(cases), [*steps, *rv.STEPS[2:4]], "tok-designer")
+    assert [o[:3] for o in outcomes(run)] == [ADMITTED] * 3
+    zs = run["first"].run.ledger
+    (proposal,) = [z for z in zs if z.env.kind == "proposal"]
+    assert proposal.payload == {"version": "2", "bound": 12.0, "answers": "r1"}
+    assert rv.answered(zs) == {"2": "r1"} and rv.plan_of(zs) == ((0, "1", 20.0), (9, "2", 12.0))
+    assert rv.lg.checked(zs, run["first"].run.holder)[rv.DEPLOYMENT].anchored and run["same"]
+
+
+def test_n11_a_proposal_naming_no_raised_report_case_or_one_of_no_form_is_refused():
+    """The 09:55 rule: a report case not raised, a list and a number are each refused as not
+    admissible, naming ``answers_raised``, not a crash; nothing is proposed."""
+    steps = [
+        rv.move("designer", "propose", version="2", bound=12.0, answers=a)
+        for a in ("r9", ["r1"], 1)
+    ]
+    run = rv.through(rv.answering(("r1",)), steps, "tok-designer")
+    refused = [[["not admissible"], ["answers_raised"]]]
+    assert [o[:2] for o in outcomes(run)] == [["refused", refused]] * 3
+    assert not [z for z in run["first"].run.ledger if z.env.kind == "proposal"] and run["same"]
