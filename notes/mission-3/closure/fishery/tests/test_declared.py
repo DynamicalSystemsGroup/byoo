@@ -34,8 +34,9 @@ def outcomes(node):
 
 def test_c_p2_1_c_p2_10_starts_re_entry_and_a_repeated_loop_through_the_node(blocks):
     """A start action creates its case at the lifecycle's entry, and refused for the role creates
-    none; on a held case it is an ordinary action, not afforded while open and re-entering the stage
-    once closed (neither granted nor afforded while open); the AICC loop's steps repeat, with no final stage; three cases at three stages."""
+    none; on a held case it is an ordinary action, neither granted nor afforded while open, and on a
+    closed case re-entering the open stage; the AICC loop's steps repeat, with no final stage; three
+    cases end at three positions (C-P2.3). C-P2.1's three stages are not run: the season has two."""
     base, node, _, app = blocks
     got = outcomes(node)
     assert base == got
@@ -50,10 +51,11 @@ def test_c_p2_1_c_p2_10_starts_re_entry_and_a_repeated_loop_through_the_node(blo
     assert got[8][4] == "open/ingest"
     assert [o[4] for o in got[9:11]] == ["closed", "open/ask"]
     held = app.run.x["held"].sigma
-    assert {c: held[c] and held[c].stage for c in d.CASES} == {
-        "bay": "open",
-        "cove": "closed",
-        "shoal": None,
+    assert got[14][:3] == ["admitted", [], "applied"] and got[14][4] == "open/ask"
+    assert {c: held[c] for c in d.CASES} == {
+        "bay": dc.Pos("open", "ingest"),
+        "cove": dc.Pos("closed"),
+        "shoal": dc.Pos("open", "ask"),
     }
 
 
@@ -69,6 +71,8 @@ def test_c_p2_1_c_p2_10_starts_re_entry_and_a_repeated_loop_through_the_node(blo
         ((dataclasses.replace(dc.BLOCKS[0], entry="closed"), dc.BLOCKS[1]), "at the entry"),
         (None, "malformed"),
         ((dc.Lifecycle("season", "open", "open"),), "malformed"),
+        ((dataclasses.replace(dc.BLOCKS[0], stages=()), dc.BLOCKS[1]), "no stages or steps"),
+        ((dc.BLOCKS[0], dc.Loop("open", ())), "no stages or steps"),
     ],
 )
 def test_c_p2_1_c_p2_2_c_p2_10_the_blocks_refused_at_assembly(planted, says):
@@ -76,6 +80,14 @@ def test_c_p2_1_c_p2_2_c_p2_10_the_blocks_refused_at_assembly(planted, says):
     dc.check_blocks(dc.shaped(d.extended()))  # the fishery's two blocks assemble
     with pytest.raises(ValueError, match=says):
         dc.check_blocks(dc.shaped(d.extended()), planted)
+
+
+@pytest.mark.parametrize("tau", [lambda a, at, p: p["stage"], lambda a, at, p: 1 / 0])
+def test_c_p2_10_a_start_action_whose_position_map_fails_is_refused_at_assembly(tau):
+    """The 09:55 rule: a position map that reads a parameter or raises is refused, never a crash."""
+    decl = dataclasses.replace(dc.shaped(d.extended()), tau=tau)
+    with pytest.raises(ValueError, match="the start action 'open_season'"):
+        dc.check_blocks(decl)
 
 
 def kind(name, **changed):
@@ -96,7 +108,8 @@ def world(*kinds, **changed):
         (world(kind("catch", refused=None)), "'catch' declares no refused-confirm status"),
         (world(kind("catch", refused="dropped")), "'catch' declares no refused-confirm status"),
         (world(kind("headroom", derived_from=())), "derived with no inputs"),
-        (world(kind("headroom", does="write", refused="deferred")), "derived and written"),
+        (world(kind("headroom", does="write", refused="deferred")), "derived but declared 'write'"),
+        (world(kind("headroom", does="read")), "derived but declared 'read'"),
         (world(kind("headroom", derived_from=("tide",))), "undeclared"),
         (world(kind("stock", does="record")), "does 'record'"),
         (world(kind("stock"), kind("stock")), "two kinds named 'stock'"),
@@ -105,6 +118,10 @@ def world(*kinds, **changed):
         (world(version="1"), "no comparable version"),
         (world(version=True), "no comparable version"),
         (dataclasses.replace(dc.WORLD, kinds=None), "malformed"),
+        (
+            dataclasses.replace(dc.WORLD, kinds=iter(world(kind("stock", authority=())).kinds)),
+            "0 auth",
+        ),
     ],
 )
 def test_c_p1_2_c_p1_3_c_p1_6_c_p1_8_the_world_model_refused_at_assembly(planted, says):
@@ -120,6 +137,7 @@ def test_c_p1_3_c_p1_6_each_status_assembles_and_two_versions_report_each(status
     for v in (1, 2):
         assert dc.check_world(world(kind("catch", refused=status), version=v), d.extended()) == v
     assert lg.VERSIONS[dc.WORLD.name] == str(dc.WORLD.version)
+    assert dc.check_world(dataclasses.replace(dc.WORLD, kinds=iter(dc.WORLD.kinds)), d.extended())
 
 
 def test_c_p4_1_c_p2_7_a_declared_deviation_is_logged_whatever_the_slot_through_the_node(
@@ -160,13 +178,14 @@ def test_c_p4_1_a_slot_naming_the_deviation_logs_it_once():
     [
         (frozenset(), "'close_early' has no role granted"),
         (None, "malformed"),
+        (frozenset({("warden", "close_early")}), "malformed"),
     ],
 )
 def test_c_k1_6_a_deviation_place_with_no_grant_is_refused_at_assembly(grants, says):
     decl = dc.shaped(d.extended())
     dc.check_places(decl)
     bare = decl.roles.grants - {g for g in decl.roles.grants if g[1] == "close_early"}
-    roles = dataclasses.replace(decl.roles, grants=bare if grants is not None else None)
+    roles = dataclasses.replace(decl.roles, grants=bare if grants == frozenset() else grants)
     with pytest.raises(ValueError, match=says):
         dc.check_places(dataclasses.replace(decl, roles=roles))
 

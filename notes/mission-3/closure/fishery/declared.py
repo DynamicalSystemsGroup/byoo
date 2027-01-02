@@ -105,6 +105,8 @@ def _blocks(decl, blocks):
         names = b.stages if type(b) is Lifecycle else b.steps
         if type(names) is not tuple or not all(isinstance(s, str) for s in names):
             raise TypeError(f"{b!r} names its stages or steps as other than a tuple of text")
+        if not names:
+            raise ValueError(f"{b!r} has no stages or steps (C-P2.1)")
     lives = [b for b in blocks if type(b) is Lifecycle]
     stages = {s for b in lives for s in b.stages}
     for b in lives:
@@ -122,7 +124,11 @@ def _blocks(decl, blocks):
         raise ValueError(f"the stage {lost[0]!r} is in no lifecycle (C-P2.1)")
     entries = {b.entry for b in lives}
     for a in (a for a in decl.actions if None in a.at):
-        if decl.tau(a.name, None, {}).stage not in entries & stages:
+        try:
+            to = decl.tau(a.name, None, {})
+        except Exception as e:  # the game's position map: refused, never a crash
+            raise ValueError(f"the start action {a.name!r}'s position map raised {e!r}") from e
+        if getattr(to, "stage", None) not in entries & stages:
             raise ValueError(f"the start action {a.name!r} is not declared at the entry (C-P2.10)")
 
 
@@ -179,10 +185,11 @@ def _world(world, decl):
     v = world.version
     if not (type(v) is int or type(v) is tuple and v and all(type(x) is int for x in v)):
         raise ValueError(f"the world model {world.name!r} carries no comparable version (C-P1.6)")
-    names = [k.name for k in world.kinds]
+    kinds = tuple(world.kinds)  # once: a generator would be used up by the names
+    names = [k.name for k in kinds]
     if twice := sorted({n for n in names if names.count(n) > 1}):
         raise ValueError(f"two kinds named {twice[0]!r}")
-    for k in world.kinds:
+    for k in kinds:
         if len(k.authority) != 1:
             raise ValueError(f"the kind {k.name!r} names {len(k.authority)} authorities (C-P1.2)")
         if k.does not in DOES:
@@ -190,8 +197,8 @@ def _world(world, decl):
         if k.derived_from is not None:
             if not k.derived_from:
                 raise ValueError(f"the kind {k.name!r} is derived with no inputs (C-P1.8)")
-            if k.does == "write":
-                raise ValueError(f"the kind {k.name!r} is derived and written (C-P1.8)")
+            if k.does != "observation":
+                raise ValueError(f"the kind {k.name!r} is derived but declared {k.does!r} (C-P1.8)")
             if lost := sorted(set(k.derived_from) - set(names)):
                 raise ValueError(f"the kind {k.name!r} derives from the undeclared {lost[0]!r}")
         if k.does == "write" and k.refused not in STATUSES:
@@ -206,7 +213,7 @@ def check_places(decl):
     """C-K1.6 at assembly: each deviation place is a declared action with a role granted to it."""
     try:
         granted = {name for _, name, _ in decl.roles.grants}
-    except (TypeError, AttributeError) as e:
+    except (TypeError, AttributeError, ValueError) as e:  # ValueError: a grant not of three
         raise ValueError(f"the grants are malformed: {e}") from e
     for p in PLACES:
         if decl.action(p) is None or p not in granted:
@@ -296,6 +303,7 @@ SEQUENCE = [
     ("close_early", {**SKIPPER, "case": "cove", "params": {"rationale": "storm warning"}}),
     ("close_early", {"case": "cove"}),
     ("close_early", {"case": "cove", "params": {"rationale": "storm warning"}}),
+    ("open_season", {"case": "shoal"}),
 ]
 
 
