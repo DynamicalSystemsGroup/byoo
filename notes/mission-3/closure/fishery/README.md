@@ -324,6 +324,123 @@ a fresh application given the node's stored blocks:
 exit status 0
 ```
 
+## E3b: the Slack hookup and the report case
+
+`reporting.py` (trace `work-packages/WP36-E3b-trace.md`) plays one sequence through the actuator worker under (g), then replays the stored blocks, on the cached CometBFT v0.38.17, one validator on 127.0.0.1, the node started and stopped by its own PID. The base is `spec/` alone; the node runs the application's rule check. Three assessments and a survey that lowers the bay's stock to 12 put depletion out of range twice; the assessor reports it on a new case, `r1`; a skipper's triage and an escalation at *raised* are refused; the warden triages and escalates. The escalation is posted by the worker through the Slack hookup's acting side to the channel its binding names, on an emulated workspace (default 3), and its receipt settles the move. E1b's `test_applied.py` gains `test_the_09_55_rule_a_case_of_no_text_is_refused_not_a_crash` (now 7 tests); the round's run of the closure's tests is in the trace (Review round). The last lines show the report case's chain, the test-side reader's count of exits in a row, and the post with its metadata. The escalation's move update reads the severity and the case concerned, which no guard or write names, so the escalation declares its Rel to name them, or the engine under (g) has no reading to compute the notice from (E3b-G1); that works only because the fishery declares a read action (`survey`), since `spec/`'s `rel_reads` is empty in a game with none.
+
+```sh
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 python notes/mission-3/closure/fishery/reporting.py
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_reporting.py -v
+```
+
+The run of Fri 01 Jan 2027, 22:26:51 to 22:27:11, after E3c's rounds J1 and J2, pasted whole, with its exit status, then the tests' run of 22:27:11 to 22:28:31:
+
+```text
+sequence report, option (g), the application's rule check, the Slack hookup
+call                        | base (spec/)                             | reply   | settled through the worker
+                            | decision  refused by   move      n gauges | move    | decision  refused by   move      n gauges |
+open_season                 | admitted  -            applied   0  40.00 | queued  | admitted  -            applied   0  40.00 | same    block 2, receipt 3
+tok-scientist None a_y      | admitted  -            applied   1 overcatch=0 depletion=0 | queued  | admitted  -            applied   1 overcatch=0 depletion=0 | same    block 4, receipt 5
+tok-scientist survey outsid | admitted  -            applied   2      - | applied | admitted  -            applied   2      - | same    block 6
+tok-scientist None a_y      | admitted  -            applied   3 overcatch=0 depletion=8 out | queued  | admitted  -            applied   3 overcatch=0 depletion=8 out | same    block 7, receipt 8
+tok-scientist None a_y      | admitted  -            applied   4 overcatch=0 depletion=8 out | queued  | admitted  -            applied   4 overcatch=0 depletion=8 out | same    block 9, receipt 10
+tok-scientist r1 report bay | admitted  -            applied   5      - | queued  | admitted  -            applied   5      - | same    block 11, receipt 12
+tok-skipper-1 r1 triage 2   | refused   triage       -         6      - | -       | refused   triage       -         6      - | same    block 13
+r1 escalate                 | refused   escalate/escalate/notice -         7      - | -       | refused   escalate/escalate/notice -         7      - | same    block 14
+r1 triage 2                 | admitted  -            applied   8      - | queued  | admitted  -            applied   8      - | same    block 15, receipt 16
+r1 escalate                 | admitted  -            applied   9      - | queued  | admitted  -            applied   9      - | same    block 17, receipt 18
+
+10 calls, 0 differ
+a fresh application given the node's stored blocks:
+  first run app hash 1775e27ff5fc6add, 10 results, 8 ledger entries, the last b709341908e43214
+  replay    app hash 1775e27ff5fc6add, 10 results, 8 ledger entries, the last b709341908e43214
+  results, ledger, app hash: same, same, same
+  sensor reads: first run 117, replay 0
+  r1's chain: reported (observed), refusal (observed), refusal (observed), triaged (observed), escalated (observed); check_chain ok: True
+  assessments out of range in a row, to the last: 2
+  posts in C-WARDENS: 1
+    1767225601.000100 'severity 2: a report on the bay' {"case": "r1", "fact": "notice", "player": "https://authority.test#warden", "asked": "{\"action\": \"escalate\", \"case\": \"r1\", \"params\": {}, \"identity\": null}", "arrival": "2027-01-02T03:27:09.166270Z", "source": "2027-01-02T03:27:09.166270Z", "key": "15"}
+exit 0
+
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_the_slack_hookup_posts_through_the_worker_and_its_sensor_reads_the_post PASSED [  8%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_t2_a_report_raised_triaged_and_escalated_through_the_node PASSED [ 16%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_p_3_the_hookup_s_sides_hold_one_scope_each_and_a_resend_posts_nothing PASSED [ 25%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b3_2_ruled_in_the_report_s_entry_would_read_reported PASSED [ 33%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_triage_s_severity_is_an_int_one_to_three PASSED [ 41%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_the_09_55_rule_a_keyed_post_of_no_form_gives_no_reading PASSED [ 50%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_the_09_55_rule_a_refusal_or_a_page_of_no_form_cannot_say PASSED [ 58%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_10_a_read_that_cannot_say_at_the_worker_leaves_the_move_queued[failed0] PASSED [ 66%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_10_a_read_that_cannot_say_at_the_worker_leaves_the_move_queued[failed1] PASSED [ 75%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_p2_6_the_world_s_snapshot_marks_a_record_that_cannot_say_and_leaves_out_one_gone PASSED [ 83%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_1_a_person_s_edit_of_the_post_moves_the_token_and_is_reported PASSED [ 91%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_1_through_the_node_a_person_s_edit_between_two_reads_reaches_the_readings PASSED [100%]
+
+======================== 12 passed in 79.49s (0:01:19) =========================
+```
+
+## E3c: the GitHub and Google Drive hookups
+
+`hookups.py` (trace `work-packages/WP36-E3c-trace.md`) plays one sequence through the actuator worker under (g), then replays the stored blocks, on the cached CometBFT v0.38.17, one validator on 127.0.0.1, the node started and stopped by its own PID. The base is `spec/` alone; the node runs the application's rule check. Each case's quota is a file in a repository on an emulated GitHub, and its catch the latest landing return in a folder on an emulated Google Drive (N1). The worker files a haul of 4 as a return and commits the warden's quota of 5; the under-quota guard, reading both platforms, refuses a haul of 2; a skipper's quota is refused; a haul of 1 is filed. The last lines list the commits and returns.
+
+```sh
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 python notes/mission-3/closure/fishery/hookups.py
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_hookups.py -v
+```
+
+The run of Fri 01 Jan 2027, 22:28:31 to 22:28:47, after rounds J1 and J2, pasted whole, with its exit status, then the tests' run of 22:28:47 to 22:29:38:
+
+```text
+sequence hookups, option (g), the application's rule check, GitHub and Drive
+call                        | base (spec/)                             | reply   | settled through the worker
+                            | decision  refused by   move      n gauges | move    | decision  refused by   move      n gauges |
+open_season                 | admitted  -            applied   0  40.00 | queued  | admitted  -            applied   0  40.00 | same    block 2, receipt 3
+tok-skipper-1 harvest 4     | admitted  -            applied   1  40.00 | queued  | admitted  -            applied   1  40.00 | same    block 4, receipt 5
+set_quota 5                 | admitted  -            applied   2  36.00 | queued  | admitted  -            applied   2  36.00 | same    block 6, receipt 7
+tok-skipper-1 harvest 2     | refused   under_quota  -         3  36.00 | -       | refused   under_quota  -         3  36.00 | same    block 8
+tok-skipper-1 set_quota 50  | refused   set_quota    -         4  36.00 | -       | refused   set_quota    -         4  36.00 | same    block 9
+tok-skipper-1 harvest 1     | admitted  -            applied   5  36.00 | queued  | admitted  -            applied   5  36.00 | same    block 10, receipt 11
+tok-scientist None a_y      | admitted  -            applied   6 overcatch=0 depletion=0 | queued  | admitted  -            applied   6 overcatch=0 depletion=0 | same    block 12, receipt 13
+
+7 calls, 0 differ
+a fresh application given the node's stored blocks:
+  first run app hash 51fa8d860a6b0a01, 7 results, 5 ledger entries, the last 3fe4b66b0fdf9f56
+  replay    app hash 51fa8d860a6b0a01, 7 results, 5 ledger entries, the last 3fe4b66b0fdf9f56
+  results, ledger, app hash: same, same, same
+  sensor reads: first run 63, replay 0
+  commits in fishery-office/season:
+    a5c4a26443c6 quota/bay '10.0' the custodian's commit
+    2fce48ba2037 quota/cove '20.0' the custodian's commit
+    63a4a99ffde5 quota/shoal '5.0' the custodian's commit
+    85c99343848f quota/bay '5.0' {"player": "https://authority.test#warden", "asked": "{\"action\": \"set_quota\", \"case\": \"bay\", \"params\": {\"quota\": 5.0}, \"identity\": null}", "arrival": "2027-01-02T03:28:38.004086Z", "source": "2027-01-02T03:28:38.004086Z", "key": "4"}
+  returns in F-RETURNS:
+    seed-0 catch-bay '0.0' {"case": "bay", "fact": "catch"}
+    seed-1 catch-cove '0.0' {"case": "cove", "fact": "catch"}
+    seed-2 catch-shoal '0.0' {"case": "shoal", "fact": "catch"}
+    gen-0 catch-bay '4.0' {"case": "bay", "fact": "catch", "player": "https://authority.test#skipper-1", "asked": "{\"action\": \"harvest\", \"case\": \"bay\", \"params\": {\"haul\": 4.0}, \"identity\": null}", "arrival": "2027-01-02T03:28:35.739102Z", "source": "2027-01-02T03:28:35.739102Z", "key": "2"}
+    gen-1 catch-bay '5.0' {"case": "bay", "fact": "catch", "player": "https://authority.test#skipper-1", "asked": "{\"action\": \"harvest\", \"case\": \"bay\", \"params\": {\"haul\": 1.0}, \"identity\": null}", "arrival": "2027-01-02T03:28:42.356862Z", "source": "2027-01-02T03:28:42.356862Z", "key": "8"}
+exit 0
+
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_c_b1_the_github_hookup_commits_the_quota_through_the_worker_and_its_sensor_reads_it PASSED [  7%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_c_b1_the_drive_hookup_files_each_catch_through_the_worker_and_its_sensor_reads_it PASSED [ 15%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_p_3_each_hookup_holds_its_scopes_a_stale_sha_is_refused_and_a_resend_files_nothing PASSED [ 23%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_the_09_55_rule_a_github_reply_of_no_form_cannot_say_and_a_read_never_pairs_stale PASSED [ 30%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_the_09_55_rule_a_person_s_commit_of_no_number_does_not_end_the_run PASSED [ 38%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_c_b1_10_a_write_with_no_decision_token_is_never_sent PASSED [ 46%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_c_b1_10_a_record_that_cannot_say_at_the_write_is_never_written PASSED [ 53%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_c_b1_10_a_drive_read_that_cannot_say_at_the_stale_test_leaves_the_move_queued PASSED [ 61%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_the_09_55_rule_a_drive_reply_of_no_form_cannot_say_and_the_feed_is_read_page_by_page PASSED [ 69%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_e3c_g1_a_resend_commits_once_and_a_write_no_read_saw_is_refused PASSED [ 76%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_the_09_55_rule_a_page_given_twice_ends_the_read PASSED [ 84%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_the_09_55_rule_a_write_side_reply_of_no_form_is_a_refusal PASSED [ 92%]
+notes/mission-3/closure/fishery/tests/test_hookups.py::test_e3c_g1_the_precondition_is_the_sha_at_the_decision_s_token PASSED [100%]
+
+============================= 13 passed in 50.34s ==============================
+```
+
 ## E4: the ledger and the logs
 
 `ledger.py` (trace `work-packages/WP36-E4-trace.md`) runs on the cached CometBFT v0.38.17, one validator on 127.0.0.1, each node started and stopped by its own PID:

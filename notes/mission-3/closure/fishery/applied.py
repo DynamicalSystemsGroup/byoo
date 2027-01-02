@@ -131,24 +131,29 @@ class Run:
     ``rules`` (the rules and their binding) the application's rule check in place of ``spec/``'s.
     ``shaped`` turns E1a's declaration into the run's (WP36-E2's slots), and ``fills`` maps a fill's
     name to ``(declaration, spec/'s fill) -> fill``, bound in its place (E2's estimate); ``rules``
-    overrides a rule check ``fills`` names. ``slot`` is the ledger slot's rules and event kinds, and
-    ``reports`` maps a gauge to the kind it reports a changed reading as (WP36-E4's ledger)."""
+    overrides a rule check ``fills`` names. ``slot`` is the ledger slot's rules and event kinds, by default
+    the class's, and ``reports`` maps a gauge to the kind it reports a changed reading as (WP36-E4's
+    ledger). A subclass may add to what a run binds: its gauges, ledger rules, event kinds, held cases
+    and measures below, and its world (:meth:`made`; WP36-E3b)."""
 
-    def __init__(self, rules=None, shaped=None, fills=(), slot=(LEDGER, EVENTS), reports=()):
+    GAUGES, LEDGER, EVENTS, CASES, MEASURES = d.GAUGES, LEDGER, EVENTS, d.CASES, d.MEASURES
+
+    def __init__(self, rules=None, shaped=None, fills=(), slot=None, reports=()):
         decl = d.extended() if shaped is None else shaped(d.extended())
-        self.decl = dataclasses.replace(decl, ledger=slot[0], events=slot[1])
-        self.world, self.ledger, self.heads = EmulatedWorld(d.RECORDS, dynamics=regrowth), [], {}
+        ledger, events = slot or (self.LEDGER, self.EVENTS)
+        self.decl = dataclasses.replace(decl, ledger=ledger, events=events)
+        self.world, self.ledger, self.heads = self.made(), [], {}
         told = dict(reports)
         sensors = [
             Sensor(n, self.world, r, procedure=p, reports=told.get(n))
-            for n, (r, p) in d.GAUGES.items()
+            for n, (r, p) in self.GAUGES.items()
         ]
         b = emulated_bind(
             self.decl,
             sensors,
             Actuator(self.decl, self.world, alias=d.ALIAS),
             components.Custodian(AUTHORITY.identify, self.pipeline),
-            oracle_calls=components.oracle_calls(d.MEASURES),
+            oracle_calls=components.oracle_calls(self.MEASURES),
         )
         wraps = dict(fills)
         if rules is not None:
@@ -158,7 +163,11 @@ class Run:
             got = {**got, **{k: w(self.decl, got[k]) for k, w in wraps.items()}}
             b = dataclasses.replace(b, filling=dataclasses.replace(b.filling, fills=got))
         self.ev = Evaluator(b, **BASE)
-        self.x = {"world": {}, "held": ex.HeldState(dict.fromkeys(d.CASES))}
+        self.x = {"world": {}, "held": ex.HeldState(dict.fromkeys(self.CASES))}
+
+    def made(self):
+        """The run's emulated world."""
+        return EmulatedWorld(d.RECORDS, dynamics=regrowth)
 
     def pipeline(self, i):
         entries = []
@@ -181,6 +190,9 @@ def reading(v):
         names = [x.name for x in d.extended().metric.metrics]
         shown = zip(names, m.values, m.within, strict=True)
         return " ".join(f"{n}={x:g}" + " out" * (not ok) for n, x, ok in shown)
+    # a case of no text: spec/'s refusal, and no reading (the 09:55 rule)
+    if not isinstance(act.case, str | None):
+        return None
     seen = (v["observation.observation"] or {}).get((act.case, "stock"))
     return None if seen is None else seen.value
 

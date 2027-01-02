@@ -116,3 +116,11 @@ def test_c_k4_7_an_estimate_of_no_value_is_refused_where_a_bound_rule_refuses_an
         kept = ex.refused([("cannot be determined", "handler")])
         fill = ap.several(decl, lambda i, v=kept: {"verdict": v}, ap.d.RULES, ap.d.ENTRIES)
         assert fill({"move": move, "estimate": est})["verdict"] == kept
+
+
+def test_the_09_55_rule_a_case_of_no_text_is_refused_not_a_crash():
+    """A case that is a list or a dict: ``spec/``'s refusal, and no reading (never a crash), in process."""
+    for odd in (["bay"], {"a": 1}):
+        steps = [("open_season", {}), ("harvest", {"case": odd, "params": {"haul": 1.0}})]
+        got = ap.actors.on_base(ap.GAME, steps, ap.CREDENTIAL)[-1]
+        assert got[0] == "refused" and got[4] is None, got
