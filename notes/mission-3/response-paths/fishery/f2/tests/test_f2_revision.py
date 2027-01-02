@@ -137,3 +137,17 @@ def test_n9_a_dispute_is_settled_by_the_adjudicator_alone_and_recorded():
     (ruled,) = [z for z in run["first"].run.ledger if z.env.kind == "ruled"]
     assert ruled.payload == {"version": "2", "ruling": "upheld"} and run["same"]
     assert rv.plan_of(run["first"].run.ledger) == rv.PLAN[:2]
+
+
+@pytest.fixture(scope="module")
+def reused():
+    return rv.released(rv.REUSED)
+
+
+def test_n8_a_version_name_reused_is_told_apart_by_its_start_index(reused):
+    """A second version 2, bounded at 12, from index 14 refuses the quota of 40 the first admitted
+    at 10; each entry names its version and start, read alike from the ledger and from the plan."""
+    node = outcomes(reused)
+    assert node[10][0] == "admitted" and node[15][1] == [[["not admissible"], ["quota_in_bounds"]]]
+    for z in reused["first"].run.ledger:
+        assert rv.read(z.env.versions) == rv.started(rv.REUSED, z.env.n)[:2]

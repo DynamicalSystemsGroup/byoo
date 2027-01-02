@@ -45,6 +45,7 @@ from tendermint.abci import types_pb2 as abci
 q, pb, ap, d = dr.q, dr.pb, dr.ap, dr.d
 c6 = q.c8.rg.c6
 NAME, DEPLOYMENT = "extended fishery", "fishery"
+FROM = f"{NAME} from"
 """The governed game's name in every entry's versions, and the second game's one case."""
 ACTORS = {"designer": ("design",), "council": ("governance",), "custodian": ("operations",)}
 ACTORS |= {"tribunal": ("adjudication",)}
@@ -187,8 +188,8 @@ REVISIONS = q.Game("revisions", DEPLOYMENT, Revisions)
 PLAN = ((0, "1", 20.0), (9, "2", 200.0), (14, "1", 20.0))
 """The plan the record of revisions gives: each version, its upper bound and the index it starts at.
 Version 2's bound of 200 is the wrong one; the fix is the return to version 1."""
-OTHER = PLAN[:2]
-"""Another plan: the custodian never returned."""
+OTHER, REUSED = PLAN[:2], (*PLAN[:2], (14, "2", 12.0))
+"""Another plan: the custodian never returned; and one reusing version 2's name, bounded at 12."""
 
 
 def move(who, action, **params):
@@ -223,9 +224,19 @@ def plan_of(entries):
     return tuple(plan)
 
 
+def started(plan, n):
+    """The plan's release in force at resolution index ``n``: its start index, version and bound."""
+    return next(p for p in reversed(plan) if p[0] <= n)
+
+
 def in_force(plan, n):
     """The version in force at resolution index ``n``."""
-    return next(v for at, v, _ in reversed(plan) if at <= n)
+    return started(plan, n)[1]
+
+
+def read(versions):
+    """An entry's release, ``(start index, version)``: a version's name may be reused, its start not."""
+    return int(versions[FROM]), versions[NAME]
 
 
 def version(bound):
@@ -265,12 +276,12 @@ class Switch:
     made: dict = dataclasses.field(default_factory=dict, init=False)
 
     def resolve(self, x, given):
-        self.run.label = label = in_force(self.run.plan, x["held"].n)
-        if label not in self.made:
-            b, kept = self.bound[label], ("identify", "ledger pipeline")
+        self.run.now = now = started(self.run.plan, x["held"].n)
+        if now not in self.made:
+            b, kept = self.bound[now[0]], ("identify", "ledger pipeline")
             binds = b.binds | {k: self.binding.binds[k] for k in kept}
-            self.made[label] = Evaluator(dataclasses.replace(b, binds=binds), **BASE)
-        return self.made[label].resolve(x, given)
+            self.made[now] = Evaluator(dataclasses.replace(b, binds=binds), **BASE)
+        return self.made[now].resolve(x, given)
 
 
 class Fishery(ap.Run):
@@ -285,7 +296,7 @@ class Fishery(ap.Run):
         ]
         sensors.append(pb.register_sensor(self.world))
         custodian = components.Custodian(ap.AUTHORITY.identify, self.pipeline)
-        self.decls = {v: version(b) for _, v, b in plan}
+        self.decls = {at: version(b) for at, _, b in plan}
         bound = {
             v: emulated_bind(
                 x,
@@ -296,16 +307,16 @@ class Fishery(ap.Run):
             )
             for v, x in self.decls.items()
         }
-        self.label = plan[0][1]
-        self.ev = Switch(bound[self.label], bound, self)
+        self.now = plan[0]
+        self.ev = Switch(bound[0], bound, self)
         self.x = {"world": {}, "held": ex.HeldState(dict.fromkeys(d.CASES))}
 
     @property
     def decl(self):
-        return self.decls[self.label]
+        return self.decls[self.now[0]]
 
     def pipeline(self, i):
-        return appended(self, i, {NAME: self.label})
+        return appended(self, i, {NAME: self.now[1], FROM: str(self.now[0])})
 
 
 def shift(posture):
