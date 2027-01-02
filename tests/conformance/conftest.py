@@ -49,6 +49,11 @@ def summary() -> list[str]:
         ),
         "subject": Counter(e["subject"] for e in rows),
     }
+    inputs = yaml.safe_load(REGISTRY.with_name("inputs.yaml").read_text(encoding="utf-8"))["inputs"]
+    open_inputs = [
+        r["package"] for r in inputs if r["state"] == "open" and r["package"][:2] == "WP"
+    ]
+    by["package, of the inputs open in phase 4 (R-10)"] = Counter(open_inputs)
     lines = [f"{len(rows)} clauses"]
     return lines + [
         f"by {k}: " + ", ".join(f"{n} {c}" for n, c in sorted(v.items())) for k, v in by.items()
