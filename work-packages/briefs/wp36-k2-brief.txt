@@ -1,0 +1,20 @@
+WP36-K2: the closure table closed, the one command, the records and the closing review (PM15, Fri 01 Jan 2027)
+
+The rules of wp36-common.txt still hold. Read WP36-scope-of-work.md (D-1, D-3, D-6, R-1 to R-10, "Good enough"), WP36-decisions.md's rows at 19:07, 19:11, 20:38 and 23:45, notes/mission-3/design/candidate.md section 4 (base defects 1 to 36, and the N items), and notes/mission-3/closure/README.md.
+
+Start: a worktree ../byoo-wt/WP36-K2 on branch WP36-K2, from dev.
+
+Scope, test first:
+1. **Every stand-in is cited (the ACE, 23:45).** Each row of the closure table (notes/mission-3/closure/README.md) whose status is stand-in or stand-in in part cites, in the row, its phase 4 item: a base defect by number (1 to 36), an N item (N1 onward), or a named input from candidate.md section 4 (an O item, the clock item, G-N2, C-K4.3, M7d, F-4, O-21, C-B5.38). A row that already cites one keeps it. A row that cites none gets the one its reason names; if none fits, stop and report to the PM, who takes it to the ACE. Do not coin a number.
+2. **A test pins it:** notes/mission-3/closure/fishery/tests/test_table.py (the closure's own tests; `tests/` is not touched, R-7). It reads the table, and for every row whose status contains "stand-in" asserts the row cites an item that exists in candidate.md section 4 (a base defect number in its list, an N item, or a named input). Show it red first, against the table before step 1, and say how many rows it caught. It starts no node and needs no pin. It must also fail on a row citing a number not in the list.
+3. **The table closed (D-1, R-1, R-2):** recount the status line from the rows; no row reads missing. Check every row's test cell names a test that exists.
+4. **The one command (D-3):** one command that runs all of the closure's tests (the fishery folder, the adapter and the image), with the pins, written in the fishery README, and its run pasted whole with its exit status, replacing none of the earlier units' runs. Run it once, at the end, with the cached CometBFT v0.38.17 on 127.0.0.1. It takes about 6 minutes: run it in the background, writing to a file.
+5. **The records (D-6):** WP36-progress.md brought to close, and WP36's row in INDEX.md (state unchanged; the units listed). Don't write decisions rows: the PM does.
+6. **Report the R-1 to R-10 checks for the closing review:** R-5's and R-7's `git diff --exit-code` commands, R-8's two greps, R-10's ruff and vocabulary commands, each with its output, in the trace.
+
+Size: about 200 lines (the pasted run beside). Stop at 600 changed lines and report. A unit is counted on formatted code.
+
+Commit in your worktree: no AI attribution; no amend, reset, rebase or stash; stage named files only; run tests/scripts/test_no_local_paths.py after git add; never push. Stop only your own processes, by PID. Report the commit, its numstat, the rows caught red, and anything for the ACE.
+
+Frozen list (the ACE, Fri 01 Jan 2027): a new finding goes to the ACE for a number in candidate.md section 4; a new unit only for a crash or a wrong result in phase 3 code; anything else is a page note.
+Rounds past 60 (the ACE, Fri 01 Jan 2027): a fix round is sized by its whole content, not by its commits; a round whose estimate or build passes 60 goes to the ACE before it is sent or committed.
