@@ -1,0 +1,80 @@
+# The inputs table (WP41, D-6; R-10): one row per entry of the breakdown's table "Where each phase 4 input goes"
+# (work-packages/MISSION-3-phase-4-breakdown.md), with every item of notes/mission-3/design/candidate.md section 4
+# among them: base defects 1 to 37, N1 to N6, the engine inputs and the other phase 4 inputs.
+#
+# - item: a base defect's number, N1 to N6, or the id or words section 4 and the breakdown name it by.
+# - package: the breakdown's, WP41 to WP49, or "out of phase 4". Base defect 23 is split between WP44 and WP46, as
+#   the breakdown splits it. An item no cell of the table names (C8h, C-B5.38) is in the package whose goal names it.
+#   O-3 and O-15, which the table calls "accepted observations, not design gaps", are out of phase 4, closed.
+# - state: open until the package that closes it marks it closed, with the closing commit.
+# - line: the line of candidate.md section 4 that names it; null where section 4 does not (S9 F3, S6 F2).
+#
+# The check is tests/conformance/test_conformance_inputs.py; WP49 brings the open rows of phase 4's packages to zero.
+inputs:
+  - {item: "1", package: WP45, state: open, line: 92, what: "An invented receipt"}
+  - {item: "2", package: WP45, state: open, line: 93, what: "The stale test outside the base"}
+  - {item: "3", package: WP45, state: open, line: 94, what: "No record on settling"}
+  - {item: "4", package: WP45, state: open, line: 95, what: "A crash on a queued assessment's receipt"}
+  - {item: "5", package: WP45, state: open, line: 96, what: "The wrong key"}
+  - {item: "6", package: WP44, state: open, line: 97, what: "A crash on a stamp reading that never answers"}
+  - {item: "7", package: WP44, state: open, line: 98, what: "Claims leak into the records"}
+  - {item: "8", package: WP45, state: open, line: 99, what: "Another player's move refused wrongly"}
+  - {item: "9", package: WP44, state: open, line: 100, what: "Two players can share an actor"}
+  - {item: "10", package: WP45, state: open, line: 101, what: "The simple game's change itself"}
+  - {item: "11", package: WP44, state: open, line: 102, what: "No file authority in the base"}
+  - {item: "12", package: WP45, state: open, line: 103, what: "The potential rules' estimate"}
+  - {item: "13", package: WP42, state: open, line: 104, what: "Declarations not checked at assembly"}
+  - {item: "14", package: WP42, state: open, line: 105, what: "The fourth rule form"}
+  - {item: "15", package: WP45, state: open, line: 106, what: "A guard reads facts from the move's own case only"}
+  - {item: "16", package: WP45, state: open, line: 107, what: "A credential that isn't text crashes instead of being refused"}
+  - {item: "17", package: WP45, state: open, line: 108, what: "The stale test reads the world, not the sensor"}
+  - {item: "18", package: WP45, state: open, line: 109, what: "A guard may read the mover's identity"}
+  - {item: "19", package: WP44, state: open, line: 110, what: "No execute answer held as a signal"}
+  - {item: "20", package: WP44, state: open, line: 111, what: "`spec/`'s oracle lags C-B2"}
+  - {item: "21", package: WP43, state: open, line: 112, what: "Actuated writes logged as observed"}
+  - {item: "22", package: WP45, state: open, line: 113, what: "A move's update runs again at actuation"}
+  - {item: "23", package: WP44, state: open, line: 114, what: "byoo asks oracles unbidden or asks again, but for the replay half"}
+  - {item: "23", package: WP46, state: open, line: 114, what: "byoo asks oracles unbidden or asks again: its replay half"}
+  - {item: "24", package: WP42, state: open, line: 115, what: "No guidance in a listing row"}
+  - {item: "25", package: WP45, state: open, line: 116, what: "byoo's own write comes back as an observed change"}
+  - {item: "26", package: WP44, state: open, line: 117, what: "A refusal's text carries an unbounded type name"}
+  - {item: "27", package: WP43, state: open, line: 118, what: "No version 2 entry in `spec/`"}
+  - {item: "28", package: WP44, state: open, line: 119, what: "`bind` documents neither `oracle_calls` nor `NullPartError`"}
+  - {item: "29", package: WP44, state: open, line: 120, what: "An unread metric input reads None, not unknown"}
+  - {item: "30", package: WP45, state: open, line: 121, what: "The base's actuator passes no decision token"}
+  - {item: "31", package: WP45, state: open, line: 122, what: "An update is handed a wrong-shaped fact unchecked"}
+  - {item: "32", package: WP43, state: open, line: 123, what: "No deviation in `spec/`"}
+  - {item: "33", package: WP42, state: open, line: 124, what: "The kinds' fields and the blocks' forms are missing from `spec/`"}
+  - {item: "34", package: WP42, state: open, line: 125, what: "A huge integer overflows the finiteness check"}
+  - {item: "35", package: WP45, state: open, line: 126, what: "`spec/` never applies a coupling's fact schema"}
+  - {item: "36", package: WP45, state: open, line: 127, what: "A receipt with no request can't reach the game"}
+  - {item: "37", package: WP45, state: open, line: 128, what: "An entry refusal takes a sequence index in `spec/`"}
+  - {item: "N1", package: WP44, state: open, line: 134, what: "Emulated platforms and authorities"}
+  - {item: "N2", package: WP43, state: open, line: 135, what: "Reported provenance"}
+  - {item: "N3", package: out of phase 4, state: open, line: 136, what: "The persistence rule"}
+  - {item: "N4", package: out of phase 4, state: open, line: 137, what: "Tamper-evidence beyond the hash chain"}
+  - {item: "N5", package: WP48, state: open, line: 138, what: "The image is written, not built"}
+  - {item: "N6", package: WP41, state: closed, commit: 9da7521e6, line: 139, what: "Contract test forms phase 3 did not run"}
+  - {item: "O-4", package: WP46, state: open, line: 141, what: "an engine input of WP35's observations trade"}
+  - {item: "O-5", package: WP46, state: open, line: 141, what: "an engine input of WP35's observations trade"}
+  - {item: "O-8", package: WP46, state: open, line: 141, what: "an engine input of WP35's observations trade"}
+  - {item: "O-10", package: WP46, state: open, line: 141, what: "an engine input of WP35's observations trade"}
+  - {item: "O-11", package: WP46, state: open, line: 141, what: "an engine input of WP35's observations trade"}
+  - {item: "O-13", package: WP46, state: open, line: 141, what: "an engine input of WP35's observations trade"}
+  - {item: "clock item", package: WP46, state: open, line: 141, what: "the clock item at each block's head (M5)"}
+  - {item: "O-3", package: out of phase 4, state: closed, commit: eccfb43f2, line: 141, what: "accepted observations, not design gaps"}
+  - {item: "O-15", package: out of phase 4, state: closed, commit: eccfb43f2, line: 141, what: "accepted observations, not design gaps"}
+  - {item: "G-N2", package: WP45, state: open, line: 143, what: "a lag of `spec/` (WP35's mitigations README, section 7)"}
+  - {item: "C-K4.3", package: WP42, state: open, line: 143, what: "several rules to an action, a lag of `spec/`"}
+  - {item: "M7d", package: WP45, state: open, line: 143, what: "M7d's listing gap, a lag of `spec/`"}
+  - {item: "F-4", package: WP45, state: open, line: 143, what: "a lag of `spec/` (WP35's mitigations README, section 7)"}
+  - {item: "O-21", package: WP46, state: open, line: 143, what: "O-21's bound on a game's own timestamps"}
+  - {item: "C-B5.38", package: WP45, state: open, line: 143, what: "the step bound's meter"}
+  - {item: "C8h", package: WP46, state: open, line: 143, what: "C8h's build: each coupling's answer recorded in the block"}
+  - {item: "stuck oracle call", package: WP46, state: open, line: 143, what: "the stuck oracle call's cap"}
+  - {item: "S2 F2", package: WP42, state: open, line: 124, what: "S2 F2 (c): the blocks' forms"}
+  - {item: "S3", package: WP42, state: open, line: 124, what: "S3's note: the metric vector's version has no form"}
+  - {item: "S1 F2", package: WP42, state: open, line: 124, what: "S1 F2: the kinds' fields"}
+  - {item: "S4", package: WP42, state: open, line: 124, what: "S4's note: the list of roles has no form"}
+  - {item: "S9 F3", package: WP43, state: open, line: null, what: "S9 F3: the restart clause"}
+  - {item: "S6 F2", package: WP45, state: open, line: null, what: "S6 F2: the listing's size bound"}

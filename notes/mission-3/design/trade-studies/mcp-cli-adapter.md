@@ -134,7 +134,7 @@ D leads at the base weights (3.70), B is 3.65, A 3.50 and C 3.30. B and D share 
 
 **argparse: the criterion not scored.** That `argparse` is in the standard library, and so adds no package to a command-line-only image, is a criterion this study did not score, and it is not scored now. It would weigh only if the MCP side went to own code, when the whole footprint argument turns and the command-line choice is rescored.
 
-**Place.** The adapter package (`byoo-surface`), outside the core. `pyproject.toml` and `uv.lock` are unchanged by this study; adoption is the ACE's call and the code is phase 4's.
+**Place.** The adapter package, outside the core. `pyproject.toml` and `uv.lock` are unchanged by this study; adoption is the ACE's call and the code is phase 4's.
 
 **The five operations over the two adapters.** One catalogue from the declarations renders both (C-B5.1, C-B5.20): the MCP wire serves one tool per action in the actor's listing plus the fixed reads, the command line a subcommand for the same set, and a typed result or refusal is one body (`spec/functional/base.py::Refusal`, `spec/logical/components.py::Replied`) carried as `structuredContent` and as JSON on standard output, a refusal as `isError` and a nonzero exit that names the kind.
 
