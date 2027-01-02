@@ -56,4 +56,4 @@ The finding: in all three hookups a failed or malformed read read as no record o
 
 ## Checks
 
-Pasted in `fishery/README.md`, after round F: the run of 20:22:32 to 20:22:46 (7 calls, 0 differ; replay the same; exit 0) and `test_hookups.py -v`, 20:22:46 to 20:23:19 (`10 passed in 31.86s`). `test_reporting.py` and `reporting.py`'s run after round G, re-pasted in the E3b section: `8 passed in 19.68s`, 10 calls, 0 differ, replay the same, exit 0. Each node was started and stopped by `compare.serving`, by its own PID; the CometBFT processes seen at 19:18:50 belonged to other units and none was touched.
+Re-pasted in `fishery/README.md` once, after round H5: `hookups.py`'s run of 21:35:05 to 21:35:20 (7 calls, 0 differ; replay the same; exit 0) and `test_hookups.py -v`, 21:35:20 to 21:36:12 (`13 passed in 51.57s`); `reporting.py`'s run of 21:33:43 to 21:34:04 (10 calls, 0 differ; replay the same; exit 0) and `test_reporting.py -v`, 21:34:04 to 21:35:05 (`11 passed in 60.70s`), in the E3b section. Each node was started and stopped by `compare.serving`, by its own PID; the CometBFT processes seen at 19:18:50 belonged to other units and none was touched.
