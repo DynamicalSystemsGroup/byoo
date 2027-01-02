@@ -219,7 +219,7 @@ def test_a_value_of_more_parts_than_the_bound_is_refused_one_shared_list_counted
         make(payload={"x": x})
 
 
-def test_an_integer_past_640_digits_is_refused_whatever_the_interpreters_digit_limit():
+def test_an_integer_of_more_than_2126_bits_is_refused_whatever_the_interpreters_digit_limit():
     limit = sys.get_int_max_str_digits()
     try:
         sys.set_int_max_str_digits(640)  # the lowest setting the interpreter allows

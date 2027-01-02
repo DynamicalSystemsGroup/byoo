@@ -4,7 +4,8 @@ Every event the base records is an :class:`Entry`: its :class:`Bundle` and its p
 over the entry's text, the byte form of the bundle's schema version (C-B3.4, C-B3.14):
 
 1. a value is None, a boolean, an integer, a finite float, a string, bytes, a dataclass, a mapping, a set or a
-   sequence, nested at most :data:`BOUND` deep; anything else is refused, and nothing is written by ``repr``;
+   sequence, nested at most :data:`BOUND` deep, of at most :data:`PARTS` parts, and holding no integer of more
+   than :data:`INT_BITS` bits; anything else is refused, and nothing is written by ``repr``;
 2. None, booleans, integers, floats and strings stand for themselves, so ``1`` and ``1.0``, ``True`` and ``1``,
    and ``0.0`` and ``-0.0`` give different text;
 3. bytes are ``["bytes", hex]``, a dataclass ``["dc", name, [[field, value], ...]]`` in field order, a mapping
@@ -179,7 +180,8 @@ def entry(
     ------
     ValueError
         For a provenance not in :data:`PROVENANCES`, a schema not in :data:`COVERED`, a sequence field under
-        version 1, a value nested past :data:`BOUND`, or a float that is not finite.
+        version 1, a value nested past :data:`BOUND`, of more than :data:`PARTS` parts, or holding an integer of
+        more than :data:`INT_BITS` bits, or a float that is not finite.
     TypeError
         For a value with no canonical form, or a field the bundle's type lacks.
     """
