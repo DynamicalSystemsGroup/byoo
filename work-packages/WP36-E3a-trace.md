@@ -123,3 +123,30 @@ vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 2 passed in 0.47s
 ```
+
+## Round D: the record's bound (PM15's delta review)
+
+From 19:37:40. `checked` and `_ask` take at most one row past the batch (`itertools.islice`) before testing the length, so a list that misstates its length cannot give the base and the node different readings; `_held` writes each number as a float, so a 4,000-digit integer is "no row", not a 4 KB record. Tests first, in the block test: `[(10**4000, 0.0)]` (moved here from round C) and `Lying([(0.0, 0.0)] * 2_500_000)`, whose length says 1, with the base's `checked` asserted alike. Failing on `9ce55f641` (round C, whose `checked`, `_ask` and `_held` are `7bf4b93fb`'s):
+
+```text
+E   AssertionError: assert 4010 < 100
+notes/mission-3/closure/fishery/tests/test_oracle.py:123: AssertionError: assert 4010 < 100
+E   AssertionError: assert 30000000 < 100
+notes/mission-3/closure/fishery/tests/test_oracle.py:123: AssertionError: assert 30000000 < 100
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a long int]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[lying]
+2 failed, 5 passed, 20 deselected in 6.82s
+```
+
+Documents: the S10 row counts 27 tests; the C-B2 row says the adversarial answers are tested in process, not through the node. After the fix: the node run of 19:38:15 to 19:38:28, exit status 0, its output the same as before; `test_oracle.py -v`, 19:38:28 to 19:38:43, `27 passed in 14.20s`. **The re-paste is held back:** with it the round is +49 and -30, over the 60 stop, so it goes in a commit of its own after round E, which changes the tests again. Each node was started and stopped by its own PID.
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/closure
+16 files already formatted
+$ uv run --frozen ruff check --no-force-exclude notes/mission-3/closure
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
+vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+2 passed in 0.67s
+```

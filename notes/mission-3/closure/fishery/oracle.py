@@ -27,6 +27,7 @@ one resolution, and the estimate's measures stay ``spec/``'s, one mapping each (
 import dataclasses
 import functools
 import inspect
+import itertools
 import json
 import math
 import reprlib
@@ -114,7 +115,9 @@ def _row(r, k):
 def checked(n, rows, k=K):
     """C-B2.1 and C-B2.4 on one call's output: a row per state, each of ``k`` finite, non-negative
     measures, else that row is malformed measure output; output not of ``n`` rows makes every row so."""
-    if not isinstance(rows, list | tuple) or len(rows) != n:
+    if isinstance(rows, list | tuple):
+        rows = tuple(itertools.islice(rows, n + 1))  # no more than one row past the batch
+    if not isinstance(rows, tuple) or len(rows) != n:
         return (ex.Malformed("the output is not one row per state"),) * n
     return tuple(_row(r, k) for r in rows)
 
@@ -274,7 +277,7 @@ def _held(r):
     """A row as a block holds it: its ``K`` numbers, else "no row" (malformed, as recorded)."""
     if isinstance(r, list | tuple) and len(r) == K and all(map(_number, r)):
         try:
-            return json.loads(json.dumps(list(r)))
+            return json.loads(json.dumps([float(x) for x in r]))
         except (OverflowError, ValueError):  # an integer too long to write
             pass
     return "no row"
@@ -296,7 +299,9 @@ class OracleApp(c5.C5App):
             return None
         except Exception as failed:  # noqa: BLE001  the oracle's fault, a code failure at its index
             return {"raised": type(failed).__name__[:80]}
-        if not (isinstance(rows, list | tuple) and len(rows) == len(batch)):
+        if isinstance(rows, list | tuple):
+            rows = tuple(itertools.islice(rows, len(batch) + 1))
+        if not (isinstance(rows, tuple) and len(rows) == len(batch)):
             return "no rows"  # malformed, as recorded: a block holds at most the batch's shape
         return [_held(r) for r in rows]
 

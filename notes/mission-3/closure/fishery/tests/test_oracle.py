@@ -46,6 +46,13 @@ class Unread:
         return [(0.0, 0.0)] * len(batch)
 
 
+class Lying(list):
+    """An output that says it is one row long."""
+
+    def __len__(self):
+        return 1
+
+
 class Hidden:
     """An engine whose name, signature and form cannot be read."""
 
@@ -104,8 +111,9 @@ def test_c_b2_4_malformed_output_refused_on_every_call_through_the_node(run):
 
 @pytest.mark.parametrize(
     "out",
-    [None, {"raised": "x"}, [(0.0, 0.0)] * 2_500_000, [("x" * 2**20, 0.0)], [(True, 0.0)]],
-    ids=["none", "a fault's form", "2.5M rows", "a 1 MB string", "a bool"],
+    [None, {"raised": "x"}, [(0.0, 0.0)] * 2_500_000, [("x" * 2**20, 0.0)], [(True, 0.0)]]
+    + [[(10**4000, 0.0)], Lying([(0.0, 0.0)] * 2_500_000)],
+    ids=["none", "a fault's form", "2.5M rows", "a 1 MB string", "a bool", "a long int", "lying"],
 )
 def test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed(out):
     """The proposer's record of an engine's output is never its raw output (the 09:55 rule): a block
@@ -115,6 +123,7 @@ def test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malform
     assert len(json.dumps(app.answers["t"])) < 100
     scoped = SimpleNamespace(items=(None,))
     assert all(isinstance(r, o.ex.Malformed) for r in o.OracleApp._hook(app, scoped))
+    assert all(isinstance(r, o.ex.Malformed) for r in o.checked(1, out))  # and the base alike
 
 
 def test_c_b2_5_three_types_told_apart_on_one_oracle_through_the_node(run):
