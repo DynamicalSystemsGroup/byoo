@@ -163,25 +163,26 @@ assessment: standards_shortfall 2
 payouts: {'alice': 600.0, 'bob': 400.0}
 ```
 
-The tests, `uv run --frozen pytest notes/mission-3/games/guild/level3/tests -v`, run Fri 01 Jan 2027, 22:43, after the review's round A. This is the whole run from the collection line down, with each test's path prefix removed:
+The tests, `uv run --frozen pytest notes/mission-3/games/guild/level3/tests -v`, run Fri 01 Jan 2027, 23:03, after the review's round B. This is the whole run from the collection line down, with each test's path prefix removed:
 
 ```text
-collecting ... collected 12 items
+collecting ... collected 13 items
 
-test_the_steward_distributes_the_pool_by_credit_entered_and_no_one_else_nor_from_nothing PASSED [  8%]
-test_credit_waits_for_the_changes_checks_to_meet_the_floor_as_the_coupling_answers PASSED [ 16%]
-test_the_assessment_gives_each_metric_against_its_range_and_moves_with_the_clock PASSED [ 25%]
-test_the_curator_reads_an_estimate_of_concentration_and_a_credit_is_never_refused_for_it PASSED [ 33%]
-test_after_a_reweighting_the_curator_recredits_a_credited_issue_from_the_rerun PASSED [ 41%]
-test_the_listing_gives_each_role_the_contributing_guides_plays_for_the_stage PASSED [ 50%]
-test_two_claims_at_once_the_one_landing_second_is_found_stale_not_applied_over PASSED [ 58%]
-test_any_contributor_may_still_claim_in_anothers_name_and_release_it_f18 PASSED [ 66%]
-test_bad_inputs_are_refused_not_crashed PASSED [ 75%]
-test_a_release_and_a_reclaim_keep_the_issues_first_claim_time PASSED [ 83%]
-test_level_3_extends_level_2_its_actions_conditions_and_grants_unedited PASSED [ 91%]
+test_the_steward_distributes_the_pool_by_credit_entered_and_no_one_else_nor_from_nothing PASSED [  7%]
+test_credit_waits_for_the_changes_checks_to_meet_the_floor_as_the_coupling_answers PASSED [ 15%]
+test_the_assessment_gives_each_metric_against_its_range_and_moves_with_the_clock PASSED [ 23%]
+test_the_curator_reads_an_estimate_of_concentration_and_a_credit_is_never_refused_for_it PASSED [ 30%]
+test_after_a_reweighting_the_curator_recredits_a_credited_issue_from_the_rerun PASSED [ 38%]
+test_the_listing_gives_each_role_the_contributing_guides_plays_for_the_stage PASSED [ 46%]
+test_two_claims_at_once_the_one_landing_second_is_found_stale_not_applied_over PASSED [ 53%]
+test_any_contributor_may_still_claim_in_anothers_name_and_release_it_f18 PASSED [ 61%]
+test_bad_inputs_are_refused_not_crashed PASSED [ 69%]
+test_a_credit_too_large_for_a_float_is_refused_not_crashed PASSED [ 76%]
+test_a_release_and_a_reclaim_keep_the_issues_first_claim_time PASSED [ 84%]
+test_level_3_extends_level_2_its_actions_conditions_and_grants_unedited PASSED [ 92%]
 test_the_command_plays_a_season_and_prints_the_assessment_and_the_payouts PASSED [100%]
 
-============================== 12 passed in 0.29s ==============================
+============================== 13 passed in 0.25s ==============================
 ```
 
 **Left out at level 3, and why (R-11):**
@@ -194,6 +195,6 @@ test_the_command_plays_a_season_and_prints_the_assessment_and_the_payouts PASSED
 - **The critical-mass metric (S36) and the maintenance share (the spike's question 10):** issues carry no kind of work and no activity window, so neither has inputs.
 - **Sequencing on the node:** not needed (above).
 - **"A contributor claims for themselves" and "only the claimant releases":** still gap tests, until `spec/` follows C-P2.6 0.9 (base defect 18).
-- **A stage moved by a reading** (the submitted stage; an assignment made on the host outside the game): cannot be said (F-7), so the held stage can disagree with the host's assignee.
+- **A stage moved by a reading** (the submitted stage; an assignment made on the host outside the game): sayable at rung 0 as a declared move guarded by the reading, with a play (F-7), and not built here, so the held stage can disagree with the host's assignee.
 
-**The level's change (R-11).** Two new files: the game, 420 lines, and its tests, 216. This README gains this section and one changed line. No line of level 1 or level 2 was edited: `git diff --stat` against dev shows `level1/` and `level2/` unchanged.
+**The level's change (R-11).** Two new files: the game, 425 lines, and its tests, 223. This README gains this section and one changed line. No line of level 1 or level 2 was edited: `git diff --stat` against dev shows `level1/` and `level2/` unchanged.

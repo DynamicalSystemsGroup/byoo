@@ -188,6 +188,13 @@ def test_bad_inputs_are_refused_not_crashed(g):
     assert "cannot be determined" in why(guild.assess("tok-mia"))
 
 
+def test_a_credit_too_large_for_a_float_is_refused_not_crashed(g):
+    guild = g.Guild()
+    guild.host.put(("i1", "credited"), 10**400), guild.host.put(("i1", "claimant"), "alice")
+    assert "credit_entered" in why(guild.move("tok-sam", "distribute", g.LIBRARY))
+    assert guild.assess("tok-mia").values[0] == 0.0  # not credited on the game's stage
+
+
 def test_a_release_and_a_reclaim_keep_the_issues_first_claim_time(g):
     guild = g.Guild()
     assert guild.move("tok-alice", "claim", "i1", claimant="alice").move_state == "applied"

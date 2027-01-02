@@ -65,7 +65,12 @@ def _value(x: ex.Belief, fact: str, source: str) -> object:
 
 
 def _real(v: object) -> bool:
-    return isinstance(v, int | float) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+    try:  # an int too large for a float is not a finite number here (the 09:55 rule)
+        return (
+            isinstance(v, int | float) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+        )
+    except OverflowError:
+        return False
 
 
 def pool_funded(x: ex.Belief) -> bool:
