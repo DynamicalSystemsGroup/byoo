@@ -59,11 +59,19 @@ PLAYS = tuple(
 """The playbook (C-P6), guidance by role and stage from the spike's sources; the third is the response path's play."""
 
 
+def priced(v: object) -> bool:
+    """A price is a finite number above 0, not a bool."""
+    return type(v) in (int, float) and 0 < v < inf
+
+
 def spam(limit: float):
-    """The send's spam-rate guard at ``limit``: the rate read, or cannot be determined."""
-    return lambda x: (
-        None if (r := x.observation.get((x.case, "spam_rate"))) is None else r.value >= limit
-    )
+    """The send's spam-rate guard at ``limit``: the rate read, or cannot be determined where it is not a share."""
+
+    def over(x: base.Belief) -> bool | None:
+        r = x.observation.get((x.case, "spam_rate"))  # a share, or cannot be determined
+        return None if r is None or not 0 <= r.value <= 1 else r.value >= limit
+
+    return over
 
 
 def lapsed(x: base.Belief) -> bool:
@@ -71,10 +79,10 @@ def lapsed(x: base.Belief) -> bool:
     return x.observation[(x.case, "sub")].value in LAPSED
 
 
-def shrinking_rise(x: base.Belief) -> bool:
+def shrinking_rise(x: base.Belief) -> bool | None:
     """A price rise while paid readers are forecast to fall over the quarter (the designer's reading of S3 and S5)."""
     paid, price = (x.observation[(x.case, k)].value for k in ("paid", "price"))
-    return x.param("price") > price and x.forecast["paid"] < paid
+    return x.param("price") > price and x.forecast["paid"] < paid if priced(price) else None
 
 
 def reconcile(facts: Mapping) -> bool | Undetermined:
@@ -101,9 +109,11 @@ def grown(state: Mapping, months: int) -> dict:
     return {"paid": paid, "ltv": price / churn}
 
 
-def revenue_shortfall(cases: Mapping) -> float:
+def revenue_shortfall(cases: Mapping) -> float | base.UnknownFact:
     """Level 2's, with the price the processor holds in place of a constant (S5)."""
-    return max(0.0, two.TARGET_MRR - cases["list"]["paid"] * cases["list"]["price"])
+    if not priced(price := cases["list"]["price"]):
+        return base.UnknownFact("the price held is not a price")
+    return max(0.0, two.TARGET_MRR - cases["list"]["paid"] * price)
 
 
 MEASURES = (two.churn, two.regularity_shortfall, revenue_shortfall)
@@ -122,16 +132,14 @@ def game(ranges: Mapping | None = None, segments: tuple = one.SEGMENTS) -> g.Gam
     said = lambda *ns: lambda p: all(one.words(p.get(n)) for n in ns)
     guards = (("MUST NOT", "over_limit"), ("SHOULD NOT", "over_target"), ("MUST NOT", "in_flight"))
     send = {"guards": guards, "valid": lambda p: p.get("segment") in segments}
-    priced = lambda p: (
-        type(v := p.get("price")) in (int, float) and 0 < v < inf and said("terms")(p)
-    )
     lapse, rise = (("MUST", "lapsed"),), (("SHOULD NOT", "shrinking_rise"),)
     terms = frozenset({"price", "terms"})
+    fair = lambda p: priced(p.get("price")) and said("terms")(p)
     more = (
         g.Action("note", frozenset({"note"}), ("posted",), valid=said("note")),
         g.Action("member", at=("member",), kind="read", rel=frozenset(KEYS)),
         g.Action("revoke", at=("member",), values=lambda p: {"status": "free"}, guards=lapse),
-        g.Action("price", terms, ("open",), g.declares("price"), valid=priced, guards=rise),
+        g.Action("price", terms, ("open",), g.declares("price"), valid=fair, guards=rise),
     )
     facts, ahead = frozenset({"paid", "free", "churned", "price"}), frozenset({"paid", "ltv"})
     revenue = g.Metric("revenue shortfall", ("paid", "price"), g.as_real, 0.0)
@@ -200,6 +208,7 @@ class Outlets(two.Outlets):
         anything not an event dropped, not crashed on (S19); each lapse counts as churn once."""
         keys, kinds = ("id", "member", "status", "created"), (str, str, str, int)
         ok = lambda e: isinstance(e, Mapping) and all(map(isinstance, map(e.get, keys), kinds))
+        events = events if isinstance(events, list | tuple) else ()
         for e in sorted(filter(ok, events), key=lambda e: e["created"]):
             if e["id"] in self.ids or e["created"] < self.last.get(e["member"], 0):
                 continue
@@ -303,7 +312,11 @@ class Outlet(two.Outlet):
                 self.owed.append(Receipt(case, q.key, "declined", "deferred"))
 
     def revise(self, **changes: object) -> None:
-        """Governance's slower loop: a new version of the game, reassembled; the state of play carries over."""
+        """Governance's slower loop: a new version of the game, reassembled; the state of play carries over. A range
+        that is not a number is refused, naming its metric, and the game in force is kept."""
+        for name, eps in dict(changes.get("ranges") or {}).items():
+            if type(eps) not in (int, float) or not 0 <= eps < inf:
+                raise ValueError(f"the range of {name!r} is not a number")
         self.decl = game(**changes)
         self.bind()
 

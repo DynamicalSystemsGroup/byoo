@@ -4,6 +4,7 @@ shows."""
 import dataclasses
 
 import media_outlet3 as m
+import pytest
 from logical import listing
 from logical.declarations import A_Y
 
@@ -88,6 +89,7 @@ def test_payment_events_out_of_order_and_twice_settle_to_the_latest_status_and_c
     o = m.Outlet()
     o.world.deliver(m.EVENTS)
     o.world.deliver([m.EVENTS[1], {"id": "evt_x"}, "not an event", {**m.EVENTS[0], "created": "x"}])
+    o.world.deliver(None)  # not events: dropped
     assert o.world.values()[("m1", "sub")] == "canceled"
     assert o.world.values()[("list", "churned")] == m.two.CHURNED + 1
 
@@ -144,6 +146,21 @@ def test_the_forecast_runs_only_for_the_price_and_warns_of_a_rise_into_falling_p
     assert "forecasts" not in o.seen["reply.result"].decision.reads
 
 
+def test_a_spam_rate_or_a_price_held_out_of_range_cannot_be_determined():
+    for rate in (float("nan"), -0.1, float("inf")):
+        o = m.Outlet()
+        o.readers({("list", "spam_rate"): rate})
+        reviewed(o)
+        said = o.move("tok-ed", "send", "i1", segment="paid")
+        assert said == "refused (cannot be determined); i1 is reviewed", rate
+    for price in (float("nan"), float("inf"), -5.0):
+        o = m.Outlet()
+        o.readers({("list", "price"): price})
+        assert o.move("tok-pub", A_Y, None).startswith("refused (cannot be determined)"), price
+        said = o.move("tok-pub", "price", "list", price=12.0, terms="t")
+        assert said == "admitted with a warning (cannot be determined) and applied", price
+
+
 def test_the_playbook_is_listed_by_role_and_stage_and_moves_no_result():
     runs = []
     for plays in (m.PLAYS, ()):
@@ -164,6 +181,8 @@ def test_governance_rescopes_ranges_and_segments_as_a_new_version():
     assert o.seen["metric evaluation.metrics"].within[0] is True
     reviewed(o)
     assert o.move("tok-ed", "send", "i1", segment="annual").startswith("refused (malformed")
+    with pytest.raises(ValueError, match="churn"):
+        o.revise(ranges={"churn": "x"})  # refused, and the game in force is kept
     o.revise(ranges={"churn": 0.03}, segments=(*m.one.SEGMENTS, "annual"))
     o.move("tok-pub", A_Y, None)
     assert o.seen["metric evaluation.metrics"].within[0] is False
