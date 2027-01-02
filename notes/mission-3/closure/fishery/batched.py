@@ -100,6 +100,19 @@ def pooled(port):
     return True if any(ap.carrier.item(t)[0] == "receipt" for t in txs) else None
 
 
+def settled(w):
+    """The worker's one receipt as ``(move, height, seq)``, or None before it; a RuntimeError with
+    the worker's own error once it stops, or where it acted and sent no receipt."""
+    if w.errors:
+        raise RuntimeError(f"the worker stopped: {w.errors}")
+    if not w.done:
+        return None
+    if (done := next(iter(w.done.values()))) is None:
+        raise RuntimeError("the worker sent no receipt for the opening")
+    data = json.loads(base64.b64decode(done["tx_result"]["data"]))
+    return data["move"], int(done["height"]), data["seq"]
+
+
 def entered(steps):
     """Each call's label and its request through entry, made now: a refusal's record takes its
     arrival when it is made (WP35-C7c)."""
@@ -129,12 +142,11 @@ def on_node(steps=STEPS):
                 ap.carrier.refusal(plan[0][1]), ap.carrier.linked(port, plan[0][1])
             )
             rows += [(line, ap.carrier.ENTRY, "-"), *each(steps[4:])]
-            (done,) = waited(lambda: list(w.done.values()) or None)
+            receipt = waited(lambda: settled(w))
         finally:
             w.stopping.set()
             thread.join(10)
-    data = json.loads(base64.b64decode(done["tx_result"]["data"]))
-    return [label for label, _ in made], rows, (data["move"], int(done["height"]), data["seq"]), app
+    return [label for label, _ in made], rows, receipt, app
 
 
 def main():

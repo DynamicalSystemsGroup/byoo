@@ -7,6 +7,7 @@ season's opening and two requests sent without waiting, one batch again.
 """
 
 import dataclasses
+from types import SimpleNamespace
 
 import batched as bt
 import pytest
@@ -71,6 +72,22 @@ def test_c_b3_18_the_refusal_at_entry_before_the_batch_carries_its_instants_and_
     kinds = [(z.env.batch, z.env.case) for z in ledger]
     assert kinds.index((None, None)) == len(batch(ledger, 0))
     assert all(v.ok for v in bt.lg.checked(ledger).values())
+
+
+def test_c_p4_13_each_request_in_a_batch_reads_the_state_the_previous_index_left(run):
+    """Within each batch of several, $n$ goes up by one: 0, 1 and 2, then 3 and 4 after the receipt,
+    where the batch's opening state would give 0, 0 and 0, then 3 and 3."""
+    rows = run[0]
+    assert [o[3] for o, *_ in rows[:3]] == [0, 1, 2] and [o[3] for o, *_ in rows[4:]] == [3, 4]
+
+
+def test_the_fixture_stops_at_the_worker_s_error_or_a_missing_receipt():
+    """The last wait raises the worker's own error once it stops, and a RuntimeError for no receipt."""
+    with pytest.raises(RuntimeError, match="the worker stopped: .*no answer"):
+        bt.settled(SimpleNamespace(errors=[OSError("no answer")], done={}))
+    with pytest.raises(RuntimeError, match="no receipt"):
+        bt.settled(SimpleNamespace(errors=[], done={"0": None}))
+    assert bt.settled(SimpleNamespace(errors=[], done={})) is None
 
 
 def test_c_p4_8_a_proposal_short_of_the_count_or_past_it_is_rejected():

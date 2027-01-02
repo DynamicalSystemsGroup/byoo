@@ -520,7 +520,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_batched.py -v
 ```
 
-The run of Fri 01 Jan 2027, 22:24:54 to 22:24:59, pasted whole, with its exit status:
+The run of Fri 01 Jan 2027, 22:42:11 to 22:42:16, after round A, pasted whole, with its exit status:
 
 ```text
 C-B3.18's fixture under a count of 3, the worker beside the node
@@ -532,22 +532,24 @@ C-B3.18's fixture under a count of 3, the worker beside the node
   tok-scientist harvest 2      refused   -        n  4 block 4 seq 5
   the worker receipt, opening            applied       block 4 seq 3
 6 entries:
-  v2 refusal bay observed d9aa27<- sequence=1 batch=0 place=1 arrived=1798860295771681000 source=1798860295771681000
-  v2 refusal bay observed 06190a<d9aa27 sequence=2 batch=0 place=2 arrived=1798860295771681000 source=1798860295771681000
-  v2 refusal None observed ee899c<- sequence=None batch=None place=None arrived=1798860296955848000 source=1798860296955848000
-  v2 staged bay actuated d345bf<06190a sequence=3 batch=1 place=0 arrived=1798860297895657000 source=1798860297895657000
-  v2 refusal bay observed 8038fb<d345bf sequence=4 batch=1 place=1 arrived=1798860297895657000 source=1798860297895657000
-  v2 refusal bay observed 253baa<8038fb sequence=5 batch=1 place=2 arrived=1798860297895657000 source=1798860297895657000
+  v2 refusal bay observed 4d6109<- sequence=1 batch=0 place=1 arrived=1798861333326906000 source=1798861333326906000
+  v2 refusal bay observed 0f1eb0<4d6109 sequence=2 batch=0 place=2 arrived=1798861333326906000 source=1798861333326906000
+  v2 refusal None observed 56ff2c<- sequence=None batch=None place=None arrived=1798861334492785000 source=1798861334492785000
+  v2 staged bay actuated 829548<0f1eb0 sequence=3 batch=1 place=0 arrived=1798861335411401000 source=1798861335411401000
+  v2 refusal bay observed b279f2<829548 sequence=4 batch=1 place=1 arrived=1798861335411401000 source=1798861335411401000
+  v2 refusal bay observed 67012f<b279f2 sequence=5 batch=1 place=2 arrived=1798861335411401000 source=1798861335411401000
 chains: bay Chain(ok=True, position=None, anchored=None); no case Chain(ok=True, position=None, anchored=None)
 exit status 0
 ```
 
-The tests, the run of 22:24:59 to 22:25:04:
+The tests, the run of 22:41:52 to 22:41:58:
 
 ```text
-notes/mission-3/closure/fishery/tests/test_batched.py::test_c_p4_8_a_count_of_three_sent_without_waiting_closes_each_batch_at_its_third_item PASSED [ 25%]
-notes/mission-3/closure/fishery/tests/test_batched.py::test_c_b3_18_the_worker_s_receipt_and_two_requests_in_one_batch_each_carry_their_fields PASSED [ 50%]
-notes/mission-3/closure/fishery/tests/test_batched.py::test_c_b3_18_the_refusal_at_entry_before_the_batch_carries_its_instants_and_the_last_n PASSED [ 75%]
+notes/mission-3/closure/fishery/tests/test_batched.py::test_c_p4_8_a_count_of_three_sent_without_waiting_closes_each_batch_at_its_third_item PASSED [ 16%]
+notes/mission-3/closure/fishery/tests/test_batched.py::test_c_b3_18_the_worker_s_receipt_and_two_requests_in_one_batch_each_carry_their_fields PASSED [ 33%]
+notes/mission-3/closure/fishery/tests/test_batched.py::test_c_b3_18_the_refusal_at_entry_before_the_batch_carries_its_instants_and_the_last_n PASSED [ 50%]
+notes/mission-3/closure/fishery/tests/test_batched.py::test_c_p4_13_each_request_in_a_batch_reads_the_state_the_previous_index_left PASSED [ 66%]
+notes/mission-3/closure/fishery/tests/test_batched.py::test_the_fixture_stops_at_the_worker_s_error_or_a_missing_receipt PASSED [ 83%]
 notes/mission-3/closure/fishery/tests/test_batched.py::test_c_p4_8_a_proposal_short_of_the_count_or_past_it_is_rejected PASSED [100%]
-============================== 4 passed in 4.87s ===============================
+============================== 6 passed in 5.16s ===============================
 ```
