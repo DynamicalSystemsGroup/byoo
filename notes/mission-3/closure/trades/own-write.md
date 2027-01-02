@@ -35,7 +35,7 @@ The brief asks about C-B3's receipt. C-B3, the ledger, has none. The receipt is 
 
 ## 3. The alternatives
 
-- **(a) The engine sorts by the receipt's token.** A reported change whose token equals the token byoo's own receipt carries for that record is the actuation's, logged actuated with the value read, which is the value written. Any other reported change is observed.
+- **(a) The engine sorts by the receipt's token.** A reported change whose token equals the new token byoo's own done receipt carries for that record is the actuation's, logged actuated with the value read, which is the value written. A mismatch or a declined receipt carries the record's current token, not byoo's write, so it is never held and nothing matches it. Any other reported change is observed.
 - **(b) The sensor leaves out byoo's writes.** The adapter drops from its changed records those whose token its own receipt carries.
 - **(c) Both entries are kept and a reader dedupes.** The engine logs as today, and a reader of the log drops the observed entry that repeats an actuated write.
 
@@ -46,14 +46,14 @@ The brief asks about C-B3's receipt. C-B3, the ledger, has none. The receipt is 
 | C-B1.4: every record changed since the cursor | yes: the sensor is unchanged | **no**: a partial list returned as complete, so his (R-15) | yes |
 | C-B1's receipt, with the new token | used as written | needed too, in each adapter, to know what to drop | not used by the base; the reader needs the token in the log |
 | C-B3.2: the provenance tells the kinds apart | yes, at the entry | yes for what is logged, but the value written is not logged | no: the chain keeps byoo's write as observed, and a reader cannot change a hashed entry (C-B3.8) |
-| C-K6.6 | yes: the outside change observed (12), byoo's writes actuated (36, 17) | in part: no false entry, and no entry of the value written | no: its test form fails in the record itself |
+| C-K6.6 | yes: its first sentence speaks of an outside change (its test form's words), which byoo's own write is not; the outside change observed (12), byoo's writes actuated (36, 17) | in part: no false entry, and no entry of the value written | no: its test form fails in the record itself |
 | C-B5.14: the stale test | unchanged: decisions and move states are the same as today (probe) | unchanged in `spec/`, where the next check reads its records again; on the node the cursor read holds a record no change names from the state of play (`c8.py`, lines 11 to 13), so a hidden write leaves the reading from before it (read, not probed) | unchanged |
 | C-B5.16: the working state | holds each written record's receipt token until the record is next read: read here as the token C-B1's Interface already has the base hold for resumable observation (the ACE's reading) | the same token, held in the adapter | unchanged |
-| C-P4's log rules (C-P4.1, C-P4.4, C-P4.6) | the base sets the provenance, which the ledger slot cannot (C-P4.4); exactly the triggers logged (C-P4.1); nothing read back (C-P4.6) | as (a) | to dedupe, the reader needs the token in the entry: in the payload C-K6.4 refuses it as no declared kind of fact, and as a bundle field it is a new schema version (C-B3.1, C-B3.14): his |
+| C-P4's log rules (C-P4.1, C-P4.4, C-P4.6) | the base sets the provenance, which the ledger slot cannot (C-P4.4); exactly the triggers logged (C-P4.1); nothing read back (C-P4.6) | as (a) | to dedupe, the reader needs the token in the entry: in the payload C-K6.4 refuses it as no declared kind of fact, and as a bundle field it is a declared covered extension (C-B3, item (b)) or a new schema version (C-B3.14) |
 | Replay from the block's attachments | yes, once the receipt's transaction carries the token: the readings are attached with their tokens and the receipt is in its block, so a replay sorts the same with no read | yes | yes |
 | The three hookups | each returns its token with the receipt | each filters by its own receipts | unchanged, but the log needs the bundle change |
 | The value written, logged actuated (probe) | yes: 36 and 17 | no: 36 and 17 are logged nowhere | no: 36 and 17 observed, as today |
-| Whose | **the ACE's**: no clause's meaning moves | his (C-B1.4) | his (C-K6.4 or the bundle) |
+| Whose | **the ACE's**: no clause's meaning moves | his (C-B1.4) | the ACE's as a declared covered extension, else his (C-K6.4 or a new bundle version); it loses on C-B3.2 and C-K6.6 either way |
 
 ## 5. The measured runs
 
@@ -72,8 +72,9 @@ Under (a) every chain holds and the export's reader agrees. The decisions, the m
 
 Under C-B1's Interface every record has a token: the platform's, or a digest the adapter computes from the value. There are three cases.
 
-- **The token does not move on a change.** Slack's count does not move when byoo's post is edited, in a chat that keeps no edit history. Drive's count does not move when a return is edited in place (E3c's review, `WP36-decisions.md`, 19:45). The sensor never reports such a change, so (a) has nothing to sort. That is the hookup's C-B1.4 failure, fixed by its token (a digest of the content, or the platform's revision), not by (a).
-- **A digest token.** byoo's receipt carries the digest of what it wrote. A later reading with another digest is observed. A reading with the same digest holds byoo's value, and (a) logs it actuated even where someone outside rewrote the same value. That is the limit `worker.md`'s option (c) names, and the stale test meets the same limit under a digest. The entry's value is still true.
+- **The token does not move on a change.** Slack's count does not move when byoo's post is edited, in a chat that keeps no edit history. Drive's count does not move when a return is edited in place (E3c's review, `WP36-decisions.md`, 19:45). The sensor never reports such a change, so (a) has nothing to sort. That is the hookup's C-B1.1 failure, and so C-B1.4's, fixed by its token (C-B1's digest of the content, or the platform's revision), not by (a), and with no fallback in the base.
+- **A digest token.** byoo's receipt carries the digest of what it wrote. A later reading with another digest is observed. A reading with the same digest holds byoo's value, and (a) logs it actuated. An outside rewrite of the same value moves no digest, so under C-B1's Interface it is no change noticed, and no outside change is logged actuated (C-K6.6). This is the digest's own limit, which `worker.md`'s option (c) names and the stale test meets too, and the entry's value is still true.
+- **A token reused, or two writes before a read.** A token that returns to an earlier value after a change (a count that wraps, or a post deleted and another made) fails C-B1.1, and the stale test with it; the hookup's token is fixed, as above. Of two done writes before a read only the later token is held, so a report of the earlier one is observed, as today.
 - **No token yet.** A change reported before its receipt arrives (C-B1.14's late receipt; on the node, a later item) has nothing to match, so (a) logs it observed, as today. The actuation's own entry still records the write as actuated.
 
 (a) needs no *cannot be determined* here. C-B3.2's provenance has four values, and a fifth would move its meaning (his). Observed is the safe default: C-K6.6 names it for a change that is noticed, and it never claims a write byoo did not make.
@@ -89,10 +90,10 @@ The actuated entry at the move stays. The fishery's domain rule logs the stock t
 ## 8. What base defect 25's fix builds (phase 4)
 
 1. `spec/`'s `Report` carries the reading's token (`binding.py`, line 111).
-2. The result of a write settled in its call, and the late `Receipt`, carry each written record's new token (C-B1's Interface).
-3. A report whose token equals byoo's own token for that record, held since its receipt, is raised as the actuation's, and `entry` gives it actuated with the value read. Every other report stays observed.
+2. A done result of a write settled in its call, and a done late `Receipt`, carry each written record's new token (C-B1's Interface); a mismatch's current token and a declined receipt are never held as byoo's.
+3. The base holds one token per written record, the latest done receipt's by sequence index, replaced by a later one and cleared at the record's next reading, and established after a restart from the receipts the rig holds (on the node, their blocks). A report whose token equals it is raised as the actuation's, and `entry` gives it actuated with the value read. Every other report stays observed.
 4. The worker's receipt transaction carries the token (`worker.py`, line 103), so a replay sorts from the blocks.
-5. Each hookup returns its token with the receipt, and its token catches an edit in place (with E3c's Drive defect and Slack's edits).
+5. Each hookup returns its token with the receipt. A token that catches an edit in place is not phase 4's: Drive's is E3c's recorded defect, and Slack's (the count misses an edit of byoo's post; E3b) is a new defect, reported to the PM for a fix unit now.
 
 The candidate's item 25 reading stands confirmed. The closure README's C-K6 row and gap 22, which say that no contract lets byoo tell its write from an outside change, are reworded by the PM to name C-B1's receipt and this page.
 

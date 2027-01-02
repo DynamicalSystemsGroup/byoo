@@ -61,3 +61,30 @@ $ uv run --frozen pytest tests/scripts/test_no_local_paths.py tests/scripts/test
 ```
 
 The vocabulary check's output names the folders by their absolute paths; they are shortened here to keep local paths out of the record.
+
+## Fix round 1 (Fri 01 Jan 2027, from 20:08): the fresh review's fixes (PM15)
+
+The fresh review passed T6 with fixes. The ACE accepts (a) once they are in and reads the held token as C-B1's existing per-record token, so no clause moves (`WP36-decisions.md`, 20:05). The same row corrects the brief's C-B3 to C-B1, as call 1 above reads it. Each old text was checked before replacement: each occurred once, as given.
+
+1. **F1a** (section 3, (a)): the token is the new token of byoo's own *done* receipt; a mismatch or a declined receipt carries the current token, is never held and matches nothing.
+2. **F1b** (section 8, items 2 and 3): only a done result or a done late receipt carries byoo's token; the base holds one token per written record, the latest done receipt's by sequence index, replaced by a later one, cleared at the record's next reading, and established after a restart from the receipts the rig holds.
+3. **F2** (section 6): a token that does not move is the hookup's C-B1.1 failure, and so C-B1.4's, with no fallback in the base; an outside rewrite of the same value moves no digest, so it is no change noticed and no outside change is logged actuated (C-K6.6).
+4. **F3** (section 6): a new bullet for a token reused (it fails C-B1.1 and the stale test) and for two done writes before a read (only the later token held; the earlier report observed).
+5. **F4** (section 4, (c)): the token as a bundle field may be a declared covered extension (C-B3, item (b)) or a new schema version (C-B3.14); (c)'s "Whose" is the ACE's as a covered extension, else his, and it loses on C-B3.2 and C-K6.6 either way.
+6. **F5** (section 8, item 5): an edit in place is not phase 4's: Drive's is E3c's recorded defect, and Slack's (the count misses an edit of byoo's post; E3b) is a new defect, reported to the PM for a fix unit now.
+7. **F6** (section 4, (a)'s C-K6.6 cell): C-K6.6's first sentence speaks of an outside change, which byoo's own write is not.
+
+Lines (`git diff --numstat`, the trace beside): `own-write.md` 10 added, 9 removed: 19 against the 60 stop, over the estimate of about 14 because F3 adds a line and each of the nine replaced lines counts once each way.
+
+Checks, 20:08:41 to 20:08:46, after `git add`:
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/closure/trades/own-write.md work-packages/WP36-T6-trace.md
+2 files already formatted
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt
+vocabulary: no listed word in spec, tests, notes/mission-2/architecture/contracts, notes/mission-3, notes/directions (13 terms, 43 allowed hits)
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
+vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py tests/scripts/test_record_pointers.py -q
+7 passed in 0.86s
+```
