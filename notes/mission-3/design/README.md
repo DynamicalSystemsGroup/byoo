@@ -242,7 +242,7 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 | WP40-decisions.md | Fri 01 Jan 2027, 19:27 | T5's page gates as a proposal for his sight: always run a move's update at the decision, (a) | his word: (a) |
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 19:27 | Packet: T5's (a); the oracle sweep's #3 (a listing reads the recorded coupling answer) and #4 (assembly checks without calling) | his word: all three as recommended |
 | WP36-decisions.md | Fri 01 Jan 2027, 21:05 | C-B2.4 against C-K4.7: a malformed measure output is refused under inform only too; C-K4.7 gains a clarifying clause | not yet: in the design packet |
-| WP37-decisions.md | Fri 01 Jan 2027, 22:02 | N9's disputes between the designer and the custodian: governance itself, or an arbiter role the governance game declares | not yet: asked |
+| WP37-decisions.md | Fri 01 Jan 2027, 22:02 | N9's disputes between the designer and the custodian: governance itself, or an arbiter role the governance game declares | his word: a role the governance game declares; governance supervises and does not rule inside a game |
 
 ### Physical choices
 
