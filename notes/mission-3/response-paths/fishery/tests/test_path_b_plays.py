@@ -72,6 +72,20 @@ def test_the_band_edge_above_the_floor_leaves_a_band_before_stock_guard_refuses(
     assert band["base"][13][:3] == WARNED
 
 
+def test_n2_a_latch_outside_its_colours_is_cannot_be_determined_never_green():
+    """C-K7.3: a latch reading no colour gives the band coupling no verdict, so its SHOULD warns."""
+    c = pp.band_coupling("stock", pp.EDGE, pp.CLEAR, pp.LATCH)
+    assert isinstance(c.fn({"stock": 27.0, pp.LATCH: "purple"}), pp.Undetermined)
+    assert c.fn({"stock": 27.0, pp.LATCH: "green"}) is True
+
+
+def test_n3_a_claim_withdrawn_the_agents_next_move_is_refused_as_not_permissible(band):
+    """C-B4.5: the agent's claim withdrawn, ``identify`` gives it none; its next move is refused."""
+    node = outcomes(band, [13])
+    assert "tok-steward-withdrawn shoal latch" in band["labels"][15]
+    assert node[15][:3] == refused("not permissible to the role", "latch")
+
+
 def test_n3_a_gauge_fails_in_a_collapse_and_the_agent_moves_the_case_to_recovery(recovery):
     """The sonar out at a stock of 15: harvest refused as cannot be determined; the agent's recovery
     play moves the case to recovery, where harvest is not afforded and its restock of a depleted case
@@ -109,7 +123,7 @@ def test_n3_n6_the_agents_plays_are_offered_in_its_listing_by_stage(recovery, wi
 
 
 def test_n6_draining_refuses_harvest_and_the_agent_closes_each_case_in_order(wind_down):
-    """The wind-down play: under *reduced* the depleted shoal's restock is admitted on E1b's rules (N5);
+    """The wind-down play: under *reduced* the depleted bay's restock is admitted on E1b's rules (N5);
     under *draining* harvest is refused naming ``running``; the agent closes each case, and a closed
     case, with no write scope, affords no restock."""
     node = outcomes(wind_down)

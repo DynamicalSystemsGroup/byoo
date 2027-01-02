@@ -36,21 +36,25 @@ d = ap.d
 LATCH, EDGE, CLEAR = "latch", 25.0, 30.0
 """The latch fact, the band's inner edge (above the floor, 20) and the edge the latch clears at."""
 STEWARD = "tok-steward"
+WITHDRAWN = "tok-steward-withdrawn"
 AGENT = Who(f"{ap.ISSUER}#steward", ("office-agent",))
 """The office's provisioned agent: its principal the warden, its claim mapped to ``steward``."""
 
 
 def band_coupling(kind, edge, clear, latch):
     """A coupling answering ``out_of_band``: the ``kind`` after the move at or above ``edge``, or at
-    or above ``clear`` while ``latch`` reads amber; a fact it cannot be given is cannot be determined."""
+    or above ``clear`` while ``latch`` reads amber; a fact it cannot be given, or a latch outside its
+    colours, is cannot be determined."""
+    colour = lambda v: v in ("green", "amber")
 
     def fn(facts):
         value, state = facts[kind], facts[latch]
         if isinstance(value, Undetermined) or isinstance(state, Undetermined):
             return value if isinstance(value, Undetermined) else state
+        if not colour(state):
+            return Undetermined(f"the {latch} fact reads no colour")
         return value >= (clear if state == "amber" else edge)
 
-    colour = lambda v: v in ("green", "amber")
     return Coupling("band", "out_of_band", {kind: slots.real, latch: colour}, slots.answer, fn)
 
 
@@ -143,11 +147,13 @@ def declared():
 
 
 def identify(i):
-    """E1b's stand-in authority, which also verifies the office's agent."""
-    if i["credential"] != STEWARD:
+    """E1b's stand-in authority; the office's agent too, with no claims once withdrawn (C-B4.5)."""
+    if i["credential"] not in (STEWARD, WITHDRAWN):
         return ap.AUTHORITY.identify(i)
     if stop := ex.ended(i["after"]):
         return {"actor": None, "verdict": stop}
+    if i["credential"] == WITHDRAWN:
+        return {"actor": Who(AGENT.subject), "verdict": ex.ALLOWED}
     return {"actor": AGENT, "verdict": ex.ALLOWED}
 
 
@@ -256,6 +262,8 @@ SEQUENCES = {
         move(LATCH, STEWARD, latch="green"),
         outside({"stock": 21.0}),
         haul(SKIPPER_1, 2.0),
+        ("open_season", {"case": "shoal"}),
+        move(LATCH, WITHDRAWN, "shoal", latch="amber"),
     ],
     "recovery": [
         ("open_season", {}),

@@ -22,9 +22,9 @@ The run also prints each harvest row of the listing in full after it, with every
 | Stress scenario 8, cascading degradation | **shown in part**: under *reduced* the listing names the guard `running` not admissible in every case's harvest row, and a register that cannot be read (it holds nothing, so the sensor gives no reading) refuses `harvest` as cannot be determined under the MUST. The gauge failing is shown with N3 (F1b); the ledger down waits on N10 (E4 and his ruling), and the receipt that never comes on N6's chain part (E4) | `test_stress_8_the_listing_names_the_reduced_service_and_an_unread_register_refuses` |
 | WP35's crash rule (09:55) | **shown**: a stock of text set from outside gives a refusal line, not a crash | `test_a_stock_of_text_set_from_outside_gives_a_refusal_line_not_a_crash` |
 | **N2**, rung 0's declared band | **shown**: a haul into the band admitted with a warning naming `above_band`; split in two, the part that lands in the band meets the same warning | `test_n2_rung_0_in_the_band_harvest_is_admitted_with_a_warning_as_is_the_split_haul` |
-| **N2**, the band coupling and the latch (F1b) | **shown**: the band coupling answers a SHOULD guard at an edge of 25; a haul into the band admitted with a warning, as is the split haul's second part; the agent latches amber, a haul to 27 is warned, one to 33 is not, and the agent clears the latch; every haul into the band admitted on E1b's rules, and only a haul below the floor refused, by `stock_guard` | `test_n2_the_band_coupling_warns_in_the_band_as_it_does_the_split_haul`; `test_n2_the_agent_latches_amber_the_warning_holds_just_inside_and_clears_well_inside`; `test_the_band_edge_above_the_floor_leaves_a_band_before_stock_guard_refuses` |
+| **N2**, the band coupling and the latch (F1b) | **shown**: the band coupling answers a SHOULD guard at an edge of 25; a haul into the band admitted with a warning, as is the split haul's second part; the agent latches amber, a haul to 27 is warned, one to 33 is not, and the agent clears the latch, and a latch outside its colours is cannot be determined; every haul into the band admitted on E1b's rules, and only a haul below the floor refused, by `stock_guard` | `test_n2_the_band_coupling_warns_in_the_band_as_it_does_the_split_haul`; `test_n2_the_agent_latches_amber_the_warning_holds_just_inside_and_clears_well_inside`; `test_the_band_edge_above_the_floor_leaves_a_band_before_stock_guard_refuses`; `test_n2_a_latch_outside_its_colours_is_cannot_be_determined_never_green` |
 | N1, assessments recorded and read out | not shown: waits on WP36-E4, the ledger rule recording each assessment (C-K5) | F1c, after WP36-E4 |
-| **N3**, recovery in the game (F1b) | **shown**: the sonar out at a stock of 15 refuses `harvest` as cannot be determined; the agent moves the case to recovery, where `harvest` is not afforded and its restock of the depleted case, read by the trawl alone, is admitted on E1b's rules; with the trawl out as well the handler holds the agent's restock for the warden, and the warden's own meets the same MUST; the recovery play offered in the agent's listing row at the recovery stage. A second breach adjudicated and a claim withdrawn are the organisation's authority (C-B4.5), not run | `test_n3_a_gauge_fails_in_a_collapse_and_the_agent_moves_the_case_to_recovery`; `test_n3_both_gauges_out_the_handler_holds_the_restock_for_the_warden_who_cannot_pass`; `test_n3_n6_the_agents_plays_are_offered_in_its_listing_by_stage` |
+| **N3**, recovery in the game (F1b) | **shown**: the sonar out at a stock of 15 refuses `harvest` as cannot be determined; the agent moves the case to recovery, where `harvest` is not afforded and its restock of the depleted case, read by the trawl alone, is admitted on E1b's rules; with the trawl out as well the handler holds each restock the trawl cannot read for the warden, the agent's and then the warden's own (it is not given the mover, C-B5.24); each is refused as cannot be determined under the MUST; the recovery play offered in the agent's listing row at the recovery stage. A claim withdrawn (C-B4.5) is run: the agent's next move is refused as not permissible. Not run: a second breach adjudicated is governance's second game (N9, F2c) | `test_n3_a_gauge_fails_in_a_collapse_and_the_agent_moves_the_case_to_recovery`; `test_n3_both_gauges_out_the_handler_holds_the_restock_for_the_warden_who_cannot_pass`; `test_n3_n6_the_agents_plays_are_offered_in_its_listing_by_stage`; `test_n3_a_claim_withdrawn_the_agents_next_move_is_refused_as_not_permissible` |
 | N4, report and escalate | not shown here: WP36-E3 runs T2's carried item, with E4 for the chain; F1 cites it | E3 |
 | **N6**, wind down in order: the playbook part (F1b) | **shown**: under *reduced* the depleted bay's restock admitted on E1b's rules (F1's N5 case); under *draining* `harvest` refused naming `running`; the wind-down play offered in the agent's rows at the open stage; the agent closes each case, and a closed case affords no write | `test_n6_draining_refuses_harvest_and_the_agent_closes_each_case_in_order`; `test_n3_n6_the_agents_plays_are_offered_in_its_listing_by_stage` |
 | N6, its chain part | not shown: the closed chain checked against the anchor, and a queued harvest settled by its late receipt before the closing write, wait on WP36-E4 | F1c, after WP36-E4 |
@@ -122,7 +122,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     --with websockets==17.4 pytest notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py -v
 ```
 
-The run of Fri 01 Jan 2027, 19:11:24 to 19:12:13, pasted whole, with its exit status:
+The run of Fri 01 Jan 2027, 19:31:05 to 19:31:56, pasted whole, with its exit status:
 
 ```text
 sequence band (N2): spec/ alone, and E1b's rules on E2's estimate
@@ -142,8 +142,10 @@ tok-skipper-1 harvest 1             | admitted  -            applied  10 running
 tok-steward latch green             | admitted  -            applied  11 33 amber | admitted  -            applied  11 33 amber | same    block 17 seq 11
 tok-scientist survey outside=21     | admitted  -            applied  12  green | admitted  -            applied  12  green | same    block 19 seq 12
 tok-skipper-1 harvest 2             | admitted with a warning -            applied  13 running 21 green warn out_of_band | refused   stock_guard  -        13 running 21 green | DIFFERS block 20 seq 13
+shoal open_season                   | admitted  -            applied  14     25 | admitted  -            applied  14     25 | same    block 21 seq 14
+tok-steward-withdrawn shoal latch amber| refused   latch        -        15 25 green | refused   latch        -        15 25 green | same    block 22 seq 15
 
-14 calls, 1 differ; 0 listings of 0 rows, 0 differ (0 the known spec/ gap)
+16 calls, 1 differ; 0 listings of 0 rows, 0 differ (0 the known spec/ gap)
 
 sequence recovery (N3): spec/ alone, and E1b's rules on E2's estimate
 call                                | base (spec/)                             | node (CometBFT v0.38.17)
@@ -192,17 +194,19 @@ shoal restock 1                     | refused   restock/restock/stock -         
 exit status 0
 ```
 
-The tests, the run of 19:12:13 to 19:13:02:
+The tests, the run of 19:31:56 to 19:32:47:
 
 ```text
-notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n2_the_band_coupling_warns_in_the_band_as_it_does_the_split_haul PASSED [ 14%]
-notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n2_the_agent_latches_amber_the_warning_holds_just_inside_and_clears_well_inside PASSED [ 28%]
-notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_the_band_edge_above_the_floor_leaves_a_band_before_stock_guard_refuses PASSED [ 42%]
-notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n3_a_gauge_fails_in_a_collapse_and_the_agent_moves_the_case_to_recovery PASSED [ 57%]
-notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n3_both_gauges_out_the_handler_holds_the_restock_for_the_warden_who_cannot_pass PASSED [ 71%]
-notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n3_n6_the_agents_plays_are_offered_in_its_listing_by_stage PASSED [ 85%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n2_the_band_coupling_warns_in_the_band_as_it_does_the_split_haul PASSED [ 11%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n2_the_agent_latches_amber_the_warning_holds_just_inside_and_clears_well_inside PASSED [ 22%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_the_band_edge_above_the_floor_leaves_a_band_before_stock_guard_refuses PASSED [ 33%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n2_a_latch_outside_its_colours_is_cannot_be_determined_never_green PASSED [ 44%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n3_a_claim_withdrawn_the_agents_next_move_is_refused_as_not_permissible PASSED [ 55%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n3_a_gauge_fails_in_a_collapse_and_the_agent_moves_the_case_to_recovery PASSED [ 66%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n3_both_gauges_out_the_handler_holds_the_restock_for_the_warden_who_cannot_pass PASSED [ 77%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n3_n6_the_agents_plays_are_offered_in_its_listing_by_stage PASSED [ 88%]
 notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n6_draining_refuses_harvest_and_the_agent_closes_each_case_in_order PASSED [100%]
-============================== 7 passed in 48.87s ==============================
+============================== 9 passed in 50.83s ==============================
 ```
 
 ## F2: path A's picks through the node (WP37-F2)
