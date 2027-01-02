@@ -97,10 +97,11 @@ class Bounded:
 
 
 def measure(x):
-    """A number, not a bool, read once as a float, if finite and non-negative; else None."""
+    """A plain int or float, read once as a float, if finite and non-negative; else None. Only those two types
+    are read, so no engine code runs in the reading (C-B2.6); the base and the block share this reader."""
     try:
-        f = float(x) if isinstance(x, int | float) and not isinstance(x, bool) else math.nan
-    except Exception:  # noqa: BLE001  one that cannot be read as a float (too long, or raising)
+        f = float(x) if type(x) in (int, float) else math.nan
+    except OverflowError:  # an int too long for a float
         return None
     return f if math.isfinite(f) and f >= 0 else None
 
@@ -123,11 +124,8 @@ def shown(x):
 
 
 def _items(xs, n):
-    """At most ``n + 1`` of a list's or tuple's items, read once; none where they cannot be read."""
-    try:
-        return tuple(itertools.islice(xs, n + 1)) if isinstance(xs, list | tuple) else ()
-    except Exception:  # noqa: BLE001  items that cannot be read are none
-        return ()
+    """At most ``n + 1`` of a plain list's or tuple's items, read once; none for any other type."""
+    return tuple(itertools.islice(xs, n + 1)) if type(xs) in (list, tuple) else ()
 
 
 def _row(r, k):

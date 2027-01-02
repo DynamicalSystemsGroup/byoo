@@ -103,4 +103,46 @@ $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 2 passed in 0.71s
 ```
 
+
+## Round B: one reader of plain types (PM's default, the ACE's condition)
+
+From 20:10:25. **PM's default:** no engine code runs past the bound (C-B2.6). `measure` read any `int | float` through its `__float__`, and `_items` any list or tuple through its `__iter__`, both on the proposer's thread after `Bounded` had returned: a subclass whose `__float__` sleeps ran there unbounded. `measure` now reads `float(x) if type(x) in (int, float) else math.nan`, catching only OverflowError; `_items` reads `tuple(islice(xs, n + 1)) if type(xs) in (list, tuple) else ()`, with no `try`.
+
+**The ACE's condition** (PM15's relay, 20:10): the base and the node apply the same plain-type rule through one reader, shown alike on each excluded kind in process and through the node; stop if `spec/`'s own reading admits what the node refuses. Read first: on the execute path `spec/` reads no number of its own. `components.oracle_calls` hands the process hook's output through as raw (`spec/logical/components.py`, the `Scoped` branch), and the game's `interpret` (`typed`) takes it (the metric-evaluation fill). The base's hook (`hooked`) and the block's (`OracleApp._hook`, `_ask`) both read through `checked`, so there is one reader. `ex.measured`, which admits any int or float subclass, serves only the metric path (the measures ell_i, C-P3.3), not an execute. No stop; `spec/` unchanged.
+
+Tests first: `Seven` reads None (id "subclass"); `KINDS`, a float subclass, an int subclass, a Decimal, a list subclass and a tuple subclass, otherwise well formed, in the in-process test (ids by kind, plus a list-subclass output) and planted through the node at levels 81 to 85 beside 89, 99, 88 and 86, each read malformed; and `test_c_b2_6_reading_an_output_runs_no_engine_code_after_the_bound` (a slow `__float__`, "no row" within twice the bound). Failing on `e5b158157` (the Decimal case already passed: it was never an `int | float`):
+
+```text
+E   assert [(7.0, 0.0), (7.0, 0.0)] == [None, None]
+E   assert [(1.0, 0.0), (1.0, 0.0)] == [None, None]
+E   assert [(1.0, 0.0), (1.0, 0.0)] == [None, None]
+E   assert [(0.0, 0.0), (0.0, 0.0)] == [None, None]
+E   assert [(0.0, 0.0), (0.0, 0.0)] == [None, None]
+E   assert [(0.0, 0.0), (0.0, 0.0)] == [None, None]
+E   AssertionError: assert ['7,0', 'malf...', '1,0', ...] == ['malformed m... output', ...]
+E   AssertionError: assert [[1.0, 0.0]] == ['no row']
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[subclass]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[81]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[82]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[84]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[85]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[a list subclass output]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_adversarial_rows_read_alike_through_the_node
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_reading_an_output_runs_no_engine_code_after_the_bound
+8 failed, 7 passed, 31 deselected in 14.87s
+```
+
+After the fix, `test_oracle.py -v --tb=line`, 20:12:08 to 20:12:36: `46 passed in 27.31s`. The planted run, 20:12:53 to 20:13:07: 11 calls, 0 differ; each planted level malformed on both sides; replay same, same, same. Both are re-pasted in `fishery/README.md`, with level 89's prose (a float subclass) and the kinds 81 to 85. Documents: S10 counts 46 tests; the C-B2 phrase reads "one reader: a measure a plain int or float, read once, a row or output a plain list or tuple". **Over the stop:** +62 and -20 outside the re-pastes and trace (the estimate was about 30); the excess is the ACE's five kinds in both tests. Each node was started and stopped by its own PID.
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/closure
+16 files already formatted
+$ uv run --frozen ruff check --no-force-exclude notes/mission-3/closure
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
+vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+2 passed in 0.58s
+```
+
 No private source opened.

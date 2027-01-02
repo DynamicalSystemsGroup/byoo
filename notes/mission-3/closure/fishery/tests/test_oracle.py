@@ -8,6 +8,7 @@ assembly need no node (the ACE, ``WP36-decisions.md``, 18:04).
 import inspect
 import json
 import time
+from decimal import Decimal
 from types import SimpleNamespace
 
 import oracle as o
@@ -124,6 +125,17 @@ class Unreadable(Row):
         raise RuntimeError("no items")
 
 
+KINDS = {81: (type("F", (float,), {})(1.0), 0.0), 82: (type("I", (int,), {})(1), 0.0)}
+KINDS |= {
+    83: (Decimal(1), 0.0),
+    84: type("L", (list,), {})([0.0, 0.0]),
+    85: type("T", (tuple,), {})((0.0, 0.0)),
+}
+"""Each kind the plain-type rule excludes, otherwise well formed: a float, an int, a list and a tuple
+subclass, and a Decimal."""
+SHOWN = ["a float subclass", "an int subclass", "Decimal", "a list subclass", "a tuple subclass"]
+
+
 DIFFER = "reported names that differ from the declaration"
 
 
@@ -193,14 +205,26 @@ def test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malform
     ("out", "reads"),
     [
         ([(Ge(-1.0), 0.0)], None),
-        ([(Seven(1.0), 0.0)], (7.0, 0.0)),
+        ([(Seven(1.0), 0.0)], None),
         ([Row([0.0] * 3)], None),
         ([Row([0.0])], None),
         ([Row([0.0] * 2_500_000)], None),
         ([Unreadable()], None),
         (Unreadable([(0.0, 0.0)]), None),
+        *(([r], None) for r in KINDS.values()),
+        (KINDS[84].__class__([(0.0, 0.0)]), None),
     ],
-    ids=["says not negative", "7 as a float", "3 as 2", "1 as 2", "2.5M as 2", "a row", "output"],
+    ids=[
+        "says not negative",
+        "subclass",
+        "3 as 2",
+        "1 as 2",
+        "2.5M as 2",
+        "a row",
+        "output",
+        *SHOWN,
+        "a list subclass output",
+    ],
 )
 def test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike(out, reads):
     """The 09:55 rule: a measure read once, as a float, and a row or output read at most one item
@@ -226,17 +250,22 @@ def test_c_b2_5_a_fault_of_any_name_is_a_code_failure_on_the_base_and_in_the_blo
     assert o.ex.unmeasured(node) == o.ex.unmeasured(base) == FAILED
 
 
-ADVERSE = {89: (Seven(1.0), 0.0), 99: (Ge(-1.0), 0.0), 88: Row([0.0] * 3), 86: Unreadable()}
+ADVERSE = {
+    89: (Seven(1.0), 0.0),
+    99: (Ge(-1.0), 0.0),
+    88: Row([0.0] * 3),
+    86: Unreadable(),
+    **KINDS,
+}
 
 
 def test_c_b2_4_adversarial_rows_read_alike_through_the_node(monkeypatch):
     """Planted adversarial rows through the node beside the base: 0 differ, and no crash."""
     monkeypatch.setattr(o, "PLANTED", {**o.PLANTED, **ADVERSE})
-    lines, status, _, rows = o.played(
-        [o.STEPS[0], *map(o._p, ("89", "99", "88", "86")), o.STEPS[-1]]
-    )
-    assert status == 0 and "6 calls, 0 differ" in lines, "\n".join(lines)
-    assert readings(rows)[1:5] == ["7,0", MALFORMED, MALFORMED, MALFORMED]
+    given = ("89", "99", "88", "86", *map(str, KINDS))
+    lines, status, _, rows = o.played([o.STEPS[0], *map(o._p, given), o.STEPS[-1]])
+    assert status == 0 and f"{len(given) + 2} calls, 0 differ" in lines, "\n".join(lines)
+    assert readings(rows)[1:-1] == [MALFORMED] * len(given)
 
 
 def test_c_b2_5_three_types_told_apart_on_one_oracle_through_the_node(run):
@@ -287,3 +316,18 @@ def test_c_b2_8_an_answer_moves_nothing_through_the_node(run):
     other stock levels, the harvest reads the stock the season opened on."""
     _, _, _, rows = run
     assert rows[9][0][4] == rows[0][0][4] == 40.0
+
+
+class Slow(float):
+    """A measure that takes a second to read as a float."""
+
+    def __float__(self):
+        time.sleep(1)
+        return 1.0
+
+
+def test_c_b2_6_reading_an_output_runs_no_engine_code_after_the_bound():
+    app = SimpleNamespace(oracle=o.Bounded(lambda batch: [(Slow(1.0), 0.0)], o.DECLARED))
+    start = time.monotonic()
+    assert o.OracleApp._ask(app, {"params": {"levels": "30"}}) == ["no row"]
+    assert time.monotonic() - start < 2 * o.DECLARED
