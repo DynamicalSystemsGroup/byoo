@@ -40,6 +40,7 @@ PINNED = {
     "closure/fishery/tests/test_applied.py": ROUND_TRIP,
     "closure/fishery/tests/test_ledger.py": ROUND_TRIP,
     "closure/fishery/tests/test_oracle.py": ROUND_TRIP,
+    "closure/fishery/tests/test_sequenced.py": ROUND_TRIP,
     "closure/fishery/tests/test_slots.py": ROUND_TRIP,
     "response-paths/fishery": ROUND_TRIP,
     "research/mitigations/proofs": ROUND_TRIP,
