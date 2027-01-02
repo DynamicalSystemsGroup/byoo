@@ -83,7 +83,7 @@ ruff format --check, ruff check --no-force-exclude, the vocabulary check and tes
 
 ## Round A: the fresh review's two crashes (Fri 01 Jan 2027)
 
-`Proposed.process_proposal` reads with `read` and rejects a block holding a transaction of no form, where `decode` raised; C5's `_decode` gives one `(None, None)`, so a faulty block's flat outside change gets code 1, where `_finalize` raised `AttributeError` (O-20's leftover). The test, in `test_c8d.py`: red at 23:36:44, `ValueError: Out of range float values are not JSON compliant: nan` (the C5 half alone, in scratch: `AttributeError: 'int' object has no attribute 'items'`); green at 23:36:58, `9 passed`. Same pins and flags, each node by its own PID:
+`Proposed.process_proposal` reads with `read` and rejects a block holding a transaction of no form, where `decode` raised; C5's `_decode` gives one `(None, None)`, so a faulty block's flat outside change gets code 1, where `_finalize` raised `AttributeError` (O-20's leftover), on C5's application and on closure's `OracleApp`, which subclasses it and keeps both methods. The test, in `test_c8d.py`: red at 23:36:44, `ValueError: Out of range float values are not JSON compliant: nan` (the C5 half alone, in scratch: `AttributeError: 'int' object has no attribute 'items'`); green at 23:36:58, `9 passed`. Same pins and flags, each node by its own PID:
 
 ```text
 pytest roundtrip/coverage/tests                     158 passed in 196.25s (0:03:16)   exit 0
@@ -93,4 +93,6 @@ ruff format --check, ruff check --no-force-exclude  touched files: formatted, al
 check_vocabulary (prose, identifiers)               no listed word; no retired name
 ```
 
-Numstat (added, deleted): `replay_g.py` 5, 4; `c5.py` 1, 1; `test_c8d.py` 8, 0; `matrix.md` 1, 1; this trace 16, 2: 31 added, 8 deleted.
+Round B (PM15): `test_oracle.py`'s `test_a_faulty_block_s_flat_outside_change_is_given_code_1_not_raised_on`, red at 23:43:44 with the C5 line reverted (`AttributeError: 'float' object has no attribute 'items'`), green at 23:43:49 with it restored; `test_oracle.py` 56 passed in 35.10s (23:44); ruff and the vocabulary check clean.
+
+Round A's numstat (added, deleted): `replay_g.py` 5, 4; `c5.py` 1, 1; `test_c8d.py` 8, 0; `matrix.md` 1, 1; this trace 16, 2: 31 added, 8 deleted.
