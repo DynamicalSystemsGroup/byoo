@@ -1,27 +1,26 @@
 # Board
 State values: `todo`, `active`, `built` (written, reviewed or awaiting review or gate), `review`, `merged`, `accepted`, `absorbed`, `blocked`. One row per unit of work. Updated by the PM. The finished rows of the first and second missions were dropped by WP18 (the board was reset at Sun 27 Dec 2026, 18:39); `git log -p work-packages/board.md` has them, and `INDEX.md` has each package's status.
 
-## Handover from PM15 (kept current; last Fri 01 Jan 2027, 20:12; the rotation waits for his click)
+## Handover from PM15 (kept current; last Fri 01 Jan 2027, 22:02; the rotation waits for his click)
 
-**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-35. pm15-32: WP40-T3. pm15-33: WP40-T1, T2, T4, T5's page, WP37-F2b. pm15-34: WP28-T1, WP40-L1b, WP37-F1b (`91bc25284`). pm15-35: WP28-T2, WP37-H3, WP36-E3a (`f27e29ba1`).
+**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-38. pm15-36: WP36-E4, E5, T6. pm15-37: WP40-G0, T6, G2.2, G3.2, WP37-F1c, WP28-T4 (`0cff0d556`). pm15-38: WP40-G1.2, G4.2, WP37-F2c, WP36-E3a2, K3 (issued as K1), E4b, K0 (`f321dfb6f`).
 
 **In flight:**
-- **Next gate, pm15-36:** WP36-E4 (round 3 accepted; merging dev in by union over the closure READMEs), WP36-E5 (round 3 accepted), WP36-T6 (trade page, (a) accepted by the ACE; recording his 20:05 call).
-- **WP36, the critical path:** E3a2 (made from E3a) rounds A and B writing, B under the ACE's one-reader condition; E3c (holds E3b) in delta review, then a round including Slack's token fix (the post count misses an edit, C-B1.1); E5b writing (made from E5; item 6 is the ACE's "cannot be determined" on a lost reply); E4b briefed (C-P4.5's closure, C-P4.7, C-P4.13), starts after E4 gates; E1c and K2 to brief (E1c names C-P4.1's deviation clause).
-- **WP28:** T3 writing (C-K4.5's locator, C-P2.6's recording stub).
-- **WP37:** F1c and F2c wait on E4.
-- **WP40:** G0 and G1.2 to G4.2 writing (level 2 unblocked, issued on the ACE's word); levels 3 follow each game's level 2; L1 to L4 and K after; INDEX.md needs a WP40 row. Scope frozen at amendment 2.
-- **WP39:** accepted.
+- **Next gate, pm15-39:** WP36-E5b (rounds A to D accepted; C under the ACE's (a); K0's PINNED needs `closure/adapter/tests/test_adapter_rest.py`: ADAPTER); WP36-E3c (H1 to H5 built, dev merged; delta review running); WP37-F2d (round A writing: the dispute guarded while an actuation waits, governance adjudicates per R1).
+- **WP36, the critical path:** after E5b and E3c, E4c (C-B3.18's one-batch fixture, approved, to cut), E1c and K2 to brief. K0 has landed: the notes step runs in check.sh and CI; a new test module needing pins goes in PINNED at its gate.
+- **WP37:** F2d, then the N8 three-release reading for the ACE.
+- **WP40:** levels 2 merged; G1.3 to G4.3 to cut; L1 to L4 and K after. For acceptance (R-6): the supply chain's note 6, the guild's F-6 and F-7 and what stays of the firm's C-P5.5 need a D-4 page or a candidate listing (the L units).
+- **WP28:** T4 merged.
 
-**Packages:** WP33, WP34, WP35 and WP38 accepted. WP36 counts on dev: 5 working, 18 in part, 2 stand-in in part, 3 stand-in, 13 missing of 41; across the unmerged branches missing falls to 4.
+**Packages:** WP33, WP34, WP35, WP38 and WP39 accepted. WP36 counts on dev before E3c: 6 working, 20 in part, 2 stand-in in part, 9 stand-in, 4 missing of 41; E3c brings missing to 0 (stand-in 13).
 
-**Standing calls to carry (in every brief):** MISSION-3-decisions 02:22 (gaps traded, never deferred; past trades reopened on evidence; a contract-meaning re-trade or a new binary is his, R-15); the ACE's 09:24 review bound and 09:55 crash rule; the WP34 conditions; stand-in rows cite a candidate item or an N number.
+**Standing calls to carry (in every brief):** MISSION-3-decisions 02:22 (gaps traded, never deferred; past trades reopened on evidence; a contract-meaning re-trade or a new binary is his, R-15); the ACE's 09:24 review bound and 09:55 crash rule; the failed-read rule (cannot be determined, typed apart from empty, never a crash); the WP34 conditions; stand-in rows cite a candidate item or an N number.
 
-**Sizing:** a unit stops at about 600 changed lines; a fix round at 60, counting code, tests and documents, with trace notes reported beside (the ACE, MISSION-3-decisions).
+**Sizing:** a unit stops at about 600 changed lines; a fix round at 60, numstat insertions plus deletions over code, tests and documents, with trace notes and re-pastes beside (the ACE, MISSION-3-decisions; in the common briefs). Writers with two overruns (E3a2's, E4b's) send numstat before each commit and commit on the PM's word.
 
-**Records commits:** through a private index (`<scratchpad>/commitrow.sh`, `commitfiles.sh`), which now run test_trade_studies and test_no_local_paths on the new tree and refuse on a failure.
+**Records commits:** through a private index (`<scratchpad>/commitrow.sh`, `commitfiles.sh`), which run test_trade_studies and test_no_local_paths on the new tree and refuse on a failure. A records push waits only for an open gate.
 
-**Gate method as run:** worktree under `byoo-wt/gate-trees/`; `--no-ff` merges; `scripts/check.sh --full` to a file; for code gates the targeted tests too; merge dev in; push `ci/gate-…`; read the CI conclusion as success before merging into dev, as a separate step; push; behind 0; clean up.
+**Gate method as run:** worktree under `byoo-wt/gate-trees/`; `--no-ff` merges, K0-style checks last; `scripts/check.sh --full` to a file; the touched notes folders with the pins (semantic merges show here: pm15-38's `path_b_ledger`); merge dev in; push `ci/gate-…`; read the CI conclusion as success before merging into dev, as a separate step; push; behind 0; clean up.
 
 **Left for PM16:** whatever of the above is still in flight; the report to the ACE at each gate (critical path, blockers, rework, deferrals).
 
@@ -329,22 +328,22 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP36-E1b | writer | WP36-E1b | merged | | the extended fishery through the node; gate pm15-26 |
 | WP36-E2 | writer | WP36-E2 | merged | | couplings, the estimate from the update, playbooks (with E2b); gate pm15-30 |
 | WP36-E1c | writer | | todo | | E1's gaps 3 to 5 |
-| WP36-E3a | writer | WP36-E3a | review | fresh review | the oracle's execute job with its bound; S10 and C-B2 to stand-in (`cb371463d`) |
-| WP36-E3b | writer | WP36-E3b | review | fresh review | the Slack hookup through the worker; T2's report case; both rows to stand-in (`dfd57c682`); gap E3b-G1 to T5 |
-| WP36-E3c | writer | WP36-E3c | active | E3b's review | the GitHub and Drive hookups (made from E3b) |
-| WP36-E4 | writer | WP36-E4 | review | fresh review | the ledger slot, chain, export, logs; S5, S11 working (`4a040c9ce`); gaps E4-G1 (base defect 21), E4-G2 |
-| WP36-E4b | writer | WP36-E4b | todo | E4's review | C-B3.18, C-B3.14, C-B3.13's pipeline, C-P4's time rules (made from E4) |
-| WP36-E5 | writer | WP36-E5 | active | | S12's MCP and command-line adapter; S13's Containerfile written and checked |
+| WP36-E3a | writer | WP36-E3a | merged | fresh review | the oracle's execute job with its bound; gate pm15-35; E3a2 gate pm15-38 |
+| WP36-E3b | writer | WP36-E3b | merged | fresh review | the Slack hookup through the worker; T2's report case |
+| WP36-E3c | writer | WP36-E3c | review | E3b's review | the GitHub and Drive hookups (holds E3b); H1 to H5, the failed-read rule across the hookups; delta review |
+| WP36-E4 | writer | WP36-E4 | merged | fresh review | the ledger slot, chain, export, logs; gate pm15-36 |
+| WP36-E4b | writer | WP36-E4b | merged | E4's review | C-B3.18, C-B3.14, C-B3.13's pipeline, C-P4's time rules; gate pm15-38; E4c (the one-batch fixture) to cut |
+| WP36-E5 | writer | WP36-E5 | merged | S12's adapter, S13's Containerfile; gate pm15-36; E5b built (rounds A to D), gate pm15-39 |
 | WP36-K2 | writer, reviewer | | todo | E1c to E5 | the table closed, the one command, the closing review; checks every stand-in cites a candidate or N number |
 | WP37-A1, A2, B1, B2, S | researchers, writer | | merged | | the response-path documents |
 | WP37-F1 | writer | WP37-F1 | merged | | N5, N2 rung 0, stress 7 and 8 in part; gate pm15-30 |
 | WP37-F2 | writer | WP37-F2 | merged | | N7; gate pm15-30 |
 | WP37-H1, H2 | writer | WP37-H1 | merged | | the harness's listing cell and `known`; gate pm15-30 |
-| WP37-F1b | writer | WP37-F1b | review | fresh review | N2's band and latch, N3's recovery, N6's playbook part (`3ca6cc4de`) |
-| WP37-F2b | writer | WP37-F2b | built | its review fixes | N8's drain guard (`772440219`); review passed with fixes |
-| WP37-H3 | writer | WP37-H3 | active | | the harness's unknown-reading crash in a harvest's outcome |
-| WP37-F1c | writer | | todo | WP36-E4 | N1, N6's chain part, N10 |
-| WP37-F2c | writer | | todo | WP36-E4 (and E3 for N11) | N8's version-boundary replay, N9, N10's posture |
+| WP37-F1b | writer | WP37-F1b | merged | fresh review | N2's band and latch, N3's recovery, N6's playbook part (`3ca6cc4de`) |
+| WP37-F2b | writer | WP37-F2b | merged | its review fixes | N8's drain guard (`772440219`); review passed with fixes |
+| WP37-H3 | writer | WP37-H3 | merged | | the harness's unknown-reading crash in a harvest's outcome |
+| WP37-F1c | writer | | todo | merged | N1, N6's chain part, N10; gate pm15-37 |
+| WP37-F2c | writer | | todo | merged | N8's version-boundary replay; gate pm15-38; F2d (N9's adjudication, C-B5.16, start index) round A writing |
 | WP39-C1, C2, C3, G1 | writers | | merged | | gate pm15-25 |
 | WP39-C4, R | writers | | merged | | gate pm15-27 |
 | WP39-G2, R2 | writers | | merged | | the glossary's identity wording; the requirements trace refreshed; gate pm15-31 |
@@ -357,8 +356,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP40-T4 | writer | | merged | | T1's and T2's text applied, with his *world model* ruling; gate pm15-33 |
 | WP40-T5 | researcher | | merged | | an update whose inputs no condition reads: pick (a), his ruling 19:30; page gate pm15-33, text applied by WP28-T2 (gate pm15-35) |
 | WP40-L1b | writer | | merged | | the fixed play() into the four level 1 games; deploys re-run; gate pm15-34 |
-| WP40-G0 | writer | WP40-G0 | writing | | the fishery's baseline deploy count, beside the four level 1 games |
-| WP40-G1.2 to G4.2 | writers | WP40-G1.2 to G4.2 | writing | | levels 2, pragmatic, one writer a game (brief wp40-g-l2-common.txt) |
+| WP40-G0 | writer | WP40-G0 | merged | the fishery's baseline deploy count; gate pm15-37 |
+| WP40-G1.2 to G4.2 | writers | WP40-G1.2 to G4.2 | merged | levels 2; gates pm15-37 (G2.2, G3.2) and pm15-38 (G1.2, G4.2) |
 | WP40-G1.3 to G4.3 | writers | | todo | each game's level 2 | levels 3 |
 | WP40-L1 to L4 | writers | | todo | level 3 | each game's friction log |
 | WP40-K | writer | | todo | L1 to L4, T | the cross-case page and the records |
