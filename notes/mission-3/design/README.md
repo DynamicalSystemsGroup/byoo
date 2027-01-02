@@ -239,6 +239,8 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 | WP40-decisions.md | Fri 01 Jan 2027, 18:59 | T2: the state of play's prior is observed, and a move records the posterior (the Kalman reading of WP26's 17:38 row) | seen: WP26's 17:38 row, left standing on 31 Dec at 08:32; the ACE puts nothing new to him |
 | WP40-decisions.md | Fri 01 Jan 2027, 19:01 | The ACE withdraws the Kalman challenge. T5 words C-P1.9's silence on an update run only at actuation. The glossary's *world model*, *action* and *move* go to him together | seen: his word on *world model*, option A, at 19:03 (`MISSION-3-decisions.md`); *action* and *move* stand |
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 19:02 | The glossary's *world model*: where a move's write holds (with *action* and *move* read together) | his word: option A; *action* and *move* stand |
+| WP40-decisions.md | Fri 01 Jan 2027, 19:27 | T5's page gates as a proposal for his sight: always run a move's update at the decision, (a) | his word: (a) |
+| MISSION-3-decisions.md | Fri 01 Jan 2027, 19:27 | Packet: T5's (a); the oracle sweep's #3 (a listing reads the recorded coupling answer) and #4 (assembly checks without calling) | his word: all three as recommended |
 
 ### Physical choices
 
