@@ -1,6 +1,6 @@
 # The media outlet, level 1: the deploy record
 
-WP40-G3.1, default 17: the standard rig path as `docs/guides/simple-game.md` teaches it. The game's one file is copied into an empty folder outside the repository and run by one command. The file's own `rig()` binds it the way the guide binds its game: the base, the stand-in world, no change to byoo. Run again on Fri 01 Jan 2027 at 18:47 (EST), after the review's fixes. `$BYOO` stands for the repository's root and `$SCRATCH` for the session's scratch folder; both were set in the shell beforehand and are not counted as commands. The count presumes a byoo checkout and uv, installed as the README says; neither is counted.
+WP40-G3.1, default 17: the standard rig path as `docs/guides/simple-game.md` teaches it. The game's one file is copied into an empty folder outside the repository and run by one command. The file's own `rig()` binds it the way the guide binds its game: the base, the stand-in world, no change to byoo. Run again on Fri 01 Jan 2027 at 19:25 (EST), after WP40-L1b took the guide's fixed `play()` into the game. `$BYOO` stands for the repository's root and `$SCRATCH` for the session's scratch folder (this run's, named for WP40-L1b); both were set in the shell beforehand and are not counted as commands. The count presumes a byoo checkout and uv, installed as the README says; neither is counted.
 
 ## Commands typed, pasted
 
@@ -8,29 +8,29 @@ WP40-G3.1, default 17: the standard rig path as `docs/guides/simple-game.md` tea
 $ mkdir -p "$SCRATCH/outlet" && ls -A "$SCRATCH/outlet"
 $ cp "$BYOO/notes/mission-3/games/media_outlet/level1/media_outlet.py" "$SCRATCH/outlet/"
 $ cd "$SCRATCH/outlet" && PYTHONPATH="$BYOO/spec:$BYOO/tests" uv run --frozen --project "$BYOO" python media_outlet.py
-tok-ed   propose  i1: admitted; i1 is proposed
-tok-wri  draft    i1: admitted; i1 is drafted
+tok-ed   propose  i1: admitted and applied; i1 is proposed
+tok-wri  draft    i1: admitted and applied; i1 is drafted
 tok-ed   send     i1: refused (not afforded); i1 is drafted
 tok-ed   review   i1: refused (malformed draft); i1 is drafted
-tok-ed   review   i1: admitted; i1 is reviewed
-tok-ed   send     i1: admitted; i1 is sent
-tok-mar  post     p1: admitted; p1 is posted
-tok-ed   assess   i1: admitted; i1 is assessed
+tok-ed   review   i1: admitted and applied; i1 is reviewed
+tok-ed   send     i1: admitted and applied; i1 is sent
+tok-mar  post     p1: admitted and applied; p1 is posted
+tok-ed   assess   i1: admitted and applied; i1 is assessed
 ```
 
-The folder was empty before the copy (`ls -A` printed nothing). Afterwards it held `media_outlet.py` alone. The first move, the editor's proposal, was answered *admitted*.
+The folder was empty before the copy (`ls -A` printed nothing). Afterwards it held `media_outlet.py` alone. The first move, the editor's proposal, was answered *admitted and applied*.
 
 ## Files written
 
 | File | Lines | How |
 |---|---|---|
-| `media_outlet.py` | 140 | copied whole from `level1/`, with `rig()` in it |
+| `media_outlet.py` | 145 | copied whole from `level1/`, with `rig()` in it |
 
 ## Totals, from an empty folder to a running game
 
 | Files | Lines | Commands |
 |---|---|---|
-| 1 | 140 | 3 command lines (make the folder and check it is empty; copy the file; change into it and run it) |
+| 1 | 145 | 3 command lines (make the folder and check it is empty; copy the file; change into it and run it) |
 
 The game has no hookups, so nothing else needs writing or configuring: no credential, no sensor, no system of record.
 

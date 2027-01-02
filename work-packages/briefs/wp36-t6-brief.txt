@@ -1,0 +1,17 @@
+WP36-T6: the trade page for E4-G3, byoo's own write logged as observed (PM15, Fri 01 Jan 2027)
+
+The call: the ACE's, WP36-decisions, Fri 01 Jan 2027 (the row making E4-G3 base defect 25 and approving T6). Read it, and E4's delta review row ("E4's rounds in" and the round 3 row), and WP40-T5's page (notes/mission-3/games/trades/update-inputs.md) as the model of a trade page's form.
+
+The gap: `spec/`'s observation (`spec/logical/binding.py`, about lines 103 to 109) reports every record a sensor returns as changed (C-B1.4), byoo's own write included; the actuated ledger entry holds the value the move read, so the value byoo wrote is logged only as observed, against C-K6.6. `MoveResult.written` names variables, not tokens. `notes/mission-3/mitigations/worker.md` (about line 155) already says a read-back cannot tell byoo's write from an outside change. The ACE's reading: no contract meaning need change if the engine sorts a change whose token matches byoo's own receipt as the actuation's (C-B3.2, C-K6.6).
+
+Trade, on the house form (the 02:22 rule: a gap is traded, never deferred):
+ (a) the engine sorts by the receipt's token: a reported change whose token equals the token byoo's own receipt carries is the actuation's, logged actuated with the value written; any other change is observed;
+ (b) the sensor filters byoo's writes out (breaks C-B1.4, so his, R-15);
+ (c) keep both reports and dedupe in the ledger reader.
+Score each against the clauses it touches (C-B1.4, C-B3.2, C-B3's receipt, C-K6.6, C-B5.14, C-P4's log rules), replay (the block's attachments), and the three hookups. Check, with file and line evidence, that C-B3's receipt carries the token in the contracts, and in each hookup as built: Slack (WP36-E3b), GitHub and Drive (WP36-E3c); read those branches with `git show WP36-E3b:<path>` and `git show WP36-E3c:<path>`, and E4's ledger with `git show WP36-E4:<path>`. Cover a platform with no token, such as a chat with no edit history: what (a) does there, and whether it needs cannot be determined. Measure where you can: a probe in the scratchpad that runs E4's ledger sequence with (a) sketched in process, showing the stock entries (today: n1 actuated 40, n2 observed 36, n5 actuated 12, n5 observed 12, n6 observed 17). Pick one; say whose call it is: the ACE's if no clause's meaning moves, else his (R-15), with proposed text; the page goes to him only if no option holds without a meaning change.
+
+Where you work: your worktree ../byoo-wt/WP36-T6 on branch WP36-T6. Write only the page notes/mission-3/closure/trades/own-write.md (a new folder) and your trace work-packages/WP36-T6-trace.md. No code, spec/ or contract change.
+
+Checks: ruff format --check on both files; the vocabulary check (scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt); tests/scripts/test_no_local_paths.py and test_record_pointers.py after git add. Scratch output: the session scratchpad, a folder named WP36-T6, unit-specific names.
+
+No AI attribution. Record times from TZ=America/New_York date. Commit only in your worktree; stage named files; no amend, reset, rebase or stash; never push. About 150 lines. Stop at 600 changed lines (trace beside) and report; in any fix round, stop at 60 changed lines (code, tests and documents; trace and pasted output beside) and report.

@@ -88,24 +88,24 @@ Each of the eighteen contracts, with its invariant ids and its Version as the co
 
 | Contract | Invariants | Version | Study |
 |---|---|---|---|
-| C-P1 | C-P1.1 to C-P1.13 | 0.7 | S1 |
-| C-P2 | C-P2.1 to C-P2.11 | 0.8 | S2 |
+| C-P1 | C-P1.1 to C-P1.13 | 0.8 | S1 |
+| C-P2 | C-P2.1 to C-P2.11 | 0.9 | S2 |
 | C-P3 | C-P3.1 to C-P3.8 | 0.7 | S3 |
-| C-P4 | C-P4.1 to C-P4.13 | 0.10 | S5, S11 |
+| C-P4 | C-P4.1 to C-P4.13 | 0.11 | S5, S11 |
 | C-P5 | C-P5.1 to C-P5.6 | 0.2 | S4 |
 | C-P6 | C-P6.1 to C-P6.8 | 0.1 | S6 |
 | C-K1 | C-K1.1 to C-K1.8 | 0.2 | S2, S4 |
-| C-K2 | C-K2.1 to C-K2.10 | 0.6 | S1, S2 |
+| C-K2 | C-K2.1 to C-K2.10 | 0.7 | S1, S2 |
 | C-K3 | C-K3.1 to C-K3.8 | 0.4 | S1, S3 |
-| C-K4 | C-K4.1 to C-K4.9 | 0.5 | S2, S3 |
+| C-K4 | C-K4.1 to C-K4.9 | 0.6 | S2, S3 |
 | C-K5 | C-K5.1 to C-K5.8 | 0.3 | S2, S5 |
 | C-K6 | C-K6.1 to C-K6.8 | 0.3 | S1, S5 |
 | C-K7 | C-K7.1 to C-K7.8 | 0.4 | S7 |
 | C-B1 | C-B1.1 to C-B1.17 | 0.8 | S8, S9 |
-| C-B2 | C-B2.1 to C-B2.8 | 0.7 | S10 |
+| C-B2 | C-B2.1 to C-B2.8 | 0.8 | S10 |
 | C-B3 | C-B3.1 to C-B3.18 | 0.11 | S5, S11 |
 | C-B4 | C-B4.1 to C-B4.8 | 0.2 | S4 |
-| C-B5 | C-B5.1 to C-B5.38 | 0.22 | S4, S6, S9, S12, S13 |
+| C-B5 | C-B5.1 to C-B5.38 | 0.24 | S4, S6, S9, S12, S13 |
 
 ### Studies
 
@@ -129,7 +129,7 @@ The thirteen studies of `trade-studies/`. The Part cell is the file's name witho
 
 The engine's study is not among the thirteen: it is WP32's trade, `notes/mission-3/research/reuse/recommendation.md`, made under mission R-18, and its call is to adopt CometBFT with ABCI++ as the sequencing engine's machinery, the game's rules its application in Python; since his ruling of 12:13 the engine is a slot, and CometBFT fills it for a game that needs its moves in one fixed order (C-P4, Version 0.9). Its place is the packet's L-8 (the CometBFT node in the image beside the game, the bindings own code behind the engine's interface, outside the thin core; `notes/mission-3/design/whole-design-review.md`), now carried for that filling in C-B5.23 (C-B5, Version 0.19). The ACE's call is the `WP32-decisions.md` row of Thu 31 Dec 2026, 20:39, **WP32 accepted (ACE, under the chief engineer's mandate)**, and it is conditional on the chief engineer's A1 (the packet's question: adopt subject to the round trip, hold the call, or weigh the trade again) and on the round trip, a Python ABCI++ application run through CometBFT. S5 (`ledger`), S12 (`mcp-cli-adapter`) and S13 (`image`) are re-read after the round trip, as the packet's V11 says, in the closing note "Re-read after the round trip (head `071d8b516`)" of each (`trade-studies/ledger.md`, `trade-studies/mcp-cli-adapter.md`, `trade-studies/image.md`); S5 and S12 stand with no cell moved, and S13 stands with four criteria rescored alike for options A to D, and E on I6 (A 3.95 against D 3.60, no flip), its Scores table kept. S9 (`actuator`) is re-read after the round trip and WP35-C8b (the actuation carrying the engine's write values, C-B1.15), in its closing note "Re-read after the round trip (head `32c3eea7b`)" (`trade-studies/actuator.md`), with G5b's and WP38-I4's proposals read as proposals; it stands with no cell moved (B 4.15 against A 3.75, as WP34 re-traded it), for the base filling. The table above and its check keep exactly S1 to S13.
 
-Since his ruling that the engine is a slot (`work-packages/MISSION-3-decisions.md`, Fri 01 Jan 2027, 12:13), the engine is chosen in the rig's binding and known by what it does: any filling puts the moves in one fixed order, settles each write in its call or by a later receipt (a move whose receipt never comes stays queued, C-B5.16), and, from the same signals and replies, gives the same order and results on every replay (C-B5.14, C-B5.34). The base filling, which settles a write in its call, and the CometBFT filling, which settles it by a later receipt, are the two known and tested, not a closed list (`work-packages/MISSION-3-decisions.md`, 16:07 and 16:08). The clause text, drafted in `notes/mission-3/design/proposals/engine-slot.md` (WP28-G7) and restated on his direction of 16:07, is carried in C-P4 (Version 0.9), the sequencing item and C-P4.7, and C-B5 (Version 0.19), C-B5.23, C-B5's Refusals and the reach of his yield of 31 Dec 2026, 19:51 on C-B5.14, C-B5.35 and C-B5.37, under his ruling in the wording of the ACE's call of 15:11, for his sight (`work-packages/WP39-trace.md`). Each requirement R-1 to R-21 is traced to its clauses and tests in `notes/mission-3/design/requirements-trace.md` (WP28-G6), and a designer's page for one simple game is `docs/guides/simple-game.md` (WP28-G5).
+Since his ruling that the engine is a slot (`work-packages/MISSION-3-decisions.md`, Fri 01 Jan 2027, 12:13), the engine is chosen in the rig's binding and known by what it does: any filling puts the moves in one fixed order, settles each write in its call or by a later receipt (a move whose receipt never comes stays queued, C-B5.16), and, from the same signals, replies and recorded answers (each estimate's, execute's and coupling's answer as the record holds it), gives the same order and results on every replay, which asks no oracle or coupling (C-B5.14, C-B5.34). The base filling, which settles a write in its call, and the CometBFT filling, which settles it by a later receipt, are the two known and tested, not a closed list (`work-packages/MISSION-3-decisions.md`, 16:07 and 16:08). The clause text, drafted in `notes/mission-3/design/proposals/engine-slot.md` (WP28-G7) and restated on his direction of 16:07, is carried in C-P4 (Version 0.9), the sequencing item and C-P4.7, and C-B5 (Version 0.19), C-B5.23, C-B5's Refusals and the reach of his yield of 31 Dec 2026, 19:51 on C-B5.14, C-B5.35 and C-B5.37, under his ruling in the wording of the ACE's call of 15:11, for his sight (`work-packages/WP39-trace.md`). Each requirement R-1 to R-21 is traced to its clauses and tests in `notes/mission-3/design/requirements-trace.md` (WP28-G6), and a designer's page for one simple game is `docs/guides/simple-game.md` (WP28-G5).
 
 A trade found by G5's guide, whether a game that writes to no system of record must bind an actuator, is in `proposals/bare-game-actuator.md` (WP28-G5b): an actuator is required where the game writes a kind or its checks read an observation, and otherwise the base applies each move itself once it passes the stale test on its case's position and the index, with no receipt. Its clause text (a new C-B1.17, C-B5.16's second sentence and a row of C-B5.25) is carried in C-B1 (Version 0.8) and C-B5 (Version 0.22), under the ACE's call of 15:11 (`work-packages/MISSION-3-decisions.md`), for his sight (`work-packages/WP39-trace.md`); it supersedes the queued half of the reading in `work-packages/WP27-decisions.md`, 18:44 (`work-packages/WP28-decisions.md`, 12:45), and its `spec/` change is a phase 4 input.
 
@@ -237,8 +237,10 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 17:46 | The glossary's *role*, *identity*, *slot* and *integration* brought in line with C-P5.2 and R-10 | his word: option A |
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 18:52 | WP40-T1: may a guard see who is moving (C-P2.6, C-B5.8, C-B5.9, C-K2.3, glossary *rules*) | his word: option A |
 | WP40-decisions.md | Fri 01 Jan 2027, 18:59 | T2: the state of play's prior is observed, and a move records the posterior (the Kalman reading of WP26's 17:38 row) | seen: WP26's 17:38 row, left standing on 31 Dec at 08:32; the ACE puts nothing new to him |
-| WP40-decisions.md | Fri 01 Jan 2027, 19:01 | The ACE withdraws the Kalman challenge. T5 words C-P1.9's silence on an update run only at actuation. The glossary's *world model*, *action* and *move* go to him together | not yet: the glossary lines come with T2's page |
+| WP40-decisions.md | Fri 01 Jan 2027, 19:01 | The ACE withdraws the Kalman challenge. T5 words C-P1.9's silence on an update run only at actuation. The glossary's *world model*, *action* and *move* go to him together | seen: his word on *world model*, option A, at 19:03 (`MISSION-3-decisions.md`); *action* and *move* stand |
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 19:02 | The glossary's *world model*: where a move's write holds (with *action* and *move* read together) | his word: option A; *action* and *move* stand |
+| WP40-decisions.md | Fri 01 Jan 2027, 19:27 | T5's page gates as a proposal for his sight: always run a move's update at the decision, (a) | his word: (a) |
+| MISSION-3-decisions.md | Fri 01 Jan 2027, 19:27 | Packet: T5's (a); the oracle sweep's #3 (a listing reads the recorded coupling answer) and #4 (assembly checks without calling) | his word: all three as recommended |
 
 ### Physical choices
 

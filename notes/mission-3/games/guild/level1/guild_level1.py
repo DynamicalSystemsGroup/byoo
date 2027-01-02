@@ -5,12 +5,13 @@ checks the claim. At this level the game holds only that much: an issue is open 
 claimant, the first claim to arrive holds the issue, and a release reopens it. Crediting the work (from a credit
 reading through a sensor), the claim limit and claim ageing are level 2's (the spike, ``../spike.md``, section 7).
 
-Written, as ``docs/guides/tool_library.py`` is, against the contracts at the Versions merged with WP39: parts C-P2 0.8
-(the rules), couplings C-K2 0.6, bindings C-B4 0.2 (who is asking) and adapter C-B5 0.22 (intake). Names are byoo's own.
+Written, as ``docs/guides/tool_library.py`` is, against the contracts at their Versions on dev before WP40-T4's
+revisions (WP40-L1b): parts C-P1 0.7 (the world model) and C-P2 0.8 (the rules), couplings C-K2 0.6, bindings C-B4
+0.2 (who is asking) and adapter C-B5 0.22 (intake). Names are byoo's own.
 """
 
 from functional import base
-from functional.base import ALLOWED, Act, HeldState, Pos, Refusal, Shock, Who
+from functional.base import ALLOWED, Act, HeldState, Pos, Shock, Who
 from functional.evaluate import Evaluator
 from logical.binding import bind
 from logical.components import BASE, Custodian
@@ -70,8 +71,14 @@ def rig():
             "receipt input": {"receipts": ()},
         }
         state, seen = resolve(state, {"request": request, **nothing_else})
-        d, at = seen["decide.decision"], state["held"].sigma.get(str(issue))
-        said = f"refused ({d.refusals[0][1][0]})" if isinstance(d, Refusal) else "admitted"
+        r = seen["reply.result"]  # the result: the decision and, where a move was made, its state
+        d, said = r.decision, r.decision_state  # admitted, admitted with a warning, or refused
+        found = [kinds for _, kinds, _ in d.refusals] if said == "refused" else d.warnings
+        why = found[0] if found else ()  # the first reason: a refusal's kinds, or a warning
+        said += (f" ({why[0]})" if why else "") + (f" and {r.move_state}" if r.move_state else "")
+        if issue not in ISSUES:  # not an issue of the game (a list, say), so it has no stage
+            return said
+        at = state["held"].sigma[issue]  # the issue's stage
         return f"{said}; {issue} is {at.stage if at else 'open'}"
 
     return play

@@ -22,3 +22,4 @@ Checks before you report:
 Report the commit hash, changed lines, each item with its clause and Version, every departure from a draft, the checks' output, and "no private source opened".
 
 Counting a fix round (the ACE, MISSION-3-decisions, Fri 01 Jan 2027): the 60-line stop counts code, tests and documents, what a reviewer reads. Report trace notes beside the count; they do not count toward it.
+Pasted run output (the ACE, MISSION-3-decisions, Fri 01 Jan 2027): a mechanical re-paste of run output counts like trace notes. Report it beside the count, not toward the 60.

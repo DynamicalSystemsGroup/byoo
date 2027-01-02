@@ -124,4 +124,8 @@ The Agent's defaults list goes to the ACE as one item at the gate.
 
 ## Amendments
 
-None.
+These record calls made during execution, each at its row; they are put to the ACE with the acceptance.
+
+1. **The engine keyed on what a filling does** (the ACE, on his direction; `MISSION-3-decisions.md`, 16:07 and 16:08; `WP39-decisions.md`, 16:08 and 16:17). The clauses that differ by filling key on its kind, a filling that settles a write in its call or by a later receipt, and name the base and CometBFT fillings once as the two known and tested; defaults 1 and 2 are revised to match, and R-5 reads "a filling that settles a write by a later receipt" for "the CometBFT filling".
+2. **G2, the glossary's identity wording** (the ACE's order, `WP39-decisions.md`, 18:17 and 18:20, on his ruling of 18:14, `MISSION-3-decisions.md`). *role*, *identity*, *slot* and *integration* are aligned to R-10 and C-P5.2; the blast radius gains `docs/vocabulary/crosswalk/` (for this wording, in place of default 12's "unchanged") and `notes/mission-3/documentation-scope.md` (the how-to's title).
+3. **R2, the requirements trace refreshed** (the ACE, `WP39-decisions.md`, 18:25). `notes/mission-3/design/requirements-trace.md` is refreshed to the amended `MISSION-3.md` and joins the blast radius.

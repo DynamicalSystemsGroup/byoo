@@ -1,0 +1,15 @@
+WP40-L1b: the fixed play() into the four level 1 games (PM15, Fri 01 Jan 2027)
+
+Common briefs: work-packages/briefs/wp40-common.txt, wp40-g-common.txt and wp40-g-l1-common.txt (read them whole; their rules hold). WP40-T3 (merged at gate pm15-32, e0f12740d) fixed the designer's page's play() in docs/guides/tool_library.py and docs/guides/simple-game.md: it reads the base's reply (seen["reply.result"]) and prints the decision in the base's words (admitted, admitted with a warning, refused), the first reason, and the move's result where there is one; it never crashes on a tool outside the library, a refusal with no reasons, or a move with no result. Read WP40-T3-trace.md and the page's play() paragraph.
+
+Each level 1 game copied the old play(): notes/mission-3/games/guild/level1/guild_level1.py, supply_chain/level1/crate_relay.py, media_outlet/level1/media_outlet.py, firm/level1/firm.py. Where you work: your worktree ../byoo-wt/WP40-L1b on branch WP40-L1b; write only those four game folders and your trace work-packages/WP40-L1b-trace.md.
+
+For each game:
+1. Test first: a test in its tests/ folder that fails on the old play() for each case it can reach: a move admitted with a warning (if the game declares a SHOULD guard; else say so), a refusal with no reasons, a move with no result, a malformed value where the game takes one. Then copy the fixed play() logic (adapted to the game's own names, same behaviour) and see them pass.
+2. Re-run its deploy exactly as its DEPLOY.md records it (from an empty scratch folder outside the repository, the standard rig path, default 17), and re-paste the output whole with the new time; keep DEPLOY.md's totals (files, lines, commands) current.
+3. Re-paste the game's test run in its README or trace where one is pasted.
+Also carry G1.1's two dropped optional items for the guild: its docstring names the contract Versions as on dev now; its DEPLOY.md says the environment must already be installed.
+
+Checks: each game's tests (PYTHONPATH=spec:tests uv run --frozen pytest -q -p no:cacheprovider notes/mission-3/games/<game>/level1/tests); ruff format --check and ruff check --no-force-exclude on notes/mission-3/games; the vocabulary check (scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt); R-9's diff (git diff against dev of spec, tests, MISSION-3.md, pyproject.toml, uv.lock: empty); tests/scripts/test_no_local_paths.py after git add. Scratch output: the session scratchpad, in a folder named WP40-L1b, with unit-specific file names.
+
+No AI attribution. Record times from TZ=America/New_York date. Commit only in your worktree; stage named files; no amend, reset, rebase or stash; never push. About 200 lines. Stop at 600 changed lines (trace beside) and report. In any fix round, stop at 60 changed lines (code, tests and documents; trace beside) and report.
