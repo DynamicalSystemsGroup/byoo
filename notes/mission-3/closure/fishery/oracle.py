@@ -119,10 +119,9 @@ def assemble(oracle, probe=PROBE, custodian=CUSTODIAN, declared=None, version=d.
     signature that does not take a batch, reported names or version that differ, or a probe output of
     the wrong shape."""
     name = getattr(oracle, "__name__", type(oracle).__name__)
-    if declared is not None and not 0 < declared <= custodian:
-        raise Refused(
-            f"a bound of {declared:g} s, not within the custodian's {custodian:g} s", name
-        )
+    if declared is not None and not (real(declared) and 0 < declared <= custodian):
+        shown = f"{declared:g}" if real(declared) else repr(declared)
+        raise Refused(f"a bound of {shown} s, not within the custodian's {custodian:g} s", name)
     if not callable(oracle):
         raise Refused("no call", name)
     try:
@@ -131,10 +130,17 @@ def assemble(oracle, probe=PROBE, custodian=CUSTODIAN, declared=None, version=d.
         raise Refused("a signature that does not take a batch", name) from None
     except ValueError:  # no signature to read: the probe decides
         pass
-    if (said := getattr(oracle, "names", None)) is not None and tuple(said) != METRICS:
-        raise Refused("reported names that differ from the declaration", name)
-    if (said := getattr(oracle, "version", None)) is not None and said != version:
-        raise Refused("a reported version that differs from the declaration", name)
+    reports = (
+        ("names", lambda x: tuple(x) == METRICS, "reported names that differ"),
+        ("version", lambda x: x == version, "a reported version that differs"),
+    )
+    for field, same, kind in reports:
+        try:
+            differ = (said := getattr(oracle, field, None)) is not None and not same(said)
+        except Exception:  # noqa: BLE001  a report that cannot be read differs
+            differ = True
+        if differ:
+            raise Refused(f"{kind} from the declaration", name)
     bounded = Bounded(oracle, custodian if declared is None else declared)
     try:
         rows = bounded(probe)

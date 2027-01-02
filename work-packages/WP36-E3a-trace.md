@@ -60,3 +60,36 @@ vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 2 passed in 0.74s
 ```
+
+## Round B: F2, no crash at assembly; F3, the C-B2 row (PM15's fresh review)
+
+From 19:17:40. F2 (the 09:55 rule): reported names of `5`, or a names report that raises, and a declared bound of `"0.3"` raised out of `assemble`, and `declared=True` was taken as 1 s. The bound check now needs a real number (`real`), shown with `:g` when it is one and `repr` otherwise; the names and version checks are one loop that counts an unreadable report as differing, with the same refusal texts. Tests first: the two names cases in `test_c_b2_3`'s parameters (an engine whose names report raises, and one reporting `5`), and `"0.3"` and `True` in `test_c_b2_6`'s. Failing before the fix, in a first form of the names cases (a class taking the report), then the final form checked against `7b9c123b9`'s `oracle.py` in process:
+
+```text
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[oracle0-reported names that differ from the declaration]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[oracle1-reported names that differ from the declaration]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[0.3-'0.3']
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[True-True]
+4 failed, 6 passed, 12 deselected in 0.23s
+names=5: TypeError escapes
+names raises: ZeroDivisionError escapes
+declared='0.3': TypeError escapes
+declared=True: accepted, bound True
+```
+
+F3: the C-B2 row adds what was not run (C-B2.5's unreachable engine, C-B2.7's actor, role and case varied) and that a malformed answer is recorded as its shape. Both rows cite their causes as the candidate's base defects 19 (no execute answer held as a signal) and 20 (`spec/`'s oracle lags C-B2), as `dev`'s `candidate.md` section 4 numbers them.
+
+After the fix: the run of 19:18:57 to 19:19:11, exit status 0, its output the same as before; `test_oracle.py -v`, 19:19:11 to 19:19:27, `22 passed in 14.73s`; both re-pasted in `fishery/README.md`. Each node was started and stopped by its own PID.
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/closure
+16 files already formatted
+$ uv run --frozen ruff check --no-force-exclude notes/mission-3/closure
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
+vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+2 passed in 0.74s
+```
+
+Lines: round A `7b9c123b9`, +60 and -24 outside the trace; round B, +57 and -32 outside the trace. In each, about 25 of the lines are the re-paste asked for: every test line's percentage moves when tests are added.

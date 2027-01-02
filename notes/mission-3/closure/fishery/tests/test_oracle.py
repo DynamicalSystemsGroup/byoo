@@ -37,9 +37,23 @@ def test_c_b2_2_a_plain_callable_drops_in():
     assert o.face().oracle is o.project and o.face().bound == o.DECLARED
 
 
+class Unread:
+    """An engine whose report of its names raises."""
+
+    names = property(lambda self: 1 / 0)
+
+    def __call__(self, batch):
+        return [(0.0, 0.0)] * len(batch)
+
+
+DIFFER = "reported names that differ from the declaration"
+
+
 @pytest.mark.parametrize(
     ("oracle", "kind"),
     [
+        (type("Five", (Unread,), {"names": 5})(), DIFFER),
+        (Unread(), DIFFER),
         (42, "no call"),
         (lambda: [(0.0, 0.0)], "a signature that does not take a batch"),
         (lambda batch: [(0.0, 0.0)], "a probe output of the wrong shape"),
@@ -107,9 +121,10 @@ def test_c_b2_6_the_game_s_shorter_bound_through_the_node_and_no_stall(run):
     ]
 
 
-def test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly():
-    with pytest.raises(o.Refused, match="a bound of 2 s") as found:
-        o.assemble(o.project, declared=2.0)
+@pytest.mark.parametrize(("bound", "shown"), [(2.0, "2"), ("0.3", "'0.3'"), (True, "True")])
+def test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly(bound, shown):
+    with pytest.raises(o.Refused, match=f"a bound of {shown} s") as found:
+        o.assemble(o.project, declared=bound)
     assert found.value.oracle == "project"
     assert o.assemble(o.project).bound == o.CUSTODIAN  # none declared: the custodian's
 
