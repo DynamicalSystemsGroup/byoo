@@ -5,10 +5,12 @@ a planted case, then run on the real registry:
 
 - every clause has exactly one entry, at its contract's current Version (R-6);
 - each status is well formed: passing names its tests, failing the package that closes it, not runnable here the
-  phase that runs it and the reason, and every entry its subject (R-7);
+  phase that runs it and the reason, and every entry its subject (R-7); a passing entry against ``spec`` names the
+  package that moves it to ``base``, and one against ``base`` names none (WP42, default 5);
 - each named test is collected, a passing entry's test files cite its clause, and every failing clause with no test
   yet, and every clause not runnable here, has its placeholder (R-7, R-8);
-- the strict-xfail marks already written agree with a failing entry (default 7).
+- the strict-xfail marks already written agree with a failing entry, or with a passing ``base`` entry's
+  ``spec_lag``, the ``spec/`` tests that stay strict-xfail as the record of ``spec/``'s lag (default 7).
 
 The clause ids and Versions are read from the contracts with ``trade_study_checks``' ``contracts``, and a file's cited
 ids with its ``expand``, so that ``C-K1.3 to C-K1.5`` cites C-K1.4.
@@ -32,11 +34,14 @@ REGISTRY = ROOT / "tests" / "conformance" / "registry.yaml"
 PLACEHOLDERS = "tests/conformance/test_conformance_clauses.py"
 PACKAGES = tuple(f"WP{n}" for n in range(42, 50))
 PHASES = ("phase 5", "phase 6", "phase 7", "custodian")
-SUBJECTS = ("spec",)
-"""Every entry's subject at WP41 (default 8); a package that builds a clause in ``src/byoo`` adds ``base``."""
+SUBJECTS = ("spec", "base")
+"""Every entry's subject at WP41 was ``spec`` (default 8); a package that builds a clause in ``src/byoo`` moves it to
+``base`` (WP42, default 5)."""
 COMMON = {"id", "version", "status", "subject", "n6"}
 FIELDS = {"passing": {"tests"}, "failing": {"closes"}, "not runnable": {"phase", "reason"}}
-OPTIONAL = {"failing": {"tests"}}
+OPTIONAL = {"failing": {"tests"}, "passing": {"closes", "spec_lag"}}
+"""A passing entry's ``closes`` is its subject's: named against ``spec``, never against ``base`` (the rule by
+subject, in ``status_problems``); ``spec_lag`` is ``base``'s only."""
 XFAILED = (
     "tests/contract_examples/test_contract_potentials.py",
     "tests/physical/test_physical_staleness_limits.py",
@@ -87,11 +92,18 @@ def status_problems(row: dict) -> list[str]:
         problems.append(f"{cid}: passing names no test")
     problems += [
         f"{cid}: {t!r} is not a test under tests/"
-        for t in tests
+        for t in [*tests, *(row.get("spec_lag") or [])]
         if not re.fullmatch(r"tests/[\w/]+\.py::\w+", str(t))
     ]
-    if status == "failing" and row.get("closes") not in PACKAGES:
+    closed = status == "failing" or (status == "passing" and row.get("subject") == "spec")
+    if closed and row.get("closes") not in PACKAGES:
         problems.append(f"{cid}: closed by {row.get('closes')!r}, not one of WP42 to WP49")
+    if status == "passing" and row.get("subject") == "base":
+        problems += [f"{cid}: passing against base with closes"] * ("closes" in row)
+    elif status == "passing":
+        problems += [f"{cid}: passing against {row.get('subject')!r} with spec_lag"] * (
+            "spec_lag" in row
+        )
     if status == "not runnable" and row.get("phase") not in PHASES:
         problems.append(f"{cid}: run by {row.get('phase')!r}, none of {PHASES}")
     if status == "not runnable" and not str(row.get("reason") or "").strip():
@@ -171,9 +183,18 @@ def strict_xfails(path: str, text: str) -> set[str]:
 
 
 def disagreements(rows: list[dict], marked: set[str]) -> list[str]:
-    """Default 7: every strict-xfail mark already written is on a test a failing entry names."""
+    """Default 7: every strict-xfail mark already written is on a test a failing entry names, or a passing ``base``
+    entry names in its ``spec_lag`` (WP42, default 5)."""
     failing = {t for r in rows if r.get("status") == "failing" for t in r.get("tests", [])}
-    return [f"{t}: strict-xfail, and no failing entry names it" for t in sorted(marked - failing)]
+    lag = {
+        t
+        for r in rows
+        if r.get("status") == "passing" and r.get("subject") == "base"
+        for t in r.get("spec_lag", [])
+    }
+    return [
+        f"{t}: strict-xfail, and no failing entry names it" for t in sorted(marked - failing - lag)
+    ]
 
 
 # --- R-6 -------------------------------------------------------------------------------------------------------
@@ -213,9 +234,10 @@ PASSING = {
     "version": "0.8",
     "status": "passing",
     "tests": [T],
-    "subject": "spec",
+    "subject": "base",
     "n6": None,
 }
+PASSING_SPEC = {**PASSING, "subject": "spec", "closes": "WP45"}
 NOT_RUN = {**PASSING, "status": "not runnable", "phase": "phase 5", "reason": "why"}
 del NOT_RUN["tests"]
 
@@ -227,32 +249,46 @@ del NOT_RUN["tests"]
         {**PASSING, "tests": []},
         {**PASSING, "tests": ["src/byoo/x.py::test_x"]},
         {**PASSING, "closes": "WP42"},
+        {**PASSING, "spec_lag": ["src/byoo/x.py::test_x"]},
+        {**PASSING, "subject": "spec"},
+        {**PASSING_SPEC, "closes": "WP41"},
+        {**PASSING_SPEC, "spec_lag": [T]},
         {k: v for k, v in ONE.items() if k != "closes"},
         {**ONE, "closes": "WP41"},
         {**ONE, "phase": "phase 5"},
         {k: v for k, v in NOT_RUN.items() if k != "phase"},
         {**NOT_RUN, "phase": "phase 4"},
         {**NOT_RUN, "reason": " "},
-        {**ONE, "subject": "base"},
+        {**ONE, "subject": "src"},
         {k: v for k, v in ONE.items() if k != "n6"},
     ],
     ids=[
         "unknown status",
         "passing with no test",
         "passing with a test outside tests",
-        "passing with a closing package",
+        "passing against base with a closing package",
+        "passing against base with a lag outside tests",
+        "passing against spec with no closing package",
+        "passing against spec closed outside phase 4",
+        "passing against spec with a lag",
         "failing with no package",
         "failing closed outside phase 4",
         "failing with a phase",
         "not runnable with no phase",
         "not runnable in phase 4",
         "not runnable with no reason",
-        "a subject not yet allowed",
+        "an unknown subject",
         "no N6 field",
     ],
 )
 def test_a_planted_malformed_entry_of_each_kind_fails(row):
-    for good in (PASSING, {"id": "C-P1.1", **ONE, "tests": [T]}, NOT_RUN):
+    goods = (
+        PASSING,
+        {**PASSING, "spec_lag": [T]},
+        PASSING_SPEC,
+        {"id": "C-P1.1", **ONE, "tests": [T]},
+    )
+    for good in (*goods, NOT_RUN):
         assert status_problems(good) == []
     assert status_problems(row)
 
@@ -309,6 +345,11 @@ def test_a_planted_strict_xfail_with_no_failing_entry_fails():
     assert disagreements([{**named, "tests": ["tests/x.py::test_a"]}], marked) == [
         "tests/x.py::test_b: strict-xfail, and no failing entry names it"
     ]
+    lag = {**PASSING, "spec_lag": ["tests/x.py::test_b"]}
+    assert disagreements([{**named, "tests": ["tests/x.py::test_a"]}, lag], marked) == []
+    assert disagreements(
+        [{**named, "tests": ["tests/x.py::test_a"]}, {**lag, "subject": "spec"}], marked
+    )
 
 
 def test_each_strict_xfail_already_written_agrees_with_a_failing_entry():
