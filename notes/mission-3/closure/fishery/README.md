@@ -371,6 +371,8 @@ notes/mission-3/closure/fishery/tests/test_ledger.py::test_c_b3_8_the_season_s_l
 
 `sequenced.py` (trace `work-packages/WP36-E4b-trace.md`) runs on the cached CometBFT v0.38.17, one validator on 127.0.0.1, its node started and stopped by its own PID: E4's ledger sequence on `Stamped`, E4's logging carrier stamping each item, the version raised from index 4, each entry handed to a stub of the custodian's pipeline that cannot be reached for the sixth entry and loses the outcome of the third. The first six entries are version 1, with E4's hashes; the rest are version 2, each sequenced one with its index, its batch (under the null, its index) and place, and its block's time as both instants, and the refusal at entry's with its record's instants and the last resolution's $n$ alone. What the pipeline holds before the retry shows the lost entry at the next one's link in the chain of no case; the retry resends the two lines, and the pipeline then holds all twelve once.
 
+Round B's harness change (E4b-G2) moves the hash of each refusal at entry's entry, which now covers the last resolution's $n$, and so the next link in the chain of no case; every other line stands. E1b's season run above now reads `8f8e29<-` and `60de23<8f8e29` for `8ea905<-` and `189494<8ea905`, and E4's run `78283b` for `d859c3`. WP35-C7c's pasted lines (`coverage/matrix-c7c.md`) move likewise; they stay as the record of its run.
+
 ```sh
 uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
     --with websockets==17.4 python notes/mission-3/closure/fishery/sequenced.py

@@ -68,7 +68,7 @@ From the fresh review's G1 and F1, with the citations:
 
 Failing first (21:01:43): `6 failed, 7 errors`, each `module 'sequenced' has no attribute 'covering'`. With `covering()` (21:02:02 to 21:02:16): `4 failed, 9 passed`, the NaN and inf cases with `ValueError: Out of range float values are not JSON compliant`, 1.5 and `"noon"` kept as the source. With the int check (21:02:22 to 21:02:35): `13 passed`. `sequenced.py`'s run, 21:03:12 to 21:03:24, exit status 0, its output as pasted in `fishery/README.md`.
 
-Lines (`git diff --numstat`, insertions, the trace beside): `sequenced.py` 22 (4 removed), `test_sequenced.py` 32 (3 removed), `closure/README.md` 4 rewritten: 58, against about 52 and the 60 stop.
+Lines (`git diff --numstat`, insertions, the trace beside): `sequenced.py` 22 (4 removed), `test_sequenced.py` 32 (3 removed), `closure/README.md` 4 rewritten: 58 insertions; counted as additions plus removals, 69 (README 8, `sequenced.py` 26, tests 35), over the 60 stop, against about 52. The ACE accepted it.
 
 ## Round B
 
@@ -98,6 +98,18 @@ FAILED test_c_b3_13_a_retry_resends_the_entry_as_written_and_forks_nothing
 1 failed, 17 passed in 11.96s
 ```
 
-WP35's `test_c7b.py`, `test_c7c.py` and `test_carrier_copy.py` on the harness change (21:06:11 to 21:06:52): `17 passed in 39.84s`. Every test under `fishery/tests/`, E4's and E4b's among them (21:06:56 to 21:09:09): `142 passed in 132.59s`. The runs of `applied.py`, `oracle.py`, `ledger.py` and `sequenced.py` (21:10:16 to 21:11:59) each exit 0. Each has the same lines as its paste, hashes and times apart. E4b's run and its tests (`18 passed`, 21:12:16 to 21:12:28) are re-pasted in `fishery/README.md`. Ruff format and check pass, and the vocabulary check finds no listed word in `closure/` or `coverage/`.
+WP35's `test_c7b.py`, `test_c7c.py` and `test_carrier_copy.py` on the harness change (21:06:11 to 21:06:52): `17 passed in 39.84s`. Every test under `fishery/tests/`, E4's and E4b's among them (21:06:56 to 21:09:09): `142 passed in 132.59s`. The runs of `applied.py`, `oracle.py`, `ledger.py` and `sequenced.py` (21:10:16 to 21:11:59) each exit 0. Each has the same lines as its paste, times and app hashes apart, save the refusal at entry's hashes, which E4b-G2 moves (E1b's `8ea905` and `189494`, E4's `d859c3`; WP35-C7c's matrix likewise), as `fishery/README.md` notes. E4b's run and its tests (`18 passed`, 21:12:16 to 21:12:28) are re-pasted in `fishery/README.md`. Ruff format and check pass, and the vocabulary check finds no listed word in `closure/` or `coverage/`.
 
-Lines (`git diff --numstat`, insertions, the trace and re-paste beside): `test_sequenced.py` 37 (3 removed), `sequenced.py` 12 (8 removed), `carrier.py` 2 (1 removed), `closure/README.md` 4 rewritten, `fishery/README.md` 1 rewritten, plus 28 lines of re-paste: 56, against about 46 and the 60 stop.
+Lines (`git diff --numstat`, insertions, the trace and re-paste beside): `test_sequenced.py` 37 (3 removed), `sequenced.py` 12 (8 removed), `carrier.py` 2 (1 removed), `closure/README.md` 4 rewritten, `fishery/README.md` 1 rewritten, plus 28 lines of re-paste: 56 insertions; counted as additions plus removals, 72 (README 8 and 1 of prose, `sequenced.py` 20, tests 40, `carrier.py` 3), over the 60 stop, against about 46. The ACE accepted it.
+
+## Round C
+
+From the delta review of rounds A and B:
+
+1. **The hashes.** Round B's harness change moves the hash of each refusal at entry's entry, and so the next link in the chain of no case. `fishery/README.md`'s E4b section now says so, naming the pasted hashes that move. Against this round's own runs (21:10:16 to 21:11:47), `applied.py` reads `8f8e29<-` and `60de23<8f8e29` where its paste reads `8ea905<-` and `189494<8ea905`, and `ledger.py` reads `78283b` where its paste reads `d859c3`. Round B's check had masked hashes, which hid these moves.
+2. **`covering()` on a failing block.** A new step in the G1 test raises `KeyError` inside `covering()` and asserts that `COVERED` is `[1]` after it. It passes on the code (21:37:45). It catches mutant 7, `covering()` without its `finally` (21:37:44): `assert [1, 2] == [1]`, `1 failed`.
+3. **Trace.** Round B's line on the runs now names the moved hashes. Rounds A and B's counts are restated as additions plus removals: 69 and 72.
+
+Every test under `fishery/tests/` (21:37:58 to 21:40:12): `142 passed in 133.03s`.
+
+Lines (`git diff --numstat`, additions plus removals, the trace beside): `fishery/README.md` 2, `test_sequenced.py` 3: 5, against about 11 and the 60 stop.

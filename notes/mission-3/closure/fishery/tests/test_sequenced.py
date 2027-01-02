@@ -21,6 +21,9 @@ ap = lg.ap
 def test_e4b_g1_version_2_is_covered_only_inside_the_block():
     """Version 2 in ``COVERED`` inside the block only; outside it ``spec/`` refuses one."""
     assert list(ex.COVERED) == [1]
+    with pytest.raises(KeyError), sq.covering():
+        raise KeyError("a failing block")
+    assert list(ex.COVERED) == [1]
     with sq.covering():
         assert list(ex.COVERED) == [1, 2]
     assert list(ex.COVERED) == [1]
