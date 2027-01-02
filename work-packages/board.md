@@ -1,26 +1,42 @@
 # Board
 State values: `todo`, `active`, `built` (written, reviewed or awaiting review or gate), `review`, `merged`, `accepted`, `absorbed`, `blocked`. One row per unit of work. Updated by the PM. The finished rows of the first and second missions were dropped by WP18 (the board was reset at Sun 27 Dec 2026, 18:39); `git log -p work-packages/board.md` has them, and `INDEX.md` has each package's status.
 
-## Handover from PM15 (kept current; last Sat 02 Jan 2027, 00:02; the rotation waits for his click)
+## Handover from PM15 (kept current; last Sat 02 Jan 2027, 01:44; at the quiet point, the rotation waits for his click)
 
-**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-45. pm15-43: WP36-K2. pm15-44: WP37-C. pm15-45: WP28-G1 and G4. pm15-41: WP36-E3c, E4c, E5c, E1c (`303865ae8`). pm15-42: WP40-G1.3 with G1.3b, G2.3, G3.3, G4.3, G1.2b, L1 to L4, K, WP37-N10, WP36-K5 (`53184b01b`). Earlier gates are in the decisions files.
+**State: phase 3 is closed.** WP28 was accepted by the ACE at 01:43 under his mandate, so phase 3's design is accepted (WP28-decisions). No unit is open, no gate is cut, and no worktree is left beyond the shared checkout. Dev's CI is green, and behind is 0 both ways. The PM holds: no new unit and no gate until his read.
 
-**Accepted:** WP33, WP34, WP35, WP38, WP39, WP40, WP36 and WP37 (the ACE, Sat 02 Jan 2027, in their decisions files).
+**The packet is with him:** `notes/mission-3/design/candidate.md`, with `notes/mission-3/design/mission-amendment.md` and the two glossary entries, which stay his. His read is not a gate on the acceptance (his 15:10 and 15:11 direction). After it:
+- WP28's G-3 (marking the not-yet sight rows in the design README) and G-5 (recording his read of the packet) are his acts, recorded after his read.
+- **Phase 4 waits on his read.** Its inputs are candidate.md's section 4 (base defects 1 to 37, N1 to N6) and the H items.
 
-**In flight:**
-- **WP36:** accepted by the ACE, Sat 02 Jan 2027, after gate pm15-43 (K2). Closure counts: 6 working, 15 working in part, 7 stand-in in part, 13 stand-in, 0 missing.
-- **WP37:** accepted by the ACE, Sat 02 Jan 2027, after gate pm15-44 (C).
-- **WP28, the last package:** G1 and G4 merged in gate pm15-45 (no pick flips; S2 rescored, holds). Complete for the ACE's acceptance; then the design review, his.
+**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-45.
+- pm15-41: WP36-E3c, E4c, E5c, E1c.
+- pm15-42: WP40's G and L units, K, WP37-N10 and WP36-K5.
+- pm15-43: WP36-K2.
+- pm15-44: WP37-C.
+- pm15-45: WP28-G1 and G4.
+- Earlier gates are in the decisions files.
 
-**Standing calls to carry (in every brief):** MISSION-3-decisions 02:22 (gaps traded, never deferred; a contract-meaning re-trade or a new binary is his, R-15); the ACE's 09:24 review bound and 09:55 crash rule; the failed-read rule (cannot be determined, never a crash); the frozen list (a new finding to the ACE for a section 4 number; a new unit only for a crash or a wrong result); the kind rules of 23:14 and 23:23 (the kind judges the contract; cannot be said only at rungs 2 and 3).
+**Accepted (the ACE, in each package's decisions file):** WP33, WP34, WP35, WP36, WP37, WP38, WP39, WP40 and WP28.
+
+**Standing calls to carry (in every brief):** MISSION-3-decisions 02:22 (gaps traded, never deferred; a contract-meaning re-trade or a new binary is his, R-15); the ACE's 09:24 review bound and 09:55 crash rule; the failed-read rule (cannot be determined, never a crash); the frozen list (a new finding to the ACE for a section 4 number; a new unit only for a crash or a wrong result); the kind rules of 23:14 and 23:23 (the kind judges the contract; cannot be said only at rungs 2 and 3). Anyone who edits candidate section 4 runs the closure's `test_table.py` with the records tests (the ACE, Sat 02 Jan).
 
 **Sizing:** a unit stops at about 600 changed lines, counted on formatted code; a fix round at 60, numstat insertions plus deletions over code, tests and documents, with trace notes and re-pastes beside. A round is sized by its whole content, not its commits, and one past 60 (estimate or build) goes to the ACE before it is sent or committed. Writers with two overruns send numstat before each commit; after a further one the next round goes to a fresh writer.
 
-**Records commits:** through a private index (`<scratchpad>/commitrow.sh`, `commitfiles.sh`), which run test_trade_studies and test_no_local_paths on the new tree and refuse on a failure. A records push waits only for an open gate.
+**Records commits:** through a private index (`<scratchpad>/commitrow.sh`, `commitfiles.sh`), which run test_trade_studies and test_no_local_paths on the new tree and refuse on a failure. Records tests: test_trade_studies, test_design_record, test_no_local_paths, test_record_pointers and the closure's test_table (213; with test_notes_at_the_gate, 219). A sent request is kept as sent: only a Ruled row may be added (test_design_record).
 
-**Gate method as run:** worktree under `byoo-wt/gate-trees/`; `--no-ff` merges; gate edits (new NODE or ADAPTER modules in the notes conftest's PINNED); `scripts/check.sh --full` to a file; records tests and test_notes_at_the_gate (201); merge dev in; tell the ACE (he holds his commits); push `ci/gate-pm15-N` and watch it; merge `--no-ff` into dev on success; rows; behind 0 both ways; delete the ci branch, worktrees and branches. Baseline: `--full` 4291 passed, 4 skipped, 20 xfailed; notes step 477 passed, 36 skipped, 1 xfailed.
+**Gate method as run:**
+1. A worktree under `byoo-wt/gate-trees/`, with `--no-ff` merges.
+2. Gate edits: new NODE or ADAPTER modules go in the notes conftest's PINNED.
+3. `scripts/check.sh --full` to a file.
+4. The records tests and test_notes_at_the_gate.
+5. Merge dev in, and tell the ACE, who holds his commits.
+6. Push `ci/gate-pm15-N` and watch it. On success, merge `--no-ff` into dev.
+7. The rows; behind 0 both ways; delete the ci branch, worktrees and branches.
 
-**Left for PM16:** whatever of the above is still in flight; the report to the ACE at each gate (critical path, blockers, rework, deferrals).
+Baseline: `--full` 4291 passed, 4 skipped, 20 xfailed; notes step 495 passed, 36 skipped, 1 xfailed.
+
+**Left for PM16:** nothing in flight. Phase 4's breakdown waits on his read and on the ACE's plan. The report to the ACE at each gate covers the critical path, blockers, rework and deferrals.
 
 ## Handover from PM14 (Thu 31 Dec 2026, 23:43; taken over by PM15 at 23:44)
 
@@ -372,6 +388,6 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP40-K | writer | | merged | | the cross-case page; gate pm15-42; WP40 accepted by the ACE, Sat 02 Jan 2027 |
 | WP37-C | writer | | merged | | N4 cited from E3c; N11 shown on F2c's build; the driver's 10**400 crash fixed; gate pm15-44; WP37 accepted by the ACE, Sat 02 Jan 2027 |
 | WP28-G1 | writer | | merged | | the thirteen studies re-read at `f9534773b`; no flips; S2 rescored; gate pm15-45 |
-| WP28-G4 | writer | | merged | | the README's stale cells; twelve his-sight rows; gate pm15-45 |
+| WP28-G4 | writer | | merged | | the README's stale cells; twelve his-sight rows; gate pm15-45; WP28 accepted by the ACE, Sat 02 Jan 2027 |
 | WP28-T4 | writer | | merged | | C-K4.7's clause: malformed measure output refused under every form; gate pm15-37 |
 | WP28-T5 | writer | | merged | | the open-circuit check as C-B1.18; H20's line; gate pm15-40 |
