@@ -112,30 +112,37 @@ def test_p_3_each_hookup_holds_its_scopes_a_stale_sha_is_refused_and_a_resend_fi
     assert drive.held() == (("bay", "catch"),)
 
 
-def test_the_09_55_rule_a_github_reply_of_no_form_is_no_record_and_a_read_never_pairs_stale():
-    """A quota of no number or not finite, a refusal, commits or a listing of no form: each no record
-    (cannot be determined), still held; a commit between the count and the content leaves the
+def test_the_09_55_rule_a_github_reply_of_no_form_cannot_say_and_a_read_never_pairs_stale():
+    """A quota of no number or not finite, a refusal, commits or a listing of no form: each cannot
+    say (C-B1.10), typed apart from no file, no record, and still held; a commit between the count and the content leaves the
     token behind, so the stale test refuses the write."""
     hub, quota = h.GitHub(), ("bay", "quota")
     hub.seed(h.REPO, "quota/bay", "ten")
     hub.seed(h.REPO, "quota/cove", "inf")
     github = h.Repository(hub)
-    assert github.record(quota) is None and github.record(("cove", "quota")) is None
+    assert github.record(("shoal", "quota")) is None
+    for key in (quota, ("cove", "quota")):
+        with pytest.raises(h.r.CannotSay):
+            github.record(key)
     assert h.Hookups(github, h.Folder(h.Drive())).held() == (quota, ("cove", "quota"))  # no filter
     for odd in ((500, "<html>"), (200, {"message": "no list"}), (200, [{"no": "name"}])):
         github.reading.get = lambda path, params, odd=odd: odd
-        assert github.record(quota) is None and github.held() == ()
+        for read in (lambda: github.record(quota), github.held):
+            with pytest.raises(h.r.CannotSay):
+                read()
     plain, seed = hub.client(h.GH_READER).get, lambda: hub.seed(h.REPO, "quota/bay", "8.0")
     github.reading.get = lambda p, q: plain(p, q) if "commits" in p else (seed(), plain(p, q))[1]
     assert github.record(quota) == (8.0, 1) and len(hub.repos[h.REPO]["commits"]) == 3
 
 
 def test_the_09_55_rule_a_person_s_commit_of_no_number_does_not_end_the_run(monkeypatch):
-    """Through the node, a person's commit of "ten" to ``quota/cove``: two calls, 0 differ."""
+    """Through the node, a person's commit of "ten" to ``quota/cove``: its reading cannot say, so the
+    guard reading it warns (C-B5.24), each call is applied and the run ends."""
     made, typo = h.Run.__init__, lambda run: run.github.seed(h.REPO, "quota/cove", "ten")
-    monkeypatch.setattr(h.Run, "__init__", lambda run, *a: (made(run, *a), typo(run))[0])
-    base, rows, _, same, _, _ = h.proved(h.SEQUENCE[:2])
-    assert not ap.c8.compare_worker.differs(base, rows) and same
+    monkeypatch.setattr(h.Run, "__init__", lambda run, *a: (made(run, *a), a and typo(run))[0])
+    _, rows, _, same, _, _ = h.proved(h.SEQUENCE[:2])
+    warned = ["admitted with a warning", [], "applied"]
+    assert [s[:3] for _, s, _, _ in rows] == [warned, warned] and same
 
 
 def test_the_09_55_rule_a_drive_reply_of_no_form_is_no_record_and_the_feed_is_read_page_by_page():
@@ -184,7 +191,8 @@ def test_the_09_55_rule_a_page_given_twice_ends_the_read():
     github, full = h.Repository(hub), [{"sha": "s", "commit": {"message": "m"}}] * 100
     plain = github.reading.get
     github.reading.get = lambda p, q: (200, full) if "commits" in p else plain(p, q)
-    assert github.record(quota) is None
+    with pytest.raises(h.r.CannotSay):
+        github.record(quota)
     drive, again = h.Folder(store := h.Drive()), {"changes": [], "nextPageToken": "1"}
     store.seed("text", "1.0", {"case": "bay", "fact": "catch"}, parent=None)
     store.files["seed-0"]["parents"] = store.changes[0]["file"]["parents"] = h.FOLDER

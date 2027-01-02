@@ -143,29 +143,30 @@ class Repository:
 
     def record(self, key):
         """The quota, its token the commits counted before the content is read (a commit between
-        leaves it stale); a reply of no form is no record: cannot be determined (the 09:55 rule)."""
+        leaves it stale); no file is no record, and a refusal or a reply of no form cannot say."""
         path, count, page, ask, last = f"{key[1]}/{key[0]}", 0, 1, {"per_page": 100}, None
         try:
             while type(got := self._get("commits", ask | {"path": path, "page": page})) is list:
-                if got == last:  # a page given twice would count forever
-                    return None
+                if got == last or not all(isinstance(c, dict) for c in got):  # or count forever
+                    raise ValueError(f"commits page {page} given twice or of no form")
                 count, page, last = count + len(got), page + 1, got
                 if len(got) < 100:  # the last page
                     break
-            got = self._get(f"contents/{path}")
+            if (got := self._get(f"contents/{path}")) is None:
+                return None
             value = float(base64.b64decode(got["content"]).decode())
-            if count and math.isfinite(value):
-                self.shas.setdefault(path, {}).setdefault(count, got["sha"])
-                return value, count
-        except (ConnectionError, ValueError, TypeError, KeyError, AttributeError):
-            pass
-        return None
+            if not (count and math.isfinite(value)):
+                raise ValueError(f"{count} commits, the value {value}")
+            self.shas.setdefault(path, {}).setdefault(count, got["sha"])
+            return value, count
+        except (ConnectionError, ValueError, TypeError, KeyError, AttributeError) as err:
+            raise r.CannotSay(f"GitHub's {path}: {err!r}") from err
 
     def held(self):
         try:
             return tuple((e["name"], "quota") for e in self._get("contents/quota") or ())
-        except (ConnectionError, TypeError, KeyError):
-            return ()
+        except (ConnectionError, TypeError, KeyError) as err:
+            raise r.CannotSay(f"GitHub's quota/: {err!r}") from err
 
     @refusing
     def write(self, key, value):
