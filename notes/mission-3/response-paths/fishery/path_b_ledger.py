@@ -40,7 +40,7 @@ class Run(pb.Run):
     """F1's run with E4's ledger: its slot, the census reporting the stock and its pipeline, which
     gives a kind the game declares, raised by an actuation, the provenance actuated (E4-G1)."""
 
-    pipeline = lg.Ledgered.pipeline
+    pipeline, stamp = lg.Ledgered.pipeline, lg.Ledgered.stamp  # the pipeline and its hook (E4b)
 
     def __init__(self):
         decl = dataclasses.replace(pb.declared(), ledger=lg.SLOT[0], events=lg.SLOT[1])
