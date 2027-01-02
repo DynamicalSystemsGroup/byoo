@@ -28,6 +28,8 @@ Beside the guild (1, 93, 4), the firm (1, 127, 4), the media outlet (1, 145, 4) 
 
 The guide's `rig()` pattern binds a bare game. A game with a metric cannot be bound by it as written: `bind` refuses the null oracle calls, and the guide neither shows `oracle_calls` nor says that a metric needs one. The guide's "What a simple game can skip" lists metrics, so this is a limit of its reach, not a defect in it. It is noted here as an input for phase 4's deploy path; this unit changes nothing outside its two files.
 
+The base's one other owned slot that a rig binds is the ledger's pipeline (owner `ledger`), so a game with a ledger bound through `Custodian(identify)` meets the same refusal. `bind`'s docstring documents neither `oracle_calls` nor `NullPartError` (a `spec/` gap, for the candidate's list); the guide's line goes to a T unit.
+
 ## Checks, at 20:54
 
 ```text

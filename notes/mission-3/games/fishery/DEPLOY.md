@@ -87,9 +87,9 @@ if __name__ == "__main__":
     print("the warden hauls 6:         ", play("harvest", haul=6))
 ```
 
-The `play()` body is the guide's, with the bay's catch and stock in place of a tool's stage. Three lines differ from the guide's binding: the three kit sensors in place of `[]`, the actuator's `alias` for the two gauges, and `oracle_calls`.
+The `play()` body is the guide's, with the bay's catch and stock in place of a tool's stage. It takes no card and no case: the authority verifies any credential, and the bay is the one case. Beside the world it starts with (the bay's facts and its regrowth, where the guide's holds nothing), three things differ from the guide's binding: the three kit sensors in place of `[]`, the actuator's `alias` for the two gauges, and `oracle_calls`.
 
-**The first attempt.** The rig was first written with the guide's binding as it stands, `bind(game, sensors, actuator, Custodian(identify))`. Its run stopped at `bind` with `NullPartError: 'fishery rig': 'oracle calls' is null, its owner 'metric' present`. The fishery declares a metric, `overcatch`, and the base refuses a metric with no oracle to compute its measure; the guide's game has no metric, so the guide does not show one. Adding `oracle_calls(MEASURES)` (two imports widened, and the `bind` line made three) made the next run answer. The clean pass above is that path typed again with the fixed file: one failed run and one edit fewer.
+**The first attempt.** The rig was first written with the guide's binding as it stands, `bind(game, sensors, actuator, Custodian(identify))`. Its run stopped at `bind` with `NullPartError: 'fishery rig': 'oracle calls' is null, its owner 'metric' present`. The fishery declares a metric, `overcatch`, and the base refuses a metric with no oracle to compute its measure; the guide's game has no metric, so the guide does not show one. Adding `oracle_calls(MEASURES)` (two imports widened, a `measures` line added, and `oracle_calls=measures` passed to `bind`) made the next run answer. The clean pass above is that path typed again with the fixed file: one failed run and one edit fewer.
 
 ## Totals, from an empty folder to a running game
 
