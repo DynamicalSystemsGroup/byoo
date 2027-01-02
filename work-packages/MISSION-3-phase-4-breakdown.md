@@ -55,7 +55,7 @@ Every item of `candidate.md` section 4 has a home. WP41's registry carries this 
 |---|---|---|
 | WP41 | None; it lists them all | N6: every clause phase 3 left unrun enters the registry with the package that runs it |
 | WP42 | 13 (assembly checks), 14 (the fourth rule form), 24 (a listing row's guidance field), 33 (the kinds' fields and the blocks' forms), 34 (the huge-integer overflow) | C-K4.3 (several rules to an action); S1 F2, S2 F2 (c), S3's and S4's notes |
-| WP43 | 21 (provenance), 27 (version 2 entries), 32 (the deviation event) | N2 (provenance recorded as given); S9 F3 (the restart clause) |
+| WP43 | 21 (provenance), 27 (version 2 entries), 32 (the deviation event), 38 (`spec/`'s chain check and the events with no case) | N2 (provenance recorded as given); S9 F3 (the restart clause) |
 | WP44 | 6 (test support's actuator), 7 (claims in the records), 9 (the actor's encoding), 11 (the file authority), 19 (an execute's answer held as a signal), 20 (the oracle against C-B2), 23 (asking oracles unbidden; the replay half is WP46's), 26 (a refusal's type-name bound), 28 (`bind`'s documentation), 29 (an unread metric input) | N1 (emulated platforms and authorities) |
 | WP45 | 1, 2, 3, 4, 5, 8, 10 (the simplest game), 12 (the potential rules' estimate), 15, 16, 17, 18 (a guard reads the actor), 22, 25, 30, 31, 35 (the coupling's fact schema), 36, 37 | G-N2, M7d's listing gap and F-4 (the lags in WP35's mitigations README, section 7); S6 F2 (the listing's size bound, beside S11's line bound) |
 | WP46 | 23's replay half | The engine inputs above; the clock item; O-21; the stuck call's cap. O-3 and O-15 are accepted observations, not design gaps |
