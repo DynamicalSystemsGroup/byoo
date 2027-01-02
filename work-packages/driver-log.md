@@ -1336,3 +1336,10 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** unchanged. Phase 3 is closed, and phase 4 waits on his read and word (R-18). Remaining work is zero until then.
 - **Cleanup:** only `dev` and `main`, one worktree, and no process of the ACE's.
 - **PM16's card** still waits for his click. PM15 holds.
+
+### Step-back, Sat 02 Jan 2027, 09:13 (ACE)
+
+- **The last two hours:** no merges and no acceptances. One records commit: phase 4's work breakdown, drafted at his word ("Draft it now"), with a fresh review's fixes applied (`94608283`). Its CI run was in progress at 09:13; the run before it is green on `91af3f23`. The 07:13 step-back was not recorded.
+- **Strategy:** unchanged. Phase 3 is closed, and phase 4 waits on his read, his OK of the breakdown (WP41 to WP49) and his word (R-18). The breakdown keeps the stack lean: no runtime dependency enters without his allowance (WP46, WP47, WP48).
+- **Cleanup:** two waiting loops of the ACE's were stuck, each matching its own command line in `pgrep -f`, so they never exited. They were stopped by PID (34963, 53097). The 03:13 and 05:13 entries' "no process of the ACE's" was wrong for these. Still only `dev` and `main`, and one worktree. A stuck loop from another session is left alone.
+- **PM16's card** still waits for his click. PM15 holds.
