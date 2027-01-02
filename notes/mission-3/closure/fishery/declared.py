@@ -317,6 +317,8 @@ def on_carrier(game, steps):
     return base, node, ap.c8.drive.report([label for label, _ in plan], base, node)[0], app
 
 
+STAMP = ("nonce", "tag", "until")
+"""What entry adds to each request it passes: the nonce, its instant and the tag (M1, M7a)."""
 REPEAT = [
     ("open_season", {"as": "tok-warden"}),
     *[("harvest", {"as": "tok-skipper-1", "params": {"haul": 2.0}})] * 2,

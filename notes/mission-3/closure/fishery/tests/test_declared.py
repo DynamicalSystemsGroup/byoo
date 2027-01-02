@@ -8,6 +8,7 @@ process, as the closure's "working" bullet allows; here they stand beside the de
 """
 
 import dataclasses
+import json
 
 import declared as dc
 import ledger as lg
@@ -117,6 +118,7 @@ def world(*kinds, **changed):
         (world(version=None), "no comparable version"),
         (world(version="1"), "no comparable version"),
         (world(version=True), "no comparable version"),
+        (world(version=()), "no comparable version"),
         (dataclasses.replace(dc.WORLD, kinds=None), "malformed"),
         (
             dataclasses.replace(dc.WORLD, kinds=iter(world(kind("stock", authority=())).kinds)),
@@ -164,13 +166,30 @@ def test_c_p4_1_c_p2_7_a_declared_deviation_is_logged_whatever_the_slot_through_
     assert blocks[0] == outcomes(blocks[1]) and bare[0] == outcomes(bare[1])
 
 
+def ledgered(steps, slot=(ap.LEDGER, ap.EVENTS)):
+    """``steps`` in process on E1c's run under ``slot``: the outcomes and the run's ledger's kinds."""
+    made = []
+    game = dataclasses.replace(dc.SLOTTED, run=lambda: made.append(dc.run(slot)) or made[-1])
+    rows = ap.actors.on_base(game, steps, ap.CREDENTIAL)
+    return rows, [z.env.kind for z in made[0].ledger]
+
+
 def test_c_p4_1_a_slot_naming_the_deviation_logs_it_once():
     """In process: a slot that names the base's deviation event directly (C-P4.2) logs it once."""
-    made = []
     slot = ((*ap.LEDGER, ap.LogRule("deviation", "ledger")), ap.EVENTS)
-    game = dataclasses.replace(dc.SLOTTED, run=lambda: made.append(dc.run(slot)) or made[-1])
-    ap.actors.on_base(game, dc.SEQUENCE, ap.CREDENTIAL)
-    assert [z.env.kind for z in made[0].ledger].count("deviation") == 1
+    assert ledgered(dc.SEQUENCE, slot)[1].count("deviation") == 1
+
+
+def test_c_p2_7_c_b5_26_a_blank_rationale_is_refused_and_a_repeat_is_logged_once():
+    """In process: a rationale of spaces is none (not admissible); a deviation repeated under its
+    identity returns the first move's state and logs no second deviation."""
+    said = {"case": "cove", "params": {"rationale": "storm warning"}, "identity": "d1"}
+    steps = [("open_season", {"case": "cove"}), ("close_early", said), ("close_early", said)]
+    blank = ("close_early", {"case": "cove", "params": {"rationale": "  "}})
+    rows, kinds = ledgered([steps[0], blank, *steps[1:]])
+    assert rows[1][1] == [[["not admissible"], ["close_early"]]]
+    assert rows[2][:3] == rows[3][:3] == ["admitted", [], "applied"]
+    assert kinds.count("deviation") == 1
 
 
 @pytest.mark.parametrize(
@@ -197,7 +216,9 @@ def test_c_b5_26_two_identity_less_calls_sent_while_the_first_waits_are_two_move
     base, node, late, groups = dc.repeated()
     (group,) = groups
     sent = [txs[-1] for _, txs in group]
-    assert sent[1] != sent[2] and not late
+    assert sent[1] != sent[2] and not late and group[1][0] == group[2][0]
+    bare = [{k: v for k, v in json.loads(s)["request"].items() if k not in dc.STAMP} for s in sent]
+    assert bare[1] == bare[2] and bare[1]["identity"] is None
     assert base == [o for o, _, _ in node]
     assert [o[2:4] for o, _, _ in node[1:]] == [["applied", 1], ["applied", 2]]
     assert len({h for _, h, _ in node}) == 1 and [s for _, _, s in node] == [0, 1, 2]
