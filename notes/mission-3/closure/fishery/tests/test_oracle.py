@@ -7,9 +7,12 @@ assembly need no node (the ACE, ``WP36-decisions.md``, 18:04).
 
 import inspect
 import json
+import subprocess
+import sys
 import threading
 import time
 from decimal import Decimal
+from pathlib import Path
 from types import SimpleNamespace
 
 import oracle as o
@@ -423,3 +426,27 @@ def test_c_b2_6_each_returned_call_is_released_off_the_caller_s_thread(engine):
     while len(RELEASED) < 200 and time.monotonic() < end:
         time.sleep(0.01)
     assert RELEASED == ["releaser"] * 200
+
+
+EXIT = """import sys, threading
+sys.path.insert(0, sys.argv[1])
+import oracle as o
+printed = threading.Event()
+class Stuck:
+    def __del__(self):
+        print(threading.current_thread().name, flush=True)
+        printed.set()
+        threading.Event().wait()
+for _ in range(2):
+    o.Bounded(lambda batch: [(Stuck(), 0.0)], o.DECLARED)(({"stock": 30.0},))
+printed.wait(5)
+"""
+"""A rig whose engine's finalizer never returns: the first stalls the releaser once it has printed, the
+second stays queued at the exit."""
+
+
+def test_c_b2_6_what_is_still_queued_at_the_rig_s_exit_is_dropped_with_it():
+    """At the rig's exit no queued engine object is released on MainThread, and the exit is not held."""
+    argv = [sys.executable, "-c", EXIT, str(Path(o.__file__).parent)]
+    run = subprocess.run(argv, capture_output=True, check=True, text=True, timeout=10)
+    assert "MainThread" not in run.stdout

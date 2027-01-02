@@ -33,7 +33,7 @@ import queue
 import reprlib
 import sys
 import threading
-from collections import Counter
+from collections import Counter, deque
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -67,12 +67,15 @@ class Refused(ValueError):
 RELEASE = queue.SimpleQueue()
 """Each returned call's copy of its batch and raw answer or fault, emptied in the releaser's thread, so no
 engine object is released on the proposer's thread or MainThread. The releaser is a daemon: entries still
-queued at the rig's exit are dropped with the process, their finalizers not run."""
+queued at the rig's exit are dropped with the process, their finalizers not run. Not covered: an engine
+object in a reference cycle is freed by Python's cyclic collector, in whichever thread runs it, the
+proposer's included; and a finalizer that never returns stalls the releaser, the queue then growing for
+the rig's life."""
 
 
-def _release():
-    while True:
-        RELEASE.get().clear()
+def _release(entries=RELEASE):
+    while True:  # the queue held in this daemon thread's frame, never released at exit
+        entries.get().clear()
 
 
 threading.Thread(target=_release, name="releaser", daemon=True).start()
@@ -205,8 +208,9 @@ def assemble(oracle, batch=BATCH, custodian=CUSTODIAN, declared=None, version=d.
     return Bounded(oracle, bound)
 
 
-SEEN = []
-"""Each batch the engine was given: a recording stub (C-B2.7)."""
+SEEN = deque(maxlen=64)
+"""The last 64 batches the engine was given: a recording stub (C-B2.7), bounded so the rig's memory stays
+flat."""
 PLANTED = {91: (math.nan, 0.0), 92: (-1.0, 0.0), 93: (0.0, 0.0, 0.0), 94: (0.0,)}
 
 

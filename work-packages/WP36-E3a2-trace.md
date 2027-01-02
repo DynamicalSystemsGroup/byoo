@@ -296,7 +296,7 @@ Documents:
 - S10 counts 54 tests.
 - The C-B2 stand-in clause gives the new state: returned calls released off the proposer's thread; stuck calls' threads and late answers kept for the rig's life; the engine's part being the candidate's other phase 4 inputs item (`dev`'s `notes/mission-3/design/candidate.md`, section 4, "Other phase 4 inputs"), which caps them and releases what the cap drops off the proposer's thread.
 
-Within the stop: +59 −8 outside the re-paste and trace.
++59 −8 outside the re-paste and trace: 67 by additions plus removals, over the stop; the ACE accepted it.
 
 ```text
 $ uv run --frozen ruff format --check notes/mission-3/closure
@@ -307,6 +307,47 @@ $ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-
 vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 2 passed in 0.53s
+```
+
+
+## Round F: the rig's exit, `SEEN`, and what the releaser does not cover (the delta review of D and E)
+
+From 21:23:58. The review's verified fixes are in `rev-e3a2de/`; I read them and wrote my own.
+
+The change:
+- `_release(entries=RELEASE)` holds the queue in the daemon thread's own frame. At the rig's exit, clearing the module's globals no longer releases the queued entries on MainThread.
+- `SEEN` is now `deque(maxlen=64)`, so the recording stub keeps the last 64 batches and the rig's memory stays flat.
+- `RELEASE`'s docstring names what is not covered: an engine object in a reference cycle is freed by Python's cyclic collector in whichever thread runs it, the proposer's included; and a finalizer that never returns stalls the releaser, the queue then growing for the rig's life.
+
+Test first: `test_c_b2_6_what_is_still_queued_at_the_rig_s_exit_is_dropped_with_it`, a subprocess rig whose engine's finalizer never returns. The first call's finalizer stalls the releaser; the second call's entry stays queued at exit. The test asserts no "MainThread" in stdout, with `timeout=10` and `check=True`.
+
+My first version was racy: the releaser could still be inside `print` when MainThread finalized, so the subprocess died with SIGABRT ("could not acquire lock for <_io.BufferedWriter name='<stdout>'> at interpreter shutdown") about half the time, fix or no fix. The reviewer's version in `rev-e3a2de/` shared the race. The script now waits until the first finalizer has printed before it exits; with the fix, 8 of 8 runs were clean. With the final text, on `c9470d67c` (its `oracle.py` put back for the one run, then mine restored), the second entry was released on MainThread and hung:
+
+```text
+notes/mission-3/closure/fishery']' timed out after 10 seconds
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_what_is_still_queued_at_the_rig_s_exit_is_dropped_with_it
+1 failed, 54 deselected in 10.19s
+```
+
+After the fix:
+- `test_oracle.py -v --tb=line`, 21:26:17 to 21:26:52: `55 passed in 34.71s`, re-pasted by its label;
+- the other closure fishery tests (`test_applied`, `test_declaration`, `test_ledger`, `test_slots`): `93 passed in 106.91s (0:01:46)`.
+
+The main and planted runs were not re-run, and their pastes stand. Documents:
+- S10 counts 55 tests.
+- The C-B2 row's memory clause adds `SEEN`'s last 64 and the exit, and names what is not covered. The cyclic case is shown by the review's runs, in process and through the node, not by a test.
+
+The report's exact wording for that clause was not in `rev-e3a2de/`, so the clause is mine, written from PM15's three points. Round E's count line above is corrected. The numstat was sent to PM15 before the commit. PM15 accepted it at 49, the clause included.
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/closure
+24 files already formatted
+$ uv run --frozen ruff check --no-force-exclude notes/mission-3/closure
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
+vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+2 passed in 0.72s
 ```
 
 No private source opened.
