@@ -81,11 +81,16 @@ class Ledgered(ap.Run):
                 versions=VERSIONS | more,
                 provenance=how,
                 predecessor=self.heads.get(e.case),
+                **self.stamp(e),
             )
             entries.append(z)
             self.heads[e.case] = z.env.hash
         self.ledger.extend(entries)
         return {"entries": tuple(entries)}
+
+    def stamp(self, e):
+        """The bundle's version and its fields past version 1's for ``e``'s entry: none (E4b's hook)."""
+        return {}
 
 
 GAME = dataclasses.replace(ap.GAME, name="extended fishery, ledger", run=Ledgered)
@@ -220,6 +225,10 @@ def _refusals(decl, process, domain, own):
             raise ValueError(f"the ledger slot names the {kinds[r.kind]} event {r.kind!r} (C-P4.2)")
         if r.kind not in BASE_KINDS:
             raise ValueError(f"the ledger slot names {r.kind!r}, no event of the base's (E4-G2)")
+        if bad := set(r.fields or ()) & (roles | metrics | set(BUNDLE)):  # with C-P4.4
+            raise ValueError(f"C-P4.5: the ledger slot's {r.kind!r} names {sorted(bad)}")
+        if r.sigma or r.observation_variables:
+            raise ValueError(f"C-P4.2: the ledger slot's {r.kind!r} reads state outside a coupling")
 
 
 def season():

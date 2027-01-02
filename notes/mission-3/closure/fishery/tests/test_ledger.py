@@ -172,6 +172,11 @@ def test_s11_answer_4_a_failing_sink_changes_no_result():
         ("domain", ap.LogRule("stock_seen", "ledger", ("provenance",)), "'provenance'"),
         ("own", ap.LogRule("landed", "ledger"), r"names the process event 'landed' \(C-P4.2\)"),
         ("own", ap.LogRule("refusals", "ledger"), r"no event of the base's \(E4-G2\)"),
+        ("own", ap.LogRule("refusal", "ledger", ("skipper",)), r"C-P4.5: .* \['skipper'\]"),
+        ("own", ap.LogRule("measurement", "ledger", ("depletion",)), r"C-P4.5: .*'depletion'"),
+        ("own", ap.LogRule("refusal", "ledger", ("hash", "actor")), r"\['actor', 'hash'\]"),
+        ("own", ap.LogRule("refusal", "ledger", sigma=True), r"C-P4.2: .* outside a coupling"),
+        ("own", ap.LogRule("refusal", "ledger", observation_variables=("stock",)), "outside a"),
     ],
 )
 def test_c_k5_c_k6_c_p4_2_refused_at_assembly(part, planted, says):
