@@ -8,6 +8,7 @@ provenance were he to rule it in.
 """
 
 import json
+import threading
 from types import SimpleNamespace
 
 import pytest
@@ -214,4 +215,37 @@ def test_c_b1_1_a_person_s_edit_of_the_post_moves_the_token_and_is_reported():
     actuator = SimpleNamespace(world=world, _key=lambda *k: k, clocks=())
     assert ap.Actuator._stale(
         actuator, {"tokens": {key: before[1]}}, SimpleNamespace(y=None, sigma={})
+    )
+
+
+def test_c_b1_1_through_the_node_a_person_s_edit_between_two_reads_reaches_the_readings(
+    monkeypatch,
+):
+    """C-B1.1 through the node: after the escalation posts, two more escalations are refused at
+    *escalated*, each reading the notice; a person's edit between them moves its token, so the last
+    call reads the notice again and the proposer keeps the edited post with its revision; the replay
+    rebuilds the run reading no sensor."""
+    plain, reads = r.Hookup.record, []
+
+    def record(hookup, key):
+        if key == ("r1", "notice") and threading.current_thread().name.startswith("abci"):
+            reads.append(key)
+            if len(reads) == 4:  # between the two refused escalations' reads
+                posts = hookup.reading.slack.channels[r.CHANNEL]
+                hookup.reading.slack.edit(r.CHANNEL, posts[-1]["ts"], "edited by a person")
+        return plain(hookup, key)
+
+    monkeypatch.setattr(r.Hookup, "record", record)
+    base, rows, _, same, (first, _), source = r.proved(
+        [*r.SEQUENCE, *[("escalate", {"case": "r1"})] * 2]
+    )
+    post = source.slack.channels[r.CHANNEL][-1]
+    assert first.kept[("r1", "notice")] == (
+        "edited by a person",
+        r.revision(post),
+    ) and "/" in r.revision(post)
+    assert (
+        first.looked[-1][0] == [("r1", "notice")]
+        and same
+        and not ap.c8.compare_worker.differs(base, rows)
     )
