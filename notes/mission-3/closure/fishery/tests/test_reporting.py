@@ -133,10 +133,12 @@ def test_the_09_55_rule_a_keyed_post_of_no_form_gives_no_reading():
     assert hookup.record(("r1", "notice")) == ("fine", slack.channels[r.CHANNEL][-1]["ts"])
 
 
-def test_the_09_55_rule_a_refusal_or_a_page_of_no_form_gives_no_reading():
-    """The reading side: a refusal, a reply or page of no form, or a cursor given twice gives no
-    reading, never a crash or an endless read; the resend's search still raises on a refusal."""
+def test_the_09_55_rule_a_refusal_or_a_page_of_no_form_cannot_say():
+    """The reading side: a refusal, a reply or page of no form, or a cursor given twice cannot say,
+    typed apart from no record, never a crash or an endless read (C-B1.4, C-B1.10); so does the
+    resend's search, and a post's reply of no form is a refusal."""
     hookup, key = r.Hookup(r.Slack([r.CHANNEL], r.SCOPES)), ("r1", "notice")
+    assert hookup.record(key) is None and hookup.held() == ()  # no post: no record
     hookup.write(key, "kept")
     loop = {"ok": True, "messages": [], "response_metadata": {"next_cursor": "7"}}
     odd = (
@@ -148,10 +150,32 @@ def test_the_09_55_rule_a_refusal_or_a_page_of_no_form_gives_no_reading():
     )
     for reply in odd:
         hookup.reading.conversations_history = lambda reply=reply, **_: reply
-        assert hookup.record(key) is None and hookup.held() == ()
+        for read in (lambda: hookup.record(key), hookup.held):
+            with pytest.raises(r.CannotSay):
+                read()
     hookup.asking = dict.fromkeys(r.CARRIED, "7")
+    with pytest.raises(r.CannotSay):
+        hookup.write(key, "again")
+    hookup.asking, hookup.acting.chat_postMessage = None, lambda **_: "<html>"
     with pytest.raises(ConnectionError):
         hookup.write(key, "again")
+
+
+def test_c_b1_10_a_read_that_cannot_say_at_the_worker_leaves_the_move_queued(monkeypatch):
+    """Through the node, history refused at the escalation's actuation: no receipt, the move left
+    queued (C-B1.14, C-B5.16), nothing posted and the run ended, where it ended the worker's run."""
+    ours = r.Hookup.ours
+
+    def refused(hookup):
+        if "escalate" in str(hookup.asking):
+            raise ConnectionError("ratelimited")
+        return ours(hookup)
+
+    monkeypatch.setattr(r.Hookup, "ours", refused)
+    _, rows, _, same, _, source = r.proved()
+    reply, settled, _, receipt = rows[-1]
+    assert reply[2] == settled[2] == "queued" and receipt is None
+    assert source.slack.channels[r.CHANNEL] == [] and same
 
 
 def test_c_b1_1_a_person_s_edit_of_the_post_moves_the_token_and_is_reported():

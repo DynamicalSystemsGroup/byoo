@@ -50,6 +50,12 @@ CARRIED = ("player", "asked", "arrival", "source", "key")
 """C-B1.15's fields of an actuation (``worker_app.FIELDS`` less the tokens), carried by its post."""
 
 
+class CannotSay(TimeoutError):
+    """A read that failed or whose reply had no form: cannot be determined, re-read (C-B1.4, C-B1.10),
+    typed apart from no record (none). A ``TimeoutError``, so the proposer's bound re-reads it
+    (``c8.Bounded``, three tries) and ``spec/`` counts it among what cannot say (``ex.CANNOT_SAY``)."""
+
+
 class Slack:
     """An emulated Slack workspace: channels of messages, and the scopes the custodian's app grants each
     token. Its clients' method names and replies follow the python-slack-sdk's ``WebClient``, except
@@ -153,11 +159,11 @@ class Hookup:
         raise ConnectionError(f"the cursor {cursor!r} given twice")
 
     def read(self):
-        """byoo's posts; a refusal or a page of no form gives none (the 09:55 rule)."""
+        """byoo's posts; a refusal, a page of no form or a cursor given twice cannot say (C-B1.4)."""
         try:
             return self.ours()
-        except (ConnectionError, KeyError, TypeError, AttributeError):
-            return []
+        except (ConnectionError, KeyError, TypeError, AttributeError) as err:
+            raise CannotSay(f"Slack's history: {err!r}") from err
 
     def record(self, key):
         posts = [p for p in self.read() if (p["case"], p["fact"]) == key]
@@ -171,12 +177,12 @@ class Hookup:
         the same case and player is not posted again (SL-1 (a), C-B5.26). A platform refusal raises."""
         asked = {f: self.asking[f] for f in CARRIED} if self.asking else {}
         same = (key[0], asked.get("player"), asked.get("key"))
-        if asked and any((p["case"], p.get("player"), p.get("key")) == same for p in self.ours()):
+        if asked and any((p["case"], p.get("player"), p.get("key")) == same for p in self.read()):
             return
         metadata = {"event_type": KEYED, "event_payload": {"case": key[0], "fact": key[1], **asked}}
         reply = self.acting.chat_postMessage(channel=self.channel, text=value, metadata=metadata)
-        if not reply["ok"]:
-            raise ConnectionError(reply["error"])
+        if not isinstance(reply, dict) or reply.get("ok") is not True:
+            raise ConnectionError(reply.get("error") if isinstance(reply, dict) else "no form")
         self.replies.append((reply["channel"], reply["ts"]))
 
 
@@ -323,6 +329,8 @@ class Worker(ap.c8.GameWorker):
         self.world.hookup.asking = fields
         try:
             return super().act(fields)
+        except CannotSay:  # no receipt: the move left queued, its status unknown (C-B1.14, C-B5.16)
+            return None
         finally:
             self.world.hookup.asking = None
 
