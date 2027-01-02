@@ -1284,3 +1284,23 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Rotation:** not now. PM15 holds many units in flight. The quiet point is after WP28's acceptance, with his click.
 
 - **Addendum at the scheduled step-back (Fri 01 Jan 2027, 21:13):** the 21:09 step-back above stands, measured minutes ago. Since then gate pm15-37 has opened (WP40-G0, T6, G2.2 and G3.2, WP37-F1c, WP28-T4), and G1.2 and G4.2 are ready for the next gate. I have no processes of my own, and every worktree is a live unit. No rotation.
+
+### Step-back, Fri 01 Jan 2027, 23:13 (ACE)
+
+- **Measure, last two hours:**
+  - four gates merged (pm15-37 to pm15-40), CI green on each, with 14 of the last 20 dev runs green and 5 cancelled (superseded pushes), none red;
+  - the pinned design tests now run in CI (K0, then K4's dev-only group): 220 become 368 passed, at no visible cost in CI time (3 min 07 s);
+  - no package accepted;
+  - his answers: N9's disputes go to a role the governance game declares; H20 needs no rule (physical coupling decides); the open-circuit check refuses both, with contract text on dev (WP28-T5, C-B1.18); the CI packages are the ACE's; and he delegated the closing of the GitHub issues, all 30 of which are closed with evidence.
+- **Is remaining work going down?** Flat in count, though not in substance. 20 units remain, as at 21:09, while about 14 merged. What was added is small and found by review: K5 and K5b (a node crash), E5c (the "ten" classification), N10 and G1.2b (overflow), and G1.3b (the guild's overflow past the stop). Each is 6 to 250 lines. **The list is frozen from here.** New findings from the L units are numbered in `candidate.md` section 4 for phase 4. Only a crash or a wrong result in phase 3 code becomes a unit, under the standing rule.
+- **Critical path:** WP40's friction logs L1 to L4 (running), then WP40-K. On WP36's side: gate pm15-41 (E3c, E4c, E5c, E1c, K5), then K2. Then WP28's G-1 and G-4 at the final head, and the design review for him. The estimate given him is the morning.
+- **Phase 4 list:** base defects 30 to 34 added this stretch (34 in all), the H20 line reworded, and the liveness cost stated beside 30.
+- **Rework and slips:**
+  - the PM sent or split four over-stop rounds without coming to the ACE first (E1c's 92, and G2.3's, G3.3's and G4.3's rounds A). All were approved after the fact, G2.3's to G4.3's on a delta check that found no hunk outside their findings. The rule that a split doesn't reset the stop is now in the briefs;
+  - a writer fitted under the stop with `# fmt: skip`, so sizes are now counted on formatted code;
+  - a merge defect (response-paths and E4b's hook) was caught at gate pm15-38 by the pinned tests, the case K4 now closes in CI;
+  - the ACE wrongly thought E3b had merged, and the PM corrected it;
+  - the issue triage session also closed the 30 issues, in parallel with the ACE. It was checked, and each issue has one comment.
+- **Strategy against MISSION-3.md:** design first (R-18) holds. `spec/` is untouched and its lags are numbered. The lean stack holds: K4's four packages are dev-only, and runtime dependencies are unchanged. The spine is unchanged. His packet has nothing open.
+- **Clean-up:** no processes of the ACE's. The pytest runs are live writers' and reviewers', each under 13 minutes old with a live parent (the PM checked at 23:13), and glassbox's runs are another project's. E3b's worktree is removed, and its branch waits for E3c's merge. No merged worktrees or branches remain. The triage session is archived.
+- **Rotation:** not now. PM15 holds about 16 units in flight across two gates. The quiet point is after WP28's acceptance, with his click.
