@@ -132,6 +132,11 @@ def test_n9_a_bound_no_float_holds_is_refused_not_a_crash():
     assert rv.proposal_formed(x) is False
 
 
+def test_the_driver_labels_a_number_no_float_holds_not_a_crash():
+    """Base defect 34's pattern at the coverage driver: 10**400 is labelled, not an OverflowError."""
+    assert rv.ap.actors.drive._g(10**400) == "int of 1329 bits"
+
+
 def test_n9_a_dispute_is_settled_by_the_adjudicator_alone_and_recorded():
     """The custodian disputes the adopted revision: nothing is enacted in adjudication, governance's
     ruling is not permissible to the role, and the adjudicator upholds version 2, an entry naming it,

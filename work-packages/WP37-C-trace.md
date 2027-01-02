@@ -32,3 +32,7 @@ The reviewer's patch, test first. A register that is not a tuple or list now rea
 ## Size
 
 123 lines by `git diff --numstat` over code, tests and README (revision.py 49+6, the tests 38+0, the README 23+7), of which the pasted run is 10 lines of the README's; 113 without it. This trace is beside the count.
+
+## Round A, the driver's label (the ACE, through PM15; Sat 02 Jan 2027, 00:50)
+
+The coverage driver's `_g` labeller (`notes/mission-3/research/reuse/roundtrip/coverage/drive.py`) raised OverflowError on 10**400 before anything was sent, a crash in phase 3 code. Fixed in base defect 34's pattern: the OverflowError is caught and the label gives the int's size in bits. No coverage test tests `_g`, so the test is in `f2/tests/test_f2_revision.py`, beside the 10**400 bound test: `test_the_driver_labels_a_number_no_float_holds_not_a_crash`. Red at 00:50:39 to 00:50:40 (`OverflowError: int too large to convert to float`, `drive.py:37`); green at 00:50:45 to 00:50:46. `test_f2_revision.py` whole, 00:50:50 to 00:53:17: 16 passed in 146.38s. Its own commit on this branch, outside `notes/mission-3/response-paths/` by the ACE's direction.
