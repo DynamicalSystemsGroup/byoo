@@ -29,7 +29,7 @@ ben completes w1: admitted and applied; w1 is done
 ann assigns w3 to ben: admitted and applied; w3 is with ben
 ```
 
-The tests, `uv run --frozen pytest notes/mission-3/games/firm/level1/tests -v`, run on Fri 01 Jan 2027 at 19:27, whole from collection:
+The tests, `uv run --frozen pytest notes/mission-3/games/firm/level1/tests -v`, run on Fri 01 Jan 2027 at 19:36, whole from collection:
 
 ```text
 collecting ... collected 19 items
@@ -54,5 +54,5 @@ notes/mission-3/games/firm/level1/tests/test_firm_level1.py::test_a_refusal_with
 notes/mission-3/games/firm/level1/tests/test_firm_level1.py::test_an_item_given_as_a_list_is_refused_with_no_stage_to_show PASSED [ 94%]
 notes/mission-3/games/firm/level1/tests/test_firm_level1.py::test_the_one_command_prints_the_core PASSED [100%]
 
-============================== 19 passed in 0.07s ==============================
+============================== 19 passed in 0.08s ==============================
 ```

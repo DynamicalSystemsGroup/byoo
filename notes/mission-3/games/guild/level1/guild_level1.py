@@ -5,9 +5,9 @@ checks the claim. At this level the game holds only that much: an issue is open 
 claimant, the first claim to arrive holds the issue, and a release reopens it. Crediting the work (from a credit
 reading through a sensor), the claim limit and claim ageing are level 2's (the spike, ``../spike.md``, section 7).
 
-Written, as ``docs/guides/tool_library.py`` is, against the contracts at their Versions on dev on 1 Jan 2027
-(WP40-L1b): parts C-P1 0.7 (the world model) and C-P2 0.8 (the rules), couplings C-K2 0.6, bindings C-B4 0.2 (who is
-asking) and adapter C-B5 0.22 (intake). Names are byoo's own.
+Written, as ``docs/guides/tool_library.py`` is, against the contracts at their Versions on dev before WP40-T4's
+revisions (WP40-L1b): parts C-P1 0.7 (the world model) and C-P2 0.8 (the rules), couplings C-K2 0.6, bindings C-B4
+0.2 (who is asking) and adapter C-B5 0.22 (intake). Names are byoo's own.
 """
 
 from functional import base

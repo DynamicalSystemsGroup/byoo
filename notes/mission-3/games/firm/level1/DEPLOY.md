@@ -1,6 +1,6 @@
 # The firm at level 1: the deploy record
 
-WP40-G4.1, default 17: the standard rig path as `docs/guides/simple-game.md` teaches it. The game's one file was copied into an empty folder outside the repository, under the session scratchpad in a folder named for the unit, and run by one command to its first answered move. First run on Fri 01 Jan 2027 at 18:36:54, and run again at 19:26:03 (America/New_York) in a folder named for WP40-L1b, after that unit took the guide's fixed `play()` into the game. `$BYOO` is this worktree's root and `$DEPLOY` the empty folder. Both are written as variables here so that no local path is committed.
+WP40-G4.1, default 17: the standard rig path as `docs/guides/simple-game.md` teaches it. The game's one file was copied into an empty folder outside the repository, under the session scratchpad in a folder named for the unit, and run by one command to its first answered move. First run on Fri 01 Jan 2027 at 18:36:54, and run again at 19:36:51 (America/New_York) in a folder named for WP40-L1b, after that unit took the guide's fixed `play()` into the game. `$BYOO` is this worktree's root and `$DEPLOY` the empty folder. Both are written as variables here so that no local path is committed.
 
 ## Commands typed, as typed, with the two paths written as `$BYOO` and `$DEPLOY`
 
@@ -26,13 +26,13 @@ ann assigns w3 to ben: admitted and applied; w3 is with ben
 
 | File | Lines |
 |---|---|
-| `firm.py` (copied whole, `rig()` inside it, as `tool_library.py` carries its own) | 126 |
+| `firm.py` (copied whole, `rig()` inside it, as `tool_library.py` carries its own) | 127 |
 
 ## Totals, from an empty folder to a running game
 
 | Files | Lines | Commands |
 |---|---|---|
-| 1 | 126 | 4 (`mkdir`, `cp`, `cd`, the run) |
+| 1 | 127 | 4 (`mkdir`, `cp`, `cd`, the run) |
 
 No byoo file was changed, and the run needed no configuration, no sensor, no actuator of the game's own, and no credential.
 

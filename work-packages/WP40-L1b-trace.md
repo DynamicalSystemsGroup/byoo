@@ -77,3 +77,14 @@ exit 0
 A grep of the added lines for the words in `scripts/vocabulary-prose-terms.txt` found none.
 
 After `git add`, Fri Jan  1 19:28:10 EST 2027: `uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_no_local_paths.py`, 2 passed.
+
+## Review fix (PM15's round)
+
+Written Fri 01 Jan 2027, 19:37 (EST). The fresh review passed with two fixes, made as PM15 gave them.
+
+1. **The firm's reason that names nothing.** A refusal whose names are empty printed `refused (malformed draft: )`. Test first: `play("tok-ann", None, "w1")` must say `refused (malformed draft); w1 is unassigned`. Before the code change (19:36:37): `1 failed, 18 passed`. `firm.py` now prints "kind: names" only when there are names, and the kind alone otherwise. `main()`'s output is unchanged. The deploy was re-run at 19:36:51 in `WP40-L1b/deploy-firm-r2`: same output, exit 0, copy byte-identical. DEPLOY.md now says 127 lines (was 126), with the re-run's time. The README's test run was re-run at 19:36, and only its timing line changed (0.07s to 0.08s).
+2. **The guild's docstring** now says the Versions are those "on dev before WP40-T4's revisions", since the game rests on C-P2.6 at 0.8.
+
+Lines: 11 added, 9 removed (20 changed), under the 60 stop.
+
+Checks, Fri Jan  1 19:37:02 EST 2027: guild 16 passed, crate relay 18, media outlet 8, firm 19; `ruff format --check` 23 files already formatted; `ruff check --no-force-exclude` all checks passed; the vocabulary check found no listed word (13 terms, 43 allowed hits); R-9's diff exit 0.

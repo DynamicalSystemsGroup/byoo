@@ -101,7 +101,8 @@ def rig():
             found = [(k[0], ", ".join(n)) for _, k, n in d.refusals if k]
         else:  # or a warning's kind and its guard
             found = d.warnings
-        said += f" ({found[0][0]}: {found[0][1]})" if found else ""  # the first reason
+        kind, names = found[0] if found else ("", "")  # the first reason, and what it names
+        said += (f" ({kind}: {names})" if names else f" ({kind})") if kind else ""
         said += f" and {r.move_state}" if r.move_state else ""
         if item not in tuple(ITEMS):  # not an item of the work list (a list, say): no stage
             return said

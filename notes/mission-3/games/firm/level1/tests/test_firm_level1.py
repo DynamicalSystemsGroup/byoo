@@ -86,6 +86,7 @@ def test_a_refusal_with_no_reason_says_refused_not_a_crash(monkeypatch):
 
 
 def test_an_item_given_as_a_list_is_refused_with_no_stage_to_show(play):
+    assert play("tok-ann", None, "w1") == "refused (malformed draft); w1 is unassigned"
     assert play("tok-ann", "assign", ["w1"], assignee="ben") == "refused (malformed draft: assign)"
 
 
