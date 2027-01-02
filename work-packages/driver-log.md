@@ -1329,3 +1329,10 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** at the phase boundary, as planned. Design before code held through phase 3 (R-18): no base code was written. The stack is lean, with no runtime dependency added. Remaining work for phase 3 is zero. Phase 4 waits on his read and his word.
 - **Cleanup:** only `dev` and `main` locally, no stale remote branch, one worktree (the shared checkout), and no process of the ACE's.
 - **PM rotation:** PM16's card is up, at this quiet point, for his click. PM15 holds.
+
+### Step-back, Sat 02 Jan 2027, 05:13 (ACE)
+
+- **The last two hours:** no merges, no acceptances, nothing in flight. CI is green on `14211c63`. Load peaked near 30 from glassbox and system services, not byoo.
+- **Strategy:** unchanged. Phase 3 is closed, and phase 4 waits on his read and word (R-18). Remaining work is zero until then.
+- **Cleanup:** only `dev` and `main`, one worktree, and no process of the ACE's.
+- **PM16's card** still waits for his click. PM15 holds.
