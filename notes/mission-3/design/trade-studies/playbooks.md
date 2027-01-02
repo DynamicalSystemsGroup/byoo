@@ -33,6 +33,15 @@ What serves the playbook slot: own code, or an existing tool or format, for hold
 - **C-B5.22.** An entry of an MCP adapter's tool list is one action in one case (or none), the filter is the role check and the first stage, and a fetch is one listing. It says nothing of how the plays beside a row are rendered, so the note "To S12" stands, and Finding 2 (no bound on a listing's size: rows times plays times text) stands: a row is now one per action and case, and neither clause bounds it.
 **No cell moves; the totals, sweeps and both draw sets (20,000 each, seed 4) stand as printed, and the recommendation (own code in the core, A and B as the study leaves them) stands.** Cited Versions for C-B5 in the Serves and Sources bullets are now 0.18; C-P6 stays 0.1.
 
+**Re-read against the contracts as of `f9534773b` (WP28-G1).** `git diff df47fcbdb f9534773b -- notes/mission-2/architecture/contracts/` over the clauses this study cites. Versions now: C-P6 (Version 0.1), unchanged; C-B5 (Version 0.25). Clause by clause:
+- **C-B5.3, changed in meaning in its lookup half; no cell.** A listing calls no oracle or coupling; a row reads the coupling's answer last kept for its case, or cannot be determined (C-B5.4; his ruling of 1 Jan 2027, 19:30). The sentences on the plays, which P2 and P7 read, are word for word as read.
+- **C-B5.22, changed in meaning the same way.** A fetch calls no coupling. It is cited only in the note to S12, which stands, and Finding 2 (no bound on the listing's size) stands.
+- **C-B5.23, changed in meaning for the CometBFT filling.** The node beside the application runs under one process supervisor. The sentence the study cites, that a game outside the repository runs without a change to the core, is word for word as read, so the left file form stays phase 5's.
+- **In the notes: C-B5.4.** A listing row calls no coupling; no play depends on it.
+- **Unchanged.** C-P6.1 to C-P6.8 and C-B5.15.
+
+**Rescored.** No cell. The totals (A 4.60, B 4.45, C 3.40, D 3.05, E 1.90), the sweeps and both draw sets stand as printed. **The pick holds:** own code in the core, A and B as the study leaves them.
+
 ## Alternatives
 
 | ID | Option | Concretely |

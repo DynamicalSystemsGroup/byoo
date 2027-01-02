@@ -37,6 +37,14 @@ It serves mission R-12 and R-18. It is hard to undo because every sensor a game 
 
 **Rescored.** Criterion 2, A 5 to 4; no other cell. Totals: A 4.48 to 4.36; B 3.10, C 3.33, D 3.20, E 2.65 and F 3.13 unchanged. The margins over the others fall by 0.12 (A leads C by 1.03). Sweeps, rerun at seed 4: criterion 8 now flips the leader to C above 0.3672 (from 0.3855); no other weight flips it, and at weight 1.0 on criterion 2 A ties with C and F at 4. Random weights (20,000 draws): A 94.5%, C 3.3%, B 1.8%, D 0.4%, F 0.0%, E 0.0% (from 95.8%, 2.4%, 1.5%, 0.3%). Cell shifts (20,000 draws): A 98.3%, C 0.8%, D 0.5%, F 0.4%, B 0.1%, E 0.0% (from 99.3%, 0.4%, 0.3%, 0.1%, 0.0%). **The recommendation (A, own code in the core, standard library only) stands and does not flip**, and it holds as the recommendation said it would, whichever way finding 1 was ruled. The form of the reading's time (ISO 8601 with an offset) is unchanged. Versions cited are updated to C-B1 0.7, C-P1 0.7, C-K2 0.6 and C-B2 0.7.
 
+**Re-read against the contracts as of `f9534773b` (WP28-G1).** `git diff df47fcbdb f9534773b -- notes/mission-2/architecture/contracts/` over the clauses this study cites. Versions now: C-B1 (Version 0.9), C-P1 (Version 0.8), C-K2 (Version 0.7), C-B2 (Version 0.9). Clause by clause:
+- **C-P1.11, changed in meaning; no cell.** An observation's update overwrites in the state of play, and a move's write reaches a later prior only as the fact's authority is observed again (C-B1.12). That restates the criterion's ground (a reading enters the state of play only through the observation update).
+- **Unchanged.** C-B1.1 to C-B1.16, C-B2.8, C-P1.9, C-P1.10, C-P1.12 and C-K2.8.
+- **In the notes: C-K2.3.** A condition may read the actor's issuer and subject; no sensor reads it.
+- **Not cited, bearing.** C-B1.17 (an actuator is required where a game's checks read an observation, whose token it tests) and C-B1.18 (assembly refuses a read nothing can supply, such as a fact with no bound sensor, oracle answer, starting value or write). Both decide which bindings a game needs, not the form of a reading, and read alike under every option.
+
+**Rescored.** No cell. The totals (A 4.36, C 3.33, D 3.20, F 3.13, B 3.10, E 2.65), the flip (criterion 8 above 0.3672, C leads) and both draw sets stand as printed. **The pick holds:** own code in the core, standard library only.
+
 ## Alternatives
 
 | Id | Option | Concretely | Licence; latest release; read | Adds to the core |
