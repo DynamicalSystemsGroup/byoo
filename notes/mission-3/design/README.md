@@ -262,6 +262,7 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, or that othe
 | WP36-decisions.md | Fri 01 Jan 2027, 23:56 | N6: the contract test forms phase 3 did not run, cited by each in-part row with its exact list, for phase 4's conformance suite | not yet: for his sight, in the design review |
 | WP40-decisions.md | Sat 02 Jan 2027, 00:00 | WP40 accepted; its zero cannot-be-said rests on the rule that keeps that kind for rungs 2 and 3, and C-K7.4 0.6 is the ACE's filled silence | not yet: for his sight, in the design review |
 | MISSION-3-decisions.md | Sat 02 Jan 2027, 09:12 | Phase 4's work breakdown (WP41 to WP49); three packages need his word on a new runtime dependency or binary (WP46, WP47, WP48) | not yet: for his OK after his read |
+| MISSION-3-decisions.md | Sat 02 Jan 2027, 09:24 | Phase 4 opened on his word, read as his OK of the breakdown's plan with WP41 first; the amendment, the two glossary entries and the dependencies of WP46 to WP48 stay his | not yet: the ACE's reading of "you can proceed" |
 
 ### Physical choices
 
