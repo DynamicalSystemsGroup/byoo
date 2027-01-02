@@ -500,7 +500,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     --with websockets==17.4 pytest notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py -v
 ```
 
-The second game's `gauges` column reads nothing, since no check reads the version in force; the fishery's shows the register each call read. The run of Fri 01 Jan 2027, 22:03:47 to 22:05:02 (WP37-F2d round A), pasted whole, with its exit status:
+The second game's `gauges` column reads nothing, since no check reads the version in force; the fishery's shows the register each call read. Each app hash covers the nonces the requests carry, fresh each run with their expiry instants, so it differs between runs while the first run and its replay agree; the results and the ledger hashes are fixed whatever the hash seed. The run of Fri 01 Jan 2027, 22:03:47 to 22:05:02 (WP37-F2d round A), pasted whole, with its exit status:
 
 ```text
 sequence revisions (N9), the second game
@@ -618,23 +618,24 @@ notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_c_b5_1
 ======================== 11 passed in 118.70s (0:01:58) ========================
 ```
 
-**N11, learn** (`f2/revision.py`, WP37-C; trace `work-packages/WP37-C-trace.md`). A proposal may name, as `answers`, the report case it answers. The deployment's record then holds the register of reports, the cases a reporting run's ledger shows raised (`raised`, over WP36-E3's `reporting.proved`, imported), and a MUST guard on `propose`, `answers_raised`, admits the proposal only if it names one of them as text; with no register it cannot be determined, and a proposal naming none is F2c's. The proposal's entry carries the case (the event kind's and log rule's `derive`, so F2c's entries are unchanged), and `answered` reads back from the record of revisions the report case each enacted version answers. Through the cached CometBFT v0.38.17, one validator on 127.0.0.1, each node started and stopped by its own PID: E3's report sequence raises `r1`; the designer proposes version 2, bounded at 12, answering `r1`; governance adopts it and the custodian enacts it at index 9; the proposal's entry names `r1`, the holder's anchor meets the chain, and the replay agrees. A proposal answering `r9`, which was not raised, `["r1"]` or `1` is refused as not admissible, naming `answers_raised`, not a crash. On F2c's build the proposal answering `r1` was a malformed draft, since `propose` declared no `answers`.
+**N11, learn** (`f2/revision.py`, WP37-C; trace `work-packages/WP37-C-trace.md`). A proposal may name, as `answers`, the report case it answers. The deployment's record then holds the register of reports, the cases a reporting run's ledger shows raised (`raised`, over WP36-E3's `reporting.proved`, imported), and a MUST guard on `propose`, `answers_raised`, admits the proposal only if it names one of them as text; with no register, or one of no form, it cannot be determined, and a proposal naming none is F2c's. The proposal's entry carries the case (the event kind's and log rule's `derive`, so F2c's entries are unchanged), and `answered` reads back from the record of revisions the report case each enacted version answers. Through the cached CometBFT v0.38.17, one validator on 127.0.0.1, each node started and stopped by its own PID: E3's report sequence raises `r1`; the designer proposes version 2, bounded at 12, answering `r1`; governance adopts it and the custodian enacts it at index 9; the proposal's entry names `r1`, the holder's anchor meets the chain, and the replay agrees; a second proposal answering `r1`, version 3, refused by governance, is not among the versions `answered` gives. A proposal answering `r9`, which was not raised, `["r1"]` or `1` is refused as not admissible, naming `answers_raised`, not a crash. On F2c's build the proposal answering `r1` was a malformed draft, since `propose` declared no `answers`.
 
 ```sh
 uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
     --with websockets==17.4 pytest notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py -v -k n11
 ```
 
-The tests, the run of Sat 02 Jan 2027, 00:03:01 to 00:03:33, the local header lines left out (each test's node started and stopped by its own PID; the first also runs E3's report sequence):
+The tests, the run of Sat 02 Jan 2027, 00:46:37 to 00:47:09 (round A), the local header lines left out (the first two each start and stop a node by its own PID, the first also running E3's report sequence; the third runs in process):
 
 ```text
 ============================= test session starts ==============================
-collecting ... collected 14 items / 12 deselected / 2 selected
+collecting ... collected 15 items / 12 deselected / 3 selected
 
-notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n11_a_proposal_names_the_report_case_it_answers_and_its_entry_records_it PASSED [ 50%]
-notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n11_a_proposal_naming_no_raised_report_case_or_one_of_no_form_is_refused PASSED [100%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n11_a_proposal_names_the_report_case_it_answers_and_its_entry_records_it PASSED [ 33%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n11_a_proposal_naming_no_raised_report_case_or_one_of_no_form_is_refused PASSED [ 66%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n11_the_register_of_reports_read_whole_or_cannot_be_determined PASSED [100%]
 
-====================== 2 passed, 12 deselected in 31.30s =======================
+====================== 3 passed, 12 deselected in 30.93s =======================
 ```
 
 **F2's rows shown:**
@@ -646,6 +647,6 @@ notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n11_a_
 | **N8**, the release and its replay (F2c) | **shown**: a wrong bound released at index 9, the return at 14; each entry names its version and its start index, so a reused name is told apart (F2d); the replay exact across both boundaries | `test_n8_the_wrong_bound_the_return_and_each_entry_naming_its_version`; `test_n8_the_replay_is_exact_across_both_version_boundaries`; `test_n8_a_version_name_reused_is_told_apart_by_its_start_index` |
 | **N9**, govern the designer and custodian (F2c, F2d) | **shown**: propose, adopt and refuse, each role at its stage; the record of revisions one chain at the holder, giving the plan; another declaration found by the holder's replay; a malformed revision refused, not a crash; a dispute settled by the adjudicator alone; an enactment whose receipt never comes, queued and unknown | `test_n9_the_designer_proposes_governance_adopts_or_refuses_the_custodian_enacts`; `test_n9_the_record_of_revisions_is_one_chain_at_the_holder_and_gives_the_plan`; `test_n9_a_custodian_running_another_declaration_is_found_by_the_holders_replay`; `test_n9_a_malformed_revision_is_refused_not_a_crash`; `test_n9_a_dispute_is_settled_by_the_adjudicator_alone_and_recorded`; `test_c_b5_16_an_enactment_whose_receipt_never_comes_stays_queued_and_unknown` |
 | **N10**, the custodian's part (F2c) | **shown**: *reduced* then *draining*, each refusal naming the posture; the dropped last entry shown against the holder's anchor, not without one | `test_n10_reduced_then_draining_each_refusal_naming_the_posture`; `test_n10_a_dropped_last_entry_shows_against_the_holders_anchor_not_without_it` |
-| **N11**, learn (WP37-C) | **shown**: `r1`, raised by WP36-E3's report move, is named by a proposal in the second game as the case it answers; governance adopts it and the custodian enacts it; the proposal's entry names `r1`, read back from the record of revisions for the enacted version; a case not raised, or one of no form, refused as not admissible, naming `answers_raised` | `test_n11_a_proposal_names_the_report_case_it_answers_and_its_entry_records_it`; `test_n11_a_proposal_naming_no_raised_report_case_or_one_of_no_form_is_refused` |
+| **N11**, learn (WP37-C) | **shown**: `r1`, raised by WP36-E3's report move, is named by a proposal in the second game as the case it answers; governance adopts it and the custodian enacts it; the proposal's entry names `r1`, read back from the record of revisions for the enacted version; a case not raised, or one of no form, refused as not admissible, naming `answers_raised`; a register of no form, or none, cannot be determined | `test_n11_a_proposal_names_the_report_case_it_answers_and_its_entry_records_it`; `test_n11_a_proposal_naming_no_raised_report_case_or_one_of_no_form_is_refused`; `test_n11_the_register_of_reports_read_whole_or_cannot_be_determined` |
 
 Status after WP37-C: all six of F2's rows are shown.

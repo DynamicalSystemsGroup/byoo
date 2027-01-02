@@ -15,13 +15,19 @@ No web source opened; no private source opened; no command run in a reference cl
 3. **The entry carries the case by `derive`.** An event kind's fields are read as `ctx[f]`, so a field `answers` would fail a proposal naming none. The event kind's and log rule's `derive` add it only when given, so F2c's entries, and their hashes, are unchanged (the last ledger hash of each of F2c's four runs is as pasted).
 4. **The register is seeded from WP36's ledger.** `raised` reads the report cases from a reporting run's `reported` entries; `answering` gives F2c's game with that register. The reporting run is `reporting.proved`, imported, through the node, as E3c runs it. The two games run one after the other, joined through the record, as F2c joins the second game and the fishery.
 5. **Red first.** The two tests, written before the build, failed at 00:02:11 to 00:02:33: `AttributeError: module 'revision' has no attribute 'raised'` and `... 'answering'`. On F2c's build, in process, the proposal answering `r1` is refused as a malformed draft, since `propose` declared no `answers`. Green at 00:03:01 to 00:03:33.
-6. **App hashes.** F2c's pasted app hashes differ from any fresh run, dev's own build included (a copy of dev's `revision.py`, run once and deleted, gave other app hashes with the same ledger hashes). So F2c's paste is not re-pasted.
+6. **App hashes.** F2c's pasted app hashes differ from any fresh run, dev's own build included (a copy of dev's `revision.py`, run once and deleted, gave other app hashes with the same ledger hashes). The cause is the request nonces: the carrier's app hash covers `seen`, the nonces the blocks hold (`notes/mission-3/research/reuse/roundtrip/coverage/carrier.py`, line 489), fresh each run with their expiry instants. So the first run and its replay agree, the results and ledger hashes are fixed, and F2c's paste is not re-pasted; round A says so under F2c's run.
 
 ## Runs
 
 - The f2 tests folder, Sat 02 Jan 2027, 00:06:27 to 00:10:11: 26 passed in 223.52s.
 - The response paths' fishery tests, 00:12:11 to 00:14:13: 26 passed in 121.15s.
 - `test_f2_revision.py` again after `answer` moved above the event kinds (no change in behaviour), 00:16:01 to 00:18:30: 14 passed in 148.50s.
+
+## Round A (PM15's fresh review, pass with fixes; Sat 02 Jan 2027, 00:46)
+
+The reviewer's patch, test first. A register that is not a tuple or list now reads cannot be determined (C-K2.3): before, a text register was read by substring, so "r12" admitted "r1". Red at 00:46:28 to 00:46:29: `test_n11_the_register_of_reports_read_whole_or_cannot_be_determined` gave `[None, True, True]`, not `[None, None, True]`. Green with the guard's fix, the `-k n11` run at 00:46:37 to 00:47:09: 3 passed in 30.93s. The first N11 test adds a second proposal answering `r1`, version 3, refused by governance; `answered` stays `{"2": "r1"}`. The README says why app hashes differ between runs, and takes the third test and the new run. Base defect 37 (a malformed draft refused at the carrier's intake takes no sequence index): neither the README nor this trace names such a refusal's index against the base, so nothing cites it.
+
+`test_f2_revision.py` whole, 00:47:42 to 00:50:09: 15 passed in 146.51s.
 
 ## Size
 

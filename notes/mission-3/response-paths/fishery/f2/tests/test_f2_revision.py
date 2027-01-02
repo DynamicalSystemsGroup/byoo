@@ -198,10 +198,11 @@ def test_n11_a_proposal_names_the_report_case_it_answers_and_its_entry_records_i
     cases = rv.raised(reported)
     assert cases == ("r1",)
     steps = [rv.move("designer", "propose", version="2", bound=12.0, answers="r1")]
-    run = rv.through(rv.answering(cases), [*steps, *rv.STEPS[2:4]], "tok-designer")
-    assert [o[:3] for o in outcomes(run)] == [ADMITTED] * 3
+    steps += [*rv.STEPS[2:4], rv.move("designer", "propose", version="3", bound=20.0, answers="r1")]
+    run = rv.through(rv.answering(cases), [*steps, rv.STEPS[9]], "tok-designer")
+    assert [o[:3] for o in outcomes(run)] == [ADMITTED] * 5
     zs = run["first"].run.ledger
-    (proposal,) = [z for z in zs if z.env.kind == "proposal"]
+    proposal = next(z for z in zs if z.env.kind == "proposal")
     assert proposal.payload == {"version": "2", "bound": 12.0, "answers": "r1"}
     assert rv.answered(zs) == {"2": "r1"} and rv.plan_of(zs) == ((0, "1", 20.0), (9, "2", 12.0))
     assert rv.lg.checked(zs, run["first"].run.holder)[rv.DEPLOYMENT].anchored and run["same"]
@@ -218,3 +219,18 @@ def test_n11_a_proposal_naming_no_raised_report_case_or_one_of_no_form_is_refuse
     refused = [[["not admissible"], ["answers_raised"]]]
     assert [o[:2] for o in outcomes(run)] == [["refused", refused]] * 3
     assert not [z for z in run["first"].run.ledger if z.env.kind == "proposal"] and run["same"]
+
+
+def test_n11_the_register_of_reports_read_whole_or_cannot_be_determined():
+    """C-K2.3: no register, or one of no form, reads cannot be determined, never by substring."""
+
+    def x(reg):
+        seen = {} if reg is None else {(rv.DEPLOYMENT, "reports"): SimpleNamespace(value=reg)}
+        return SimpleNamespace(
+            params={"answers": "r1"},
+            param={"answers": "r1"}.get,
+            observation=seen,
+            case=rv.DEPLOYMENT,
+        )
+
+    assert [rv.answers_raised(x(r)) for r in (None, "r12", ("r0", "r1"))] == [None, None, True]

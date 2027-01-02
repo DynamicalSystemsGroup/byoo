@@ -94,7 +94,9 @@ def answers_raised(x):
     if x.params is not None and "answers" not in x.params:
         return True
     r, case = x.observation.get((x.case, "reports")), x.param("answers")
-    return None if r is None else isinstance(case, str) and case in r.value
+    if r is None or not isinstance(r.value, tuple | list):
+        return None  # no register, or one of no form: cannot be determined (C-K2.3)
+    return isinstance(case, str) and case in r.value
 
 
 def as_adopted(x):
