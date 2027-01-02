@@ -75,6 +75,21 @@ WP43 now closes 12: C-P4.2, C-P4.5, C-K5.1 to C-K5.3, C-K5.7, C-K6.1 to C-K6.4, 
 
 Round A's size: 26 (ledger.py 10 + 1, the tests 13 + 2). The two bounds the review asked for under default 9 come to 47 lines, so they are round B.
 
+## Round B: the two bounds of default 9
+
+| Time | Run | Result |
+|---|---|---|
+| 12:18:34 | the two tests, before the bounds | red: 2 failed; 18 levels of `[x, x]` took seconds and were hashed, and the integers were not refused |
+| 12:18:52 | `PARTS` and `INT_BITS` in the walk | green: 114 passed |
+| 12:22 (on round A, `f870ad047`) | the same, restored; every targeted run below | green |
+
+- **Shared parts.** `PARTS = 100_000`: a covered value or the payload may have that many parts, a part held in several places counted at each. The walk counts each part it meets and refuses the value past the bound, so a list reused at every level is refused in well under a second, not hashed after seconds. This follows the first mission's `step/canonical.py` (`SHARING_EXTRA`, read by `git show f2d8fcec7685:src/byoo/step/canonical.py`), with a plain count of parts beside the depth in place of its count of extra places. Test: `test_a_value_of_more_parts_than_the_bound_is_refused_one_shared_list_counted_at_each_place`.
+- **The digit limit.** `INT_BITS = 2126`: an integer may have at most 2126 bits, so at most 640 decimal digits. That is the interpreter's lowest digit limit (`sys.int_info.str_digits_check_threshold`), so JSON writes the integer under any setting, and two readers can't disagree on whether it has text. It is the first mission's bound for parameters (`PARAM_INT_BITS`). Test: `test_an_integer_past_640_digits_is_refused_whatever_the_interpreters_digit_limit`. It sets the limit to 640 and restores it.
+- **Both are departures from `spec/`** that refuse values at build and move no hash `spec/` gives. `spec/` has neither bound, and `spec/`'s `loggable` accepts such values. The 60-case R-7 comparison stays green with both.
+- `canonical` is now `canonical(v)`, with the walk in a private `_walk(v, depth, left)`. The public `depth` argument is gone, since nothing outside the module used it.
+
+Round B's size: 47 (ledger.py 20 + 6, the tests 21 + 0).
+
 ## Reuse (mission R-16)
 
 - **`spec/`.** `functional/base.py`: `Envelope` becomes `Bundle` (the glossary's word, default 10), with version 2's five fields on it; `Entry`; `PROVENANCES`; `canonical` and `_dump`, kept rule for rule; `loggable`'s bound of 64, now enforced inside the walk; `COVERED`; `_h`, becoming `text` and the hash over it; `entry`; `intact`; `Chain`; `check_chain`. `logical/clock.py`: `TimedEnvelope`, the model for a covered extension, and the oracle of its test. `tests/functional/test_functional_chain.py`: the model for the chain tests (the break table, the anchor cases, no content in the verdict).
@@ -95,11 +110,11 @@ Additions plus deletions, code, tests and data: `src/byoo/ledger.py` 243, `tests
 
 ## Count
 
-`uv run --frozen python scripts/count_core.py`, from the working tree at 12:05:
+`uv run --frozen python scripts/count_core.py`, from the working tree at 12:22, with round B (at 12:05, before rounds A and B, `thin_core_lines` was 261):
 
 ```
-core_lines 262
-thin_core_lines 261 of 14998
+core_lines 285
+thin_core_lines 284 of 14998
 outside_core_lines adapters 0 of 14998
 outside_core_lines stores 1 of 14998
 outside_core_lines engines 0 of 14998

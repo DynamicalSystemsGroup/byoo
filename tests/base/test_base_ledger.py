@@ -12,6 +12,7 @@ import copy
 import hashlib
 import json
 import pickle
+import sys
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import ClassVar
@@ -208,6 +209,26 @@ def test_the_bound_is_spec_s_64_as_its_loggable_reads_it_and_a_value_that_holds_
     loop.append(loop)
     with pytest.raises(ValueError, match="deep"):
         make(payload={"d": loop})
+
+
+def test_a_value_of_more_parts_than_the_bound_is_refused_one_shared_list_counted_at_each_place():
+    x: list = []
+    for _ in range(18):  # 2**19 places, each walked: refused at the bound, not after seconds
+        x = [x, x]
+    with pytest.raises(ValueError, match="parts"):
+        make(payload={"x": x})
+
+
+def test_an_integer_past_640_digits_is_refused_whatever_the_interpreters_digit_limit():
+    limit = sys.get_int_max_str_digits()
+    try:
+        sys.set_int_max_str_digits(640)  # the lowest setting the interpreter allows
+        assert lg.intact(make(payload={"v": 2**lg.INT_BITS - 1}))  # 640 digits
+    finally:
+        sys.set_int_max_str_digits(limit)
+    for past in (2**lg.INT_BITS, 10**4300):
+        with pytest.raises(ValueError, match="bits"):
+            make(payload={"v": past})
 
 
 # C-B3.5: the id from content.

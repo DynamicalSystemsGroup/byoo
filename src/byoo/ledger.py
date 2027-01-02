@@ -42,6 +42,12 @@ PROVENANCES = ("actuated", "observed", "reported", "deviation")
 BOUND = 64
 """How deeply a value may nest: a dataclass, mapping, set or sequence counts one level (``spec/``'s bound)."""
 
+PARTS = 100_000
+"""The most parts a covered value or the payload may have, a part held in several places counted at each."""
+
+INT_BITS = 2126
+"""The most bits an integer may have: at most 640 digits, which JSON writes under any digit limit of the interpreter."""
+
 SEQUENCE = ("sequence", "batch", "place", "arrived", "source")
 """Version 2's sequence fields: the item's index, its batch's number, its place in the batch, its two instants."""
 
@@ -90,18 +96,26 @@ class Entry:
     payload: Mapping[object, object]
 
 
-def canonical(v: object, depth: int | None = None) -> object:
-    """The type-tagged, JSON-ready form of a value (rules 1 to 3), with ``depth`` levels of nesting still allowed
-    (:data:`BOUND` by default).
+def canonical(v: object) -> object:
+    """The type-tagged, JSON-ready form of a value (rules 1 to 3).
 
     Raises
     ------
     TypeError
         For a value of no kind rule 1 names.
     ValueError
-        For a value nested past the bound, one that holds itself among them.
+        For a value nested past :data:`BOUND` (one that holds itself among them), of more than :data:`PARTS`
+        parts, or holding an integer of more than :data:`INT_BITS` bits.
     """
-    depth = BOUND if depth is None else depth
+    return _walk(v, BOUND, [PARTS])
+
+
+def _walk(v: object, depth: int, left: list[int]) -> object:
+    left[0] -= 1
+    if left[0] < 0:
+        raise ValueError(f"a value of more than {PARTS} parts")
+    if isinstance(v, int) and not isinstance(v, bool) and v.bit_length() > INT_BITS:
+        raise ValueError(f"an integer of more than {INT_BITS} bits")
     if v is None or isinstance(v, str | bool | int | float):
         return v
     if isinstance(v, bytes):
@@ -111,7 +125,7 @@ def canonical(v: object, depth: int | None = None) -> object:
         raise TypeError(f"{type(v).__name__} has no canonical form")
     if depth <= 0:
         raise ValueError(f"a value nested more than {BOUND} deep")
-    c = partial(canonical, depth=depth - 1)
+    c = partial(_walk, depth=depth - 1, left=left)
     if record:
         return ["dc", type(v).__name__, [[f.name, c(getattr(v, f.name))] for f in fields(v)]]
     if isinstance(v, Mapping):
