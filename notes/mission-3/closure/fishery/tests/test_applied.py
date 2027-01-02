@@ -99,3 +99,20 @@ def test_carried_item_2_the_listing_through_abci_query_conforms():
         r[5] == ["metric evaluation", "rule check"] and r[7] is None for r in writes
     )
     assert [x["actor"] for x, _ in listings][-1] is None  # not verified: no actor, no rows
+
+
+def test_c_k4_7_an_estimate_of_no_value_is_refused_where_a_bound_rule_refuses_and_malformed_always():
+    """``several`` on restock's estimate of no value: under its fourth-form rule refused whatever its
+    kind; under the inform-only rule alone refused only as malformed (C-B2.4), else ``spec/``'s warning
+    stands (C-K4.7); an earlier refusal is kept."""
+    decl, move = ap.d.extended(), ex.Act("restock", "bay", {"amount": 5.0})
+    for kind in ("malformed measure output", "cannot be determined", "code failure"):
+        est = ex.refused([(kind, "depletion")])
+        warned = ex.Ruling("allowed", warnings=((kind, "depletion"),))
+        alone = {**ap.d.ENTRIES, "restock": ()}
+        for entries, refuses in ((ap.d.ENTRIES, True), (alone, kind == "malformed measure output")):
+            fill = ap.several(decl, lambda i, v=warned: {"verdict": v}, ap.d.RULES, entries)
+            assert fill({"move": move, "estimate": est})["verdict"] == (est if refuses else warned)
+        kept = ex.refused([("cannot be determined", "handler")])
+        fill = ap.several(decl, lambda i, v=kept: {"verdict": v}, ap.d.RULES, ap.d.ENTRIES)
+        assert fill({"move": move, "estimate": est})["verdict"] == kept

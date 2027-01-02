@@ -91,6 +91,7 @@ LEDGER = (
     LogRule("restocked", "ledger", ("amount", "position")),
     LogRule("refusal", "ledger", ("decision", "move_result")),
 )
+MALFORMED = "malformed measure output"
 SLOW = {"slow_recovery": d.FourthForm("slow_recovery", (0.0, 1.0), 0.25, 2.0)}
 """A second fourth-form rule, bound beside ``recovery`` in the rules run only."""
 
@@ -102,14 +103,17 @@ def several(decl, plain, rules, entries):
 
     def fill(i):
         out, u, est = plain(i), i["move"], i["estimate"]
-        if isinstance(est, ex.Ruling) and out["verdict"].status == "allowed":
-            return {"verdict": est}  # a refused estimate, under every form (C-B2.4, C-K4.7)
         a = u and decl.action(u.action)
+        bound = (*entries.get(u.action, ()), *d.UNIVERSAL) if a else ()
+        if isinstance(est, ex.Ruling) and out["verdict"].status == "allowed":
+            # malformed under every form (C-B2.4); the rest where a bound rule refuses (C-K4.7)
+            strict = any(getattr(rules[n], "form", None) != "inform only" for n in bound)
+            if no := [(k, n) for k, n in zip(est.kinds, est.names) if strict or k == MALFORMED]:
+                return {"verdict": ex.refused(no, reasons=est.reasons)}
         if not (isinstance(est, ex.Estimated) and a and a.kind == "write"):
             return out
         if out["verdict"].status != "allowed":
             return out
-        bound = (*entries.get(u.action, ()), *d.UNIVERSAL)
         broken = [n for n in bound if not d.holds(rules[n], est.delta)]
         reads = est.reads if decl.rule_reads else {}
         no = ex.refused([("improvement rule broken", n) for n in broken], reads=reads)

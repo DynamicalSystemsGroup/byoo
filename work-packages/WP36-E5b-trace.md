@@ -230,9 +230,9 @@ Fri Jan  1 21:09:33 EST 2027
 PM15's round B, with the ACE's reading of C-K4.7 (C-B2.4 refuses a malformed measure output on every call, under every form; "never refuses" covers only the verdict on a well-formed estimate):
 
 1. **F2, option (a).** An act past `MAX_TX` sends intake's own record, `carrier.recorded(key, wal, "intake", ["malformed draft"], [action])`, linked through `on_node` in the chain of no case: block `entry`, no index, `n` unchanged. E5b-F2 is closed and leaves the row's not-run list.
-2. **B1, in E1b's `several`** (`fishery/applied.py`): a refused estimate (a `Ruling`) is refused with the estimate's own refusal under every form, inform only included, where the verdict so far allows. The -1.0 restock had two reasons: `spec/`'s inform-only branch, which turns the refused estimate into a warning (base defect 20), and `several` returning that verdict, fixed here. E5b-F1 is closed on the node path.
+2. **B1, in E1b's `several`** (`fishery/applied.py`): a refused estimate (a `Ruling`) is refused with the estimate's own refusal under every form, inform only included, where the verdict so far allows. The -1.0 case had two reasons: `spec/`'s inform-only branch, which turns the refused estimate into a warning (base defect 20), and `several` returning that verdict, fixed here. E5b-F1 is closed on the node path.
 3. **B2.** `OperationsApp._finalize` adds the decision's warnings, each with its reason, as the outcome's last entry; `act` returns a `warnings` list, empty where nothing reached a decision.
-4. **Tests.** C-B5.20's test takes two more sequences on both adapters: a restock whose measure gives -1.0 on every call, refused malformed measure output (the twelfth type), and the coupled fishery's shoal run, whose SHOULD warnings arrive each with its reason (not met; the floor watch's raise). The too-big act's test expects block `entry`.
+4. **Tests.** C-B5.20's test takes two more sequences on both adapters: a measure giving -1.0 on every call, whose refusal as malformed measure output (the twelfth type) comes at the season's opening, bound to the inform-only rule alone (corrected in round C, which said the restock: the restock after it meets a season not open), and the coupled fishery's shoal run, whose SHOULD warnings arrive each with its reason (not met; the floor watch's raise). The too-big act's test expects block `entry`.
 
 Red, the two tests on round B's tests over round A's code:
 
@@ -306,5 +306,40 @@ Green, the adapter, image and closure fishery suites with the six pins:
 Fri Jan  1 21:45:58 EST 2027
 144 passed in 220.34s (0:03:40)
 Fri Jan  1 21:49:39 EST 2027
+```
+
+## Round C
+
+The ACE's ruling (a), the clause's words (`WP36-decisions.md`, 21:45): under inform only, only malformed measure output refuses (C-B2.4); cannot be determined and code failure warn, as a SHOULD does (C-B5.24); all three refuse under a bound rule of another form. From the reviewer's `e5bab-roundC.diff`:
+
+1. **`several`, narrowed** (`fishery/applied.py`): where the verdict so far allows and the estimate is refused, its malformed measure output refuses under every form, and its other kinds only where a bound rule is not inform only; `MALFORMED` names the kind, and the later `bound` line goes, computed once above.
+2. **`test_c_k4_7_an_estimate_of_no_value_is_refused_where_a_bound_rule_refuses_and_malformed_always`** (`fishery/tests/test_applied.py`), in process: each of the three kinds on the restock, under its fourth-form binding (refused) and under the inform-only rule alone (refused only as malformed, else `spec/`'s warning stands), and an earlier refusal kept.
+3. **The C-B5 row**: the -1.0 case is a season's opening, bound to the inform-only rule alone, and the in-process `several` clause cites C-B2.4, C-K4.7 as WP28-T4 words it, base defect 20 and the ruling. Round B's trace said "restock" for the -1.0 case; corrected above: the refusal comes at the opening, and the restock after it meets a season not open.
+
+Red on the tip (round D's code), the new test:
+
+```text
+Fri Jan  1 21:50:37 EST 2027
+E               AssertionError: assert Ruling(status... earlier=None) == Ruling(status... earlier=None)
+E                 
+E                 Omitting 3 identical items, use -vv to show
+E                 Differing attributes:
+E                 ['status', 'kinds', 'names', 'warnings']
+E                 
+E                 Drill down into differing attribute status:
+E                   status: 'refused' != 'allowed'...
+E                 
+E                 ...Full output truncated, use '-vv' to show
+FAILED notes/mission-3/closure/fishery/tests/test_applied.py::test_c_k4_7_an_estimate_of_no_value_is_refused_where_a_bound_rule_refuses_and_malformed_always
+1 failed, 1 passed, 5 deselected in 34.85s
+Fri Jan  1 21:51:12 EST 2027
+```
+
+Green, the adapter, image and closure fishery suites with the six pins:
+
+```text
+Fri Jan  1 21:51:31 EST 2027
+145 passed in 221.60s (0:03:41)
+Fri Jan  1 21:55:14 EST 2027
 ```
 
