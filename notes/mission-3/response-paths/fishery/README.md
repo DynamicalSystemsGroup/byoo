@@ -108,7 +108,7 @@ notes/mission-3/response-paths/fishery/tests/test_path_b.py::test_n2_rung_0_in_t
 
 What it builds, in `synthesis.md`'s drop-in form:
 
-- **The band coupling** (N2, rung 1): (a) in the couplings slot, `band_coupling(kind, edge, clear, latch)`, answering the SHOULD guard `out_of_band` on `harvest` (C-K7, C-P2.5). The stock after the haul must be at or above 25, or at or above 30 while the latch fact reads amber. A fact it cannot be given is cannot be determined, never false (C-K7.3).
+- **The band coupling** (N2, rung 1): (a) in the couplings slot, `band_coupling(kind, edge, clear, latch)`, answering the SHOULD guard `out_of_band` on `harvest` (C-K7, C-P2.5). The stock after the haul must be at or above 25, or at or above 30 while the latch fact reads amber. A fact it cannot be given, or a latch outside its colours, is cannot be determined, never false (C-K7.3).
 - **The provisioned agent** (N2, N3, N6): (a) declared in the game. Its role is `steward`, its grants are `latch`, `recover` and `close_season` at the open stage, and it has four plays: latch, recover (at open and at recovery) and wind down (C-P5, C-K1.3, C-P6.5).
 - **Recovery** (N3, rung 0): a stage where `harvest` is not afforded; `restock` reads the trawl alone (`trawl_reads`, and `room_to_grow` on the trawl), unlike the harvest's guard on both gauges. A gauge fails by an outside change and then gives no reading.
 - **The handler** (N3): (b) the binding's part under C-B5.24, holding for the warden a `restock` the trawl cannot read. The MUST still refuses it as cannot be determined.
