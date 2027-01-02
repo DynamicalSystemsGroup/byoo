@@ -9,7 +9,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 - WP28's G-3 (marking the not-yet sight rows in the design README) and G-5 (recording his read of the packet) are his acts, recorded after his read.
 - **Phase 4 waits on his read.** Its inputs are candidate.md's section 4 (base defects 1 to 37, N1 to N6) and the H items.
 
-**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-48 (pm15-46: WP41-F1 and F2; pm15-47: WP41-F3 and F3b; pm15-48: WP42-W1, WP43-L1 and L1b, defect 38).
+**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-49 (pm15-46: WP41-F1 and F2; pm15-47: WP41-F3 and F3b; pm15-48: WP42-W1, WP43-L1 and L1b, defect 38; pm15-49: WP42-W2, W3 and W3b to W3g).
 - pm15-41: WP36-E3c, E4c, E5c, E1c.
 - pm15-42: WP40's G and L units, K, WP37-N10 and WP36-K5.
 - pm15-43: WP36-K2.
@@ -36,7 +36,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 
 Baseline: `--full` 4291 passed, 4 skipped, 20 xfailed; notes step 495 passed, 36 skipped, 1 xfailed.
 
-**Left for PM16:** W1, L1 and L1b merged in pm15-48 (with base defect 38). W2 and W3 run side by side; then WP43's L2 (after W2 and W3) and L3, L3b; W4 after L1 and W3; then W5a, W5b, W6 (after L2). Every writer sends the numstat before each commit; sizes are additions plus deletions; fix rounds that add a test per finding run about 1.5 times the estimate (the ACE). WP45's scope carries the 15 clauses re-pointed to it and the heads' None/'null' JSON collision; WP46, WP47 and WP48 cite the chief engineer's allowances in MISSION-3-decisions. The report to the ACE at each gate covers the critical path, blockers, rework and deferrals.
+**Left for PM16:** W1, L1 and L1b merged in pm15-48 (with base defect 38); W2 and W3 (with W3b to W3g) in pm15-49. WP43-L2 and WP42-W4 run side by side (L2 adds `ledger_slot.py` and leaves `game.py` and `assembly.py` to W4 and W6); then L3, L3b; W5a, W5b, and W6 after L2. Every writer sends the numstat before each commit; sizes are additions plus deletions; each test-bearing item runs 1.5 to 2 times the first guess (the ACE, 13:12); a cut to fit a unit is reported as a deferral when made (13:04). W4, W5a and W5b each add end-to-end plants for C-P1.4 and C-P2.4 (12:55, 13:04), checked at WP42's acceptance; W5b carries an action's writes and a condition's reads (13:04, item 2), and for later briefs: a forecast declaring writes (C-P1.11, WP45), a move writing a read or observation kind (C-K2, W5b), a self-derived kind (C-P1.8, WP44). WP45's scope carries the 15 clauses re-pointed to it and the heads' None/'null' JSON collision; WP46, WP47 and WP48 cite the chief engineer's allowances in MISSION-3-decisions. The report to the ACE at each gate covers the critical path, blockers, rework and deferrals.
 
 ## Handover from PM14 (Thu 31 Dec 2026, 23:43; taken over by PM15 at 23:44)
 
@@ -396,7 +396,9 @@ Baseline: `--full` 4291 passed, 4 skipped, 20 xfailed; notes step 495 passed, 36
 | WP42-W1 | writer | | merged | | the registry frame; values, declared (AssemblyCheck), game and assembly frames; gate pm15-48 |
 | WP43-L1 | writer | | merged | | ledger.py: byte forms v1 and v2, chain check, heads, two bounds; 5 clauses on base; 13 re-points; defect 38; gate pm15-48 |
 | WP43-L1b | writer | | merged | | logs.py: the one line and its sink; gate pm15-48 |
-| WP42-W2 | writer | WP42-W2 | active | | world.py: C-P1.1 to C-P1.6, C-P1.12; row S1 F2 |
-| WP42-W3 | writer | WP42-W3 | active | | rules.py: C-P2.2, .3, .4, .9; rows S2 F2 (c), 24, 33 |
+| WP42-W2 | writer | | merged | | world.py: C-P1.1 to C-P1.6, C-P1.12; row S1 F2; rounds A, B; gate pm15-49 |
+| WP42-W3 | writer | | merged | | rules.py: C-P2.2, .3, .4, .9; rows S2 F2 (c), 24, 33; W3b (empty parts refused) to W3g; gate pm15-49 |
+| WP43-L2 | writer | WP43-L2 | active | | ledger_slot.py: C-P4.2, C-P4.5, C-K5.1 to .3, .7, C-K6.1 to .3 |
+| WP42-W4 | writer | WP42-W4 | active | | metrics.py: C-P3, C-K3, C-K4 share; rows 14, C-K4.3, S3; C-P1.4 and C-P2.4 metric plants |
 | WP28-T4 | writer | | merged | | C-K4.7's clause: malformed measure output refused under every form; gate pm15-37 |
 | WP28-T5 | writer | | merged | | the open-circuit check as C-B1.18; H20's line; gate pm15-40 |
