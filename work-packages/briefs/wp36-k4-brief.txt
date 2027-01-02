@@ -1,0 +1,17 @@
+WP36-K4: the round trip's four pins locked as a dev-only group; CI runs the pinned design tests (PM15, Fri 01 Jan 2027)
+
+The approval: MISSION-3-decisions, Fri 01 Jan 2027, 22:26 (his answer on the CI packages: the ACE's call), and the ACE's call relayed the same evening: grpcio-tools 1.86.1, grpcio 1.86.1, protobuf 7.37.1 and websockets 17.4 go into pyproject.toml as a dev-only dependency group and into uv.lock; CI and scripts/check.sh --full install it and run the PINNED modules that need only these packages; tests that start a CometBFT node still skip in CI, with their reason; byoo's runtime dependencies do not change.
+
+Read first: work-packages/WP36-K0-trace.md and briefs/wp36-k0-brief.txt (K0 put the notes tests in the gate on the lock alone, BYOO_LOCK_ONLY=1); notes/mission-3/conftest.py (PINNED, ROUND_TRIP, ADAPTER); tests/test_notes_at_the_gate.py; scripts/check.sh; .github/workflows/.
+
+Scope:
+1. pyproject.toml: a dependency group (PEP 735 [dependency-groups]) holding the four pins exactly; uv.lock regenerated with `uv lock` so that only those packages and what they need are added (paste the lock diff's package list in the trace). [project] dependencies unchanged.
+2. scripts/check.sh --full and CI install the group (uv sync --group, or the flag the check already uses) and run the notes step so that a PINNED module whose needs are only these four packages runs, not skips. Modules that also need mcp and click (ADAPTER), or that start a CometBFT node, still skip, each with its reason (the binary is not in CI). Sort by what each module imports and starts, not by guess, and list the sort in the trace.
+3. Keep BYOO_LOCK_ONLY's meaning or retire it, whichever is smaller; tests/test_notes_at_the_gate.py keeps checking that the step skips with a reason, never fails for want of a package.
+4. CI's run time before and after: read the last green dev runs' durations (gh run list / gh run view, read only) and the new run's once the PM's gate pushes it; put both in the trace. Locally, paste the notes step's counts (passed, skipped with reason) before and after.
+
+Where you work: worktree ../byoo-wt/WP36-K4 on branch WP36-K4, from dev. Write pyproject.toml, uv.lock, scripts/check.sh, the workflow file if it needs a change, notes/mission-3/conftest.py and tests/test_notes_at_the_gate.py if they need one, README.md's install or check line if it names the groups, and your trace work-packages/WP36-K4-trace.md. Never push; never trigger a CI run yourself.
+
+Checks: ruff format --check, ruff check, the vocabulary check, tests/scripts (targeted: test_no_local_paths and any test of check.sh or the lock), then one `scripts/check.sh --full` to a file in your scratch folder (the session scratchpad, folder WP36-K4), pasted counts in the trace.
+
+No AI attribution; record times from TZ=America/New_York date; commit only in your worktree; stage named files; no amend, reset, rebase or stash; never push. Stop only processes you start, by PID. About 60 lines plus the lock; the lock's lines are reported beside the count. Stop at 600 counted lines and report; in any fix round, stop at 60 (numstat over code, tests and documents; trace and lock beside) and report. Send `git diff --cached --numstat` with each report.

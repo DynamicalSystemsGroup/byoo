@@ -1,0 +1,16 @@
+WP36-E5c: an unreadable input reads unknown before the estimate (PM15, Fri 01 Jan 2027)
+
+The approval: WP36-decisions, Fri 01 Jan 2027, 22:27 (the ACE, on E3c's delta review): C-B2.4's malformed measure output covers only what the measure returns. An input the estimate reads that cannot be read (a failed read, or a value of no form, such as a person's commit of "ten") reads unknown, so the estimate over it is cannot be determined: it warns under inform only and refuses under any other form (C-K4.7, C-B5.24; E5b's B1 under the ACE's ruling (a), 21:45). Base defect 29 (spec/'s `inputs` gives None for an unread metric input) is the base's side; this unit is the closure's.
+
+Start: a worktree ../byoo-wt/WP36-E5c on branch WP36-E5c from branch gate-pm15-39 (it holds E5b's `several` in fishery/applied.py; it merges into dev as it stands).
+
+Scope, test first, in process:
+1. In the closure's estimate path (fishery/oracle.py's reading of the metric inputs, or wherever the input reaches the measure; find it), an input that cannot be read or is of no form (not a finite number where the measure reads one) makes the estimate cannot be determined, naming the input, before the measure runs. The measure is not called over it.
+2. Named tests: under the inform-only rule alone the move is allowed with the warning; under a bound rule of another form it is refused as cannot be determined; a malformed measure output over readable inputs is still refused under every form (C-B2.4, unchanged).
+3. The closure README's C-B2 row (and C-K4 if it names the case) in a few words; cite defect 29 for the base's side. WP36-E3c (not yet on dev) has a test whose person's commit of "ten" will read this way: do not touch E3c's files; the PM sets its expectation at the gate.
+
+Pins: the four round-trip pins for the fishery's tests (`uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 --with websockets==17.4`). No node is needed unless an existing test you touch starts one; each node by its own PID.
+
+The failed-read rule and the 09:55 rule hold. No AI attribution; record times from TZ=America/New_York date; commit only in your worktree; stage named files; run test_no_local_paths after git add; no amend, reset, rebase or stash; never push. Checks: ruff format --check and ruff check --no-force-exclude on notes/mission-3/closure, the vocabulary check, test_no_local_paths. About 40 lines; stop at 60 changed lines (numstat insertions plus deletions over code, tests and documents; trace beside) and report. Send `git diff --cached --numstat` before committing; commit on the PM's word.
+
+Trace: work-packages/WP36-E5c-trace.md.
