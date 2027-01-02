@@ -18,7 +18,7 @@ by a move. It extends E1b's extended fishery (``notes/mission-3/closure/fishery/
   a new landing, admits the restock, and the queued landing is settled by the actuator adapter's late
   receipt (C-B1.14, C-B5.27), which no move composes.
 
-The replay across the version boundaries, each event naming its version, waits on WP36-E4 (C-B3.3).
+The replay across the version boundaries, each event naming its version, is F2c's (``revision.py``; C-B3.3).
 ``python drain.py`` runs both and prints their lines.
 """
 

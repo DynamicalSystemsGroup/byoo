@@ -79,7 +79,8 @@ def test_n8_the_wrong_bound_the_return_and_each_entry_naming_its_version(release
     named = {z.env.n: z.env.versions[rv.NAME] for z in zs if z.env.case == "bay"}
     assert {rv.in_force(rv.PLAN, n) for n in named} == {"1", "2"}
     assert all(v == rv.in_force(rv.PLAN, n) for n, v in named.items())
-    assert {named[n] for n in (11, 12, 13)} == {"2"} and named[15] == named[17] == "1"
+    assert {named[n] for n in (10, 11, 12, 13)} == {"2"}
+    assert {named[n] for n in (15, 16, 17)} == {"1"}
 
 
 def test_n8_the_replay_is_exact_across_both_version_boundaries(released):
@@ -106,3 +107,18 @@ def test_n9_a_custodian_running_another_declaration_is_found_by_the_holders_repl
     """The custodian never returned to version 1; the holder, replaying the stored blocks under the
     adopted plan, finds the first differing result: the quota of 40 at index 15."""
     assert not found["same"] and rv.first_differing(found["first"], found["again"]) == 15
+
+
+def test_n9_a_malformed_revision_is_refused_not_a_crash():
+    """The 09:55 rule: a bound that is no number, a version that is no text, and an index that is no
+    integer or not after the one in force are each refused, naming the guard; the plan is unchanged."""
+    m = rv.move
+    steps = [m("designer", "propose", version=["2"], bound=200.0)]
+    steps += [m("designer", "propose", version="2", bound="abc"), rv.STEPS[0], rv.STEPS[2]]
+    steps += [m("custodian", "enact", version="2", at=a) for a in ("9", -3, 9)]
+    run = rv.through(rv.REVISIONS, steps, "tok-designer")
+    node = outcomes(run)
+    formed = [[["not admissible"], ["proposal_formed"]]]
+    after = [[["not admissible"], ["after_in_force"]]]
+    assert [o[1] for o in node] == [formed, formed, [], [], after, after, []]
+    assert rv.plan_of(run["first"].run.ledger) == rv.PLAN[:2] and run["same"]

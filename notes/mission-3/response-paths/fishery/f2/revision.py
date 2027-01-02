@@ -23,6 +23,7 @@ and none edited, as are WP33's and WP35's harness. This module adds:
 
 import dataclasses
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -76,6 +77,20 @@ def as_adopted(x):
     return None if r is None else r.value == x.param("version")
 
 
+def proposal_formed(x):
+    """A proposal names its version as text and a finite bound not under the quota's floor."""
+    v, b = x.param("version"), x.param("bound")
+    real = isinstance(b, int | float) and not isinstance(b, bool) and math.isfinite(b)
+    return isinstance(v, str) and real and b >= q.BOUNDS[0]
+
+
+def after_in_force(x):
+    """An enactment's index is an integer after the one in force, so no two ranges overlap."""
+    r, at = x.observation.get((x.case, "from")), x.param("at")
+    whole = isinstance(at, int) and not isinstance(at, bool)
+    return None if r is None else whole and at > r.value
+
+
 def revisions():
     """The second game's declaration: propose, adopt, refuse and enact, over the deployment."""
     facts = frozenset({"proposed", "bound", "in_force", "from"})
@@ -87,6 +102,7 @@ def revisions():
                 frozenset({"version", "bound"}),
                 (None, "in force"),
                 values=lambda p: {"proposed": p["version"], "bound": p["bound"]},
+                guards=(("MUST", "proposal_formed"),),
             ),
             Action("adopt", at=("proposed",)),
             Action("refuse", at=("proposed",)),
@@ -95,12 +111,16 @@ def revisions():
                 frozenset({"version", "at"}),
                 ("adopted",),
                 values=lambda p: {"in_force": p["version"], "from": p["at"]},
-                guards=(("MUST", "as_adopted"),),
+                guards=(("MUST", "as_adopted"), ("MUST", "after_in_force")),
             ),
         ),
         lambda action, at, p: Pos(STAGES[action]),
         dict.fromkeys(("proposed", "adopted", "in force"), facts),
-        (Condition("as_adopted", as_adopted, frozenset({"proposed"})),),
+        (
+            Condition("as_adopted", as_adopted, frozenset({"proposed"})),
+            Condition("proposal_formed", proposal_formed, frozenset()),
+            Condition("after_in_force", after_in_force, frozenset({"from"})),
+        ),
         roles=ROLES,
         ledger=LEDGER,
         events=EVENTS,
@@ -215,8 +235,8 @@ def version(bound):
         decl,
         actions=tuple(acts),
         conditions=tuple(conditions),
-        ledger=lg.SLOT[0],
-        events=lg.SLOT[1],
+        ledger=(*lg.SLOT[0], LogRule("quota_set", "ledger", ("quota",))),
+        events=(*lg.SLOT[1], EventKind("quota_set", action="set_quota", fields=("quota",))),
     )
 
 

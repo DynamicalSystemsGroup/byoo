@@ -16,13 +16,15 @@ No web source opened; no private source opened; no command run in a reference cl
 4. **Sequential, joined by version.** The second game runs on its node first. `plan_of` reads the plan from its chain and builds the fishery's versions from the proposals' bounds. In a deployment the two would interleave; the join through the record is what is shown.
 5. **Reading the brief's "the fix and a return".** The fix is the return to version 1, the known-good version held ready (A2, A1's kind 5). So the two boundaries are 1 to 2 and 2 to 1. The return restores the rules and not the state: the quota of 40, admitted under version 2, stays until the warden sets 8.
 6. **N10 folded into N8's first drain.** *Reduced* then *draining* is the custodian's outage before the release. F1's `running` is added to `harvest` so that *reduced* refuses it, as in F1's N5. Under *draining* the landing is refused naming both guards. The dropped last entry is checked on that run's export.
-7. **Test first.** The seven tests were written before the module and failed on import. An in-process probe found three wrong expectations, each corrected to what the run shows: a role refusal's kind is "not permissible to the role"; the last enactment is refused by the role and the stage together; and an admitted `set_quota` makes no entry (base defect 3), so the version test reads the entries at indices 11 to 13 and 15 and 17.
+7. **Test first.** The seven tests were written before the module and failed on import. An in-process probe found three wrong expectations, each corrected to what the run shows: a role refusal's kind is "not permissible to the role"; the last enactment is refused by the role and the stage together; and an admitted `set_quota` made no entry (not base defect 3, as first cited: E4's slot had no rule for it; round A adds one), so the version test reads the entries at indices 11 to 13 and 15 and 17.
 
 ## Not run, reported
 
-- N9's adjudication of a dispute, and an enactment whose receipt never comes (C-B5.16, the worker's path). Neither is in the brief's list. Both go to a later unit if the PM wants them.
+- Not shown yet, buildable now and waiting on nothing: N9's dispute taken to adjudication, and an enactment whose receipt never comes (C-B5.16). F2c's brief listed neither; both run in WP37-F2d.
 - N11: waits on WP36-E3 (branch WP36-E3c, not on `dev`).
 - C-B3.13's unreachable pipeline is WP36-E4b's, not on `dev`.
+
+8. **Round A** (Fri 01 Jan 2027, 21:09; the fresh review, the 09:55 rule). The second game admitted an `at` of text, which crashed the fishery's FinalizeBlock, and a version of no text, which crashed `plan_of`. It also admitted a negative or overlapping `at` and a bound of text or a bool. Fixed with `proposal_formed` on `propose` and `after_in_force` on `enact`, tested red first through the node. Each version adds a `quota_set` rule to E4's slot, so an admitted `set_quota` is an entry naming its version. `drain.py`'s docstring now points to F2c, and the README takes the review's text.
 
 ## Size
 
