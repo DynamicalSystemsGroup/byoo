@@ -1,0 +1,23 @@
+WP37-C: N4 cited and N11 shown, now that E3c is on dev (PM15, Fri 01 Jan 2027)
+
+The rules of wp37-common.txt still hold. Read WP37-decisions.md's rows at 20:28 and 23:58, notes/mission-3/response-paths/fishery/README.md (the table at the top, section F2c, and "F2's other row, not shown yet"), F2c's build (notes/mission-3/response-paths/fishery/f2/revision.py and tests/test_f2_revision.py), and WP36's report case (notes/mission-3/closure/fishery/reporting.py, tests/test_reporting.py, and the T2 row in notes/mission-3/closure/README.md).
+
+This is the step the 20:28 plan left waiting on WP36-E3, not a new unit under the frozen list.
+
+Start: a worktree ../byoo-wt/WP37-C on branch WP37-C, from dev.
+
+Scope, test first:
+1. **N4 (report and escalate) is cited.** The README's N4 row becomes: shown by WP36-E3c's run of T2's carried item (the report case raised, triaged and escalated through the node), naming its tests in closure/fishery/tests/test_reporting.py and its run in the closure fishery README. WP37 builds nothing for N4.
+2. **N11 (learn) is shown, on F2c's build.** A named test in f2/tests/test_f2_revision.py: a report case from WP36's reporting (raised through the report move, as E3c runs it) is named by a proposal in the second game as the case it answers; the proposal is adopted; and the revision's entry is recorded, naming the report case. Read it back from the record. Run it through the node as F2c's revision tests do. Show it red first, against F2c's build without the naming, and say what failed.
+   - A proposal naming a report case that does not exist, or one of no form, is refused, not a crash (the 09:55 rule): give the refusal's kind.
+   - Reuse F2c's second game and WP36's reporting by import; copy neither.
+3. **The README:** the table's N4 and N11 rows, the status line after the table (recount the rows), a short N11 section with its run pasted whole, and the "F2's other row, not shown yet" table dropped.
+
+Size: about 60 to 120 lines (the pasted run beside). Stop at 600 changed lines and report. A unit is counted on formatted code.
+
+Tests, with the pins: `uv run --frozen --group roundtrip`; PYTHONDONTWRITEBYTECODE=1 -p no:cacheprovider; the cached CometBFT v0.38.17 on 127.0.0.1, one node-running command at a time. Run the f2 tests folder and the response paths' fishery tests, ruff format --check and ruff check on the touched files, and the vocabulary check. If a new test module needs the node, say so: the PM pins it at the gate. Don't run --full.
+
+Commit in your worktree: no AI attribution; no amend, reset, rebase or stash; stage named files only; run tests/scripts/test_no_local_paths.py after git add; never push. Record times from TZ=America/New_York date. Stop only your own processes, by PID. Report the commit, its numstat, and the red and green times.
+
+Frozen list (the ACE, Fri 01 Jan 2027): a new finding goes to the ACE for a number in candidate.md section 4; a new unit only for a crash or a wrong result in phase 3 code; anything else is a page note.
+Rounds past 60 (the ACE, Fri 01 Jan 2027): a fix round is sized by its whole content, not by its commits; a round whose estimate or build passes 60 goes to the ACE before it is sent or committed.
