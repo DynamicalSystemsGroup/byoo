@@ -1315,3 +1315,10 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** on track for the estimate given him (about 5 to 7 am). The packet's his-sight list is long, so the design review leads with what changed since his last read, in function terms.
 
 - **Sat 02 Jan 2027, 01:13, the scheduled step-back:** the entry above, written minutes ago, stands. Against MISSION-3.md, no phase 3 unit wrote base code (R-18 holds), and the stack is unchanged (no runtime dependency was added). Remaining work is going down: 2 units, G-1 and G-4, down from 20 at 23:16. Branches: only the live WP28-G1 and WP28-G4, each with a worktree. The remote has none stale, and byoo has no process of the ACE's running. The PM rotates after WP28's acceptance, on his click.
+
+### Phase 3 closed, Sat 02 Jan 2027, 01:43 (ACE)
+
+- **WP28 accepted, so the design is accepted** (WP28-decisions), on a fresh rerun of the acceptance review. WP40 (00:05), WP36 (00:45) and WP37 (01:12) were accepted before it. Every gate through pm15-45 is merged, CI is green on dev, and no unit is open.
+- **With him:** `notes/mission-3/design/candidate.md` (the packet, brought current and fresh-reviewed at 01:21), `mission-amendment.md` and the two glossary entries (*base*, *guard*). Those stay his. The not-yet sight rows are marked after his read (G-3), and his read's outcome is recorded then (G-5).
+- **Next:** his read of the design. Phase 4 (M7) starts on his word. No unit opens until then. The PM16 rotation is at this quiet point, on his click. The crons keep running quietly.
+- **Re-entry:** if compacted, the state is this entry. Phase 4 is not started. The first act on his word is a work breakdown for phase 4, from `candidate.md` section 4 (base defects 1 to 37, N1 to N6, the engine inputs) and `MISSION-3.md`'s phase 4.
