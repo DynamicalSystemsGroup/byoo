@@ -3,6 +3,8 @@
 The first three are R-4's core at level 1: an assignment admitted, one refused for qualifications, one for capacity.
 """
 
+from dataclasses import replace
+
 import firm
 import pytest
 
@@ -13,7 +15,7 @@ def play():
 
 
 def test_an_assignment_within_qualifications_and_capacity_is_admitted(play):
-    assert play("tok-ann", "assign", "w1", assignee="ben") == "admitted; w1 is with ben"
+    assert play("tok-ann", "assign", "w1", assignee="ben") == "admitted and applied; w1 is with ben"
 
 
 def test_an_assignment_past_the_assignees_qualifications_is_refused(play):
@@ -29,8 +31,8 @@ def test_an_assignment_past_the_assignees_free_capacity_is_refused(play):
 
 def test_completing_an_item_frees_its_hours(play):
     play("tok-ann", "assign", "w1", assignee="ben")
-    assert play("tok-ben", "complete", "w1") == "admitted; w1 is done"
-    assert play("tok-ann", "assign", "w3", assignee="ben") == "admitted; w3 is with ben"
+    assert play("tok-ben", "complete", "w1") == "admitted and applied; w1 is done"
+    assert play("tok-ann", "assign", "w3", assignee="ben") == "admitted and applied; w3 is with ben"
 
 
 def test_an_item_with_someone_or_done_cannot_be_assigned_again(play):
@@ -42,7 +44,7 @@ def test_an_item_with_someone_or_done_cannot_be_assigned_again(play):
 
 
 def test_at_level_1_anyone_may_assign_partners_only_is_level_2s(play):
-    assert play("tok-ben", "assign", "w1", assignee="ben") == "admitted; w1 is with ben"
+    assert play("tok-ben", "assign", "w1", assignee="ben") == "admitted and applied; w1 is with ben"
 
 
 @pytest.mark.parametrize(
@@ -63,9 +65,33 @@ def test_a_bad_request_is_refused_never_a_crash(play, card, action, item, params
     assert play(card, action, item, **params).startswith(f"refused ({kind}")
 
 
+def test_the_line_says_how_the_move_ended_and_with_no_result_the_decision_alone(monkeypatch):
+    assign = ("tok-ann", "assign", "w1")
+    assert firm.rig()(*assign, assignee="ben") == "admitted and applied; w1 is with ben"
+
+    class NoResult(firm.Evaluator):  # a base that reports no move result yet
+        def resolve(self, state, inputs):
+            state, seen = super().resolve(state, inputs)
+            reply = replace(seen["reply.result"], move_result=None)
+            return state, {**seen, "actuate.move_result": None, "reply.result": reply}
+
+    monkeypatch.setattr(firm, "Evaluator", NoResult)
+    assert firm.rig()(*assign, assignee="ben") == "admitted; w1 is with ben"
+
+
+def test_a_refusal_with_no_reason_says_refused_not_a_crash(monkeypatch):
+    unsure = {"actor": None, "verdict": firm.base.SKIPPED}
+    monkeypatch.setattr(firm, "identify", lambda request: unsure)
+    assert firm.rig()("tok-ann", "assign", "w1", assignee="ben") == "refused; w1 is unassigned"
+
+
+def test_an_item_given_as_a_list_is_refused_with_no_stage_to_show(play):
+    assert play("tok-ann", "assign", ["w1"], assignee="ben") == "refused (malformed draft: assign)"
+
+
 def test_the_one_command_prints_the_core(capsys):
     firm.main()
     out = capsys.readouterr().out
-    assert "ann assigns w1 to ben: admitted; w1 is with ben" in out
+    assert "ann assigns w1 to ben: admitted and applied; w1 is with ben" in out
     assert "ann assigns w2 to ben: refused (not admissible: qualified)" in out
     assert "ann assigns w3 to ben: refused (not admissible: has_capacity)" in out

@@ -23,7 +23,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from functional import base
-from functional.base import ALLOWED, Act, HeldState, Pos, Refusal, Shock, Who
+from functional.base import ALLOWED, Act, HeldState, Pos, Shock, Who
 from functional.evaluate import Evaluator
 from logical.binding import bind
 from logical.components import BASE, Custodian
@@ -174,8 +174,11 @@ def rig(chains: Mapping[str, dict] | None = None):
 
 
 def said(reply: base.Reply) -> str:
-    d = reply.decision
-    return f"refused ({d.refusals[0][1][0]})" if isinstance(d, Refusal) else "admitted"
+    """How a move went, in the base's words: the decision, its first reason, and the move's state if one was made."""
+    d, out = reply.decision, reply.decision_state  # admitted, admitted with a warning, or refused
+    found = [kinds for _, kinds, _ in d.refusals] if out == "refused" else d.warnings
+    why = found[0] if found else ()  # the first reason: a refusal's kinds, or a warning
+    return out + (f" ({why[0]})" if why else "") + (f" and {r}" if (r := reply.move_state) else "")
 
 
 def facts(world: EmulatedWorld, chain: str = CHAIN) -> dict:
