@@ -1,0 +1,13 @@
+WP40-L3: the media outlet's friction log (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-l-common.txt. Worktree ../byoo-wt/WP40-L3, branch WP40-L3, cut from WP40-G3.3's tip (696cb2530), not from dev (the ACE: the friction logs are the critical path).
+
+Sources: the media outlet's spike; the traces of G3, G3.1, G3.2 and G3.3, with G3.3's notes and its "Left for the friction log"; the README. G3.3's note 28 is said as Rule.nu (C-P3.5) and not met by the game; note 30 is said with effort at rung 0; note 32 is a face of base defect 13.
+
+If a finding meets C-K7.4's fact schemas, cite L1's page, notes/mission-3/games/trades/c-k7-4-fact-schema.md. Don't write your own; send your case to the PM in your report.
+
+The media outlet's allocation: editorial and marketing moves against engagement readings, with judgement carried beside the numbers (R-4). Say how the contracts carry that judgement.
+
+Folder: notes/mission-3/games/media_outlet/friction.md. Trace: work-packages/WP40-L3-trace.md.
+
+About 350 lines in all. Stop at 600 changed lines and report; the rest goes in a new unit.

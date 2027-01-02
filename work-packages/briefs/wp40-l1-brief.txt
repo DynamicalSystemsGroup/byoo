@@ -1,0 +1,13 @@
+WP40-L1: the guild's friction log (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-l-common.txt. Worktree ../byoo-wt/WP40-L1, branch WP40-L1, cut from WP40-G1.3's tip (dcfe9e1ca), not from dev (the ACE: the friction logs are the critical path and do not wait for gate pm15-42).
+
+Sources: the guild's spike; the traces of G1, G1.1, G1.2 and G1.3, with G1.3's F-1 to F-32 and its "Left for the friction log"; the README. G1.3b (H7 and non-code recognition, the fake-account review, H4's and H5's declines) runs beside you on its own branch. Its friction notes come to you afterwards as a round of their own, so leave those four out now and name them as pending in the trace.
+
+C-K7.4's fact schemas (G1.3's F-27, G2.3's note 30): a coupling's fact schema is declared but has no run-time meaning, and the contract does not say what a fact outside it meets. You meet it first, so you write its one D-4 page, notes/mission-3/games/trades/c-k7-4-fact-schema.md, for both games (the ACE: L1 and L2 agree one page between them). L2 sends its supply-chain case through the PM; put it on the page as a second case. If the page finds the contract silent, the ruling is the ACE's: propose the smallest text and apply nothing.
+
+The guild's allocation is one of the two the log treats most fully (R-5): credit, claims and distribution under an allocation rule.
+
+Folder: notes/mission-3/games/guild/friction.md. Trace: work-packages/WP40-L1-trace.md.
+
+About 350 lines in all. Stop at 600 changed lines and report; the rest goes in a new unit.

@@ -1,0 +1,34 @@
+WP40 friction-log units (L1 to L4): the common brief (PM15, Fri 01 Jan 2027)
+
+The rules of wp40-common.txt and wp40-g-common.txt not changed here still hold. Read WP40-scope-of-work.md (frozen at amendment 2): D-3, D-4, R-5, R-6, R-11, "Good enough", and "Agent's defaults" items 7, 8 and 15; your game's spike; the traces of its level units (work-packages/WP40-Gn-trace.md, WP40-Gn.1- to WP40-Gn.3-trace.md, and any b units), each with its "Friction notes" and "Left for the friction log"; its README; WP40-decisions.md's rows for T1 to T6 and for your game's reviews; and the existing pages in notes/mission-3/games/trades/.
+
+The unit is the game's friction log (D-3) and the D-4 pages its findings owe (R-6). It writes no game code.
+
+Start: a worktree ../byoo-wt/WP40-Ln on branch WP40-Ln, cut from your game's level 3 tip (the brief names it), not from dev, so the level 3 code it judges is in the tree.
+
+What you write:
+- notes/mission-3/games/<game>/friction.md (D-3):
+  - One table, one row per finding (default 7): id, what the designer tried to say, clause, kind, judgement in context, where it went. Kinds are four: said plainly, said with effort, cannot be said, defect (the contract contradicts itself or the glossary, or is silent where the game forces an answer).
+  - Gather every friction note from every level's trace. Give each its final state at the highest level that met it, merge duplicates, and keep a note's history in its judgement cell only where the history matters.
+  - Judge each in context (R-5): against the spike's situation, is the contract fit for what the designer tried to say?
+  - A cannot be said finding names the first rung of WP37's ladder that meets it (default 8).
+  - A section on the shape of allocation: how the contracts carry the game's allocation (R-5).
+  - A section on the levels' change (R-11): each level's files, lines added and lines of the level below edited, from git diff --stat between the levels. Each edit forced on a lower level is a row.
+  - A one-line sum of the rows by kind.
+- D-4 pages in notes/mission-3/games/trades/, one per finding of kind defect or cannot be said, in the design record's form on WP37's ladder (copy the shape of the pages already there):
+  - A spec/ defect already numbered as a base defect cites its number and needs no new page. Name the number in the row's "where it went".
+  - A spec/ defect not yet numbered is listed on the page as a phase 4 base defect for the candidate's list, and sent to the PM for the ACE's numbering.
+  - A contract-text fix at rung 2 or 3 is proposed text only. The ACE decides text, and a change of meaning is his (R-6, R-15). Apply nothing to the contracts.
+  - Where a page already exists (T1 to T6, or another L unit's), cite it and add nothing.
+- notes/mission-3/games/README.md: no edit. D-5 is the K unit's.
+- work-packages/WP40-Ln-trace.md: calls with times (from TZ=America/New_York date), reads, the checks pasted, and the list of pages written or cited.
+
+Limits: about 200 lines for the log, plus the pages, in all about 350. Stop at 600 changed lines (numstat insertions plus deletions over documents; the trace beside) and report; the rest goes in a new unit. If your estimate turns out wrong, stop and report before committing past it. Commit in your worktree: no AI attribution; no amend, reset, rebase or stash; stage named files only; run tests/scripts/test_no_local_paths.py after git add, and commit as a separate command; never push. Scratch output only under the session scratchpad, in a folder named for your unit.
+
+Checks, pasted in the trace: scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt; test_no_local_paths; ruff format --check on the game's folder (it checks python blocks in Markdown); R-9's diff (git diff --exit-code $(git merge-base origin/dev HEAD) -- spec tests MISSION-3.md pyproject.toml uv.lock ':!tests/guides').
+
+Report: the commit, its numstat, the rows by kind, the pages written or cited, and every finding that needs the ACE (a spec/ defect to number, proposed contract text, a change of meaning).
+
+Counting a fix round (the ACE): the 60-line stop counts code, tests and documents; trace notes and a mechanical re-paste of run output are reported beside it.
+Measuring the count (the ACE, MISSION-3-decisions, Fri 01 Jan 2027): a round's count is `git diff --numstat` insertions plus deletions over code, tests and documents; trace notes and re-pastes are reported beside it. Send the numstat with each report.
+Rounds past 60 (the ACE, Fri 01 Jan 2027): a fix round is sized by its whole content, not by its commits; splitting it into commits under 60 does not make it smaller. A round whose estimate or build passes 60 goes to the ACE before it is sent or committed, whatever the commit count.
