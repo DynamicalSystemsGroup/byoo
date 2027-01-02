@@ -1,0 +1,22 @@
+WP40 level 2 units (G1.2 to G4.2): the common brief (PM15, Fri 01 Jan 2027)
+
+This replaces wp40-g-l1-common.txt for level 2; the rules of wp40-g-common.txt not changed here still hold. Read WP40-scope-of-work.md (frozen at amendment 2): G3's three levels, R-4, R-9, R-11, section "Defaults" items 2 and 18, and your game's level 1 trace (work-packages/WP40-Gn.1-trace.md), its "Left for level 2" list and its friction notes. T1 to T5 and L1b are on dev (T5's (a) applied by WP28-T2): read WP40-decisions.md's rows for them.
+
+The level: pragmatic. Useful insight, leaving out what could be modelled and recording what and why; it typically adds roles, metrics, the ledger and hookups. All of your game's core (R-4) is shown by named tests by the end of this level.
+
+Start: a worktree ../byoo-wt/WP40-Gn.2 on branch WP40-Gn.2, from dev. What level 1 removed is in the history your level 1 trace names (the commit under "Left for level 2"): read it with git show <commit>:<path>, and restore what level 2 needs as a change on top of level 1, in level2/, importing or extending level 1 rather than editing it. Each edit forced on level 1 is a friction finding (R-11): make it only where the contracts force it, and say so.
+
+Moves are played in process on the base filling (default 2): no node, no harness WP36's E units or WP37's F units load. Hookups run against emulated platforms only: no credential, no network call, no new runtime dependency (R-9).
+
+What you write, under notes/mission-3/games/<game>/:
+- level2/: the game (one file where you can), its tests in level2/tests/, test first, and the one command that plays it.
+- README.md: a section for level 2 with the command, its output and the test run pasted whole; what level 2 leaves out and why (R-11); the level's change: files, lines added, lines of level 1 edited (git diff --stat against level 1).
+- work-packages/WP40-Gn.2-trace.md: calls with times, reads, checks pasted, "Left for level 3", and "Friction notes" carried forward plus new ones, each with its clause, honest about hard cases.
+
+Limits: about 450 lines; stop at 600 changed lines and report, the rest in a new unit; if your estimate turns out wrong, stop and report before committing past it. Commit in your worktree, no AI attribution, no amend, reset, rebase or stash; stage named files only; run tests/scripts/test_no_local_paths.py after git add, and commit as a separate command; never push. Scratch output only under the session scratchpad, in a folder named for your unit.
+
+Checks, pasted in the trace: your tests and level 1's; ruff format --check and ruff check --no-force-exclude on the game's folder; scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt; test_no_local_paths; R-9's diff (git diff --exit-code $(git merge-base origin/dev HEAD) -- spec tests MISSION-3.md pyproject.toml uv.lock ':!tests/guides').
+
+Report: the commit, lines added and removed, the core tests and results, the level's change against level 1, what is left out and why, and the friction notes in brief.
+
+Counting a fix round (the ACE): the 60-line stop counts code, tests and documents; trace notes and a mechanical re-paste of run output are reported beside it.

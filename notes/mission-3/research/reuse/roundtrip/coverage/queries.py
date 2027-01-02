@@ -29,6 +29,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent)]
 import actors
 import carrier
 import compare
+from app import fishery_app as fa
 from carrier import Carrier
 from logical import listing
 from logical.declarations import A_Y
@@ -59,7 +60,7 @@ def split(steps):
 def _value(x):
     if isinstance(x, dict):
         return {str(k): _value(v) for k, v in x.items()}
-    return x.stage if hasattr(x, "stage") else getattr(x, "value", x)
+    return x.stage if hasattr(x, "stage") else fa.typed(getattr(x, "value", x))
 
 
 def shown(rows):

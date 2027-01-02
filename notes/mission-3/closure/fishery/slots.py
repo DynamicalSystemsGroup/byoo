@@ -155,6 +155,7 @@ def reading(v):
     if not warned:
         return shown
     head = "-" if shown is None else f"{shown:g}" if real(shown) else shown
+    head = f"unknown: {head.reason}" if isinstance(head, ex.UnknownFact) else head  # WP37-H3
     return " ".join([head, *(f"{k}:{n}" for k, n in warned)])
 
 

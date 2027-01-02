@@ -1,0 +1,9 @@
+WP40-G0: the fishery's baseline deploy count (PM15, Fri 01 Jan 2027)
+
+Common brief: work-packages/briefs/wp40-g-l1-common.txt, for its deploy-record method and its rules; this unit writes no game. Read WP40-scope-of-work.md's G0 row, D-2, R-11 and default 17, and the four level 1 deploy records (notes/mission-3/games/*/level1/DEPLOY.md) for the form.
+
+Scope: the fishery's contract example (tests/contract_examples/fishery.py, with what it imports from tests/contract_examples/) is its level 1 (the scope's section 10). Deploy it on the standard rig path the same way the four level 1 games were: copy it into an empty folder outside the repository (under the session scratchpad, folder WP40-G0), bind it with a rig() the way docs/guides/simple-game.md binds its game, and run it to its first answered move. Record, pasted: every command typed, every file written with its line count, and the totals (files, lines, commands) from an empty folder to a running game; name the steps that wait on phase 4 (the MCP server, the command line, the image). Then a table beside the four games' totals, in the same units.
+
+What you write: notes/mission-3/games/fishery/DEPLOY.md (the record and the table) and work-packages/WP40-G0-trace.md. Nothing else changes; the fishery is not rebuilt (WP36 owns it).
+
+Worktree ../byoo-wt/WP40-G0, branch WP40-G0, from dev. About 100 lines; stop at 600 changed lines and report. Checks: ruff format --check on any Python you write, the vocabulary check, test_no_local_paths after git add. No node.
