@@ -91,7 +91,7 @@ SEQUENCES = {
     ],
 }
 OUTAGE = {"assessments": (), "unrecorded": range(2, 6)}
-"""The calls whose line the sink fails to take: the pipeline down from call 2, the monitor writing
+"""The calls whose line the sink fails to take: the sink down from call 2, the monitor writing
 *unrecorded* at call 3 and *running* at call 6, scripted, not driven by the sink; back at call 6."""
 
 
