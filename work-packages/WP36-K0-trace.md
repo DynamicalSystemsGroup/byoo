@@ -1,0 +1,66 @@
+# WP36-K0 trace: the notes tests in the gate
+
+Unit K0 of WP36 (`work-packages/briefs/wp36-k0-brief.txt`; approved in `work-packages/WP36-decisions.md`, the ACE's row of 20:21), on branch `WP36-K0` cut from dev at `6cba1f315`, in its own worktree. Written from Fri 01 Jan 2027, 20:27 (`TZ=America/New_York date`).
+
+## What changed
+
+- `notes/mission-3/conftest.py` (new): with `BYOO_LOCK_ONLY=1`, a test module listed in `PINNED` is reported skipped at collection, not imported, with the reason naming its pins (`pytest_make_collect_report`). Without the variable nothing changes, so a run with the pins runs every module as before. Each folder's own conftest still puts its paths on `sys.path`; every folder runs from the repository root.
+- `scripts/check.sh`: a step after the tests, `env BYOO_LOCK_ONLY=1 uv run --frozen pytest -rs notes/mission-3`, in the tests phase (both tiers; skipped by `--checks`).
+- `.github/workflows/ci.yml`: the same run as a second step of the `tests` job. CI does not run `check.sh --full`: its `tests` job runs pytest directly and its `checks` job runs `check.sh --checks`, so without this line CI would not run the notes tests. No pin enters CI.
+- `tests/test_notes_at_the_gate.py` (new, written first and seen failing, 4 of 4): check.sh and CI carry the run; every `PINNED` entry exists; a pinned module skips with its pins named and is not imported, beside a locked folder that runs.
+- `README.md`: the check line names the notes tests.
+
+## Calls, each with its reason
+
+1. **A second pytest invocation plus one conftest**, not `testpaths`: the notes conftests put their folders first on `sys.path`, which must not reach the specification's session. The conftest gives a skip with a reason; `-m` deselection would give none.
+2. **Both tiers, not `--full` only.** The whole step runs in about half a second (139 passed, 54 skipped, 1 xfailed in 0.53 s alone, 5.56 s inside the loaded `--full` run), so the brief's "runs in seconds" exception applies and no tier logic is added to check.sh.
+3. **An explicit list, not a catch of the import error.** An unlisted module that starts to need a pin fails the gate instead of skipping unseen.
+4. **The binary counts as a pin.** `test_node.py` imports cleanly on the lock but starts the cached CometBFT binary, which is on this machine; listed, it skips in the gate here as it does in CI.
+
+## How each folder was sorted (by import)
+
+Each folder was collected on the lock alone (`uv run --frozen pytest <folder> --collect-only`), then the failures traced with `--tb=long`. Every failure is `ModuleNotFoundError: No module named 'google'` (protobuf). With `--with protobuf==7.37.1` added, every folder collects. The reason string names the round trip's full pin set (grpcio-tools, grpcio, protobuf, websockets), which the folders' READMEs and docstrings give as their run command.
+
+| Folder | Sorted | Why |
+|---|---|---|
+| `games/{firm,guild,media_outlet,supply_chain}/level1/tests` | locked | collect and pass on the lock |
+| `identity/proofs/tests` | locked | collect and pass on the lock |
+| `closure/fishery/tests` | `test_declaration.py` locked; `test_applied`, `test_oracle`, `test_slots` pinned | `slots` → `applied` → `coverage/actors` → `compare` → `app/fishery_app` → `bindings/server` → `types_pb2` → `google.protobuf` |
+| `response-paths/fishery/tests`, `.../f2/tests` | pinned, all four | F2's `quota` → `actors` → the same chain; path B's `path_b` imports the closure's `applied` and `compare` |
+| `research/mitigations/proofs` | pinned, all nine | each test imports `tendermint.abci`, or an `*_app.py` that imports WP33's round trip |
+| `research/reuse/roundtrip/tests` | `test_definitions`, `test_fetch`, `test_generate` locked; `test_node` pinned (binary); the other nine pinned | the nine import `bindings`, `compare` or `tendermint`; `test_generate`'s one grpcio-tools test already skips by `importorskip` |
+| `research/reuse/roundtrip/coverage/tests` | pinned, all 27 | each imports the round trip's own modules (`tendermint.abci`, `carrier`, `drive`, `compare`, `app`), which reach `google.protobuf` |
+
+**Differs from the brief:** the brief counted the response paths among the tests that need only the lock. By import they need protobuf, through F2's `quota.py` and path B's `path_b.py`, which import WP33's round trip, so they are pinned and skip in the gate. Only `test_declaration.py` of the closure runs on the base alone. `research/reuse/proofs/hypothesis/fishery_machine.py` is not a test module by pytest's naming and is not collected.
+
+## The new step, run once fully (Fri 01 Jan 2027, 20:25)
+
+```
+$ BYOO_LOCK_ONLY=1 uv run --frozen pytest -rs -p no:cacheprovider notes/mission-3
+139 passed, 54 skipped, 1 xfailed in 0.53s
+```
+
+By folder: firm 19 passed; guild 16; media outlet 8; supply chain 18; identity proofs 23 passed, 1 xfailed; closure 38 passed, 3 skipped; response paths 2 skipped and F2 2 skipped; mitigations 9 skipped; round trip 17 passed, 11 skipped; coverage 27 skipped. The skips, by reason:
+
+- 52 modules: needs the round trip's uv run --with pins (grpcio-tools, grpcio, protobuf, websockets; a test that starts a node also needs the cached CometBFT binary).
+- 1 module (`test_node.py`): needs the cached CometBFT binary (node/fetch.py): it starts a node.
+- 1 test (`test_generate.py:70`, its own skip): run with the pinned grpcio-tools (run.sh does).
+
+No notes test fails on the lock alone.
+
+## Checks
+
+Fri 01 Jan 2027, 20:27 to 20:34, in the worktree:
+
+```
+$ uv run --frozen ruff format --check .            521 files already formatted
+$ uv run --frozen ruff check .                     All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt
+vocabulary: no listed word in ... (13 terms, 43 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py tests/test_notes_at_the_gate.py tests/test_check_sh.py tests/test_check_sh_full_env.py
+17 passed in 0.98s   (after git add)
+$ scripts/check.sh --full                          check passed (5 min 51 s)
+  tests        4285 passed, 4 skipped, 20 xfailed in 330.50s
+  notes tests  139 passed, 54 skipped, 1 xfailed in 5.56s
+  lint, format, lock, attribution, crosswalk, vocabulary, identifiers: passed
+```

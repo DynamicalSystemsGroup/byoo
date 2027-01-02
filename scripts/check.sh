@@ -80,6 +80,9 @@ attribution() {
 
 phase=tests
 step "tests" uv run --frozen pytest
+# The notes/mission-3 tests on the lock alone (WP36-K0): a module needing a --with pin or the cached CometBFT
+# binary skips with the pins named (notes/mission-3/conftest.py). They run in seconds, so both tiers run them.
+step "notes tests (notes/mission-3, on the lock alone)" env BYOO_LOCK_ONLY=1 uv run --frozen pytest -rs notes/mission-3
 phase=checks
 step "lint" uv run --frozen ruff check .
 step "format" uv run --frozen ruff format --check .
