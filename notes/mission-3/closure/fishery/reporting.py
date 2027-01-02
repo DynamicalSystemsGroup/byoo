@@ -61,6 +61,12 @@ class Slack:
     def client(self, token):
         return SimpleClient(self, token)
 
+    def edit(self, channel, ts, text):
+        """A person's edit of a post in Slack's client: new text, and ``edited`` with its instant."""
+        self.clock += 1
+        m = next(m for m in self.channels[channel] if m["ts"] == ts)
+        m |= {"text": text, "edited": {"user": "U-PERSON", "ts": f"{self.clock}.000200"}}
+
 
 @dataclasses.dataclass
 class SimpleClient:
@@ -103,16 +109,22 @@ class SimpleClient:
 
 
 def formed(m):
-    """Whether a keyed post has byoo's form: a payload naming a case and a fact, and a text, each text;
+    """Whether a keyed post has byoo's form: a payload naming a case and a fact, a text and a ts, each text;
     one of no form gives no reading, never a crash (the 09:55 rule)."""
     p = m["metadata"].get("event_payload")
-    fields = (p.get("case"), p.get("fact"), m.get("text")) if isinstance(p, dict) else (None,)
-    return all(isinstance(v, str) for v in fields)
+    fields = (p.get("case"), p.get("fact")) if isinstance(p, dict) else (None,)
+    return all(isinstance(v, str) for v in (*fields, m.get("text"), m.get("ts")))
+
+
+def revision(m):
+    """A post's token: its ``ts``, with its ``edited.ts`` once edited, so an edit moves it (C-B1.1)."""
+    e = m.get("edited")
+    return f"{m['ts']}/{e.get('ts')}" if isinstance(e, dict) else m["ts"]
 
 
 class Hookup:
-    """byoo's Slack hookup: each fact it holds is byoo's latest post for the case, its token the count of
-    them; reads and writes go through two clients with a scope each (P-3, C-B1.9)."""
+    """byoo's Slack hookup: each fact it holds is byoo's latest post for the case, its token the post's
+    revision; reads and writes go through two clients with a scope each (P-3, C-B1.9)."""
 
     facts = frozenset({"notice"})
 
@@ -134,7 +146,7 @@ class Hookup:
             got += [m for m, md in keyed if isinstance(md, dict) and md.get("event_type") == KEYED]
             if not (cursor := page["response_metadata"]["next_cursor"]):
                 return [
-                    m["metadata"]["event_payload"] | {"text": m["text"]}
+                    m["metadata"]["event_payload"] | {"text": m["text"], "revision": revision(m)}
                     for m in got[::-1]
                     if formed(m)
                 ]
@@ -149,7 +161,7 @@ class Hookup:
 
     def record(self, key):
         posts = [p for p in self.read() if (p["case"], p["fact"]) == key]
-        return (posts[-1]["text"], len(posts)) if posts else None
+        return (posts[-1]["text"], posts[-1]["revision"]) if posts else None
 
     def held(self):
         return tuple(dict.fromkeys((p["case"], p["fact"]) for p in self.read()))

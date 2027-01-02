@@ -198,7 +198,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_reporting.py -v
 ```
 
-The run of Fri 01 Jan 2027, 19:36:46 to 19:37:06, after the review rounds, pasted whole, with its exit status, then the tests' run of 19:42:32 to 19:42:53, after the Slack guard:
+The run of Fri 01 Jan 2027, 20:28:54 to 20:29:14, after E3c's round G (Slack's token), pasted whole, with its exit status, then the tests' run of 20:29:14 to 20:29:34:
 
 ```text
 sequence report, option (g), the application's rule check, the Slack hookup
@@ -217,24 +217,26 @@ r1 escalate                 | admitted  -            applied   9      - | queued
 
 10 calls, 0 differ
 a fresh application given the node's stored blocks:
-  first run app hash badad54270c62f3d, 10 results, 8 ledger entries, the last b709341908e43214
-  replay    app hash badad54270c62f3d, 10 results, 8 ledger entries, the last b709341908e43214
+  first run app hash 95c33a844f1a530a, 10 results, 8 ledger entries, the last b709341908e43214
+  replay    app hash 95c33a844f1a530a, 10 results, 8 ledger entries, the last b709341908e43214
   results, ledger, app hash: same, same, same
   sensor reads: first run 117, replay 0
   r1's chain: reported (observed), refusal (observed), refusal (observed), triaged (observed), escalated (observed); check_chain ok: True
   assessments out of range in a row, to the last: 2
   posts in C-WARDENS: 1
-    1767225601.000100 'severity 2: a report on the bay' {"case": "r1", "fact": "notice", "player": "https://authority.test#warden", "asked": "{\"action\": \"escalate\", \"case\": \"r1\", \"params\": {}, \"identity\": null}", "arrival": "2027-01-02T00:37:03.516472Z", "source": "2027-01-02T00:37:03.516472Z", "key": "15"}
+    1767225601.000100 'severity 2: a report on the bay' {"case": "r1", "fact": "notice", "player": "https://authority.test#warden", "asked": "{\"action\": \"escalate\", \"case\": \"r1\", \"params\": {}, \"identity\": null}", "arrival": "2027-01-02T01:29:11.787280Z", "source": "2027-01-02T01:29:11.787280Z", "key": "15"}
 exit 0
 
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_the_slack_hookup_posts_through_the_worker_and_its_sensor_reads_the_post PASSED [ 16%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_t2_a_report_raised_triaged_and_escalated_through_the_node PASSED [ 33%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_p_3_the_hookup_s_sides_hold_one_scope_each_and_a_resend_posts_nothing PASSED [ 50%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b3_2_ruled_in_the_report_s_entry_would_read_reported PASSED [ 66%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_triage_s_severity_is_an_int_one_to_three PASSED [ 83%]
-notes/mission-3/closure/fishery/tests/test_reporting.py::test_the_09_55_rule_a_keyed_post_of_no_form_gives_no_reading PASSED [100%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_the_slack_hookup_posts_through_the_worker_and_its_sensor_reads_the_post PASSED [ 12%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_t2_a_report_raised_triaged_and_escalated_through_the_node PASSED [ 25%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_p_3_the_hookup_s_sides_hold_one_scope_each_and_a_resend_posts_nothing PASSED [ 37%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b3_2_ruled_in_the_report_s_entry_would_read_reported PASSED [ 50%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_triage_s_severity_is_an_int_one_to_three PASSED [ 62%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_the_09_55_rule_a_keyed_post_of_no_form_gives_no_reading PASSED [ 75%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_the_09_55_rule_a_refusal_or_a_page_of_no_form_gives_no_reading PASSED [ 87%]
+notes/mission-3/closure/fishery/tests/test_reporting.py::test_c_b1_1_a_person_s_edit_of_the_post_moves_the_token_and_is_reported PASSED [100%]
 
-============================== 6 passed in 20.38s ==============================
+============================== 8 passed in 19.68s ==============================
 ```
 
 ## E3c: the GitHub and Google Drive hookups

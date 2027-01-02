@@ -8,6 +8,7 @@ provenance were he to rule it in.
 """
 
 import json
+from types import SimpleNamespace
 
 import pytest
 import reporting as r
@@ -44,7 +45,7 @@ def test_c_b1_the_slack_hookup_posts_through_the_worker_and_its_sensor_reads_the
     assert said["key"] == str(int(said["key"])) and source.hookup.replies == [
         (r.CHANNEL, post["ts"])
     ]
-    assert source.hookup.record(("r1", "notice")) == (post["text"], 1)
+    assert source.hookup.record(("r1", "notice")) == (post["text"], post["ts"])
     assert same and again.reads == 0 and first.reads > 0
     assert "results, ledger, app hash: same, same, same" in lines[-1]
 
@@ -89,7 +90,7 @@ def test_p_3_the_hookup_s_sides_hold_one_scope_each_and_a_resend_posts_nothing()
     hookup.write(("r1", "notice"), "first")
     hookup.write(("r1", "notice"), "again")
     assert [m["text"] for m in slack.channels[r.CHANNEL]] == ["first"]
-    assert hookup.record(("r1", "notice")) == ("first", 1) and hookup.held() == (("r1", "notice"),)
+    assert hookup.record(("r1", "notice"))[0] == "first" and hookup.held() == (("r1", "notice"),)
     hookup.asking = dict(hookup.asking, player="other")  # the same key, another player: a new move
     hookup.write(("r1", "notice"), "another's")
     assert [m["text"] for m in slack.channels[r.CHANNEL]] == ["first", "another's"]
@@ -129,7 +130,7 @@ def test_the_09_55_rule_a_keyed_post_of_no_form_gives_no_reading():
     acting.chat_postMessage(channel=r.CHANNEL, text="odd", metadata="x")  # metadata of no form
     assert hookup.record(("r1", "notice")) is None and hookup.held() == ()
     hookup.write(("r1", "notice"), "fine")
-    assert hookup.record(("r1", "notice")) == ("fine", 1)
+    assert hookup.record(("r1", "notice")) == ("fine", slack.channels[r.CHANNEL][-1]["ts"])
 
 
 def test_the_09_55_rule_a_refusal_or_a_page_of_no_form_gives_no_reading():
@@ -151,3 +152,23 @@ def test_the_09_55_rule_a_refusal_or_a_page_of_no_form_gives_no_reading():
     hookup.asking = dict.fromkeys(r.CARRIED, "7")
     with pytest.raises(ConnectionError):
         hookup.write(key, "again")
+
+
+def test_c_b1_1_a_person_s_edit_of_the_post_moves_the_token_and_is_reported():
+    """C-B1.1 (WP36-T6's review): the token is the post's revision, so a person's edit of the post the
+    record reads moves it, a reporting sensor reports it, and a stale test over a read of that token
+    refuses; the count of posts moved for none of these."""
+    slack, key = r.Slack([r.CHANNEL], r.SCOPES), ("r1", "notice")
+    hookup = r.Hookup(slack)
+    hookup.write(key, "first")
+    world = r.Hooked(hookup, {})
+    sensor = ap.Sensor("slack", world, {"notice": "notice"}, reports="noticed", procedure="history")
+    before = hookup.record(key)
+    assert sensor.news(1) == [] and before[0] == "first"
+    slack.edit(r.CHANNEL, slack.channels[r.CHANNEL][0]["ts"], "edited by a person")
+    assert hookup.record(key)[0] == "edited by a person" and hookup.record(key)[1] != before[1]
+    assert sensor.news(2) == [key]
+    actuator = SimpleNamespace(world=world, _key=lambda *k: k, clocks=())
+    assert ap.Actuator._stale(
+        actuator, {"tokens": {key: before[1]}}, SimpleNamespace(y=None, sigma={})
+    )

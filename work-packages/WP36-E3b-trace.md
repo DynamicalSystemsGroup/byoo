@@ -50,6 +50,10 @@ The round's run, 19:19:29 to 19:20:58: `test_reporting.py`, `test_applied.py`, `
 
 `Hookup.read()` wraps `ours()`: a refusal, a page of no form or a cursor given twice (`ours()` now stops when a cursor repeats) gives no reading, and `record` and `held` call it; the resend's search keeps `ours()`, so a refusal there still raises. Test first: `test_the_09_55_rule_a_refusal_or_a_page_of_no_form_gives_no_reading` failed with `ConnectionError: ratelimited`.
 
+## Slack's token (PM15, from WP36-T6's review; made in E3c's round G)
+
+The token is the post's revision (`ts`, with `edited.ts` once edited), no longer the count of posts, so an edit of the record's post moves it (C-B1.1; `closure/trades/own-write.md` section 8 item 5 on WP36-T6's branch). E3c's trace, round G, records the choice and the test.
+
 ## Checks
 
 Pasted in `fishery/README.md`: the run of 19:07:06 to 19:07:26 (10 calls, 0 differ; the replay the same; exit 0), and `test_reporting.py -v`, run from 19:06:41 to 19:07:01 (`4 passed in 19.85s`). Each run's node was started and stopped by `compare.serving`, by its own PID. The CometBFT processes left afterwards belonged to other units (all started after 19:07:26), and none was touched.
