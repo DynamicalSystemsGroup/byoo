@@ -70,25 +70,27 @@ class Failed(RuntimeError):
 class Bounded:
     """An oracle behind its bound: its call and the reading of its output (:func:`checked`) run in a daemon
     thread, the wait ending at the bound as TimeoutError (C-B2.5, C-B2.6); after it, only values byoo built
-    cross. ``held`` keeps each call's raw answer or fault for the rig's life, so none is released past the
-    bound; a late answer goes to ``late``, held for no one; the abandoned call runs on (S10's caveats)."""
+    cross. ``held`` keeps each call's copy of its batch and its raw answer or fault for the rig's life, so
+    none is read or released past the bound; a late answer goes to ``late``, held for no one; the abandoned
+    call runs on (S10's caveats)."""
 
     def __init__(self, oracle, bound):
         self.oracle, self.bound, self.late, self.held, self.asked = oracle, bound, [], [], Counter()
 
     def __call__(self, batch):
         self.asked[len(batch)] += 1
+        given = tuple(map(dict, batch))  # the engine's own copy, held with its answer, never read
         got, lock, ready, waiting = [], threading.Lock(), threading.Event(), [True]
 
         def call():
             try:
-                out = checked(len(batch), raw := self.oracle(batch))
+                out = checked(len(given), raw := self.oracle(given))
             except ex.CANNOT_SAY as cannot:
                 raw, out = cannot, None
-            except Exception as failed:  # noqa: BLE001  the oracle's fault, or one in reading its output
+            except BaseException as failed:  # noqa: BLE001  the oracle's fault, or one in reading its output
                 raw, out = failed, Failed(named(failed))
             with lock:
-                self.held.append(raw)
+                self.held.append((given, raw))
                 (got if waiting[0] else self.late).append(out)
                 ready.set()
 

@@ -356,3 +356,36 @@ def test_c_b2_6_reading_an_output_runs_no_engine_code_after_the_bound(make):
     start = time.monotonic()
     assert o.OracleApp._ask(app, {"params": {"levels": "30"}}) == ["no row"]
     assert time.monotonic() - start < 2 * o.DECLARED
+
+
+class Leaves(BaseException):
+    """An engine's fault outside ``Exception``."""
+
+
+def writes(batch):
+    batch[0]["kept"] = Kept()  # left in its batch, slow to release
+    return [(1.0, 0.0)]
+
+
+def leaves(batch):
+    batch[0]["kept"] = Kept()
+    raise Leaves
+
+
+@pytest.mark.parametrize("engine", [writes, leaves], ids=["writes", "leaves"])
+def test_c_b2_7_what_the_engine_writes_in_its_batch_stays_with_it(engine):
+    """The engine sees its own copy of the batch: what it writes there is neither read nor released
+    by the base or the block, and a fault of any class is a code failure on both sides alike."""
+    start, app = (
+        time.monotonic(),
+        SimpleNamespace(oracle=o.Bounded(engine, o.DECLARED), current="t"),
+    )
+    app.answers = {"t": o.OracleApp._ask(app, {"params": {"levels": "30"}})}
+    one = SimpleNamespace(items=(SimpleNamespace(now={"stock": 30.0}),))
+    node = o.ex.supplied(o.OracleApp._hook, app, one)
+    base = o.ex.supplied(o.hooked(app.oracle), one)
+    assert one.items[0].now == {"stock": 30.0}
+    del one
+    assert time.monotonic() - start < 2 * o.DECLARED  # nothing of the engine's released here
+    reads = ((1.0, 0.0),) if engine is writes else FAILED
+    assert [o.ex.unmeasured(x) or x for x in (node, base)] == [reads, reads]

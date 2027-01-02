@@ -208,4 +208,44 @@ $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 2 passed in 0.44s
 ```
 
+
+## Round D: the engine's own copy of its batch (round C's delta review)
+
+From 20:54:40. The review found one path left. The engine was handed byoo's own dicts, so what it wrote into its batch was read, or released, in byoo's thread after the bound: through the rig, a planted `__del__` stalled 1.5 s in MainThread and in PrepareProposal. Also, a `BaseException` fault escaped `call()`. The reviewer's `rev-e3a2c/` diffs were read.
+
+The change:
+- `Bounded` hands the engine `given = tuple(map(dict, batch))`, its own copy, never read by byoo.
+- It catches `BaseException`.
+- It holds `(given, raw)` for each call that returns.
+- The docstring says so.
+
+Test first: `test_c_b2_7_what_the_engine_writes_in_its_batch_stays_with_it`, over `writes` (a slow-to-release value left in its batch) and `leaves` (the same, then a `BaseException`). It checks that the batch is unchanged, that nothing of the engine's is released within twice the bound, and that both sides read alike. Failing on `11a81b48c`:
+
+```text
+E   AssertionError: assert {'stock': 30.... 0x10b0527e0>} == {'stock': 30.0}
+E   AssertionError: assert {'stock': 30.... 0x10b8eb4a0>} == {'stock': 30.0}
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_7_what_the_engine_writes_in_its_batch_stays_with_it[writes]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_7_what_the_engine_writes_in_its_batch_stays_with_it[leaves]
+2 failed, 50 deselected in 1.84s
+```
+
+After the fix, `test_oracle.py -v --tb=line`, 20:54:51 to 20:55:27: `52 passed in 32.85s`, re-pasted. The main and planted runs were not re-run, and their pastes stand. Documents:
+- S10 counts 52 tests.
+- C-B2.5 reads "a fault of any name or class".
+- C-B2.7 adds what the engine writes in its batch.
+- The stand-in clause is replaced as PM15 gave it: `held` and `late` grow for the rig's life, and the engine's part is the candidate's other phase 4 inputs.
+
+Within the stop: +42 −7 outside the re-paste and trace.
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/closure
+16 files already formatted
+$ uv run --frozen ruff check --no-force-exclude notes/mission-3/closure
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
+vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+2 passed in 0.67s
+```
+
 No private source opened.
