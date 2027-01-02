@@ -17,11 +17,22 @@ from functional import base as ex
 ap = lg.ap
 
 
+def test_e4b_g1_version_2_is_covered_only_inside_the_block():
+    """Version 2 in ``COVERED`` inside the block only; outside it ``spec/`` refuses one."""
+    assert list(ex.COVERED) == [1]
+    with sq.covering():
+        assert list(ex.COVERED) == [1, 2]
+    assert list(ex.COVERED) == [1]
+    with pytest.raises(ValueError, match="not a known version"):
+        ex.entry(ex.Event("refusal", None, None, None, None, {}), schema=2)
+
+
 @pytest.fixture(scope="module")
 def run():
     pipe = sq.Pipe(down={5}, lost={2})
-    rows, lines, status, app = sq.on_node(pipe=pipe, raised=4)
-    return rows, lines, status, app.run, pipe
+    with sq.covering():
+        rows, lines, status, app = sq.on_node(pipe=pipe, raised=4)
+        yield rows, lines, status, app.run, pipe
 
 
 def test_c_b3_13_an_unreachable_pipeline_answers_cannot_be_determined_through_the_node(run):
@@ -117,7 +128,25 @@ def test_c_b3_13_c_b3_14_a_pipeline_down_throughout_changes_no_result():
     plan = [t for _, t in ap.actors.calls(lg.GAME, lg.SEQUENCES["ledger"], ap.CREDENTIAL)]
     up, down = sq.Stamped(sq.GAME, [].append, sq.Pipe()), sq.Stamped(sq.GAME, [].append)
     down.run.pipe = sq.Pipe(down=range(100))
-    assert ap.carrier.in_process(down, plan) == ap.carrier.in_process(up, plan)
+    with sq.covering():
+        assert ap.carrier.in_process(down, plan) == ap.carrier.in_process(up, plan)
     assert set(down.run.answers) == {"cannot be determined"} and set(up.run.answers) == {"appended"}
     ids = [(z.env.schema, z.env.id) for z in down.run.ledger]
     assert ids == [(z.env.schema, z.env.id) for z in up.run.ledger]
+
+
+@pytest.mark.parametrize("sent", [float("nan"), float("inf"), 1.5, "noon"])
+def test_c_b3_18_a_refusal_s_source_sent_as_no_instant_is_none(sent):
+    """The 09:55 rule: a refusal at entry whose source instant was sent as no integer carries none,
+    never a crash in FinalizeBlock; its arrival, entry's own, stays."""
+    steps, out = lg.SEQUENCES["ledger"], []
+    for (label, txs), args in zip(ap.actors.drive.calls(lg.GAME, steps), ap.actors.requests(steps)):
+        r = json.loads(txs[-1])
+        r["request"]["credential"] = who = args.get("credential", ap.CREDENTIAL)
+        r["request"] |= {"time": sent} if who == "tok-stranger" else {}
+        out.append((label, [*txs[:-1], json.dumps(r).encode()]))
+    app = sq.Stamped(sq.GAME, [].append, sq.Pipe())
+    with sq.covering():
+        ap.carrier.in_process(app, [t for _, t in ap.carrier.Entry(lg.GAME)(out)])
+    (z,) = [z for z in app.run.ledger if z.env.kind == "refusal" and z.env.case is None]
+    assert z.env.source is None and type(z.env.arrived) is int

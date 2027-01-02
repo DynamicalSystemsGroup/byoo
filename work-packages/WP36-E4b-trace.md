@@ -57,3 +57,15 @@ $ uv run --frozen pytest tests/scripts/test_no_local_paths.py tests/scripts/test
 ```
 
 Lines (`git diff --numstat`, the trace beside): `sequenced.py` 176, `test_sequenced.py` 123, `ledger.py` 9, `test_ledger.py` 5, `closure/README.md` 10 added or rewritten and 4 removed, `fishery/README.md` 105 added and 38 removed, of which about 85 are pasted output (E4b's run and tests, and E4's tests rerun): 428 in all, about 343 without the pastes, against about 340 and the 600 stop.
+
+## Round A
+
+From the fresh review's G1 and F1, with the citations:
+
+1. **The covered list leaks** (G1). The import-time registration is gone; `covering()` puts version 2 in `spec/`'s `COVERED` for a block and takes it out after, unless it was there before. `main()`, the module fixture (now a yield fixture) and the in-process test run inside it. A new test asserts `COVERED` is `[1]` after import, `[1, 2]` inside the block, `[1]` after it, and that `spec/` then refuses an entry of version 2.
+2. **A source instant sent as no integer stops FinalizeBlock** (F1). A refusal at entry keeps each instant only when it is an `int`, else none. A new test sends NaN, inf, 1.5 and `"noon"` as the stranger's source instant.
+3. **Citations.** The C-B3 row, the C-P4 row, gap 9 and gap 23 now cite the candidate's section 4 (the clock item among the engine's inputs) and its base defect 27, both on dev, in place of "reported to the PM".
+
+Failing first (21:01:43): `6 failed, 7 errors`, each `module 'sequenced' has no attribute 'covering'`. With `covering()` (21:02:02 to 21:02:16): `4 failed, 9 passed`, the NaN and inf cases with `ValueError: Out of range float values are not JSON compliant`, 1.5 and `"noon"` kept as the source. With the int check (21:02:22 to 21:02:35): `13 passed`. `sequenced.py`'s run, 21:03:12 to 21:03:24, exit status 0, its output as pasted in `fishery/README.md`.
+
+Lines (`git diff --numstat`, insertions, the trace beside): `sequenced.py` 22 (4 removed), `test_sequenced.py` 32 (3 removed), `closure/README.md` 4 rewritten: 58, against about 52 and the 60 stop.

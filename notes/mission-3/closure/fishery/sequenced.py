@@ -5,7 +5,7 @@ Phase 3 proof, not the base (R-18 as 02:21 reads it).
 
 It builds on E4's ledger (``ledger.py``) and the harness of WP33 and WP35, imported and not edited:
 
-- :data:`V2`, item (b)'s version 2, registered in ``spec/``'s ``COVERED`` at import, and
+- :data:`V2`, item (b)'s version 2, put in ``spec/``'s ``COVERED`` only inside :func:`covering`, and
   :class:`Sequenced`, its bundle (C-B3.18): the stand-in for gap E4b-G1, below;
 - :class:`Versioned`, E4's run writing version 2 from the index ``raised`` on, earlier items at
   version 1 (C-B3.14), each entry handed to the custodian's pipeline (C-B3.13);
@@ -20,6 +20,7 @@ F-7), and its source instant the same, since a request carries none; a refusal a
 instants are its record's (WP35-C7c).
 """
 
+import contextlib
 import dataclasses
 import json
 import sys
@@ -34,8 +35,19 @@ ap, ex = lg.ap, lg.ex
 SEQUENCE = ("sequence", "batch", "place", "arrived", "source")
 V2 = (*ex.COVERED[1], *SEQUENCE, "schema")
 """Item (b)'s version 2: version 1's list, the sequence's five fields, then the schema version."""
-if ex.COVERED.setdefault(2, V2) != V2:
-    raise RuntimeError("spec/'s COVERED names another version 2")
+
+
+@contextlib.contextmanager
+def covering():
+    """Version 2 in ``spec/``'s ``COVERED`` for the block only, unless there before (E4b-G1)."""
+    if ex.COVERED.get(2, V2) != V2:
+        raise RuntimeError("spec/'s COVERED names another version 2")
+    had, ex.COVERED[2] = 2 in ex.COVERED, V2
+    try:
+        yield
+    finally:
+        if not had:
+            del ex.COVERED[2]
 
 
 @dataclasses.dataclass(frozen=True)
@@ -124,7 +136,8 @@ class Stamped(lg.Logged):
             at = {"sequence": self.seq, "batch": self.batch, "place": self.place}
             self.run.at, self.place = at | {"arrived": self.now, "source": self.now}, self.place + 1
         elif kind == "refusal":
-            self.run.at = {k: value[k] for k in ("arrived", "source")}
+            at = {k: value[k] for k in ("arrived", "source")}  # the source as sent (WP35-C7e)
+            self.run.at = {k: v if type(v) is int else None for k, v in at.items()}
         self.run.version = 2 if self.seq >= self.raised else 1
         return super()._finalize(kind, value)
 
@@ -155,6 +168,11 @@ def shown(z):
 
 
 def main():
+    with covering():  # the entries of version 2 are built and checked inside it
+        return run()
+
+
+def run():
     pipe = Pipe(down={5}, lost={2})
     _, lines, status, app = on_node(pipe=pipe, raised=4)
     r = app.run
