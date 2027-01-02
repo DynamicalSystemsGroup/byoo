@@ -1,7 +1,8 @@
 """The notes/mission-3 tests run at the gate on the lock alone (WP36-K0).
 
-scripts/check.sh and CI run them with BYOO_LOCK_ONLY=1; a module the notes conftest lists as pinned (it needs a
-`uv run --with` pin or the cached CometBFT binary) skips there with the reason naming the pins.
+scripts/check.sh and CI run them with BYOO_LOCK_ONLY=1 and the locked roundtrip group (WP36-K4); a module the
+notes conftest lists as pinned (it needs mcp and click, or starts a node on the cached CometBFT binary) skips
+there with the reason naming what it needs.
 """
 
 import importlib.util
@@ -9,11 +10,12 @@ import os
 import re
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NOTES = ROOT / "notes" / "mission-3"
-RUN = r"BYOO_LOCK_ONLY=1 uv run --frozen pytest .*notes/mission-3"
+RUN = r"BYOO_LOCK_ONLY=1 uv run --frozen --group roundtrip pytest .*notes/mission-3"
 
 
 def _conftest():
@@ -39,7 +41,7 @@ def test_every_pinned_entry_names_a_folder_or_file_that_is_there():
 
 
 def test_a_pinned_module_skips_with_its_pins_and_is_not_imported_and_a_locked_one_runs():
-    # quota.py imports protobuf, which the lock does not hold: imported, it would fail to collect
+    # its tests start a node on the cached binary, which the gate does not hold
     pinned = "notes/mission-3/response-paths/fishery/f2/tests/test_f2_quota.py"
     locked = "notes/mission-3/games/guild/level1/tests"
     env = {**os.environ, "BYOO_LOCK_ONLY": "1"}
@@ -54,7 +56,15 @@ def test_a_pinned_module_skips_with_its_pins_and_is_not_imported_and_a_locked_on
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert re.search(r"\d+ passed, 1 skipped", proc.stdout), proc.stdout
-    assert re.search(r"SKIPPED .*grpcio.*protobuf", proc.stdout), proc.stdout
+    assert re.search(r"SKIPPED .*:\d+: needs the cached CometBFT binary", proc.stdout), proc.stdout
+
+
+def test_the_roundtrip_group_holds_the_four_pins_and_the_runtime_is_unchanged():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    pins = ["grpcio-tools==1.86.1", "grpcio==1.86.1", "protobuf==7.37.1", "websockets==17.4"]
+    assert project["dependency-groups"]["roundtrip"] == pins
+    assert "roundtrip" not in project["tool"]["uv"]["default-groups"]
+    assert project["project"]["dependencies"] == []
 
 
 def test_lint_and_format_name_every_notes_folder_that_holds_a_test():

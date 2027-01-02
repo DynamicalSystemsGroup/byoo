@@ -96,7 +96,7 @@
 
 **Rests on.** F-B2, F-B9 to F-B13, F-B15, F-B17, F-B34, F-C2, F-C6, F-I3; LB4 to LB8, LB13; LR-5; CA-3, CA-17; rec 1 (two blocks, AICC loops inside stages, no nesting); `logical.md` 4.3; his ruling, 31 Dec 2026, 07:57 (6.2 (c)), and E-8 for C-P2.11.
 
-**Refusals.** At assembly, conformance findings: a third block form; a loop outside a stage; a lifecycle in a step; a per-record status; a name of a role, kind, metric or trigger; a duplicate event kind. At run time, from its declarations: not admissible (including an undeclared deviation, C-P2.7), not afforded, and the SHOULD warning; a start action refused for the role is not permissible to the role (C-K1, C-P2.10). Improvement rule broken and cannot be determined arise in C-K2, C-K4 and C-B5, and a coupling's malformed answer and code failure in C-K7; a stale move (a final state, no refusal, C-B5.25) arises at actuation.
+**Refusals.** At assembly, conformance findings: a third block form; a loop outside a stage; a lifecycle in a step; a per-record status; a name of a role, kind, metric or trigger; a duplicate event kind; a stage no path from its lifecycle's entry can reach, refused by assembly's check of C-B1.18. At run time, from its declarations: not admissible (including an undeclared deviation, C-P2.7), not afforded, and the SHOULD warning; a start action refused for the role is not permissible to the role (C-K1, C-P2.10). Improvement rule broken and cannot be determined arise in C-K2, C-K4 and C-B5, and a coupling's malformed answer and code failure in C-K7; a stale move (a final state, no refusal, C-B5.25) arises at actuation.
 
 ## C-P3 The base with the metric vector
 

@@ -101,7 +101,7 @@ Each of the eighteen contracts, with its invariant ids and its Version as the co
 | C-K5 | C-K5.1 to C-K5.8 | 0.3 | S2, S5 |
 | C-K6 | C-K6.1 to C-K6.8 | 0.3 | S1, S5 |
 | C-K7 | C-K7.1 to C-K7.8 | 0.5 | S7 |
-| C-B1 | C-B1.1 to C-B1.17 | 0.8 | S8, S9 |
+| C-B1 | C-B1.1 to C-B1.18 | 0.9 | S8, S9 |
 | C-B2 | C-B2.1 to C-B2.8 | 0.9 | S10 |
 | C-B3 | C-B3.1 to C-B3.18 | 0.11 | S5, S11 |
 | C-B4 | C-B4.1 to C-B4.8 | 0.2 | S4 |
@@ -243,8 +243,8 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 19:27 | Packet: T5's (a); the oracle sweep's #3 (a listing reads the recorded coupling answer) and #4 (assembly checks without calling) | his word: all three as recommended |
 | WP36-decisions.md | Fri 01 Jan 2027, 21:05 | C-B2.4 against C-K4.7: a malformed measure output is refused under inform only too; C-K4.7 gains a clarifying clause | not yet: in the design packet |
 | WP37-decisions.md | Fri 01 Jan 2027, 22:02 | N9's disputes between the designer and the custodian: governance itself, or an arbiter role the governance game declares | his word: a role the governance game declares; governance supervises and does not rule inside a game |
-| MISSION-3-decisions.md | Fri 01 Jan 2027, 22:06 | The open-circuit check: assembly refuses a rig whose wiring doesn't close, naming the open end (a new assembly refusal) | his word: refuse both (a read nothing supplies, a stage not reachable) |
-| MISSION-3-decisions.md | Fri 01 Jan 2027, 22:19 | The design packet re-sorted: the C-K4.7 clause is the ACE's; H20, locking the pins and the open-circuit check's two new refusals are his | his word: H20 needs no rule (physical coupling decides); the pins are the ACE's ("too in the weeds"); refuse both |
+| MISSION-3-decisions.md | Fri 01 Jan 2027, 22:06 | The open-circuit check: assembly refuses a rig whose wiring doesn't close, naming the open end (a new assembly refusal) | his word: refuse both (a read nothing supplies, a stage not reachable); the two refusals carried in C-B1 (Version 0.9) (WP28-T5) |
+| MISSION-3-decisions.md | Fri 01 Jan 2027, 22:19 | The design packet re-sorted: the C-K4.7 clause is the ACE's; H20, locking the pins and the open-circuit check's two new refusals are his | his word: H20 needs no rule (physical coupling decides), the candidate's H20 line and the packet's H20 row reworded (WP28-T5); the pins are the ACE's ("too in the weeds"); refuse both, carried in C-B1 (Version 0.9) (WP28-T5) |
 
 ### Physical choices
 

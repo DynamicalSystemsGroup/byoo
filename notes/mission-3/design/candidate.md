@@ -77,7 +77,7 @@ Earlier readings, each revisable, listed so he sees them and never has to rule o
 10. **The simple game's change itself** (section 2): about 40 lines in the base; the runner supplying the empty input for a game with no actuator; the one test that flips; and the earlier reading that the custodian always carries the actuator, reopened.
 11. **No file authority in the base:** the contract says a file stands in for the identity authority in tests and local use, but the base doesn't build one. The identity stubs implement it from the description (WP38-I5).
 12. **The potential rules' estimate** (E1a-G1, in WP36's closure README): `spec/`'s estimate doesn't work from what a move actually writes, so a potential rule can let a depletion-raising move or a too-small restock slip. The contract text (H17 (b)) is settled, and WP36-E2 shows it working through the node on the rig. Phase 4 brings it into the base.
-13. **Declarations not checked at assembly** (E1a-G2, in the same README): `spec/`'s assembly leaves a game's declarations unchecked. It was traded to phase 4 in WP36-T1.
+13. **Declarations not checked at assembly** (E1a-G2, in the same README): `spec/`'s assembly leaves a game's declarations unchecked. It was traded to phase 4 in WP36-T1. It now also covers the open-circuit check's two new refusals (C-B1.18, his ruling of 22:26): a read nothing can supply and a stage no path can reach, built in phase 4 in `spec/`.
 14. **The fourth rule form** (WP36 gap 8; whole-design-review PC2): `spec/`'s `Rule` and `FORMS` have no fourth form (C-P3.5), so its contract example is a strict expected failure in `tests/`. The closure rig shows it working. The example's other expected failure, several rules per action (C-K4.3), is the `spec/` lag already counted under other phase 4 inputs, so it isn't counted again here.
 15. **A guard reads facts from the move's own case only** (WP40's level 1 reviews): `spec/`'s `GameDeclaration.records` gives a guard only the move's case, though C-P2.6 gives it the whole prior state. So a rule over every case, such as the firm's capacity check, cannot be written directly.
 16. **A credential that isn't text crashes instead of being refused** (WP40): `spec/`'s port check raises `ValueTypeError` where C-B4.1 and C-B5.29 give a refusal. It shows in all four level 1 games (guild, crate relay, media outlet, firm) and in `docs/guides/tool_library.py`: a credential of None, a list, a dict or an int raises `ValueTypeError: request.credential` before `play()` runs (WP40-L1b's review).
@@ -115,7 +115,7 @@ A fourth WP40 finding, that `spec/` keeps no state of play apart from what is ob
 
 **Fixed in phase 3, in the proof harness, each test first:** thirteen crashes, O-6, O-12 and O-18 to O-20 (C8c, C8d) and O-22 to O-29 (C8f to C8k); the O-21 halt (C8j); and O-1 (C7e). A property test over every decode path now finds nothing new in 20,000 cases.
 
-**Play while the ledger is down (H20):** later, with the custodian's operating guide.
+**Play while the ledger is down (H20):** no rule, as he answered at 22:26. The engine and the ledger are distinct functions, and whether they fail together is a fact of the physical build. C-B5.18 stands as written, and the custodian's operating guide states it.
 
 **Later items from the review round:** the README refresh; example games without scaffolding; one evidence chain shown end to end; agent liveness; the gap between the model and its readings, for the designer; governance comparing its direct view of the world with the report.
 
