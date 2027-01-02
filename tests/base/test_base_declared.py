@@ -78,10 +78,10 @@ def test_a_collection_of_names_is_read_with_a_refusal_per_fault_naming_the_place
         "a declared name is exact text: world model (kinds[3])",
     ]
     assert read_names("world model", "kinds", ("a",)) == (frozenset({"a"}), ())
-    for values in ("catch", frozenset({"catch"})):
+    for values in ("catch", frozenset({"catch"}), ["catch"]):  # a list is mutable: tuples only
         names, refusals = read_names("world model", "kinds", values)
         assert names == frozenset() and [str(r) for r in refusals] == [
-            "names are a tuple or a list: world model (kinds)"
+            "names are a tuple: world model (kinds)"
         ]
 
 
