@@ -110,3 +110,29 @@ def test_p_3_each_hookup_holds_its_scopes_a_stale_sha_is_refused_and_a_resend_fi
     decl = h.with_quota(d.extended()).action("set_quota")
     assert [decl.valid({"quota": q}) for q in (5, 5.0, True, "5", 0, -1.0)] == [1, 1, 0, 0, 0, 0]
     assert drive.held() == (("bay", "catch"),)
+
+
+def test_the_09_55_rule_a_github_reply_of_no_form_is_no_record_and_a_read_never_pairs_stale():
+    """A quota of no number or not finite, a refusal, commits or a listing of no form: each no record
+    (cannot be determined), and not held; a commit between the count and the content leaves the
+    token behind, so the stale test refuses the write."""
+    hub, quota = h.GitHub(), ("bay", "quota")
+    hub.seed(h.REPO, "quota/bay", "ten")
+    hub.seed(h.REPO, "quota/cove", "inf")
+    github = h.Repository(hub)
+    assert github.record(quota) is None and github.record(("cove", "quota")) is None
+    assert h.Hookups(github, h.Folder(h.Drive())).held() == ()
+    for odd in ((500, "<html>"), (200, {"message": "no list"}), (200, [{"no": "name"}])):
+        github.reading.get = lambda path, params, odd=odd: odd
+        assert github.record(quota) is None and github.held() == ()
+    plain, seed = hub.client(h.GH_READER).get, lambda: hub.seed(h.REPO, "quota/bay", "8.0")
+    github.reading.get = lambda p, q: plain(p, q) if "commits" in p else (seed(), plain(p, q))[1]
+    assert github.record(quota) == (8.0, 1) and len(hub.repos[h.REPO]["commits"]) == 3
+
+
+def test_the_09_55_rule_a_person_s_commit_of_no_number_does_not_end_the_run(monkeypatch):
+    """Through the node, a person's commit of "ten" to ``quota/cove``: two calls, 0 differ."""
+    made, typo = h.Run.__init__, lambda run: run.github.seed(h.REPO, "quota/cove", "ten")
+    monkeypatch.setattr(h.Run, "__init__", lambda run, *a: (made(run, *a), typo(run))[0])
+    base, rows, _, same, _, _ = h.proved(h.SEQUENCE[:2])
+    assert not ap.c8.compare_worker.differs(base, rows) and same

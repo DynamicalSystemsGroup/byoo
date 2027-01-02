@@ -15,6 +15,7 @@ import base64
 import dataclasses
 import hashlib
 import json
+import math
 import sys
 import threading
 from pathlib import Path
@@ -124,16 +125,28 @@ class Repository:
         return body if status == 200 else None
 
     def record(self, key):
-        path = f"{key[1]}/{key[0]}"
-        if (got := self._get(f"contents/{path}")) is None:
-            return None
-        self.shas[path], count, page = got["sha"], 0, 1
-        while len(commits := self._get("commits", {"path": path, "per_page": 100, "page": page})):
-            count, page = count + len(commits), page + 1
-        return float(base64.b64decode(got["content"]).decode()), count
+        """The quota, its token the commits counted before the content is read (a commit between
+        leaves it stale); a reply of no form is no record: cannot be determined (the 09:55 rule)."""
+        path, count, page, ask = f"{key[1]}/{key[0]}", 0, 1, {"per_page": 100}
+        try:
+            while type(got := self._get("commits", ask | {"path": path, "page": page})) is list:
+                count, page = count + len(got), page + 1
+                if len(got) < 100:  # the last page
+                    break
+            got = self._get(f"contents/{path}")
+            value = float(base64.b64decode(got["content"]).decode())
+            if count and math.isfinite(value):
+                self.shas[path] = got["sha"]
+                return value, count
+        except (ConnectionError, ValueError, TypeError, KeyError, AttributeError):
+            pass
+        return None
 
     def held(self):
-        return tuple((e["name"], "quota") for e in self._get("contents/quota") or ())
+        try:
+            return tuple((e["name"], "quota") for e in self._get("contents/quota") or ())
+        except (ConnectionError, TypeError, KeyError):
+            return ()
 
     def write(self, key, value):
         """A commit of the new content on the blob ``sha`` last seen; 409 if the file changed since,
@@ -285,7 +298,7 @@ class Hookups:
         return self.of[key[1]].write(key, value)
 
     def held(self):
-        return tuple(k for x in self.each for k in x.held())
+        return tuple(k for x in self.each for k in x.held() if x.record(k))  # unreadable: not held
 
     @property
     def asking(self):
