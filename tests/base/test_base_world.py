@@ -14,7 +14,7 @@ from base_minimal import RULES
 
 import byoo
 from byoo.assembly import assemble, check
-from byoo.declared import AssemblyRefused, DeclaredNames
+from byoo.declared import AssemblyRefused, DeclaredNames, Refusal
 from byoo.game import Declaration
 from byoo.world import STATUSES, EventKind, Kind, Update, World, refusals
 
@@ -63,15 +63,37 @@ def test_c_p1_1_two_world_models_in_one_game_are_refused():
     assert got == ["a world model is declared as a World: game (world)"]
 
 
+@dataclasses.dataclass
+class Binding:
+    """A name binding standing in for an adapter (test support, default 14): it refuses a kind it holds, by system
+    of record, that the world model does not declare."""
+
+    held: dict
+    calls: list = dataclasses.field(default_factory=list)
+    part = "adapter"
+
+    def refusals(self, names):
+        self.calls.append(names)
+        kinds = [k for held in self.held.values() for k in held if k not in names.kinds]
+        return tuple(Refusal("an adapter holds a declared kind", self.part, (k,)) for k in kinds)
+
+
 def test_c_p1_1_one_world_model_bound_to_two_adapters_assembles():
-    # Two name bindings, each the kinds of fact its systems of record hold.
     registry = {"registry": ("stock", "catch", "quota")}
     gauges = {"sonar": ("stock_sonar",), "tally": ("headroom",)}
-    game = assemble(Declaration("fishery", rules=RULES, world=WORLD))
+    bound = (Binding(registry), Binding(gauges))
+    game = assemble(Declaration("fishery", bound, rules=RULES, world=WORLD))
     assert game.declaration.world is WORLD
+    assert bound[0].calls == bound[1].calls == [game.names]
     assert {k.authority[0] for k in WORLD.kinds} == registry.keys() | gauges.keys()
     held = {k for binding in (registry, gauges) for kinds in binding.values() for k in kinds}
     assert held == game.names.kinds
+
+
+def test_the_game_is_frozen_so_a_kind_with_a_list_authority_is_refused():
+    one = "a kind names exactly one authority: world model (quota)"
+    assert said(but("quota", authority=["registry"])) == [one]
+    hash(assemble(Declaration("fishery", rules=RULES, world=WORLD)))
 
 
 @pytest.mark.parametrize("authority", [(), ("registry", "sonar"), "registry", ("",)])
@@ -181,17 +203,21 @@ def test_c_p1_6_a_missing_or_non_comparable_version_is_refused(version):
     ("planted", "wanted"),
     [
         (dataclasses.replace(WORLD, name=10**400), "a declared name is exact text: world model (name)"),
-        (World("fishery", 1, {"stock"}), "the kinds are a tuple or a list: world model (kinds)"),
+        (World("fishery", 1, {"stock"}), "the kinds are a tuple: world model (kinds)"),
         (World("fishery", 1, ("stock",)), "an entry is a kind of fact: world model (kinds[0])"),
         (World("fishery", 1, (Kind(7, ("registry",), "read"),)), "a declared name is exact text: world model (kinds[0].name)"),
         (but("stock", start=10**400), "a starting value is finite: world model (stock)"),
         (but("stock", start=float("nan")), "a starting value is finite: world model (stock)"),
+        (but("stock", start=(1.0, float("inf"))), "a starting value is finite: world model (stock)"),
+        (but("stock", start=[100.0]), "a starting value is frozen: world model (stock)"),
         (but("stock", shape=3), "a shape is a test of a value: world model (stock)"),
         (but("headroom", derived_from=()), "a derived kind names its inputs: world model (headroom)"),
         (but("headroom", derived_from="catch"), "a derived kind names its inputs: world model (headroom)"),
         (but("headroom", derived_from=("tide",)), "a derived kind derives from declared kinds: world model (headroom, tide)"),
         (but("quota", derived_from=("catch",)), "a derived kind is observed, never written: world model (quota)"),
-        (dataclasses.replace(WORLD, moves=Update("harvest")), "the moves are a tuple or a list: world model (moves)"),
+        (dataclasses.replace(WORLD, moves=Update("harvest")), "the moves are a tuple: world model (moves)"),
+        (dataclasses.replace(WORLD, observation=Update("sounded", reads=("weather",))), "an update reads and writes declared kinds: world model (sounded, weather)"),
+        (dataclasses.replace(WORLD, forecast=Update("harvest")), "a declared name is declared once: world model (harvest)"),
         (dataclasses.replace(WORLD, forecast="ahead"), "an update is declared as an Update: world model (forecast)"),
         (dataclasses.replace(WORLD, moves=(Update("harvest", reads=("weather",)),)), "an update reads and writes declared kinds: world model (harvest, weather)"),
         (dataclasses.replace(WORLD, moves=(Update("harvest", writes=("headroom",)),)), "a derived kind is never written: world model (harvest, headroom)"),

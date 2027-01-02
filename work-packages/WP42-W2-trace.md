@@ -41,8 +41,8 @@ More tests: the fishery world model assembles and its names join the declared na
 
 ## Stand-ins (test support)
 
-- **C-P1.1's two adapters**: two name bindings in the test, each a dict from a system of record to the kinds it holds. `registry` holds stock, catch and quota; `gauges` holds the sonar and the tally. This follows default 14, where what a binding supplies arrives as names. The test checks that the two cover exactly the world model's authorities and its declared kinds, and that the game assembles with one world model.
-- **C-P1.4's other parts**: the role, stage, metric, action and process event kind names are hand-built `DeclaredNames`. That is the one form through which every part's names reach the world model's check. W3 (stages), W4 (metrics) and W5a (roles) declare them for real, and `_names` will then carry them to the same check.
+- **C-P1.1's two adapters**: two name bindings, each a dict from a system of record to the kinds it holds, passed to assembly as `AssemblyCheck`s (`Binding`, part `adapter`, after round A's F3) that refuse a held kind the world model does not declare. `registry` holds stock, catch and quota; `gauges` holds the sonar and the tally. This follows default 14, where what a binding supplies arrives as names. The test checks that the two cover exactly the world model's authorities and its declared kinds, and that the game assembles with one world model.
+- **C-P1.4's other parts**: the role, stage, metric, action and process event kind names are hand-built `DeclaredNames`. That is the one form through which every part's names reach the world model's check. These are not stand-ins for an outside system. They stand in for later units of WP42: W3 (stages, actions, process event kinds), W4 (metrics) and W5a (roles). Each of those units adds an end-to-end plant that declares its part with a name one of the world model's kinds also uses, and shows `assemble` refuse it naming the part (round A, F5).
 
 ## Reuse (R-16)
 
@@ -94,3 +94,19 @@ WP42 drops from 41 to 34 clauses (seven to `base`), and its open rows from 9 to 
 - **No world model.** A declaration with no world model still assembles, as in W1's frame (`world=None`; W1's and W3's tests build declarations without one). C-P1.1 says "exactly one", but its test form plants only two. Whether a game with none is refused is for the PM or the ACE. Refusing it is one line in `world.refusals`, but it would change W1's frame test and every W3 declaration.
 - **The versions in force.** The game object reports the world model's version through `game.declaration.world.version`. `Game` is left unchanged, beside W3. If the game object should gather the versions in force (C-P1.6, K-S1, the vector's) into one field, W4 or the K-S1 unit is the place for it.
 - **Update names are not in `DeclaredNames`.** Only `kinds` and `world_event_kinds` are, as the brief says. So an action naming a move's update (C-K2.5) can't be checked by name through the seam yet. W5b or W6 may add a defaulted field under the ACE's 12:13 ruling (item 2).
+
+## Round A (the fresh review's F2 to F6; F1 is the ACE's, in W3b)
+
+- **F2, the game is frozen:** `world.py` accepts only tuples: the collections ("the {place} are a tuple"), the authority, a derived kind's inputs, an update's reads and writes, and the names `with_names` reads. The two planted messages now read "the kinds are a tuple" and "the moves are a tuple". New test `test_the_game_is_frozen_so_a_kind_with_a_list_authority_is_refused`: a list authority is refused, and the assembled fishery game hashes. A list of two world models is still refused as two (C-P1.1).
+- **F3:** C-P1.1's two name bindings are `Binding` assembly checks (`part = "adapter"`), each refusing a held kind not in `names.kinds`. They are passed in `Declaration("fishery", bound, world=WORLD)`, and each is read once with `game.names`.
+- **F4:** two plants. An observation update reading an undeclared kind is refused as "an update reads and writes declared kinds: world model (sounded, weather)". A forecast named like a move's update is refused as "a declared name is declared once: world model (harvest)".
+- **F6 (default 10):** a tuple starting value has each of its numbers checked with `finite`. A mutable container (a list, dict, set or bytearray) is refused as "a starting value is frozen". Two plants cover these.
+- **F5:** the C-P1.4 stand-in's wording, under Stand-ins above.
+
+| Time | Run | Result |
+|---|---|---|
+| 12:55:55 | the round's tests against `HEAD`'s `world.py`, loaded from the scratchpad | red: 5 failed (the frozen test; the two reworded messages; the two starting-value plants). F3's rework and F4's two plants pass on `HEAD`, since they test behaviour that was there but untested |
+| 12:55:49, re-run 12:56:58 | with the fixes | green: `test_base_world.py` 56 passed; the same run against `HEAD` still 5 failed |
+| 12:57:33 | the suite; `tests/base`, `tests/conformance`, import graph, renames, module state; ruff; the identifier step; the count | green: 427 passed, 7 skipped, 175 xfailed; the suite unchanged (WP42 34, 8 open rows); clean; `thin_core_lines 984 of 14998` |
+
+Size: 57 counted lines (`world.py` 12 and 9, `test_base_world.py` 31 and 5).
