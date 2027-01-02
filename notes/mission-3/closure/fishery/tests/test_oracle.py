@@ -68,6 +68,38 @@ class Hidden:
         return [(0.0, 0.0)] * len(batch)
 
 
+class Nameless(Hidden, metaclass=type("Meta", (type,), {"__name__": property(lambda c: 1 / 0)})):
+    """An engine whose type's name cannot be read through its metaclass either."""
+
+
+class Ge(float):
+    """A measure that says it is not negative."""
+
+    def __ge__(self, other):
+        return True
+
+
+class Seven(float):
+    """A measure that reads as 7 when made a float."""
+
+    def __float__(self):
+        return 7.0
+
+
+class Row(list):
+    """A row, or an output, that says it holds two items."""
+
+    def __len__(self):
+        return 2
+
+
+class Unreadable(Row):
+    """A row, or an output, whose items raise when read."""
+
+    def __iter__(self):
+        raise RuntimeError("no items")
+
+
 DIFFER = "reported names that differ from the declaration"
 
 
@@ -77,6 +109,7 @@ DIFFER = "reported names that differ from the declaration"
         (type("Five", (Unread,), {"names": 5})(), DIFFER),
         (Unread(), DIFFER),
         pytest.param(Hidden(), DIFFER, id="hidden"),
+        pytest.param(Nameless(), DIFFER, id="nameless"),
         (42, "no call"),
         (lambda: [(0.0, 0.0)], "a signature that does not take a batch"),
     ],
@@ -129,6 +162,42 @@ def test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malform
     scoped = SimpleNamespace(items=(None,))
     assert all(isinstance(r, o.ex.Malformed) for r in o.OracleApp._hook(app, scoped))
     assert all(isinstance(r, o.ex.Malformed) for r in o.checked(1, out))  # and the base alike
+
+
+@pytest.mark.parametrize(
+    ("out", "reads"),
+    [
+        ([(Ge(-1.0), 0.0)], None),
+        ([(Seven(1.0), 0.0)], (7.0, 0.0)),
+        ([Row([0.0] * 3)], None),
+        ([Row([0.0])], None),
+        ([Row([0.0] * 2_500_000)], None),
+        ([Unreadable()], None),
+        (Unreadable([(0.0, 0.0)]), None),
+    ],
+    ids=["says not negative", "7 as a float", "3 as 2", "1 as 2", "2.5M as 2", "a row", "output"],
+)
+def test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike(out, reads):
+    """The 09:55 rule: a measure read once, as a float, and a row or output read at most one item
+    past its shape, the same on the base as in the block; what cannot be read is malformed."""
+    app = SimpleNamespace(oracle=lambda batch: out, current="t")
+    app.answers = {"t": json.loads(json.dumps(o.OracleApp._ask(app, {"params": {"levels": "30"}})))}
+    assert len(json.dumps(app.answers["t"])) < 100
+    node, base = o.OracleApp._hook(app, SimpleNamespace(items=(None,))), o.checked(1, out)
+    assert [r if isinstance(r, tuple) else None for r in (*node, *base)] == [reads, reads]
+
+
+ADVERSE = {89: (Seven(1.0), 0.0), 99: (Ge(-1.0), 0.0), 88: Row([0.0] * 3), 86: Unreadable()}
+
+
+def test_c_b2_4_adversarial_rows_read_alike_through_the_node(monkeypatch):
+    """Planted adversarial rows through the node beside the base: 0 differ, and no crash."""
+    monkeypatch.setattr(o, "PLANTED", {**o.PLANTED, **ADVERSE})
+    lines, status, _, rows = o.played(
+        [o.STEPS[0], *map(o._p, ("89", "99", "88", "86")), o.STEPS[-1]]
+    )
+    assert status == 0 and "6 calls, 0 differ" in lines, "\n".join(lines)
+    assert readings(rows)[1:5] == ["7,0", MALFORMED, MALFORMED, MALFORMED]
 
 
 def test_c_b2_5_three_types_told_apart_on_one_oracle_through_the_node(run):

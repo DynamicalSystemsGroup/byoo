@@ -1,0 +1,75 @@
+# WP36-E3a2: trace
+
+The base and the block reading an adversarial engine alike (PM15's new unit after E3a's delta review of rounds C to E; the common brief's rules hold). Worktree `../byoo-wt/WP36-E3a2`, branch `WP36-E3a2`, cut from WP36-E3a's tip `d1096dcd8`. The first time recorded from `date` was Fri 01 Jan 2027, 19:50:59.
+
+## Read
+
+PM15's message (the six cases, their causes and the fix); the reviewer's tested diffs and patched copies in the session scratchpad (`rev-e3a3/e3a3-fix-oracle.diff`, `e3a3-fix-tests.diff`, `e3a3-node.py`), read and not copied whole; `fishery/oracle.py` and `tests/test_oracle.py` as E3a left them; `WP36-E3a-trace.md`.
+
+## Calls, each with its reason
+
+1. **The cause.** The base read an engine's output with the numbers' own `>=` and `len()`, and the proposer recorded `float(x)` and iterated unbounded, outside its guard. So a float subclass whose `>=` says true read admitted on the base and malformed on the node, one whose `__float__` gives 7 read 1 and 7, a row misstating its length read differently or made a 12.5 MB record, and a row or output whose items raise was a code failure on the base and raised out of `PrepareProposal` on the node, stopping the run.
+2. **The fix, one reading for both.** `measure(x)` reads a number, not a bool, once as `float(x)` under `try`, and gives it where finite and non-negative, else None; `real` is `measure(x) is not None`. `_items(xs, n)` reads at most `n + 1` items of a list or tuple, and none where they cannot be read. `_row` and `checked` are bounded by `_items`, `_row` mapping `measure`. `_ask` records `checked`'s own reading, each row its floats or `"no row"`, so the block holds exactly what the base reads; `_number`, `_held` and the `json` import are deleted. `assemble` reads the bound through `measure`, and the name's last fallback is `type.__dict__["__name__"].__get__(type(oracle))`, past any metaclass.
+3. **Tests first.** The classes `Nameless`, `Ge`, `Seven`, `Row` and `Unreadable`; `test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike`, over seven cases, each record under 100 bytes and the node's reading the base's; `Nameless` in `test_c_b2_3`; and `test_c_b2_4_adversarial_rows_read_alike_through_the_node`, planted rows (`ADVERSE`) through the node beside the base. `--tb=line`, since pytest's traceback formatting raises on `Nameless`. Failing on `d1096dcd8`, in process:
+
+```text
+E   ZeroDivisionError: division by zero
+E   ZeroDivisionError: division by zero
+notes/mission-3/closure/fishery/tests/test_oracle.py:71: ZeroDivisionError: division by zero
+E   assert [None, (-1.0, 0.0)] == [None, None]
+      At index 1 diff: (-1.0, 0.0) != None
+notes/mission-3/closure/fishery/tests/test_oracle.py:187: assert [None, (-1.0, 0.0)] == [None, None]
+E   assert [(7.0, 0.0), (1.0, 0.0)] == [(7.0, 0.0), (7.0, 0.0)]
+      At index 1 diff: (1.0, 0.0) != (7.0, 0.0)
+notes/mission-3/closure/fishery/tests/test_oracle.py:187: assert [(7.0, 0.0), (1.0, 0.0)] == [(7.0, 0.0), (7.0, 0.0)]
+E   assert [None, (0.0, 0.0, 0.0)] == [None, None]
+      At index 1 diff: (0.0, 0.0, 0.0) != None
+notes/mission-3/closure/fishery/tests/test_oracle.py:187: assert [None, (0.0, 0.0, 0.0)] == [None, None]
+E   assert [None, (0.0,)] == [None, None]
+      At index 1 diff: (0.0,) != None
+notes/mission-3/closure/fishery/tests/test_oracle.py:187: assert [None, (0.0,)] == [None, None]
+E   AssertionError: assert 12500002 < 100
+notes/mission-3/closure/fishery/tests/test_oracle.py:185: AssertionError: assert 12500002 < 100
+E   RuntimeError: no items
+notes/mission-3/closure/fishery/tests/test_oracle.py:100: RuntimeError: no items
+E   RuntimeError: no items
+notes/mission-3/closure/fishery/tests/test_oracle.py:100: RuntimeError: no items
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[nameless]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[says not negative]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[7 as a float]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[3 as 2]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[1 as 2]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[2.5M as 2]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[a row]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike[output]
+8 failed, 27 deselected in 1.38s
+```
+
+   and through the node (level 86 raised out of `PrepareProposal`, so the call was never committed):
+
+```text
+E   RuntimeError: broadcast_tx_commit?tx=0x7b2272657175657374223a207b22616374696f6e223a202270726f6a656374222c202263617365223a2022626179222c2022706172616d73223a207b226c6576656c73223a20223836227d2c20226964656e74697479223a206e756c6c2c20226163746f72223a2
+E   RuntimeError: no items
+notes/mission-3/closure/fishery/tests/test_oracle.py:100: RuntimeError: no items
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_adversarial_rows_read_alike_through_the_node
+1 failed, 34 deselected in 6.73s
+```
+
+4. **Documents.** The C-B2 row: the base and the block reading each alike, with the planted run through the node; C-B2.3's text names the probe until WP28-T2 applies his ruling of 19:30. The S10 row counts 35 tests. The node run, the tests and the adversarial run re-pasted in `fishery/README.md`.
+
+## Checks
+
+The node run of 19:52:10 to 19:52:24, exit status 0, its output the same as at `cb371463d`; `test_oracle.py -v --tb=line`, 19:52:24 to 19:52:47, `35 passed in 22.12s`; the adversarial run through the node, 19:52:57 to 19:53:05, 6 calls, 0 differ, the replay the same, exit status 0. Each node was started and stopped by its own PID; the CometBFT left after the red node run was another unit's (parent: the adapter's tests), and was not touched.
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/closure
+16 files already formatted
+$ uv run --frozen ruff check --no-force-exclude notes/mission-3/closure
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
+vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+2 passed in 0.33s
+```
+
+No private source opened.

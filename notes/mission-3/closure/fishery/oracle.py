@@ -28,7 +28,6 @@ import dataclasses
 import functools
 import inspect
 import itertools
-import json
 import math
 import reprlib
 import sys
@@ -97,27 +96,39 @@ class Bounded:
         return out
 
 
-def real(x):
+def measure(x):
+    """A number, not a bool, read once as a float, if finite and non-negative; else None."""
     try:
-        return (
-            isinstance(x, int | float) and not isinstance(x, bool) and math.isfinite(x) and x >= 0
-        )
-    except OverflowError:  # an integer too long for a float: no measure
-        return False
+        f = float(x) if isinstance(x, int | float) and not isinstance(x, bool) else math.nan
+    except Exception:  # noqa: BLE001  one that cannot be read as a float (too long, or raising)
+        return None
+    return f if math.isfinite(f) and f >= 0 else None
+
+
+def real(x):
+    return measure(x) is not None
+
+
+def _items(xs, n):
+    """At most ``n + 1`` of a list's or tuple's items, read once; none where they cannot be read."""
+    try:
+        return tuple(itertools.islice(xs, n + 1)) if isinstance(xs, list | tuple) else ()
+    except Exception:  # noqa: BLE001  items that cannot be read are none
+        return ()
 
 
 def _row(r, k):
-    if not isinstance(r, list | tuple) or len(r) != k:
+    if len(r := _items(r, k)) != k:
         return ex.Malformed(f"a row not of {k} measures")
-    return tuple(r) if all(map(real, r)) else ex.Malformed("a measure not finite or negative")
+    xs = tuple(map(measure, r))
+    return ex.Malformed("a measure not finite or negative") if None in xs else xs
 
 
 def checked(n, rows, k=K):
     """C-B2.1 and C-B2.4 on one call's output: a row per state, each of ``k`` finite, non-negative
-    measures, else that row is malformed measure output; output not of ``n`` rows makes every row so."""
-    if isinstance(rows, list | tuple):
-        rows = tuple(itertools.islice(rows, n + 1))  # no more than one row past the batch
-    if not isinstance(rows, tuple) or len(rows) != n:
+    measures, each read once as a float, else that row is malformed measure output; output not of
+    ``n`` rows, read at most one row past the batch, makes every row so."""
+    if len(rows := _items(rows, n)) != n:
         return (ex.Malformed("the output is not one row per state"),) * n
     return tuple(_row(r, k) for r in rows)
 
@@ -130,9 +141,10 @@ def assemble(oracle, batch=BATCH, custodian=CUSTODIAN, declared=None, version=d.
     try:
         name = str(getattr(oracle, "__name__", type(oracle).__name__))[:80]
     except Exception:  # noqa: BLE001  a name that cannot be read: its type's
-        name = type(oracle).__name__
-    if declared is not None and not (real(declared) and 0 < declared <= custodian):
-        shown = f"{declared:g}" if real(declared) else reprlib.repr(declared)
+        name = type.__dict__["__name__"].__get__(type(oracle))  # past any metaclass
+    bound = custodian if declared is None else measure(declared)
+    if declared is not None and not (bound and bound <= custodian):
+        shown = f"{bound:g}" if bound is not None else reprlib.repr(declared)
         raise Refused(f"a bound of {shown} s, not within the custodian's {custodian:g} s", name)
     if not callable(oracle):
         raise Refused("no call", name)
@@ -153,7 +165,7 @@ def assemble(oracle, batch=BATCH, custodian=CUSTODIAN, declared=None, version=d.
             differ = True
         if differ:
             raise Refused(f"{kind} from the declaration", name)
-    return Bounded(oracle, custodian if declared is None else declared)
+    return Bounded(oracle, bound)
 
 
 SEEN = []
@@ -261,20 +273,6 @@ def reading(v):
 GAME = Game("extended fishery", "bay", run, reading)
 
 
-def _number(x):
-    return isinstance(x, int | float) and not isinstance(x, bool)
-
-
-def _held(r):
-    """A row as a block holds it: its ``K`` numbers, else "no row" (malformed, as recorded)."""
-    if isinstance(r, list | tuple) and len(r) == K and all(map(_number, r)):
-        try:
-            return json.loads(json.dumps([float(x) for x in r]))
-        except (OverflowError, ValueError):  # an integer too long to write
-            pass
-    return "no row"
-
-
 class OracleApp(c5.C5App):
     """WP35-C5's application on the clock item, an execute's batch built from its parameters: the
     proposer asks the oracle behind its bound and records its rows, none at the bound, or its fault's
@@ -291,11 +289,8 @@ class OracleApp(c5.C5App):
             return None
         except Exception as failed:  # noqa: BLE001  the oracle's fault, a code failure at its index
             return {"raised": type(failed).__name__[:80]}
-        if isinstance(rows, list | tuple):
-            rows = tuple(itertools.islice(rows, len(batch) + 1))
-        if not (isinstance(rows, tuple) and len(rows) == len(batch)):
-            return "no rows"  # malformed, as recorded: a block holds at most the batch's shape
-        return [_held(r) for r in rows]
+        rows = checked(len(batch), rows)  # as the base reads it: at most the batch's shape
+        return [list(r) if isinstance(r, tuple) else "no row" for r in rows]
 
     def _hook(self, scoped):
         answer = self.answers[self.current]
