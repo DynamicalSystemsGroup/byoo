@@ -165,13 +165,13 @@ notes/mission-3/games/media_outlet/level2/tests/test_media_outlet_level2.py::tes
 
 **What level 3 still leaves out, and why (R-11).** A potential: the spike configures none and no source gives one. The payment events as signals with their own sequence index (C-B1.16): that is the node's machinery, and the outcome here is the same without it. Sourcing, contributors, the copy desk and the audience editor: the spike leaves these to the world. Aggregate counts that follow each member's change: the members are a sample the designer chose. The payment events' signature checks and their retries for up to three days (S19, H3): the endpoint is given events already checked and delivered. The sender's authentication and one-click unsubscribe (S12, H2): the spam band stands in for the mailbox providers' filtering.
 
-**The level's change.** 3 files and 558 lines added, all under `level3/`, with 0 lines of levels 1 and 2 edited. Level 3 restates about 40 lines of level 2 that it could not reach by import: the binding, the authority's cards, the log's word kinds and the sensors' lists. This is `git diff --stat dev -- level1 level2 level3`, run in this folder:
+**The level's change.** 3 files and 627 lines added, all under `level3/`, with 0 lines of levels 1 and 2 edited. Level 3 restates about 40 lines of level 2 that it could not reach by import: the binding, the authority's cards, the log's word kinds and the sensors' lists. This is `git diff --stat dev -- level1 level2 level3`, run in this folder:
 
 ```text
- .../games/media_outlet/level3/media_outlet3.py     | 379 +++++++++++++++++++++
+ .../games/media_outlet/level3/media_outlet3.py     | 403 +++++++++++++++++++++
  .../games/media_outlet/level3/tests/conftest.py    |   8 +
- .../level3/tests/test_media_outlet_level3.py       | 171 ++++++++++
- 3 files changed, 558 insertions(+)
+ .../level3/tests/test_media_outlet_level3.py       | 216 +++++++++++
+ 3 files changed, 627 insertions(+)
 ```
 
 Run from the repository's root:
@@ -181,7 +181,7 @@ PYTHONPATH=spec:tests uv run --frozen python notes/mission-3/games/media_outlet/
 uv run --frozen pytest notes/mission-3/games/media_outlet/level3/tests -v
 ```
 
-Its output, pasted whole (Fri 01 Jan 2027, 22:30 EST). A line in parentheses is what happens outside play before the next move:
+Its output, pasted whole (Fri 01 Jan 2027, 22:49 EST). A line in parentheses is what happens outside play before the next move:
 
 ```text
 tok-ed   propose  i1: admitted and applied; i1 is proposed
@@ -235,18 +235,20 @@ The tests, pasted whole, with the root shown as `$BYOO`:
 platform darwin -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0 -- $BYOO/.venv/bin/python
 rootdir: $BYOO
 configfile: pyproject.toml
-collecting ... collected 10 items
+collecting ... collected 12 items
 
-notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_a_failed_send_waits_queued_and_the_platforms_retry_settles_it_by_a_late_receipt PASSED [ 10%]
-notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_no_receipt_is_invented_a_failed_retry_stays_queued_and_a_stray_receipt_changes_nothing PASSED [ 20%]
-notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_the_feed_refuses_a_post_past_its_budget_and_the_post_waits_for_the_window PASSED [ 30%]
-notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_a_demoted_post_gets_the_same_receipt_and_shows_only_in_later_readings PASSED [ 40%]
-notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_payment_events_out_of_order_and_twice_settle_to_the_latest_status_and_count_once PASSED [ 50%]
-notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_each_member_is_read_through_both_systems_and_a_coupling_reconciles_them_to_revoke PASSED [ 60%]
-notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_the_spam_band_warns_past_target_and_refuses_past_the_limit PASSED [ 70%]
-notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_the_forecast_runs_only_for_the_price_and_warns_of_a_rise_into_falling_paid_readers PASSED [ 80%]
-notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_the_playbook_is_listed_by_role_and_stage_and_moves_no_result PASSED [ 90%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_a_failed_send_waits_queued_and_the_platforms_retry_settles_it_by_a_late_receipt PASSED [  8%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_no_receipt_is_invented_a_failed_retry_stays_queued_and_a_stray_receipt_changes_nothing PASSED [ 16%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_the_feed_refuses_a_post_past_its_budget_and_the_post_waits_for_the_window PASSED [ 25%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_a_demoted_post_gets_the_same_receipt_and_shows_only_in_later_readings PASSED [ 33%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_payment_events_out_of_order_and_twice_settle_to_the_latest_status_and_count_once PASSED [ 41%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_each_member_is_read_through_both_systems_and_a_coupling_reconciles_them_to_revoke PASSED [ 50%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_the_spam_band_warns_past_target_and_refuses_past_the_limit PASSED [ 58%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_the_forecast_runs_only_for_the_price_and_warns_of_a_rise_into_falling_paid_readers PASSED [ 66%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_a_price_note_or_terms_not_well_formed_is_a_malformed_draft PASSED [ 75%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_a_spam_rate_or_a_price_held_out_of_range_cannot_be_determined PASSED [ 83%]
+notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_the_playbook_is_listed_by_role_and_stage_and_moves_no_result PASSED [ 91%]
 notes/mission-3/games/media_outlet/level3/tests/test_media_outlet_level3.py::test_governance_rescopes_ranges_and_segments_as_a_new_version PASSED [100%]
 
-============================== 10 passed in 0.13s ==============================
+============================== 12 passed in 0.14s ==============================
 ```

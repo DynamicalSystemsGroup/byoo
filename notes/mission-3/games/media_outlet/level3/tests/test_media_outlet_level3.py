@@ -198,6 +198,7 @@ def test_the_playbook_is_listed_by_role_and_stage_and_moves_no_result():
     assert said == bare and all(not r.plays for r in none.rows)
     plays = {p.text for r in rows.rows if r.case == "p1" for p in r.plays}
     assert any("demotion" in t for t in plays) and not any("spam" in t for t in plays)
+    assert all(p.worked is None for p in m.PLAYS)  # no source says whether a play worked (C-P6.4)
 
 
 def test_governance_rescopes_ranges_and_segments_as_a_new_version():

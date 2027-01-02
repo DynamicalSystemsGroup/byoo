@@ -44,19 +44,19 @@ TOKENS = {**two.TOKENS, "tok-pub": Who("pub", ("board",))}
 MARKETER = (("note", "posted"), ("member", "member"), ("revoke", "member"))
 GRANTS = two.GRANTS | {("marketer", *x) for x in MARKETER}
 GRANTS |= {("publisher", "price", "open"), ("publisher", A_Y, None)}
-PLAYS = tuple(
-    Play(*p)
-    for p in (
-        ("Weigh news values in words before any count (S25, S27).", "editor"),
-        ("Judge each principle with a reason, not a score (S15).", "editor", "drafted"),
-        ("Spam past 0.10%: prune the list; past 0.30%: wait (S12).", "editor", "reviewed"),
-        ("A failed send is retried by the platform: await its receipt (S17).", "editor"),
-        ("Flat views after asking for likes mean demotion (S14).", "marketer", "posted", "no"),
-        ("Revoke access only when cancelled or unpaid (S18).", "marketer", "member"),
-        ("Price with the forecast in view (S23).", "publisher", "open", "cannot be determined"),
-    )
+PLAYS = (
+    Play("Weigh news values in words before any count (S25, S27).", role="editor"),
+    Play("Judge each principle with a reason, not a score (S15).", role="editor", stage="drafted"),
+    Play(
+        "Spam past 0.10%: prune the list; past 0.30%: wait (S12).", role="editor", stage="reviewed"
+    ),
+    Play("A failed send is retried by the platform: await its receipt (S17).", role="editor"),
+    Play("Flat views after asking for likes mean demotion (S14).", role="marketer", stage="posted"),
+    Play("Revoke access only when cancelled or unpaid (S18).", role="marketer", stage="member"),
+    Play("Price with the forecast in view (S23).", role="publisher", stage="open"),
 )
-"""The playbook (C-P6), guidance by role and stage from the spike's sources; the third is the response path's play."""
+"""The playbook (C-P6), guidance by role and stage from the spike's sources; the third is the response path's play.
+No source says whether a play worked, so none is stated (C-P6.4)."""
 
 
 def priced(v: object) -> bool:
