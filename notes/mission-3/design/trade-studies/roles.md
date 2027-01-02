@@ -46,6 +46,18 @@ What does the base build the roles slot's check on: its own code, as the specifi
 - **C-B5's settled point 14.** A listing runs no estimate: each row of an action a rule binds reads not evaluated, and the estimate runs only when a move is made (his ruling of 31 Dec 2026, 15:47, Q1). It settles what Physical choices (2) and the Finding on the estimate across a listing left open, and supersedes their sentence that the estimate runs for the rows the role check leaves; both are edited. Criterion 6 is scored for an act, so no cell moves.
 **No cell moves, for the reasons given; the totals, sweeps and both draw sets (20,000 each, seed 4) stand as printed, and the recommendation (A1, the estimate not gated) stands.** Cited Versions in the Serves bullet are now the head's.
 
+**Re-read against the contracts as of `f9534773b` (WP28-G1).** `git diff df47fcbdb f9534773b -- notes/mission-2/architecture/contracts/` over the clauses this study cites. Versions now: C-B4 (Version 0.2), C-B5 (Version 0.25), C-K4 (Version 0.8); C-P5 (Version 0.2) and C-K1 (Version 0.2) are unchanged. Clause by clause:
+- **C-B5.8, changed in meaning in its state-check half; no cell.** The state check's first stage reads the actor's issuer and subject where a guard reads them (C-P2.6), and the commute holds with the state check's answers held fixed. The role check's half (roles, action and the case's stage alone), which criterion 1 scores, is word for word as read. Criterion 7 still rests on the commute: a gated estimate (A2) runs or not by the role verdict, so the state check's result still differs by it.
+- **C-B5.10 and C-B5.11, reworded.** Their test forms now hold the oracle's answers fixed (C-B5's revision 0.23 to 0.24, no meaning changed). "Whether it may be gated on the role check is phase 3's" stands, so the physical choice is still this study's, answered: not gated.
+- **C-K4.5, reworded.** A listing runs no estimate (C-K4's revisions 0.5 to 0.7, no meaning changed); criterion 6's cells read as scored.
+- **C-B4.4, changed in meaning; no cell.** The base keeps no identity except the record of a queued move (C-B5.2), and the claims are held only while the call's roles are mapped, in no event, payload, line or working state. Criterion 3 scores what the roles slot keeps: `Roles` holds `mu` and `grants`, and `role_assignment` is computed per call and dropped, which meets both sentences. The queued move's record is the rig's working state, the same for every option.
+- **C-B4.3, changed in meaning; no cell.** A subject is never reassigned within its issuer. The study cites it for the issuer with the subject, which stands; the check is the authority adapter's conformance suite, outside the role check.
+- **C-B5.21, changed in meaning.** The wire checks a signed request. It is cited only under "Not decided here", as the adapter's.
+- **In the notes: C-B5.2 and C-B5.9.** A queued move keeps its actor and roles until it settles, read by no check; the state check reads the actor's issuer and subject. Neither reaches the role check's inputs.
+- **Unchanged.** C-P5.1 to C-P5.6, C-B4.1, C-B4.2, C-B4.5 to C-B4.8, C-K1.3, C-K1.5 and C-B5.15.
+
+**Rescored.** No cell. The totals (A1 4.70, A2 4.55, B 3.30, D 3.10, C 3.05, E 2.40), the two flip points (criterion 6 above 0.143, criterion 7 below 0.105, A2 leading past each) and both draw sets stand as printed. **The pick holds:** A1, the estimate not gated on the role check.
+
 ## Alternatives
 
 | Id | Option | Concretely | Licence; last release; read |
