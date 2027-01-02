@@ -1,5 +1,5 @@
-"""The seam of assembly (WP42, D-1): the refusal, the error carrying every refusal, the declared names, the slot
-interface, and the reading of a collection of names.
+"""The seam of assembly (WP42, D-1): the refusal, the error carrying every refusal, the declared names, the assembly
+check, and the reading of a collection of names.
 
 A refusal is a conformance finding: the check, the part or coupling and the declared names or places, never the
 offending value (LR-6, K-S2). The module imports only the standard library and :mod:`byoo.values`, nothing of another
@@ -16,10 +16,10 @@ from byoo.values import is_name
 __all__ = [
     "NAME_SHOWN",
     "TEXT_BOUND",
+    "AssemblyCheck",
     "AssemblyRefused",
     "DeclaredNames",
     "Refusal",
-    "Slot",
     "read_names",
 ]
 
@@ -105,8 +105,8 @@ class DeclaredNames:
 
 
 @runtime_checkable
-class Slot(Protocol):
-    """A part built in its own module that brings its own assembly check (WP43's ledger slot; WP44's hookups);
+class AssemblyCheck(Protocol):
+    """What a part or hookup declared in its own module brings to assembly (WP43's ledger slot; WP44's hookups);
     `part` is its name, as its refusals give it."""
 
     part: str

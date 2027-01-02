@@ -3,12 +3,12 @@
 Assembly reads the declaration and calls no hookup, oracle or coupling. Its checks are independent, so each runs and
 every refusal is gathered, in the order the checks run (after the first mission's ``check`` and ``assemble``); a
 declaration is never accepted with a repair and never changed. Each part's check joins :func:`check` as its unit
-builds it, over the declared names the parts give; a slot brings its own check (:class:`byoo.declared.Slot`).
+builds it, over the declared names the parts give; a part or hookup brings its own (``AssemblyCheck``).
 """
 
 from __future__ import annotations
 
-from byoo.declared import AssemblyRefused, DeclaredNames, Refusal, Slot
+from byoo.declared import AssemblyCheck, AssemblyRefused, DeclaredNames, Refusal
 from byoo.game import Declaration, Game
 from byoo.values import is_name
 
@@ -31,17 +31,17 @@ def check(declaration: object) -> tuple[Refusal, ...]:
     if not is_name(declaration.name):
         refusals.append(Refusal("a declared name is exact text", GAME, ("name",)))
     names = _names(declaration)
-    slots = declaration.slots if type(declaration.slots) is tuple else ()
-    if type(declaration.slots) is not tuple:
-        refusals.append(Refusal("the slots are a tuple", GAME, ("slots",)))
-    for k, slot in enumerate(slots):
-        if not isinstance(slot, Slot):
-            refusals.append(Refusal("a slot brings its own check", GAME, (f"slots[{k}]",)))
-        elif type(got := slot.refusals(names)) is tuple and all(type(r) is Refusal for r in got):
+    checks = declaration.checks if type(declaration.checks) is tuple else ()
+    if type(declaration.checks) is not tuple:
+        refusals.append(Refusal("the checks are a tuple", GAME, ("checks",)))
+    for k, each in enumerate(checks):
+        if not isinstance(each, AssemblyCheck):
+            refusals.append(Refusal("an entry is an assembly check", GAME, (f"checks[{k}]",)))
+        elif type(got := each.refusals(names)) is tuple and all(type(r) is Refusal for r in got):
             refusals.extend(got)
         else:
             refusals.append(
-                Refusal("a slot's check gives a tuple of refusals", GAME, (f"slots[{k}]",))
+                Refusal("an assembly check gives a tuple of refusals", GAME, (f"checks[{k}]",))
             )
     return tuple(refusals)
 

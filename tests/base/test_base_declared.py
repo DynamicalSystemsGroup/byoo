@@ -1,4 +1,4 @@
-"""The seam's refusal, its error, the declared names and the slot interface (WP42-W1, D-1; LR-6, K-S2)."""
+"""The seam's refusal, its error, the declared names and the assembly check (WP42-W1, D-1; LR-6, K-S2)."""
 
 import dataclasses
 
@@ -7,10 +7,10 @@ import pytest
 from byoo.declared import (
     NAME_SHOWN,
     TEXT_BOUND,
+    AssemblyCheck,
     AssemblyRefused,
     DeclaredNames,
     Refusal,
-    Slot,
     read_names,
 )
 
@@ -91,4 +91,4 @@ def test_a_slot_brings_its_own_check_over_the_declared_names():
         def refusals(self, names):
             return (Refusal("a trigger names a declared event kind", self.part, ("x",)),)
 
-    assert isinstance(Ledger(), Slot) and not isinstance(object(), Slot)
+    assert isinstance(Ledger(), AssemblyCheck) and not isinstance(object(), AssemblyCheck)

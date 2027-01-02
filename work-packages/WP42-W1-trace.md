@@ -125,3 +125,15 @@ The round came to 92 counted lines, past its 60. I stopped and reported before c
 | 12:14:41 | the same values against `HEAD`'s `values.py`, loaded from the scratchpad | red: all four accepted as comparable |
 
 12:15:56: the suite unchanged from commit 2 (79 passed, 7 skipped, 207 xfailed; WP42 39 clauses, 9 open rows); `tests/conformance`, import graph, renames, module state and `tests/base` 205 passed; ruff and the vocabulary steps clean; `thin_core_lines 284 of 14998`.
+
+## Round B (the ACE's rename)
+
+`Slot` becomes `AssemblyCheck` (in `declared.py`, `assembly.py`, `game.py` and the tests), and `Declaration.slots` becomes `checks`. The glossary's *slot* is a part of a game with a fixed job. WP44's hookups will bring their own checks through the same interface, and they are not slots. So the interface is named for what it is, in the glossary's words and the contracts' "assembly checks", and its method stays `refusals(names)`. The refusals read "the checks are a tuple" (at `checks`), "an entry is an assembly check" and "an assembly check gives a tuple of refusals" (at `checks[k]`). Test names that speak of WP43's ledger slot and its check are kept, since that stand-in is a slot. No other unit imports the name yet (L1 holds only commit 1).
+
+| Time | Run | Result |
+|---|---|---|
+| 12:17:18 | the tests renamed, on the old code | red: collection error, no `AssemblyCheck` |
+| 12:17:31 | the rename | green: `tests/base` 40 passed |
+| 12:18:08 | the wording trimmed to keep the round at 60, and the loop's names changed from `slot` to `each` and `checks` | green: 40 passed |
+
+12:18:17: the suite unchanged (79 passed, 7 skipped, 207 xfailed); `tests/conformance`, import graph, renames, module state and `tests/base` 205 passed; ruff and the vocabulary and identifier steps clean; `thin_core_lines 284 of 14998`.
