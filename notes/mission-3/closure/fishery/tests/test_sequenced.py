@@ -8,6 +8,7 @@ tests need no node: a pipeline down for every entry, and the fields of version 2
 
 import dataclasses
 import json
+import time
 
 import ledger as lg
 import pytest
@@ -52,7 +53,8 @@ def test_c_b3_13_a_retry_resends_the_entry_as_written_and_forks_nothing(run):
     r, pipe = run[3], run[4]
     assert r.unsent == lg.exported([r.ledger[2], r.ledger[5]])
     assert r.retry() == ["appended", "appended"] and not r.unsent
-    assert sorted(pipe.held) == sorted(z.env.id for z in r.ledger)
+    assert [pipe.held[z.env.id] for z in r.ledger] == lg.exported(r.ledger)  # as written
+    assert len(pipe.held) == len(r.ledger)
     order = {z.env.id: k for k, z in enumerate(r.ledger)}
     held = sorted(pipe.held.values(), key=lambda x: order[json.loads(x)["id"]])
     assert lg.check_export(held) == lg.checked(r.ledger)
@@ -88,8 +90,11 @@ def test_c_b3_18_each_sequenced_event_carries_its_index_batch_place_and_instants
     seqs = [e.sequence for e in at]
     assert seqs == sorted(seqs) and set(seqs) <= set(range(4, 8)) and len(set(seqs)) > 1
     assert all(e.batch == e.sequence and e.place == 0 and e.arrived == e.source > 0 for e in at)
+    arrived = list({e.sequence: e.arrived for e in at}.values())  # a later block at each index
+    assert arrived == sorted(set(arrived)) and arrived[0] > time.time_ns() - 120 * 10**9
     (entry,) = [e for e in new if e.sequence is None]
     assert entry.kind == "refusal" and entry.case is None and entry.batch is entry.place is None
+    assert entry.n == 4  # the last resolution's index (E4b-G2)
     assert isinstance(entry.arrived, int) and isinstance(entry.source, int)
 
 
@@ -108,8 +113,13 @@ def test_c_p4_7_the_null_each_request_its_own_batch_in_arrival_order_through_the
     rows, r = run[0], run[3]
     seqs = [s for _, _, s in rows if s != "-"]
     assert seqs == list(range(len(seqs))) and [b for _, b, s in rows if s == "-"] == ["entry"]
-    batches = [z.env.batch for z in r.ledger if getattr(z.env, "sequence", None) is not None]
-    assert batches == sorted(batches)
+    at = [
+        (z.env.batch, z.env.sequence)
+        for z in r.ledger
+        if getattr(z.env, "sequence", None) is not None
+    ]
+    assert [b for b, _ in at] == sorted(b for b, _ in at)
+    assert len({b for b, _ in at}) == len({s for _, s in at}) == len(set(at))  # one to one
 
 
 def test_c_p4_13_under_the_null_each_request_reads_the_state_the_previous_index_left(run):
@@ -150,3 +160,27 @@ def test_c_b3_18_a_refusal_s_source_sent_as_no_instant_is_none(sent):
         ap.carrier.in_process(app, [t for _, t in ap.carrier.Entry(lg.GAME)(out)])
     (z,) = [z for z in app.run.ledger if z.env.kind == "refusal" and z.env.case is None]
     assert z.env.source is None and type(z.env.arrived) is int
+
+
+class Said(sq.Pipe):
+    def append(self, line):
+        super().append(line)
+        return self.said
+
+
+@pytest.mark.parametrize("said", ["declined", False, 0, {"ok": True}])
+def test_c_b3_13_a_pipeline_s_answer_but_a_quiet_append_is_cannot_be_determined(said):
+    """Any answer but none, as a failure, is not known appended: kept for a retry, never dropped."""
+    v, pipe = sq.Versioned(), Said()
+    v.pipe, pipe.said = pipe, said
+    assert v.hand('{"id": "z-1"}') == "cannot be determined" and v.unsent == ['{"id": "z-1"}']
+
+
+def test_c_b3_13_another_line_under_a_held_id_is_refused():
+    """The pipeline keeps the first line under an id; another body under it is refused, not kept."""
+    v, pipe = sq.Versioned(), sq.Pipe()
+    v.pipe = pipe
+    assert v.hand('{"id": "z-1", "t": 1}') == "appended"
+    assert v.hand('{"id": "z-1", "t": 1}') == "appended"
+    assert v.hand('{"id": "z-1", "t": 2}') == "cannot be determined"
+    assert pipe.held == {"z-1": '{"id": "z-1", "t": 1}'}

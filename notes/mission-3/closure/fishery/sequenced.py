@@ -3,7 +3,7 @@
 
 Phase 3 proof, not the base (R-18 as 02:21 reads it).
 
-It builds on E4's ledger (``ledger.py``) and the harness of WP33 and WP35, imported and not edited:
+It builds on E4's ledger (``ledger.py``) and the harness of WP33 and WP35, imported:
 
 - :data:`V2`, item (b)'s version 2, put in ``spec/``'s ``COVERED`` only inside :func:`covering`, and
   :class:`Sequenced`, its bundle (C-B3.18): the stand-in for gap E4b-G1, below;
@@ -63,9 +63,10 @@ class Sequenced(ex.Envelope):
 
 
 class Pipe:
-    """The custodian's pipeline, a stub: it keeps each line once by its id, dropping a repeat, and
-    fails as told, by the count of lines handed to it: ``down`` before it accepts a line, ``lost``
-    after it has accepted one, so the append's outcome is unknown to the base."""
+    """The custodian's pipeline, a stub: it keeps each line once by its id, dropping a repeat and
+    refusing another line under a held id, and fails as told, by the count of lines handed to it:
+    ``down`` before it accepts a line, ``lost`` after it has accepted one, so the append's outcome
+    is unknown to the base."""
 
     def __init__(self, down=(), lost=()):
         self.held, self.handed, self.down, self.lost = {}, 0, set(down), set(lost)
@@ -74,7 +75,8 @@ class Pipe:
         k, self.handed = self.handed, self.handed + 1
         if k in self.down:
             raise ConnectionError("the pipeline cannot be reached")
-        self.held.setdefault(json.loads(line)["id"], line)
+        if self.held.setdefault(json.loads(line)["id"], line) != line:
+            raise ValueError("another line under an id the pipeline holds")
         if k in self.lost:
             raise TimeoutError("the append's outcome is unknown")
 
@@ -101,11 +103,13 @@ class Versioned(lg.Ledgered):
 
     def hand(self, line):
         """Hand one line to the pipeline: ``appended``, or ``cannot be determined`` where it cannot
-        be reached or the append's outcome is unknown, never a crash and never a silent drop; the
-        call's result is unchanged (what the action does then is C-B5's)."""
+        be reached, the append's outcome is unknown or it answers anything, never a crash and never
+        a silent drop; the call's result is unchanged (what the action does then is C-B5's)."""
         try:
-            self.pipe.append(line)
+            said = self.pipe.append(line)
         except Exception:  # noqa: BLE001  the custodian's pipeline may fail in any way
+            said = False
+        if said is not None:  # any answer but a quiet append: not known appended
             self.unsent.append(line)
             return "cannot be determined"
         return "appended"

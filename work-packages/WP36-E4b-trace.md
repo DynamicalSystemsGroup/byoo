@@ -69,3 +69,35 @@ From the fresh review's G1 and F1, with the citations:
 Failing first (21:01:43): `6 failed, 7 errors`, each `module 'sequenced' has no attribute 'covering'`. With `covering()` (21:02:02 to 21:02:16): `4 failed, 9 passed`, the NaN and inf cases with `ValueError: Out of range float values are not JSON compliant`, 1.5 and `"noon"` kept as the source. With the int check (21:02:22 to 21:02:35): `13 passed`. `sequenced.py`'s run, 21:03:12 to 21:03:24, exit status 0, its output as pasted in `fishery/README.md`.
 
 Lines (`git diff --numstat`, insertions, the trace beside): `sequenced.py` 22 (4 removed), `test_sequenced.py` 32 (3 removed), `closure/README.md` 4 rewritten: 58, against about 52 and the 60 stop.
+
+## Round B
+
+From the fresh review's stronger tests, F3, F4 and the citations, with E4b-G2 on the PM's leave to edit the harness:
+
+1. **Stronger tests.** The retry test checks that the pipeline holds each entry's export line as written, one per entry. The C-B3.18 test checks that the arrivals grow strictly by index and fall within the last 120 s of wall time. The C-P4.7 test checks that batch and index are one to one.
+2. **An answer but a quiet append** (F3). `hand` keeps the pipeline's answer. A failure answers `False`, and anything but none is cannot be determined, with the line kept for a retry. A parametrized test covers `"declined"`, `False`, `0` and a mapping.
+3. **Another body under a held id** (F4). `Pipe` refuses it and keeps the first. A test sends the same line twice and then another body.
+4. **Citations.** The C-P4 row cites C-P4.7's lone receipt on WP33-U5b's worker application (`worker_app.py`; `worker.md` section 5.2's pick (d), section 5.3 proving (c)). It also notes that C-P4.13's null test cannot tell its two values apart while each batch holds one request.
+5. **E4b-G2.** `Carrier._link` gives a refusal at entry's event the last resolution's $n$ (`held.n - 1`, none before any). The C-B3.18 test asserts `entry.n == 4`. The C-B3 row drops G2 from its not-run list, gap 24 is closed, and the E4b section says so.
+6. **The one-batch fixture.** The C-B3 row's not-run clause names C-B3.18's fixture (C5's count rule, concurrent sends and the worker path) as WP36-E4c, approved by the ACE.
+
+Failing first (21:04:34 to 21:04:47): `6 failed, 12 passed`. The C-B3.18 test failed with `assert None == 4`, each F3 case with `'appended' == 'cannot be determined'`, and the F4 test the same. With the code (21:04:56 to 21:05:10): `18 passed`.
+
+Three mutants of `sequenced.py` (21:09:22 to 21:10:01), the module put back after each:
+
+```text
+== mutant 4: batch never counted
+FAILED test_c_b3_18_each_sequenced_event_carries_its_index_batch_place_and_instants_through_the_node
+FAILED test_c_p4_7_the_null_each_request_its_own_batch_in_arrival_order_through_the_node
+2 failed, 16 passed in 12.06s
+== mutant 5: instants constant
+FAILED test_c_b3_18_each_sequenced_event_carries_its_index_batch_place_and_instants_through_the_node
+1 failed, 17 passed in 12.17s
+== mutant 6: a retry sending other bytes
+FAILED test_c_b3_13_a_retry_resends_the_entry_as_written_and_forks_nothing
+1 failed, 17 passed in 11.96s
+```
+
+WP35's `test_c7b.py`, `test_c7c.py` and `test_carrier_copy.py` on the harness change (21:06:11 to 21:06:52): `17 passed in 39.84s`. Every test under `fishery/tests/`, E4's and E4b's among them (21:06:56 to 21:09:09): `142 passed in 132.59s`. The runs of `applied.py`, `oracle.py`, `ledger.py` and `sequenced.py` (21:10:16 to 21:11:59) each exit 0. Each has the same lines as its paste, hashes and times apart. E4b's run and its tests (`18 passed`, 21:12:16 to 21:12:28) are re-pasted in `fishery/README.md`. Ruff format and check pass, and the vocabulary check finds no listed word in `closure/` or `coverage/`.
+
+Lines (`git diff --numstat`, insertions, the trace and re-paste beside): `test_sequenced.py` 37 (3 removed), `sequenced.py` 12 (8 removed), `carrier.py` 2 (1 removed), `closure/README.md` 4 rewritten, `fishery/README.md` 1 rewritten, plus 28 lines of re-paste: 56, against about 46 and the 60 stop.
