@@ -336,11 +336,11 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP36-E5 | writer | WP36-E5 | merged | S12's adapter, S13's Containerfile; gate pm15-36; E5b built (rounds A to D), gate pm15-39 |
 | WP36-E5b | writer | | merged | | the lost reply narrowed, the seam's settings, B1 under the ACE's (a); gate pm15-39 |
 | WP36-E5c | writer | WP36-E5c | merged |  | an unreadable input reads unknown before the estimate; gate pm15-41 |
-| WP36-K2 | writer, reviewer | WP36-K2 | active | round 3
+| WP36-K2 | writer, reviewer | WP36-K2 | active | round 3 | the table closed, the one command, the closing review; every stand-in and in-part row cites a section 4 item (N1, N6) |
 | WP36-K0 | writer | WP36-K0 | merged | | the notes tests at the gate on the lock alone; PINNED; lint and format of the tested notes folders; gate pm15-38 |
 | WP36-K3 | writer | WP36-K1 | merged | | the kit's supply guarded (issued as K1); gate pm15-38 |
 | WP36-K4 | writer | | merged | | the four pins as the roundtrip dev group; CI runs the pinned design tests; gate pm15-40 |
-| WP36-K5 | writer | WP36-K5 | merged | ; gate pm15-42 |
+| WP36-K5 | writer | WP36-K5 | merged | | an outside change of NaN or inf stops the node (09:55); WP33's and WP35's harness; gate pm15-42 |
 | WP37-A1, A2, B1, B2, S | researchers, writer | | merged | | the response-path documents |
 | WP37-F1 | writer | WP37-F1 | merged | | N5, N2 rung 0, stress 7 and 8 in part; gate pm15-30 |
 | WP37-F2 | writer | WP37-F2 | merged | | N7; gate pm15-30 |
