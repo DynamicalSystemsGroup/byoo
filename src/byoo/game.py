@@ -1,9 +1,9 @@
 """The game's declaration and the assembled game object (WP42, D-2).
 
 A game supplies one :class:`Declaration`; :func:`byoo.assembly.assemble` reads it and gives back the :class:`Game`
-every later part reads. At WP42-W1 the declaration holds the game's name and the assembly checks its parts and
-hookups bring (:class:`byoo.declared.AssemblyCheck`); each part (the world model, the rules, the metrics, the roles,
-the playbook and the couplings) joins it as its unit builds it; the world model and the rules are required.
+every later part reads. The declaration holds the game's name, the assembly checks its parts and hookups bring
+(:class:`byoo.declared.AssemblyCheck`) and its parts: the world model and the rules, both required, and the metrics,
+the roles, the playbook and the couplings as their units build them.
 """
 
 from __future__ import annotations

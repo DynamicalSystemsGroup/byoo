@@ -46,7 +46,7 @@ The rules (WP42's W3 row; D-4; defaults 3, 4, 6, 11 and 12), for PM15. Worktree 
 - **Left out of the rules, by C-P2.4 and C-K2:**
   - the declared reads of a condition;
   - an action's writes.
-  D-4 lists both. But they name domain kinds, which C-P2.4 keeps out of the process. C-P2's interface gives "which facts a condition observes" and "what a stage or step may write" to C-K2, and math-spec G-1 puts the declared writes there too. So they are C-K2's entries (W5b). This is a finding for the report.
+  D-4 lists both. But they name domain kinds, which C-P2.4 keeps out of the process. C-P2's interface gives "which facts a condition observes" and "what a stage or step may write" to C-K2, and math-spec G-1 puts the declared writes there too. So they are C-K2's entries (W5b). The ACE's reading of D-4 (WP42-decisions): they go to W5b's moves.
 - **Defaults taken:**
   - a status needs a step (C-P2.3: "a step with its status");
   - a lifecycle's entry must afford an action, or no case can start there (C-P2.10);
@@ -75,7 +75,7 @@ Registry: C-P2.2, C-P2.3, C-P2.4 and C-P2.9 move to `passing` with subject `base
 
 ## Stand-ins (test support)
 
-- **The other parts' names in C-P2.4's test** are hand-built `DeclaredNames`: roles (W5a), kinds and world event kinds (W2, merged after this commit), metrics and metric rules (W4), and couplings (W5b). The clause's test form needs only that a name of another part, declared in the rules, is refused. Once those parts join the declaration, the same refusal runs through `assemble`.
+- **The other parts' names in C-P2.4's test** are hand-built `DeclaredNames`: roles (W5a), kinds and world event kinds (W2, merged after this commit), metrics and metric rules (W4), and couplings (W5b). The clause's test form needs only that a name of another part, declared in the rules, is refused. The world model's half now runs end to end through `check` (W3e): a world kind `stock` against a rules place `stock`, and a world event kind `harvested` against a process event kind `harvested`, each refused twice, under C-P1.4 (part `world model`) and C-P2.4 (part `rules`), both kept (the ACE). Roles, metrics and couplings join through `check` as W4, W5a and W5b build them.
 - **C-P2.3's cases** are three hand-built `Position` values. They stand in for the cases WP45 holds.
 - **C-P2.2's two-game fixture** is two rules declarations that each assemble. One guard names a condition on the other game's state. What that condition reads is C-K2's entry (W5b), and the guard names only the condition, as C-P2.5 says.
 
@@ -106,7 +106,7 @@ Registry: C-P2.2, C-P2.3, C-P2.4 and C-P2.9 move to `passing` with subject `base
 |---|---|---|
 | 12:45:12 | `tests/base/test_base_rules.py`, before `rules.py` | red: collection error, no module |
 | 12:46:13 | `rules.py`, with `game.py`'s and `assembly.py`'s blocks; `tests/base/` | green: 232 passed |
-| 12:46 to 12:49 | trimmed to the 600 stop (the place-name and action-name overlap check, and its test, dropped); identifier names freed of `step`; ruff | green: `tests/base/` 229 passed; ruff check and format clean; vocabulary and identifier steps clean |
+| 12:46 to 12:49 | trimmed to the 600 stop (the place-name and action-name overlap check, and its test, dropped: not needed, since the closure declares each place as an action of its own name); identifier names freed of `step`; ruff | green: `tests/base/` 229 passed; ruff check and format clean; vocabulary and identifier steps clean |
 | 12:49:41 | registry and inputs edits; `tests/conformance/` | green: 40 passed, 7 skipped, 178 xfailed |
 | 12:50:19 | the suite; import graph, renames, module state; the count | green: 125 passed |
 | 12:51 | the records tests | 213 passed |
@@ -215,3 +215,20 @@ The fresh review of `67e817be4` found merge after fix rounds. Round A:
 | 13:06:47 | `game.py`'s wording, trimmed to keep the round under 60; ruff | green; clean |
 
 Size: 59 (`game.py` 10, `rules.py` 4, the test 45).
+
+## W3e: the review's round B (F4, F5, the empty rules; game.py's docstring)
+
+- **F4, C-P2.4 end to end:** `test_c_p2_4_a_world_kind_and_event_kind_clashing_with_a_place_and_an_event_kind_are_refused_by_both_parts`. A world kind `stock` clashes with a rules place `stock`, and a world event kind `harvested` with a process event kind `harvested`. Through `check`, each clash gives two refusals, one under C-P1.4 (W2's) and one under C-P2.4 (W3's), and both are kept (the ACE, item 6). W3c's C-P1.4 test now expects both refusals exactly. Both passed when first run: each part's check already read the other's names through assembly, so the tests pin the behaviour.
+- **F5, a default (C-P2.10):** an entry at a stage that holds an AICC loop must name its step. If it doesn't, it's refused as "a lifecycle's entry names a step of its stage's AICC loop (C-P2.10)", naming the lifecycle and the stage. Test: `test_c_p2_10_an_entry_at_a_stage_holding_an_aicc_loop_names_a_place_in_it`.
+- **The empty rules (the ACE, item 1):** rules whose blocks are a tuple with no lifecycle are refused as "the rules declare a lifecycle (C-P2.1)", naming the part `rules`. Test: `test_c_p2_1_rules_with_no_lifecycle_are_refused_naming_the_part`, which also carries the actions-as-a-list case moved out of the malformed-part table. A world model with no kinds still assembles (`base_minimal.WORLD`), and `base_minimal.RULES` has a lifecycle.
+- **`game.py`:** the module docstring no longer says "At WP42-W1". It says the world model and the rules are both required.
+- **Deferred to round C (cut to keep W3e under 60, reported to PM15 now):**
+  - F8, C-P2.4's test parametrized by the expected name;
+  - C-P2.9 (the ACE, item 4), an event kind's name apart from every other name of the rules.
+  Both were written, shown red and green, and taken out. The round came to 109 with them in.
+
+| Time | Run | Result |
+|---|---|---|
+| 13:10:14 | the new tests, with F8 and C-P2.9 | red: 3 failed (the empty rules, the entry's step, C-P2.9); the F4 and C-P1.4 tests green |
+| 13:10:26 | the code | green: 345 passed, 7 skipped, 171 xfailed; 109 lines |
+| 13:10:47 | F8 and C-P2.9 taken out for round C | green: `tests/base`, `tests/conformance` 344 passed, 7 skipped, 171 xfailed |

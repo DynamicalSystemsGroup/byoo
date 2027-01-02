@@ -27,6 +27,7 @@ from byoo.rules import (
     names_of,
     refusals_of,
 )
+from byoo.world import EventKind as WorldEventKind
 from byoo.world import Kind, World
 
 AICC = ("ask", "ingest", "conform", "confirm")
@@ -210,8 +211,24 @@ def test_c_p2_9_c_p2_4_a_duplicate_event_kind_and_a_trigger_field_are_each_refus
 def test_c_p1_4_a_world_kind_named_for_a_stage_of_the_rules_is_refused_through_check_naming_the_world_model():
     """C-P1.4 end to end: the stage is the rules' own, declared in the same declaration."""
     world = World("fishery", 1, (Kind("open", ("registry",), "read"),))
-    found = check(Declaration("fishery", world=world, rules=GOOD))
-    assert ("world model", ("open",)) in [(r.part, r.names) for r in found if "stage" in r.check]
+    assert [str(r) for r in check(Declaration("fishery", world=world, rules=GOOD))] == [
+        "the world model names no stage: world model (open)",
+        "the rules name no domain kind (C-P2.4): rules (open)",
+    ]
+
+
+def test_c_p2_4_a_world_kind_and_event_kind_clashing_with_a_place_and_an_event_kind_are_refused_by_both_parts():
+    """C-P2.4 end to end through ``check``: each clash is refused under C-P1.4 and under C-P2.4 (the ACE)."""
+    world = World(
+        "fishery", 1, (Kind("stock", ("registry",), "read"),), (WorldEventKind("harvested"),)
+    )
+    rules = but(places=("stock",), event_kinds=(EventKind("harvested"),))
+    assert [str(r) for r in check(Declaration("fishery", world=world, rules=rules))] == [
+        "the world model names no deviation place: world model (stock)",
+        "the world model names no process event kind: world model (harvested)",
+        "the rules name no domain kind (C-P2.4): rules (stock)",
+        "the rules name no domain event kind (C-P2.4): rules (harvested)",
+    ]
 
 
 def test_c_p2_10_a_lifecycles_entry_is_one_of_its_stages_and_affords_a_start_action():
@@ -240,6 +257,21 @@ def test_defect_24_each_action_carries_its_guidance_with_a_strength_and_an_unkno
         f"a guidance's strength is {', '.join(STRENGTHS[:-1])} or MAY NOT (C-P2.5): rules (actions[0].guidance[0])",
         "a declared name is exact text: rules (actions[0].guidance[1].condition)",
         "guidance is a strength and the condition it names (C-P2.5): rules (actions[0].guidance[2])",
+    ]
+
+
+def test_c_p2_1_rules_with_no_lifecycle_are_refused_naming_the_part():
+    assert refused(Rules(())) == ["the rules declare a lifecycle (C-P2.1): rules"]
+    assert refused(Rules((), actions=list(GOOD.actions))) == [
+        "the rules declare a lifecycle (C-P2.1): rules",
+        "a collection is a tuple: rules (actions)",
+    ]
+
+
+def test_c_p2_10_an_entry_at_a_stage_holding_an_aicc_loop_names_a_place_in_it():
+    entry = Lifecycle("season", ("open", "closed"), Position("open"))
+    assert refused(but(blocks=(entry, Loop("open", AICC)))) == [
+        "a lifecycle's entry names a step of its stage's AICC loop (C-P2.10): rules (season, open)"
     ]
 
 
@@ -273,10 +305,6 @@ def test_a_stage_an_aicc_name_or_a_lifecycle_name_declared_twice_or_a_lifecycle_
     [
         ("rules", "the rules are declared in the rules' form: rules"),
         (Rules(blocks="season"), "a collection is a tuple: rules (blocks)"),
-        (
-            Rules((), actions=list(GOOD.actions)),
-            "a collection is a tuple: rules (actions)",
-        ),
         (but(places=["close_early"]), "names are a tuple: rules (places)"),
         (Rules(list(GOOD.blocks)), "a collection is a tuple: rules (blocks)"),
         (but(event_kinds=list(GOOD.event_kinds)), "a collection is a tuple: rules (event_kinds)"),

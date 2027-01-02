@@ -166,6 +166,8 @@ class _Reading:
         self.aicc: dict[str, set[str]] = {}
         self.conditions: set[str] = set()
         own = {k: self._lifecycle(k, b) for k, b in lives}
+        if type(rules.blocks) is tuple and not lives:
+            self._refuse("the rules declare a lifecycle (C-P2.1)")
         for k, b in enumerate(blocks):
             if type(b) is Loop:
                 self._loop(k, b)
@@ -175,6 +177,11 @@ class _Reading:
                 names = (*_named(b.name, f"blocks[{k}].name"), b.entry.stage)
                 if b.entry.stage not in own[k]:
                     self._refuse("a lifecycle's entry is one of its stages (C-P2.10)", *names)
+                elif b.entry.aicc is None and self.aicc.get(b.entry.stage):
+                    self._refuse(
+                        "a lifecycle's entry names a step of its stage's AICC loop (C-P2.10)",
+                        *names,
+                    )
                 elif not any(_holds(at, b.entry) for a in actions for at in a.afforded):
                     self._refuse("a lifecycle's entry affords a start action (C-P2.10)", *names)
         kinds = self._event_kinds(self._seq("event_kinds", rules.event_kinds))
