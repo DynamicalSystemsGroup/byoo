@@ -230,13 +230,22 @@ SEQUENCE = [
     (op.ap.DOWN, "state", {}),  # authority unreachable
     ("tok-skipper-1", "case", {"case": "reef"}),  # case not held, a read
 ]
-COUPLED = [
-    ("tok-warden", "open_season.bay", {}),
-    ("tok-skipper-1", "harvest.bay", {"haul": 10.0}),  # malformed answer: the quota watch's stub
-]
+HAULS = (2.0, 3.0, 1.5)  # a SHOULD not met, the quota watch answering outside its schema, a raise
+COUPLED = [("tok-warden", "open_season.shoal", {})]
+COUPLED += [("tok-skipper-2", "harvest.shoal", {"haul": h}) for h in HAULS]
+NEGATIVE = [("tok-warden", "open_season.bay", {}), ("tok-warden", "restock.bay", {"amount": 5.0})]
+RAISED = "what answers raised RuntimeError"
+WARNED = [{"kinds": ["not met"], "names": ["above_floor"], "reason": None}]
+WARNED += [{"kinds": ["code failure"], "names": ["floor_watch"], "reason": RAISED}]
 KINDS = {"not admissible", "not permissible to the role", "not afforded", "malformed draft"}
 KINDS |= {"undeclared action", "case not held", "improvement rule broken", "code failure"}
 KINDS |= {"credential not verified", "authority unreachable", "malformed answer"}
+KINDS |= {"malformed measure output"}
+
+
+def negative(inputs, answer):
+    """Every measure's output -1.0: not of its kind, refused on every call (C-B2.4)."""
+    return {"raw": answer["raw"]._replace(as_if=(-1.0, -1.0))} if inputs["questions"] else answer
 
 
 def test_c_b5_20_every_refusal_type_gives_one_body_on_both_adapters():
@@ -247,7 +256,8 @@ def test_c_b5_20_every_refusal_type_gives_one_body_on_both_adapters():
     bodies = []
     for side in ("mcp", "cli"):
         key, said = secrets.token_bytes(32), []
-        for game, sequence in ((op.ap.APPLIED, SEQUENCE), (slots.COUPLED, COUPLED), (None, [])):
+        games = ((op.ap.APPLIED, SEQUENCE), (slots.COUPLED, COUPLED), (oracled(negative), NEGATIVE))
+        for game, sequence in (*games, (None, [])):
             serving = op.compare.serving(op.OperationsApp(game, key=key)) if game else None
             with serving or contextlib.nullcontext() as home:
                 rpc = home.rpc if game else 1  # nothing listens at 1: the node out of reach
@@ -259,6 +269,7 @@ def test_c_b5_20_every_refusal_type_gives_one_body_on_both_adapters():
         bodies.append([(bool(e), b) for e, b in said])
     assert bodies[0] == bodies[1] and all(e == bool(b["refused"]) for e, b in bodies[0])
     assert {k for _, b in bodies[0] for r in b["refused"] for k in r["kinds"]} == KINDS
+    assert [w for _, b in bodies[0] for w in b.get("warnings", ())] == WARNED  # with each reason
 
 
 def test_item_6_an_act_whose_reply_is_lost_cannot_be_determined_its_fate_read_from_the_case(
@@ -292,7 +303,7 @@ def test_item_7_an_act_too_big_to_carry_is_a_malformed_draft(rig):
         written = (home.path / "config" / "config.toml").read_text()
     assert "max_header_bytes = 1048576" in written and 2 * op.MAX_TX < 1048576
     big = ops.act("tok-skipper-1", "harvest", "bay", {"haul": "x" * op.MAX_TX})
-    assert big["refused"] == op.drafted("harvest") and big["block"] == "-"
+    assert big["refused"] == op.drafted("harvest") and big["block"] == op.carrier.ENTRY
     near = ops.act("tok-skipper-1", "harvest", "bay", {"haul": "x" * (op.MAX_TX - 1000)})
     assert near["refused"] == op.drafted("harvest") and near["block"] == op.carrier.CHECKED
     assert inproc(ops, "tok-skipper-1", "harvest.bay", {"haul": "x" * op.MAX_TX}) == (True, big)

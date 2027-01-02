@@ -85,6 +85,17 @@ class OperationsApp(queries.ListingApp):
         cases = {c: _pos(p) for c, p in held.sigma.items()}
         return {"cases": cases, "n": held.n, "vector_version": d.VECTOR_VERSION}
 
+    def _finalize(self, kind, value):
+        """A request's outcome with its decision's warnings last, each with its reason (C-B5.9)."""
+        result = super()._finalize(kind, value)
+        if kind == "request":
+            dec = self.values["reply.result"].decision
+            why = getattr(dec, "reasons", None) or {}
+            said = [[k, n, why.get(n)] for k, n in getattr(dec, "warnings", ())]
+            data = json.loads(result.data)
+            result.data = json.dumps(data | {"outcome": [*data["outcome"], said]}).encode()
+        return result
+
 
 class Operations:
     """The five operations (C-B5.1) over the node whose RPC listens on 127.0.0.1 at ``rpc``."""
@@ -134,8 +145,10 @@ class Operations:
             json.dumps({"request": request | {"credential": credential}}).encode()
         )
         unsent = {"operation": "act", "move": None, "n": "-", "block": "-", "index": "-"}
-        if len(tx) > MAX_TX:  # too big to carry: refused here, before the node, no index taken
-            return unsent | {"decision": "refused", "refused": drafted(action)}
+        unsent |= {"warnings": []}
+        if len(tx) > MAX_TX:  # too big to carry: intake's refusal, recorded at entry (C-B5.29)
+            said = [self.entry.key, self.entry.wal, "intake", ["malformed draft"], [action]]
+            tx = carrier.carried(carrier.recorded(*said))
         try:
             ((o, block, index),) = carrier.on_node(self.rpc, [[tx]])
         except LOST as err:  # a reply that refuses or garbles byoo's own item is byoo's fault (C1)
@@ -144,12 +157,14 @@ class Operations:
             lost = {"decision": None, "refused": UNREACHED if ours else UNKNOWN}
             return unsent | lost  # else lost, or the RPC's error: the move may be taken (C-B5.25)
         refused = [{"kinds": k, "names": n} for k, n in o[1]] if o[0] == "refused" else []
+        warned = [{"kinds": [k], "names": [n], "reason": r} for k, n, r in [*o, []][5]]
         return {
             "operation": "act",
             "decision": o[0],
             "refused": refused,
             "move": o[2],
             "n": o[3],
+            "warnings": warned,
         } | {
             "block": block,
             "index": index,

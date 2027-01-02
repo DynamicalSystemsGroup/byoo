@@ -225,3 +225,54 @@ Fri Jan  1 21:06:13 EST 2027
 Fri Jan  1 21:09:33 EST 2027
 ```
 
+## Round B
+
+PM15's round B, with the ACE's reading of C-K4.7 (C-B2.4 refuses a malformed measure output on every call, under every form; "never refuses" covers only the verdict on a well-formed estimate):
+
+1. **F2, option (a).** An act past `MAX_TX` sends intake's own record, `carrier.recorded(key, wal, "intake", ["malformed draft"], [action])`, linked through `on_node` in the chain of no case: block `entry`, no index, `n` unchanged. E5b-F2 is closed and leaves the row's not-run list.
+2. **B1, in E1b's `several`** (`fishery/applied.py`): a refused estimate (a `Ruling`) is refused with the estimate's own refusal under every form, inform only included, where the verdict so far allows. The -1.0 restock had two reasons: `spec/`'s inform-only branch, which turns the refused estimate into a warning (base defect 20), and `several` returning that verdict, fixed here. E5b-F1 is closed on the node path.
+3. **B2.** `OperationsApp._finalize` adds the decision's warnings, each with its reason, as the outcome's last entry; `act` returns a `warnings` list, empty where nothing reached a decision.
+4. **Tests.** C-B5.20's test takes two more sequences on both adapters: a restock whose measure gives -1.0 on every call, refused malformed measure output (the twelfth type), and the coupled fishery's shoal run, whose SHOULD warnings arrive each with its reason (not met; the floor watch's raise). The too-big act's test expects block `entry`.
+
+Red, the two tests on round B's tests over round A's code:
+
+```text
+Fri Jan  1 21:13:46 EST 2027
+E       AssertionError: assert {'authority u... answer', ...} == {'authority u... answer', ...}
+E         
+E         Extra items in the right set:
+E         'malformed measure output'
+E         Use -v to get more diff
+E       AssertionError: assert ([{'kinds': ['... ['harvest']}] == [{'kinds': ['... ['harvest']}]
+E         
+E         Use -v to get more diff and '-' == 'entry'
+E         
+E         - entry
+E         + -)
+FAILED notes/mission-3/closure/adapter/tests/test_adapter_rest.py::test_c_b5_20_every_refusal_type_gives_one_body_on_both_adapters
+FAILED notes/mission-3/closure/adapter/tests/test_adapter_rest.py::test_item_7_an_act_too_big_to_carry_is_a_malformed_draft
+2 failed, 8 deselected in 40.16s
+Fri Jan  1 21:14:27 EST 2027
+```
+
+Red again with F2 and B1 in and B2 not yet, the warnings' assert alone:
+
+```text
+Fri Jan  1 21:14:42 EST 2027
+E       AssertionError: assert [] == [{'kinds': ['...untimeError'}]
+E         
+E         Right contains 2 more items, first extra item: {'kinds': ['not met'], 'names': ['above_floor'], 'reason': None}
+E         Use -v to get more diff
+FAILED notes/mission-3/closure/adapter/tests/test_adapter_rest.py::test_c_b5_20_every_refusal_type_gives_one_body_on_both_adapters
+1 failed, 1 passed, 8 deselected in 43.29s
+Fri Jan  1 21:15:26 EST 2027
+```
+
+Green, the adapter, image and closure fishery suites with the six pins:
+
+```text
+Fri Jan  1 21:15:46 EST 2027
+141 passed in 213.29s (0:03:33)
+Fri Jan  1 21:19:21 EST 2027
+```
+

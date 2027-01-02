@@ -102,6 +102,8 @@ def several(decl, plain, rules, entries):
 
     def fill(i):
         out, u, est = plain(i), i["move"], i["estimate"]
+        if isinstance(est, ex.Ruling) and out["verdict"].status == "allowed":
+            return {"verdict": est}  # a refused estimate, under every form (C-B2.4, C-K4.7)
         a = u and decl.action(u.action)
         if not (isinstance(est, ex.Estimated) and a and a.kind == "write"):
             return out
