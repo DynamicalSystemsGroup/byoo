@@ -159,7 +159,7 @@ Any member may return a tool, not only the one who borrowed it. A game that care
 
 ## What a simple game can skip
 
-- **Roles, metrics and a ledger.** A bare game has none: every member may do everything, and nothing is measured or recorded in the game. A game that adds a metric or a ledger binds one more part for it in `rig()`: for a metric, the measures that compute it, as `bind(..., oracle_calls=oracle_calls(MEASURES))`; for a ledger, the pipeline that writes its records, as `Custodian(identify, pipeline)`. Both come from `logical.components`, and `bind` stops with an error naming any part left out.
+- **Roles, metrics and a ledger.** A bare game has none: every member may do everything, and nothing is measured or recorded in the game. A game that adds a metric or a ledger binds one more part for it in `rig()`: for a metric, the measures that compute it, as `bind(..., oracle_calls=oracle_calls(MEASURES))`; for a ledger, the pipeline that writes its records, as `Custodian(identify, pipeline)`. `oracle_calls` and `Custodian` come from `logical.components`, and `bind` stops with an error naming any part left out.
 - **Sequencing rules and the engine.** A game that declares no order for its moves is run by the base alone: one process, each move checked and applied at once. Only a game that declares an order needs the separate engine (CometBFT).
 - **Couplings.** No rule here depends on another part of the game.
 - **Sensors and actuators.** The game reads nothing from outside and acts on nothing outside. (The code still hands the base an actuator that does nothing, because the base asks for one today.)
