@@ -102,6 +102,14 @@ class SimpleClient:
         }
 
 
+def formed(m):
+    """Whether a keyed post has byoo's form: a payload naming a case and a fact, and a text, each text;
+    one of no form gives no reading, never a crash (the 09:55 rule)."""
+    p = m["metadata"].get("event_payload")
+    fields = (p.get("case"), p.get("fact"), m.get("text")) if isinstance(p, dict) else (None,)
+    return all(isinstance(v, str) for v in fields)
+
+
 class Hookup:
     """byoo's Slack hookup: each fact it holds is byoo's latest post for the case, its token the count of
     them; reads and writes go through two clients with a scope each (P-3, C-B1.9)."""
@@ -113,7 +121,7 @@ class Hookup:
         self.channel, self.asking, self.replies = channel, None, []
 
     def ours(self):
-        """byoo's posts, oldest first: the channel's history, page by page, with its metadata."""
+        """byoo's posts of its form, oldest first: the channel's history, page by page, with its metadata."""
         got, cursor = [], None
         while True:
             page = self.reading.conversations_history(
@@ -121,9 +129,14 @@ class Hookup:
             )
             if not page["ok"]:
                 raise ConnectionError(page["error"])
-            got += [m for m in page["messages"] if m.get("metadata", {}).get("event_type") == KEYED]
+            keyed = [(m, m.get("metadata")) for m in page["messages"]]
+            got += [m for m, md in keyed if isinstance(md, dict) and md.get("event_type") == KEYED]
             if not (cursor := page["response_metadata"]["next_cursor"]):
-                return [m["metadata"]["event_payload"] | {"text": m["text"]} for m in got[::-1]]
+                return [
+                    m["metadata"]["event_payload"] | {"text": m["text"]}
+                    for m in got[::-1]
+                    if formed(m)
+                ]
 
     def record(self, key):
         posts = [p for p in self.ours() if (p["case"], p["fact"]) == key]
