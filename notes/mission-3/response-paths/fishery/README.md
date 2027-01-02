@@ -19,16 +19,18 @@ The run also prints each harvest row of the listing in full after it, with every
 |---|---|---|
 | **N5**, a pause mid-haul | **shown**: *reduced* refuses `harvest` in the bay, the cove and the shoal, naming `running`; `restock` and `survey` admitted; back to *running*, `harvest` admitted | `test_n5_reduced_refuses_harvest_in_every_case_with_its_reason`; `test_n5_reduced_admits_restock_and_survey_then_running_admits_harvest` |
 | Stress scenario 7, a game-wide pause | **shown**: one reading of the register reaches every case, with no `close_season` and no move per case | `test_stress_7_one_reading_pauses_every_case_with_no_move` |
-| Stress scenario 8, cascading degradation | **shown in part**: under *reduced* the listing names the guard `running` not admissible in every case's harvest row, and a register that cannot be read (it holds nothing, so the sensor gives no reading) refuses `harvest` as cannot be determined under the MUST. The gauge failing is shown with N3 (F1b); the ledger down waits on N10 (E4 and his ruling), and the receipt that never comes on N6's chain part (E4) | `test_stress_8_the_listing_names_the_reduced_service_and_an_unread_register_refuses` |
+| Stress scenario 8, cascading degradation | **shown in part**: under *reduced* the listing names the guard `running` not admissible in every case's harvest row, and a register that cannot be read (it holds nothing, so the sensor gives no reading) refuses `harvest` as cannot be determined under the MUST. The gauge failing is shown with N3 (F1b); the ledger down in play, with N10's in-game part (F1c), its binding option waiting on his ruling (H20); a late receipt with N6's chain part (F1c), and one that never comes is the custodian's (F2c) | `test_stress_8_the_listing_names_the_reduced_service_and_an_unread_register_refuses` |
 | WP35's crash rule (09:55) | **shown**: a stock of text set from outside gives a refusal line, not a crash | `test_a_stock_of_text_set_from_outside_gives_a_refusal_line_not_a_crash` |
 | **N2**, rung 0's declared band | **shown**: a haul into the band admitted with a warning naming `above_band`; split in two, the part that lands in the band meets the same warning | `test_n2_rung_0_in_the_band_harvest_is_admitted_with_a_warning_as_is_the_split_haul` |
 | **N2**, the band coupling and the latch (F1b) | **shown**: the band coupling answers a SHOULD guard at an edge of 25; a haul into the band admitted with a warning, as is the split haul's second part; the agent latches amber, a haul to 27 is warned, one to 33 is not, and the agent clears the latch, and a latch outside its colours is cannot be determined; every haul into the band admitted on E1b's rules, and only a haul below the floor refused, by `stock_guard` | `test_n2_the_band_coupling_warns_in_the_band_as_it_does_the_split_haul`; `test_n2_the_agent_latches_amber_the_warning_holds_just_inside_and_clears_well_inside`; `test_the_band_edge_above_the_floor_leaves_a_band_before_stock_guard_refuses`; `test_n2_a_latch_outside_its_colours_is_cannot_be_determined_never_green` |
-| N1, assessments recorded and read out | not shown: waits on WP36-E4, the ledger rule recording each assessment (C-K5) | F1c, after WP36-E4 |
+| **N1**, assessments recorded and read out (F1c) | **shown**: on E4's ledger through the node each assessment is an entry in the chain of no case, by the slot's own rule (C-P4.2; C-K5's stand-in, E4-G2), with the game's and the metric vector's versions (C-B3.3); a test-side reader given the export and the acceptable ranges, with `json` alone past the export's check, finds `depletion` out of its range (8 against 5) in the second of three assessments, as each reply's `within` says; an assessment altered in the export is named by its chain and position, never read out. The chain's grade is E4's stand-in: the Merkle tree, signed head and trusted time named, not built (PC3, default 4) | `test_n1_each_assessment_is_recorded_and_read_out_of_the_export_with_json_alone`; `test_n1_an_altered_assessment_is_refused_by_the_reader_at_its_place` |
 | **N3**, recovery in the game (F1b) | **shown**: the sonar out at a stock of 15 refuses `harvest` as cannot be determined; the agent moves the case to recovery, where `harvest` is not afforded and its restock of the depleted case, read by the trawl alone, is admitted on E1b's rules; with the trawl out as well the handler holds each restock the trawl cannot read for the warden, the agent's and then the warden's own (it is not given the mover, C-B5.24); each is refused as cannot be determined under the MUST; the recovery play offered in the agent's listing row at the recovery stage. A claim withdrawn (C-B4.5) is run: the agent's next move is refused as not permissible. Not run: a second breach adjudicated is governance's second game (N9, F2c) | `test_n3_a_gauge_fails_in_a_collapse_and_the_agent_moves_the_case_to_recovery`; `test_n3_both_gauges_out_the_handler_holds_the_restock_for_the_warden_who_cannot_pass`; `test_n3_n6_the_agents_plays_are_offered_in_its_listing_by_stage`; `test_n3_a_claim_withdrawn_the_agents_next_move_is_refused_as_not_permissible` |
 | N4, report and escalate | not shown here: WP36-E3 runs T2's carried item, with E4 for the chain; F1 cites it | E3 |
 | **N6**, wind down in order: the playbook part (F1b) | **shown**: under *reduced* the depleted bay's restock admitted on E1b's rules (F1's N5 case); under *draining* `harvest` refused naming `running`; the wind-down play offered in the agent's rows at the open stage; the agent closes each case, and a closed case affords no write | `test_n6_draining_refuses_harvest_and_the_agent_closes_each_case_in_order`; `test_n3_n6_the_agents_plays_are_offered_in_its_listing_by_stage` |
-| N6, its chain part | not shown: the closed chain checked against the anchor, and a queued harvest settled by its late receipt before the closing write, wait on WP36-E4 | F1c, after WP36-E4 |
-| N10, its in-game part | not shown: C-B5.18's binding option waits on his ruling (H20), and the register's *unrecorded* reading on WP36-E4's ledger through the node | F1c, after WP36-E4 and H20 |
+| **N6**, its chain part (F1c) | **shown**: through the worker under (g), F2's holding worker keeps h1, admitted under *running*; the office writes *draining*, a new harvest is refused naming `running`, the restock (F1's, unguarded) acts, and h1's late receipt comes back mismatch, the move stale (its check read the register's token), in block 8, before the warden's closing write (block 10); the bay's chain, exported, holds and meets the anchor its holder took of the closing entry; with that entry dropped it holds alone and fails at the anchor; the replay exports the same. The holder is a test-side anchor (the anchoring pipeline is F2c's) and the chain PC3's stand-in (default 4). h1's stale settlement writes no entry, and the restock's stock entry holds the 40 it read, not the 42 byoo wrote (the candidate's base defect 25). The agent's quiescence before its closing write is not run here | `test_n6_a_queued_harvest_settles_by_its_late_receipt_before_the_closing_write`; `test_n6_the_closed_chain_checks_against_the_holders_anchor` |
+| **N10**, its in-game part (F1c) | **shown in part**: on E4's logging carrier through the node the log's sink is down for calls 2 to 5; the harvest before the custodian's monitor writes *unrecorded* applies, its log outcome cannot be determined (the window rung 1 leaves open); under *unrecorded* F1's MUST guard `running` refuses `harvest`, naming it, and the unguarded restock still applies unrecorded; with the sink back and *running* written, a harvest is emitted; no result differs from `spec/`'s (S11, answer 4). E4's stand-ins bound it: the log outcome is the carrier's record of each hand-over, not on the result, and the ledger's own pipeline stays reachable, so every entry is committed (C-B3.13's unreachable pipeline is E4b). Not run: C-B5.18's binding option, which waits on his ruling (the packet's H20, not ruled on `dev`) | `test_n10_unrecorded_refuses_harvest_and_the_window_before_it_is_open`; the option after H20 |
+
+Status after F1c: of the table's twelve rows, nine are shown, two in part (stress scenario 8; N10, whose binding option waits on H20), and N4 is E3's.
 
 ```sh
 uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
@@ -207,6 +209,121 @@ notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n3_both_
 notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n3_n6_the_agents_plays_are_offered_in_its_listing_by_stage PASSED [ 88%]
 notes/mission-3/response-paths/fishery/tests/test_path_b_plays.py::test_n6_draining_refuses_harvest_and_the_agent_closes_each_case_in_order PASSED [100%]
 ============================== 9 passed in 50.83s ==============================
+```
+
+## F1c: path B's rows on E4's ledger
+
+`path_b_ledger.py` and `tests/test_path_b_ledger.py` (trace `work-packages/WP37-F1c-trace.md`). It imports F1's register and office world (`path_b.py`), WP36-E4's ledger (`notes/mission-3/closure/fishery/ledger.py`: its slot, pipeline, export with its reader, and logging carrier) and F2's holding worker (`f2/quota.py`), and edits none. The rules are `spec/`'s on both sides, as F1's.
+
+- **N1**: three assessments, the stock set to 12 from outside before the second and restocked before the third. `assessed` is the test-side reader: given the export's lines and the acceptable ranges as plain pairs, it reads only an export whose check holds, and gives each assessment's index, its metrics and the names out of range.
+- **N10's in-game part**: the log's sink down for calls 2 to 5 (`OUTAGE`), the custodian's monitor writing *unrecorded* in the register on a survey's block at call 3, and *running* at call 6. In the log outcomes, `e` is emitted and `?` cannot be determined.
+- **N6's chain part**: h1 held by F2's worker, as in F2b's queued run, on F1's declaration, where the restock carries no `running` guard; the warden's `close_season` is the closing write, and the holder's anchor is the closing entry's hash, taken by the test.
+
+Each entry is shown with E4's line (kind, case, provenance, hash and predecessor), a stock entry with its stock. Two of E4's stand-ins show in them. The value byoo wrote reaches the chain only as the census reports it, observed (36 after the haul of 4), or not at all (42 after the restock in the closing run, which no census reading follows), since the actuated entry holds the stock the move read: the candidate's base defect 25 (`notes/mission-3/closure/trades/own-write.md`). The chain, its check and the export are PC3's stand-in, with the Merkle tree, signed head and trusted time named, not built (default 4).
+
+```sh
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 python notes/mission-3/response-paths/fishery/path_b_ledger.py
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 pytest notes/mission-3/response-paths/fishery/tests/test_path_b_ledger.py -v
+```
+
+The run of Fri 01 Jan 2027, 20:37:56 to 20:38:30, pasted whole, with its exit status:
+
+```text
+sequence assessments (N1), spec/'s rules, E4's carrier
+call                                | base (spec/)                             | node (CometBFT v0.38.17)
+                                    | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
+open_season                         | admitted  -            applied   0     40 | admitted  -            applied   0     40 | same    block 2 seq 0
+tok-scientist None a_y              | admitted  -            applied   1 overcatch=0 depletion=0 | admitted  -            applied   1 overcatch=0 depletion=0 | same    block 3 seq 1
+tok-skipper-1 harvest 4             | admitted  -            applied   2 running 40 | admitted  -            applied   2 running 40 | same    block 4 seq 2
+tok-scientist survey outside=12     | admitted  -            applied   3     36 | admitted  -            applied   3     36 | same    block 6 seq 3
+tok-scientist None a_y              | admitted  -            applied   4 overcatch=0 depletion=8 out | admitted  -            applied   4 overcatch=0 depletion=8 out | same    block 7 seq 4
+restock 5                           | admitted  -            applied   5     12 | admitted  -            applied   5     12 | same    block 8 seq 5
+tok-scientist None a_y              | admitted  -            applied   6 overcatch=0 depletion=3 | admitted  -            applied   6 overcatch=0 depletion=3 | same    block 9 seq 6
+
+7 calls, 0 differ
+  log outcomes: e e e e e e e
+  staged bay actuated be69f9<-
+  measurement None actuated 688b3f<-
+  landed bay actuated 5a0ea5<be69f9
+  stock_seen bay actuated 14f4fc<5a0ea5 stock 40
+  stock_seen bay observed 57f4b5<14f4fc stock 36
+  measurement None actuated a69a90<688b3f
+  stock_seen bay observed 2026bb<57f4b5 stock 12
+  restocked bay actuated 85d39a<2026bb
+  stock_seen bay actuated d2736d<85d39a stock 12
+  measurement None actuated 7ee9a5<a69a90
+  stock_seen bay observed c59653<d2736d stock 17
+  the reader: assessment n 1: overcatch=0 depletion=0; out of range: -
+  the reader: assessment n 4: overcatch=0 depletion=8; out of range: ['depletion']
+  the reader: assessment n 6: overcatch=0 depletion=3; out of range: -
+
+sequence unrecorded (N10, the sink down at 2 to 5), spec/'s rules, E4's carrier
+call                                | base (spec/)                             | node (CometBFT v0.38.17)
+                                    | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
+open_season                         | admitted  -            applied   0     40 | admitted  -            applied   0     40 | same    block 2 seq 0
+tok-skipper-1 harvest 2             | admitted  -            applied   1 running 40 | admitted  -            applied   1 running 40 | same    block 3 seq 1
+tok-skipper-1 harvest 2             | admitted  -            applied   2 running 38 | admitted  -            applied   2 running 38 | same    block 4 seq 2
+tok-scientist survey outside=unrecorded| admitted  -            applied   3     36 | admitted  -            applied   3     36 | same    block 6 seq 3
+tok-skipper-1 harvest 2             | refused   running      -         4 unrecorded 36 | refused   running      -         4 unrecorded 36 | same    block 7 seq 4
+restock 2                           | admitted  -            applied   5     36 | admitted  -            applied   5     36 | same    block 8 seq 5
+tok-scientist survey outside=running| admitted  -            applied   6     38 | admitted  -            applied   6     38 | same    block 10 seq 6
+tok-skipper-1 harvest 2             | admitted  -            applied   7 running 38 | admitted  -            applied   7 running 38 | same    block 11 seq 7
+
+8 calls, 0 differ
+  log outcomes: e e ? ? ? ? e e
+  staged bay actuated be69f9<-
+  landed bay actuated 5dd339<be69f9
+  stock_seen bay actuated 67e184<5dd339 stock 40
+  landed bay actuated fdac98<67e184
+  stock_seen bay actuated 7d4ef8<fdac98 stock 38
+  stock_seen bay observed 7a1d92<7d4ef8 stock 38
+  stock_seen bay observed f98fc3<7a1d92 stock 36
+  refusal bay observed e38dc5<f98fc3
+  restocked bay actuated ff5794<e38dc5
+  stock_seen bay actuated 7e6f02<ff5794 stock 36
+  stock_seen bay observed 46547d<7e6f02 stock 38
+  landed bay actuated 08047e<46547d
+  stock_seen bay actuated 0cf55a<08047e stock 38
+
+sequence closing (N6's chain part), option (g), the landing h1 held
+call                        | base (spec/)                             | reply   | settled through the worker
+                            | decision  refused by   move      n gauges | move    | decision  refused by   move      n gauges |
+open_season                 | admitted  -            applied   0     40 | queued  | admitted  -            applied   0     40 | same    block 2, receipt 3
+tok-skipper-1 harvest 4 h1  | admitted  -            queued    1 running 40 | queued  | admitted  -            queued    1 running 40 | same    block 4
+tok-scientist survey outsid | admitted  -            applied   2      - | applied | admitted  -            applied   2      - | same    block 5
+tok-skipper-2 harvest 3     | refused   running      -         3 draining 40 | -       | refused   running      -         3 draining 40 | same    block 6
+restock 2                   | admitted  -            applied   4     40 | queued  | admitted  -            applied   4     40 | same    block 7, receipt 9
+close_season                | admitted  -            applied   5     42 | queued  | admitted  -            applied   5     42 | same    block 10, receipt 11
+
+6 calls, 0 differ
+  late receipt h1: mismatch, the move stale, block 8
+  staged bay actuated be69f9<-
+  refusal bay observed 08299d<be69f9
+  restocked bay actuated 24df92<08299d
+  stock_seen bay actuated 7d9990<24df92 stock 40
+  staged bay actuated 0ac250<7d9990
+  the holder's anchor 0ac250: Chain(ok=True, position=None, anchored=True)
+  the closing entry dropped, no anchor: Chain(ok=True, position=None, anchored=None)
+  the closing entry dropped, the anchor: Chain(ok=False, position=3, anchored=False)
+a fresh application given the node's stored blocks:
+  first run app hash b7c7f5a92a8a1762, 6 results, 5 ledger entries, the last 0ac2500f2c58d91c
+  replay    app hash b7c7f5a92a8a1762, 6 results, 5 ledger entries, the last 0ac2500f2c58d91c
+  results, ledger, app hash: same, same, same
+  the replay's export the same: True
+exit status 0
+```
+
+The tests, the run of 20:38:30 to 20:39:05:
+
+```text
+notes/mission-3/response-paths/fishery/tests/test_path_b_ledger.py::test_n1_each_assessment_is_recorded_and_read_out_of_the_export_with_json_alone PASSED [ 20%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_ledger.py::test_n1_an_altered_assessment_is_refused_by_the_reader_at_its_place PASSED [ 40%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_ledger.py::test_n6_a_queued_harvest_settles_by_its_late_receipt_before_the_closing_write PASSED [ 60%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_ledger.py::test_n6_the_closed_chain_checks_against_the_holders_anchor PASSED [ 80%]
+notes/mission-3/response-paths/fishery/tests/test_path_b_ledger.py::test_n10_unrecorded_refuses_harvest_and_the_window_before_it_is_open PASSED [100%]
+============================== 5 passed in 33.96s ==============================
 ```
 
 ## F2: path A's picks through the node (WP37-F2)
