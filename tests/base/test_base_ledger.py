@@ -8,8 +8,10 @@ C-B3.14 is a stub standing in for the custodian's (test support, named in ``work
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
+import pickle
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import ClassVar
@@ -44,7 +46,7 @@ def pair(covered, payload, provenance="observed", predecessor=None):
 
 def make(n=1, case="c1", payload=None, **kw):
     kw = {"kind": "note", "provenance": "observed", **kw}
-    return lg.entry(case=case, n=n, payload=payload or {"a": n}, **kw)
+    return lg.entry(case=case, n=n, payload=payload or {"a": 1}, **kw)
 
 
 def linked(specs):
@@ -155,6 +157,10 @@ def test_a_changed_payload_changes_the_hash_and_1_and_1_0_true_and_1_and_signed_
     assert make(payload={"a": 2}).bundle.hash != make(payload={"a": 1}).bundle.hash
     for x, y in ((1, 1.0), (True, 1), (0.0, -0.0)):
         assert make(payload={"v": x}).bundle.hash != make(payload={"v": y}).bundle.hash
+    p = {"a": 1}
+    z = make(payload=p)
+    p["a"] = 2  # the entry holds a copy of its payload
+    assert lg.intact(z)
 
 
 def test_a_field_neither_named_nor_declared_leaves_the_hash_unmoved():
@@ -262,6 +268,8 @@ def test_a_failure_names_the_position_and_never_the_content():
     assert set(vars(r)) == {"ok", "position", "anchored"}
     no_text = replace(z[1], payload={"x": object()})  # fails at its position, not with a crash
     assert lg.check_chain([z[0], no_text]) == lg.Chain(False, 1, None)
+    wrong_id = replace(z[1], bundle=replace(z[1].bundle, id="z-" + "0" * 16))
+    assert lg.check_chain([z[0], wrong_id]) == lg.Chain(False, 1, None)
 
 
 # C-B3.14: the schema version is the bundle's, independent of any store.
@@ -284,7 +292,7 @@ def test_entries_at_two_versions_are_read_from_what_a_pipeline_stub_received_eac
 def test_a_version_1_entry_keeps_its_hash_and_passes_the_check_with_version_2_added():
     z = linked([(1, "c1"), (2, "c1")])
     first = ex.entry(ex.Event("note", "c1", 1, None, None, {"a": 1}), provenance="observed")
-    assert 2 in lg.COVERED and 2 not in ex.COVERED  # spec/ has version 1 alone
+    assert 2 in lg.COVERED
     assert z[0].bundle.hash == first.env.hash and lg.check_chain(z).ok
 
 
@@ -301,3 +309,6 @@ def test_each_head_is_its_chains_last_and_moves_one_entry_at_a_time():
     with pytest.raises(ValueError, match="head"):
         heads.moved("c1", make(6, "c1"))  # does not link from the head
     assert lg.Heads() == lg.Heads({}) and heads == lg.Heads(dict(heads.last))
+    assert (
+        pickle.loads(pickle.dumps(heads)) == heads == copy.deepcopy(heads)
+    )  # a plain value to store

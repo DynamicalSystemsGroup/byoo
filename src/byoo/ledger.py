@@ -232,12 +232,21 @@ class Heads:
     def __post_init__(self) -> None:
         object.__setattr__(self, "last", MappingProxyType(dict(self.last)))
 
+    def __reduce__(self) -> tuple[type[Heads], tuple[dict[str | None, str]]]:
+        return Heads, (dict(self.last),)
+
     def of(self, chain: str | None) -> str | None:
         """The predecessor's hash for the chain's next entry: its head, or None for a chain with none."""
         return self.last.get(chain)
 
     def moved(self, chain: str | None, z: Entry) -> Heads:
-        """The heads with the chain's head moved to ``z``; a ``ValueError`` if ``z`` does not link from it."""
+        """The heads with the chain's head moved to ``z``.
+
+        Raises
+        ------
+        ValueError
+            If ``z`` does not link from the chain's head.
+        """
         if z.bundle.predecessor != self.of(chain):
             raise ValueError("the entry does not link from its chain's head")
         return Heads({**self.last, chain: z.bundle.hash})

@@ -17,7 +17,7 @@ WP42-W1's frame commit `bf05543bd` was merged with `git merge --no-ff` (merge co
 | 12:05:32 | the tests and module condensed to the size limit | green: 112 passed |
 | 12:05:46 | the mutations again; every targeted run; ruff check and format; the vocabulary and identifier steps | red for each mutation (C-B3.2 4, C-B3.4 1, C-B3.5 84, C-B3.9 12, C-B3.14 1); everything else green and clean |
 
-The mutations were: the provenance check removed (C-B3.2); the declared extension left out of the text (C-B3.4); the id taken from the hash's last 16 digits (C-B3.5); the link not compared (C-B3.9); `schema` dropped from version 2's list (C-B3.14).
+The mutations were: the provenance check removed (C-B3.2); the declared extension left out of the text (C-B3.4); the id taken from the hash's last 16 digits (C-B3.5); the link not compared (C-B3.9); `schema` dropped from version 2's list (C-B3.14, replaced at round A by a mutation its own tests catch, below).
 
 The suite, `uv run --frozen pytest -q -rxs -m conformance tests`, at 12:05:
 
@@ -56,6 +56,24 @@ Each entry's `closes` changed, with a comment citing `MISSION-3-decisions.md`, S
 - To WP42: C-K5.8 and C-K6.8.
 
 WP43 now closes 12: C-P4.2, C-P4.5, C-K5.1 to C-K5.3, C-K5.7, C-K6.1 to C-K6.4, C-K6.6 and C-B3.13.
+
+## Round A: the fresh review's F1 to F7
+
+| Time | Run | Result |
+|---|---|---|
+| 12:18:00 | F1 to F4 and F7 in the tests | red: F4, `Heads` does not pickle; F2 and F3 pin behaviour already there, so they pass |
+| 12:18:14 | `Heads.__reduce__` (F4) and `Heads.moved`'s Raises section (F6) | green: 112 passed |
+| 12:18:14 | three mutations, each reverted: `intact` not checking the id (F2); the payload not copied (F3); `text` reading every entry by the latest version's list (F5) | red for each: 1, 1 and 2 failed |
+
+- **F1:** `make`'s default payload is `{"a": 1}` whatever `n` is, so C-B3.4's and C-B3.5's rows that change `n` change nothing else.
+- **F2:** `test_a_failure_names_the_position_and_never_the_content` also fails an entry whose id alone is wrong.
+- **F3:** `test_a_changed_payload_...` shows that an entry stays intact after its caller alters the payload it passed.
+- **F4:** `Heads` pickles and deep-copies, as a plain value WP45 stores.
+- **F5:** C-B3.14's mutation is now `text` reading every entry by the latest version's list. It turns `test_the_pinned_version_1_hash_holds_with_version_2_added` and `test_a_version_1_entry_keeps_its_hash_and_passes_the_check_with_version_2_added` red.
+- **F6:** `Heads.moved` has a Raises section.
+- **F7:** the check that `spec/` names no version 2 is dropped from the test.
+
+Round A's size: 26 (ledger.py 10 + 1, the tests 13 + 2). The two bounds the review asked for under default 9 come to 47 lines, so they are round B.
 
 ## Reuse (mission R-16)
 
