@@ -1,0 +1,33 @@
+WP40-K: the cross-case page and the records (PM15, Fri 01 Jan 2027)
+
+The rules of wp40-common.txt still hold. Read WP40-scope-of-work.md (frozen at amendment 2): D-5, D-6, R-7, R-11, "Good" and "Good enough", and "Agent's defaults" items 5, 9, 10 and 17. Then read the four spikes and READMEs, the four friction logs, G0's trace and deploy record, WP36's closure README for the fishery, and WP40-decisions.md's rows from 22:00 on (the ACE's rulings on kinds, rungs and C-K7.4).
+
+Start: a worktree ../byoo-wt/WP40-K on branch WP40-K, from dev. Read each game's work from its branch with git show, read only:
+- the logs: WP40-L1 (when it lands; the PM sends its tip), WP40-L2 (55a46ce67), WP40-L3 (4c57c84c7) and WP40-L4 (25d04f596);
+- the level 3 games: WP40-G1.3b (its round A tip, when it lands), WP40-G2.3 (129c5317f), WP40-G3.3 (696cb2530) and WP40-G4.3 (354ee5482).
+Start from L2, L3 and L4 now, and fold in L1's rows when the PM sends its tip.
+
+What you write: notes/mission-3/games/README.md (D-5), the cross-case page, in these sections:
+1. **The five cases (R-7, R-20).** Use the table form of the phase 2 record's Diversity table (notes/mission-3/examples/README.md), with two columns added: tradition, and shape of allocation. Each case gets its world model, rules, game profile, tradition and shape of allocation. Show that no two cases share both world model and rules.
+2. **The fishery situated (default 10).** Its action situation in Ostrom's seven components, from the common-pool resource literature, with sources (link and date read), as the spikes situate theirs. Take its declaration and runs from WP36's records. Its level 1 is its contract example (G0's count); its level 3 is WP36's extended fishery; its level 2 is noted, not built.
+3. **Contracts and slots exercised:** one table, the five cases against the contracts (C-P, C-K, C-B families) and the slots, each cell pointing to the game's file or test (default 5).
+4. **The levels climb (R-11):** each game's level 1 deploy counts (files, lines, commands) beside the fishery's contract example counted by G0, and each level's change (lines added, lines of the level below edited), taken from the logs.
+5. **The friction, counted,** by tonight's two rules: the kind judges the contract, and "cannot be said" is kept for rungs 2 and 3; a finding met at rung 0 or 1 is "said with effort (rung n)". Give the sums by kind for each game and in all, and say what they show together: where the contracts carry these games plainly, where they strain, and why.
+6. **Contract changes landed,** each with its decisions row: T1 to T6's texts, and C-K7.4 0.6 (the ACE's fill, 23:20, for his sight).
+7. **Guide lines for phase 5,** each with its source row and its page. These go to phase 5's guides; none is applied here. At least: the window as a fact the close writes (L2 F-5); a coupling's answer schema admits cannot be determined (L2 F-22); a stage moved by a reading, declared as a move guarded by it (L1 F-7); a scope one player grants another, held as a fact with grant and withdraw moves and a MUST guard (L4-7).
+8. **`spec/` lags by base-defect number:** each number the games met, with the games and rows that met it, for phase 4's candidate list. Cite the numbers; do not restate the candidate.
+
+Also write:
+- work-packages/INDEX.md: WP40's row, state unchanged, with the units listed as the PM gives them at the end.
+- work-packages/WP40-K-trace.md: calls with times (from TZ=America/New_York date), reads and checks.
+
+Size: about 200 lines for the page; stop at 600 changed lines and report. Synthesize; do not copy the logs' rows. Every figure comes from a log, a trace or a rerun, never typed from memory.
+
+Checks, pasted in the trace: the vocabulary check; test_no_local_paths; ruff format --check on notes/mission-3/games; R-9's diff; tests/scripts/test_record_pointers.py.
+
+Commit in your worktree: no AI attribution; no amend, reset, rebase or stash; stage named files only; never push. Open no private source, never name a private repository, and do not name his pilot.
+
+Report: the commit, its numstat, the sums by kind, and anything that needs the ACE.
+
+Frozen list (the ACE, Fri 01 Jan 2027): a new finding goes to the ACE for a number in candidate.md section 4; a new unit only for a crash or a wrong result in phase 3 code; anything else is a page note.
+Rounds past 60 (the ACE, Fri 01 Jan 2027): a fix round is sized by its whole content, not by its commits; a round whose estimate or build passes 60 goes to the ACE before it is sent or committed.
