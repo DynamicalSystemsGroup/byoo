@@ -12,6 +12,7 @@ reads a platform. Phase 3 proof, not the base (R-18 as 02:21 reads it). The plat
 """
 
 import base64
+import contextlib
 import dataclasses
 import hashlib
 import json
@@ -167,6 +168,8 @@ class Repository:
 class Drive:
     """An emulated Google Drive: files with properties and media, and the changes feed."""
 
+    size = 100  # changes a page
+
     def __init__(self):
         self.files, self.changes, self.generated = {}, [], set()
 
@@ -199,9 +202,12 @@ class DriveClient:
         changes = self.drive.changes
         if path == "/drive/v3/changes/startPageToken":
             return 200, {"startPageToken": str(len(changes) + 1)}
-        if path == "/drive/v3/changes":  # one page here: every change since the token
-            got = changes[int(params["pageToken"]) - 1 :]
+        if path == "/drive/v3/changes":
+            start, n = int(params["pageToken"]), self.drive.size
+            got = changes[start - 1 : start - 1 + n]
             page = [c for c in got if self._sees(self.drive.files[c["fileId"]])]
+            if start + n <= len(changes):
+                return 200, {"changes": page, "nextPageToken": str(start + n)}
             return 200, {"changes": page, "newStartPageToken": str(len(changes) + 1)}
         if path == "/drive/v3/files/generateIds":
             ids = [f"gen-{len(self.drive.generated) + k}" for k in range(params.get("count", 10))]
@@ -237,21 +243,32 @@ class Folder:
     @staticmethod
     def _ok(got):
         if got[0] != 200:
-            raise ConnectionError(f"{got[0]} {got[1]['error']['message']}")
+            raise ConnectionError(f"{got[0]} {got[1]}")
         return got[1]
 
     def caught_up(self):
         """The changes since the saved page token, each return indexed by its case and fact; the
-        page token saved (a feed of several pages goes on by ``nextPageToken``, not emulated)."""
-        page = self._ok(self.reading.get("/drive/v3/changes", {"pageToken": self.page}))
-        for c in page["changes"]:
-            f, p = c.get("file") or {}, (c.get("file") or {}).get("properties", {})
-            if not c["removed"] and self.folder in f.get("parents", ()) and "fact" in p:
-                got = self.index.setdefault((p["case"], p["fact"]), [])
-                got += [] if c["fileId"] in got else [c["fileId"]]
-        self.page = page["newStartPageToken"]
+        page token saved, pages followed by ``nextPageToken`` to the one naming a start token."""
+        token = self.page
+        while token:
+            page = self._ok(self.reading.get("/drive/v3/changes", {"pageToken": token}))
+            for c in page["changes"]:
+                f = c.get("file") or {}
+                p, at = f.get("properties") or {}, f.get("parents") or ()
+                named = all(type(p.get(k)) is str for k in ("case", "fact"))
+                if named and self.folder in at and not c.get("removed"):
+                    got = self.index.setdefault((p["case"], p["fact"]), [])
+                    got += [] if c["fileId"] in got else [c["fileId"]]
+            token, self.page = page.get("nextPageToken"), page.get("newStartPageToken", self.page)
 
     def record(self, key):
+        try:  # a reply of no form is no record (the 09:55 rule)
+            got = self._record(key)
+        except (ConnectionError, ValueError, TypeError, KeyError, AttributeError):
+            return None
+        return got if got is None or math.isfinite(got[0]) else None
+
+    def _record(self, key):
         self.caught_up()
         if not (ids := self.index.get(key)):
             return None
@@ -259,7 +276,8 @@ class Folder:
         return float(media), len(ids)
 
     def held(self):
-        self.caught_up()
+        with contextlib.suppress(ConnectionError, TypeError, KeyError, AttributeError):
+            self.caught_up()
         return tuple(self.index)
 
     def write(self, key, value):

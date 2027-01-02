@@ -136,3 +136,21 @@ def test_the_09_55_rule_a_person_s_commit_of_no_number_does_not_end_the_run(monk
     monkeypatch.setattr(h.Run, "__init__", lambda run, *a: (made(run, *a), typo(run))[0])
     base, rows, _, same, _, _ = h.proved(h.SEQUENCE[:2])
     assert not ap.c8.compare_worker.differs(base, rows) and same
+
+
+def test_the_09_55_rule_a_drive_reply_of_no_form_is_no_record_and_the_feed_is_read_page_by_page():
+    """Returns (no case, a list case, no parents, no number) and replies of no form: no record."""
+    store, catch = h.Drive(), ("bay", "catch")
+    drive = h.Folder(store)
+    store.seed("odd", "0.0", {"fact": "catch"})
+    store.seed("odd", "0.0", {"case": ["bay"], "fact": "catch"})
+    store.create({"id": "x", "name": "odd", "parents": None, "properties": {"case": "bay"}}, "1.0")
+    store.seed("four", "four", {"case": "bay", "fact": "catch"})
+    assert drive.record(catch) is None and drive.held() == (catch,)
+    for odd in ((500, "<html>"), (403, {"error": "other"}), (200, {"changes": []})):
+        drive.reading.get = lambda path, params, odd=odd: odd
+        assert drive.record(catch) is None and drive.held() == (catch,)
+    fresh, store.size = h.Folder(store), 1
+    for v in ("5.0", "6.0"):
+        store.seed(v, v, {"case": "cove", "fact": "catch"})
+    assert fresh.record(("cove", "catch")) == (6.0, 2) and fresh.page == str(len(store.changes) + 1)
