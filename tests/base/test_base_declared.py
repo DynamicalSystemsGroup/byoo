@@ -44,6 +44,7 @@ def test_the_error_holds_every_refusal_and_its_message_is_bounded():
     assert str(AssemblyRefused(many[:2])) == "\n".join(map(str, many[:2]))
     long = Refusal("c", "p\nq", tuple("n" * 150 for _ in range(100)))
     assert str(AssemblyRefused((long, many[0]))).splitlines()[1] == str(many[0])
+    assert str(AssemblyRefused((Refusal("c", "p\nq"), many[0]))).splitlines()[0] == "c: p\\nq"
 
 
 def test_the_declared_names_are_fixed_and_each_is_empty_until_a_part_declares_it():

@@ -137,3 +137,16 @@ The round came to 92 counted lines, past its 60. I stopped and reported before c
 | 12:18:08 | the wording trimmed to keep the round at 60, and the loop's names changed from `slot` to `each` and `checks` | green: 40 passed |
 
 12:18:17: the suite unchanged (79 passed, 7 skipped, 207 xfailed); `tests/conformance`, import graph, renames, module state and `tests/base` 205 passed; ruff and the vocabulary and identifier steps clean; `thin_core_lines 284 of 14998`.
+
+## Round C (the re-check's three items)
+
+- `_message` runs every line through `_shown` with a bound of `2 * NAME_SHOWN`, so a short refusal whose `part` holds a raw line break is escaped and stays on one line. A line over the bound is now cut at 400 characters, not 200.
+- The assembly check test that covers a hookups entry is renamed `test_an_assembly_check_giving_no_tuple_of_refusals_is_refused_never_raised_nor_shown`, and the planted non-check value is `"not an assembly check"`. The two names that mean WP43's ledger slot stay.
+- `game.py`'s module docstring is rewrapped to 120 characters.
+
+| Time | Run | Result |
+|---|---|---|
+| 12:21:59 | the new assertion and the renames, on the old code | red: 1 failed (the line break split the message) |
+| 12:22:07 | the fix | green: `tests/base` 40 passed |
+
+12:22:16: the suite unchanged (79 passed, 7 skipped, 207 xfailed); `tests/conformance`, import graph, renames, module state and `tests/base` 205 passed; ruff and the vocabulary and identifier steps clean; `thin_core_lines 283 of 14998`.

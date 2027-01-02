@@ -37,7 +37,7 @@ def test_assembly_reads_each_slots_check_once_over_the_declared_names():
 
 def test_every_refusal_of_a_declaration_is_reported_at_once():
     a, b = Counted("ledger", "a trigger names a declared event kind"), Counted("hookups", "c", "d")
-    declaration = Declaration(10**400, (a, "not a slot", b))
+    declaration = Declaration(10**400, (a, "not an assembly check", b))
     with pytest.raises(AssemblyRefused) as refused:
         assemble(declaration)
     assert [str(r) for r in refused.value.refusals] == [
@@ -63,7 +63,7 @@ def test_checks_held_in_anything_but_a_tuple_are_refused_and_the_other_checks_st
     ]
 
 
-def test_a_slots_check_giving_no_tuple_of_refusals_is_refused_never_raised_nor_shown():
+def test_an_assembly_check_giving_no_tuple_of_refusals_is_refused_never_raised_nor_shown():
     none, text = Counted("ledger"), Counted("hookups")
     none.refusals, text.refusals = (lambda names: None), (lambda names: "secret value 123")
     refused = [str(r) for r in check(Declaration("fishery", (none, text)))]

@@ -31,9 +31,9 @@ NAME_SHOWN = 200
 _COLLECTIONS = (tuple, list)
 
 
-def _shown(name: str) -> str:
-    """`name` cut to `NAME_SHOWN` characters, each character `str.isprintable` rejects written as ``ascii`` writes it."""
-    cut = name[:NAME_SHOWN]
+def _shown(name: str, bound: int = NAME_SHOWN) -> str:
+    """`name` cut to `bound` characters, each character `str.isprintable` rejects written as ``ascii`` writes it."""
+    cut = name[:bound]
     text = "".join(c if c.isprintable() else ascii(c)[1:-1] for c in cut)
     return text if cut == name else f"{text}... ({len(name)} characters)"
 
@@ -74,8 +74,7 @@ def _message(refusals: tuple[Refusal, ...]) -> str:
     lines: list[str] = []
     used = 0
     for k, refusal in enumerate(refusals):
-        line = str(refusal)
-        line = _shown(line) if len(line) > 2 * NAME_SHOWN else line
+        line = _shown(str(refusal), 2 * NAME_SHOWN)  # every line escaped, one refusal to a line
         if used + len(line) + 1 > budget:
             return "\n".join([*lines, f"... ({len(refusals) - k} more refusals)"])
         lines.append(line)
