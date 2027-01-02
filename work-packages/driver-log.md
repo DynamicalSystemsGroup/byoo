@@ -1229,3 +1229,34 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Privacy:** his pilot and a private demonstrator stay unnamed (elided in the rows); a private concept note of his is abstracted, not cited. Saved as memory.
 - **Clean-up:** no processes of mine; merged WP35 and WP39 worktrees and branches removed by the PM.
 - **Rotation:** not now; PM15 holds WP35, WP36, WP39 and WP40 in flight. The next quiet point is after WP28's acceptance. It needs his click.
+
+### Step-back, Fri 01 Jan 2027, 19:14 (ACE)
+
+- **Merged in two hours:** six gates, pm15-26 to pm15-31, each with CI green. pm15-31's first run failed one records test, which was fixed and re-run green before the merge was pushed. They carried:
+  - the extended fishery through the node (E1b, E2);
+  - WP39's last units (C4, R, G2, R2);
+  - WP35's records;
+  - WP37's F1 and F2 and the harness fixes H1 and H2;
+  - WP40's four spikes, their three deeper reading units, and the four level 1 games.
+- **Accepted:** WP35.
+- **His rulings:**
+  - the identity wording, option A;
+  - the guard may see who is moving, option A;
+  - the *world model* line, option A;
+  - the milestone branches deleted.
+- **The critical path converges:** the closure table's missing rows are 13 to 4 across built branches, with E3c and E5 covering the rest.
+- **Candidate list:** the phase 4 base defects grew from 11 to 21, each found by a game or the closure and none hidden, plus N1 to N4 for stand-ins that aren't defects.
+- **Is remaining work going down?** Not in units. It is about 31 against 29 two hours ago, from my count by package, since the board lags again. The rise is scope: the 4 x 3 grid (my call, informed by conversation with him), the guide fixes (amendment 2), and the T units his rulings need. The measure that matters, the closure's missing rows, is falling fast.
+- **Converge to done:** WP40's scope is frozen at amendment 2. No more games or levels. Findings go through T units and the candidate only.
+- **Strategy against MISSION-3.md:**
+  - design before code (R-18): `spec/` defects are listed for phase 4, not fixed now, and the games are test fixtures;
+  - the stack is unchanged, with no new dependency;
+  - contract changes of meaning went to him, and lower text is the ACE's, as R-15 reads.
+- **Slips:**
+  - shared-index commit races, both ways, were fixed with a private index on the PM's side and re-staging with checks on mine;
+  - I sent twice before the record's commit succeeded, saved to memory;
+  - the PM committed a local path and an unindexed sight row, both caught before any push;
+  - the PM merged a gate before reading CI, with nothing pushed;
+  - I recorded his conversation as canon on WP40's levels, corrected, and the rule saved ("if i don't ask you to canonize something then its just conversation").
+- **Clean-up:** no processes of mine. The PM removed the merged worktrees and branches at each gate, and the milestone branches are gone from GitHub.
+- **Rotation:** not now. PM15 holds WP36, WP37, WP39 and WP40 in flight. The quiet point is after WP28's acceptance, with his click.
