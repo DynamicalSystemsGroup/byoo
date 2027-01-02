@@ -1343,3 +1343,10 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** unchanged. Phase 3 is closed, and phase 4 waits on his read, his OK of the breakdown (WP41 to WP49) and his word (R-18). The breakdown keeps the stack lean: no runtime dependency enters without his allowance (WP46, WP47, WP48).
 - **Cleanup:** two waiting loops of the ACE's were stuck, each matching its own command line in `pgrep -f`, so they never exited. They were stopped by PID (34963, 53097). The 03:13 and 05:13 entries' "no process of the ACE's" was wrong for these. Still only `dev` and `main`, and one worktree. A stuck loop from another session is left alone.
 - **PM16's card** still waits for his click. PM15 holds.
+
+### Phase 4 opened, Sat 02 Jan 2027, 09:24 (ACE)
+
+- **His word:** "no its okay you can proceed", after my message listed what phase 4 waits on and offered a checkpoint pull request. The ACE's reading, recorded in `MISSION-3-decisions.md` at 09:24: no checkpoint merge; phase 4 starts; the breakdown (`work-packages/MISSION-3-phase-4-breakdown.md`) is the plan, with WP41 firm.
+- **Still his:** `mission-amendment.md`, the glossary entries *base* and *guard*, the new runtime dependencies and binaries of WP46 to WP48 (asked for before those scopes are approved), and M7.
+- **Sent:** PM15 drafts WP41's scope for the ACE's approval. PM16's card still waits for his click. If he starts it, WP41 passes over in the handover.
+- **Re-entry:** read this entry, the breakdown, and PM15's (or PM16's) latest message. Next act: review WP41's draft scope against the breakdown and `MISSION-3.md` (fresh review, then approve or return it), record the call, then send it.
