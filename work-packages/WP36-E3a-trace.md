@@ -93,3 +93,33 @@ $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 ```
 
 Lines: round A `7b9c123b9`, +60 and -24 outside the trace; round B, +57 and -32 outside the trace. In each, about 25 of the lines are the re-paste asked for: every test line's percentage moves when tests are added.
+
+## Round C: the assembly crashes and `real` (PM15's delta review)
+
+From 19:36:49. The reviewer's versions (`rev-e3ab2/`) were read. Fixes under the 09:55 rule: `real` catches OverflowError, so a 400-digit number is no measure and `assemble(declared=10**400)` is refused, not a crash; `assemble` reads the engine's name under `try`, at most 80 characters, else its type's; an unreadable bound is shown by `reprlib.repr`; any failure to read a signature leaves the decision to the probe. Tests first: `Hidden` (its signature, attributes and form all raise) in `test_c_b2_3`; `10**400` and `Hidden()` in `test_c_b2_6`, its match loosened to the bound's text. The brief's block case `[(10**4000, 0.0)]` is in round D, with `_held`'s `float`: until then its record is about 4 KB, so it cannot pass here. Failing on `7bf4b93fb`, and why:
+
+```text
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[hidden]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[a long int]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[hidden]
+3 failed, 10 passed, 12 deselected in 0.23s
+E   RuntimeError: __name__
+notes/mission-3/closure/fishery/tests/test_oracle.py:55: RuntimeError: __name__
+E   OverflowError: int too large to convert to float
+notes/mission-3/closure/fishery/oracle.py:99: OverflowError: int too large to convert to float
+E   RuntimeError: no form
+notes/mission-3/closure/fishery/tests/test_oracle.py:58: RuntimeError: no form
+```
+
+After the fix, `test_oracle.py -q` (with the node run), 19:37:18 to 19:37:33: `25 passed in 13.99s`. No re-paste in this round, to stay under its stop; round D re-pastes. Each node was started and stopped by its own PID.
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/closure
+16 files already formatted
+$ uv run --frozen ruff check --no-force-exclude notes/mission-3/closure
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
+vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+2 passed in 0.47s
+```

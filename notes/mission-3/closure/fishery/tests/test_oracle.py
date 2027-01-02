@@ -46,6 +46,21 @@ class Unread:
         return [(0.0, 0.0)] * len(batch)
 
 
+class Hidden:
+    """An engine whose name, signature and form cannot be read."""
+
+    __signature__ = property(lambda self: 1 / 0)
+
+    def __getattr__(self, name):
+        raise RuntimeError(name)
+
+    def __repr__(self):
+        raise RuntimeError("no form")
+
+    def __call__(self, batch):
+        return [(0.0, 0.0)] * len(batch)
+
+
 DIFFER = "reported names that differ from the declaration"
 
 
@@ -54,6 +69,7 @@ DIFFER = "reported names that differ from the declaration"
     [
         (type("Five", (Unread,), {"names": 5})(), DIFFER),
         (Unread(), DIFFER),
+        pytest.param(Hidden(), DIFFER, id="hidden"),
         (42, "no call"),
         (lambda: [(0.0, 0.0)], "a signature that does not take a batch"),
         (lambda batch: [(0.0, 0.0)], "a probe output of the wrong shape"),
@@ -121,9 +137,18 @@ def test_c_b2_6_the_game_s_shorter_bound_through_the_node_and_no_stall(run):
     ]
 
 
-@pytest.mark.parametrize(("bound", "shown"), [(2.0, "2"), ("0.3", "'0.3'"), (True, "True")])
+@pytest.mark.parametrize(
+    ("bound", "shown"),
+    [
+        (2.0, "2"),
+        ("0.3", "'0.3'"),
+        (True, "True"),
+        pytest.param(10**400, "1000", id="a long int"),
+        pytest.param(Hidden(), "<Hidden", id="hidden"),
+    ],
+)
 def test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly(bound, shown):
-    with pytest.raises(o.Refused, match=f"a bound of {shown} s") as found:
+    with pytest.raises(o.Refused, match=f"a bound of {shown}") as found:
         o.assemble(o.project, declared=bound)
     assert found.value.oracle == "project"
     assert o.assemble(o.project).bound == o.CUSTODIAN  # none declared: the custodian's

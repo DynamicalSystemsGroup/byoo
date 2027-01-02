@@ -29,6 +29,7 @@ import functools
 import inspect
 import json
 import math
+import reprlib
 import sys
 import threading
 from collections import Counter
@@ -96,7 +97,12 @@ class Bounded:
 
 
 def real(x):
-    return isinstance(x, int | float) and not isinstance(x, bool) and math.isfinite(x) and x >= 0
+    try:
+        return (
+            isinstance(x, int | float) and not isinstance(x, bool) and math.isfinite(x) and x >= 0
+        )
+    except OverflowError:  # an integer too long for a float: no measure
+        return False
 
 
 def _row(r, k):
@@ -118,9 +124,12 @@ def assemble(oracle, probe=PROBE, custodian=CUSTODIAN, declared=None, version=d.
     game declares none; a :class:`Refused` finding for a bound longer than the custodian's, no call, a
     signature that does not take a batch, reported names or version that differ, or a probe output of
     the wrong shape."""
-    name = getattr(oracle, "__name__", type(oracle).__name__)
+    try:
+        name = str(getattr(oracle, "__name__", type(oracle).__name__))[:80]
+    except Exception:  # noqa: BLE001  a name that cannot be read: its type's
+        name = type(oracle).__name__
     if declared is not None and not (real(declared) and 0 < declared <= custodian):
-        shown = f"{declared:g}" if real(declared) else repr(declared)
+        shown = f"{declared:g}" if real(declared) else reprlib.repr(declared)
         raise Refused(f"a bound of {shown} s, not within the custodian's {custodian:g} s", name)
     if not callable(oracle):
         raise Refused("no call", name)
@@ -128,7 +137,7 @@ def assemble(oracle, probe=PROBE, custodian=CUSTODIAN, declared=None, version=d.
         inspect.signature(oracle).bind(probe)
     except TypeError:
         raise Refused("a signature that does not take a batch", name) from None
-    except ValueError:  # no signature to read: the probe decides
+    except Exception:  # noqa: BLE001, S110  no signature to read: the probe decides
         pass
     reports = (
         ("names", lambda x: tuple(x) == METRICS, "reported names that differ"),
