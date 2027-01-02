@@ -109,6 +109,19 @@ def real(x):
     return measure(x) is not None
 
 
+def named(x):
+    """The name of ``x``'s type, past any metaclass, as plain text of at most 80 characters."""
+    return str.__str__(type.__dict__["__name__"].__get__(type(x)))[:80]
+
+
+def shown(x):
+    """``x`` as a refusal shows it, at most 80 characters; its type's name where it cannot be shown."""
+    try:
+        return str.__str__(reprlib.repr(x))[:80]
+    except Exception:  # noqa: BLE001  a form that cannot be shown: its type's name
+        return f"a {named(x)}"
+
+
 def _items(xs, n):
     """At most ``n + 1`` of a list's or tuple's items, read once; none where they cannot be read."""
     try:
@@ -139,13 +152,13 @@ def assemble(oracle, batch=BATCH, custodian=CUSTODIAN, declared=None, version=d.
     signature that does not take a batch, or reported names or version that differ; the oracle is
     not called (his ruling of 19:30, oracle sweep #4)."""
     try:
-        name = str(getattr(oracle, "__name__", type(oracle).__name__))[:80]
-    except Exception:  # noqa: BLE001  a name that cannot be read: its type's
-        name = type.__dict__["__name__"].__get__(type(oracle))  # past any metaclass
+        name = str.__str__(str(oracle.__name__))[:80]
+    except Exception:  # noqa: BLE001  no name, or one that cannot be read: its type's
+        name = named(oracle)
     bound = custodian if declared is None else measure(declared)
     if declared is not None and not (bound and bound <= custodian):
-        shown = f"{bound:g}" if bound is not None else reprlib.repr(declared)
-        raise Refused(f"a bound of {shown} s, not within the custodian's {custodian:g} s", name)
+        form = f"{bound:g}" if bound is not None else shown(declared)
+        raise Refused(f"a bound of {form} s, not within the custodian's {custodian:g} s", name)
     if not callable(oracle):
         raise Refused("no call", name)
     try:
@@ -288,7 +301,7 @@ class OracleApp(c5.C5App):
         except ex.CANNOT_SAY:
             return None
         except Exception as failed:  # noqa: BLE001  the oracle's fault, a code failure at its index
-            return {"raised": type(failed).__name__[:80]}
+            return {"raised": named(failed)}
         rows = checked(len(batch), rows)  # as the base reads it: at most the batch's shape
         return [list(r) if isinstance(r, tuple) else "no row" for r in rows]
 

@@ -68,8 +68,32 @@ class Hidden:
         return [(0.0, 0.0)] * len(batch)
 
 
-class Nameless(Hidden, metaclass=type("Meta", (type,), {"__name__": property(lambda c: 1 / 0)})):
+Unnamed = type("Unnamed", (type,), {"__name__": property(lambda c: 1 / 0)})
+
+
+class Nameless(Hidden, metaclass=Unnamed):
     """An engine whose type's name cannot be read through its metaclass either."""
+
+
+class Sly(str):
+    """A name that is its own slice and its own text, and whose form cannot be shown."""
+
+    def __str__(self):
+        return self
+
+    def __getitem__(self, i):
+        return self
+
+    def __repr__(self):
+        raise RuntimeError("no form")
+
+
+class Fault(Exception, metaclass=Unnamed):
+    """An engine's fault whose type's name cannot be read."""
+
+
+class Vast(Exception, metaclass=type("Vast", (type,), {"__name__": Sly("v" * 2**20)})):
+    """An engine's fault whose type's name is a megabyte long."""
 
 
 class Ge(float):
@@ -110,6 +134,7 @@ DIFFER = "reported names that differ from the declaration"
         (Unread(), DIFFER),
         pytest.param(Hidden(), DIFFER, id="hidden"),
         pytest.param(Nameless(), DIFFER, id="nameless"),
+        pytest.param(type("Named", (Unread,), {"__name__": Sly("e")})(), DIFFER, id="sly"),
         (42, "no call"),
         (lambda: [(0.0, 0.0)], "a signature that does not take a batch"),
     ],
@@ -187,6 +212,20 @@ def test_c_b2_4_the_base_and_the_block_read_an_adversarial_output_alike(out, rea
     assert [r if isinstance(r, tuple) else None for r in (*node, *base)] == [reads, reads]
 
 
+@pytest.mark.parametrize("fault", [Fault(), Vast()], ids=["unnamed", "a 1 MB name"])
+def test_c_b2_5_a_fault_of_any_name_is_a_code_failure_on_the_base_and_in_the_block(fault):
+    def engine(batch):
+        raise fault
+
+    app = SimpleNamespace(oracle=engine, current="t")
+    app.answers = {"t": json.loads(json.dumps(o.OracleApp._ask(app, {"params": {"levels": "30"}})))}
+    assert len(json.dumps(app.answers["t"])) < 100
+    one = SimpleNamespace(items=(SimpleNamespace(now={}),))
+    base = o.ex.supplied(o.hooked(o.assemble(engine)), one)  # the base's boundary on its hook
+    node = o.ex.supplied(o.OracleApp._hook, app, one)
+    assert o.ex.unmeasured(node) == o.ex.unmeasured(base) == FAILED
+
+
 ADVERSE = {89: (Seven(1.0), 0.0), 99: (Ge(-1.0), 0.0), 88: Row([0.0] * 3), 86: Unreadable()}
 
 
@@ -228,6 +267,7 @@ def test_c_b2_6_the_game_s_shorter_bound_through_the_node_and_no_stall(run):
         (True, "True"),
         pytest.param(10**400, "1000", id="a long int"),
         pytest.param(Hidden(), "<Hidden", id="hidden"),
+        pytest.param(Nameless(), "a Nameless", id="nameless"),
     ],
 )
 def test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly(bound, shown):

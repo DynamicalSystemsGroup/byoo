@@ -72,4 +72,35 @@ $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 2 passed in 0.33s
 ```
 
+
+## Round A: a fault or an engine of any name (PM15's fresh review, required)
+
+From 20:09:04. The reviewer's diffs (`rev-e3a2/e3a2-fix-oracle.diff`, `e3a2-fix-tests.diff`) were read. `_ask` read `type(failed).__name__[:80]`: a fault whose metaclass makes its name raise stopped the proposer, and a name of a megabyte, or one that slices to itself, went into the clock item whole. `named(x)` reads the type's name past any metaclass as plain text of at most 80 characters (`str.__str__`); `shown(x)` gives `reprlib.repr` as plain text of at most 80, else "a <name>". `assemble` reads the engine's name under `try`, `named(oracle)` the fallback, and its bound refusal shows `shown(declared)`; `_ask` records `{"raised": named(failed)}`. Tests first: the `Unnamed` metaclass (reused by `Nameless`), `Sly(str)`, `Fault` and `Vast`; a sly name in `test_c_b2_3`, `Nameless()` as a bound in `test_c_b2_6`, and `test_c_b2_5_a_fault_of_any_name_is_a_code_failure_on_the_base_and_in_the_block` (a record under 100 bytes; both sides code failure). Failing on `7e322775d`:
+
+```text
+E   RuntimeError: no form
+E   test_oracle.Fault
+E   ZeroDivisionError: division by zero
+E   assert 1048590 < 100
+E   ZeroDivisionError: division by zero
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[sly]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_5_a_fault_of_any_name_is_a_code_failure_on_the_base_and_in_the_block[unnamed]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_5_a_fault_of_any_name_is_a_code_failure_on_the_base_and_in_the_block[a 1 MB name]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly[nameless]
+4 failed, 1 passed, 34 deselected in 0.21s
+```
+
+After the fix, `test_oracle.py -v --tb=line`, 20:09:25 to 20:09:48: `39 passed in 22.14s`, re-pasted (the tests block) in `fishery/README.md`. Documents: S10 counts 39 tests; the C-B2 row's C-B2.5 clause adds a fault of any name. **Over the stop:** +62 and -9 outside the re-paste and trace (the reviewer's estimate was about 52); the excess is the prescribed test classes. Each node was started and stopped by its own PID.
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/closure
+16 files already formatted
+$ uv run --frozen ruff check --no-force-exclude notes/mission-3/closure
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
+vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+2 passed in 0.71s
+```
+
 No private source opened.
