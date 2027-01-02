@@ -470,7 +470,8 @@ class Carrier(GameApp):
         check = (record["check"], tuple(record["kinds"]), tuple(record["names"]))
         payload = {"decision": ex.Refusal(None, (check,)), "move_result": None}
         instants = {k: record[k] for k in ("arrived", "source")}
-        e = ex.Event("refusal", None, None, None, None, payload | instants)
+        n = self.run.x["held"].n  # resolutions so far: the last one's index is n - 1 (C-B3.18)
+        e = ex.Event("refusal", None, n - 1 if n else None, None, None, payload | instants)
         rules = (
             self.rules({"events": (e,), "positions": {}, "observation": {}}) if self.rules else {}
         )
