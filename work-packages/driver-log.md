@@ -1363,3 +1363,25 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Is remaining work going down?** Phase 4's scope was added at 09:24, about 30 units at the midpoint of 24 to 36. WP41's units are built but not yet all merged, so the burn-down turns when pm15-47 merges and WP41 is accepted.
 - **Cleanup:** no process of the ACE's. Worktrees are PM15's gate and F3b's, both in use.
 - **PM rotation:** PM15 is very long (about 7,700 messages in its transcript) and still holding up. WP41's acceptance is the next quiet point. PM16's card still waits for his click. If he doesn't click by then, PM15 carries on into WP42's scope.
+
+### Step-back, Sat 02 Jan 2027, 13:14 (ACE)
+
+- **The last two hours:**
+  - WP41 accepted at 11:27. WP42's and WP43's scopes approved at 11:55.
+  - Gate pm15-48 merged with CI green: W1, L1, L1b and defect 38.
+  - He merged the checkpoint, PR #38, at 12:34. `main` was merged back into `dev`, and neither is behind.
+  - He gave the dependency allowances for WP46 to WP48.
+  - CI is green on `9db308cb`.
+- **Measures:** 27 clauses pass on W3's branch (16 on `base`), up from 16 on `dev`. The core is 1,300 lines of 14,998, with no dependency.
+- **Units in flight:**
+  - W2 is done at 607 lines: the unit and two rounds, each under 60.
+  - W3 has W3b (the empty-part refusals), W3c, W3d and W3e. W3f, about 45 lines, is being written, then the re-check, then gate pm15-49.
+- **Rework:** W2 took two fix rounds and W3 is on its fourth. W3's round B was its writer's first overrun (109 lines against 45 to 55), accepted as rounds B and C. Causes: estimates for items with tests ran low, and a defect found mid-unit (no world model, no rules) touched three test files. The fix: rounds are sized at twice the first guess when they have five or more tested items, and a check cut to fit a unit is reported when it's cut (now in every brief).
+- **Strategy:** on plan.
+  - R-18 holds: `spec/` is untouched, and each clause passes only on its whole test form.
+  - Stand-ins for later WP42 units are allowed only with end-to-end plants that acceptance checks.
+  - The stack is lean, and the spine runs base first (declarations, then the ledger, then resolution).
+- **Is remaining work going down?** Yes. It was 32 units at 11:55. Three have merged (W1, L1, L1b) and W3b was added, so 30 are open. W2 and W3 are built and close at pm15-49. The burn-down is flat on merges only because the gate waits on W3's rounds.
+- **A correction from this stretch:** at 12:2x the amendment and the glossary entries were shown to him as pending, but they had been approved at 16:09 on 1 Jan. It's corrected in `MISSION-3-decisions.md`, and the re-entry memory now checks every "waiting on him" item against the record.
+- **Cleanup:** no process of the ACE's. The short `sleep` processes and a review process belong to other sessions. Worktrees: W2's and W3's, both in use. No stale branch, local or remote. The checkpoint branch was already deleted after the merge.
+- **PM rotation:** PM15 is holding up, with long context but accurate reports. Gate pm15-49 is the next quiet point, and PM16's card still waits for his click. If he doesn't click, PM15 goes on to L2 and W4.
