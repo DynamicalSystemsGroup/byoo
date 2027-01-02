@@ -88,3 +88,11 @@ vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py tests/scripts/test_record_pointers.py -q
 7 passed in 0.86s
 ```
+
+## Fix round 2 (Fri 01 Jan 2027, from 20:10): the ACE's ruling recorded (PM15)
+
+1. **The ruling** (`WP36-decisions.md`, 20:05: the held token is C-B1's existing one, no clause moves). Section 7 now says the ACE read it so, citing his row, and the sentence sending the page to the chief engineer on another reading is dropped. Section 4's C-B5.16 cell reads "the ACE's call (20:05): C-B1's held token, no clause moves". Each old text was checked and occurred once.
+
+Lines (`git diff --numstat`, the trace beside): `own-write.md` 2 added, 2 removed.
+
+Checks, 20:10:43 to 20:10:48, after `git add`: `ruff format --check` on both files, 2 files already formatted; the vocabulary check with `--allow`, no listed word (43 allowed hits), and on `notes/mission-3/closure`, 0 hits; `test_no_local_paths.py` and `test_record_pointers.py`, 7 passed.
