@@ -2,7 +2,7 @@
 
 The closure table closed, the one command, the records and the closing review (`work-packages/briefs/wp36-k2-brief.txt`, with `wp36-common.txt`). Worktree `../byoo-wt/WP36-K2`, branch `WP36-K2`, cut from `dev` at `3f62f348b`. The first time recorded from `date` was Fri 01 Jan 2027, 23:49:01.
 
-**Stopped at step 1, as the brief says:** two rows hold a stand-in whose reason fits no item of `candidate.md` section 4 (call 3). Steps 3 to 6 wait on the ACE's answer.
+**Stopped at step 1, as the brief says:** two rows hold a stand-in whose reason fits no item of `candidate.md` section 4 (call 3). **Round 2** (the PM's message after the ACE's calls of 23:51) is stopped again, at the in-part citations (call 12). Steps 4 to 6 wait.
 
 ## Read
 
@@ -18,7 +18,16 @@ The closure table closed, the one command, the records and the closing review (`
 6. **The counts line is pinned too**, from the rows: 6 / 15 / 7 / 13 / 0, as the line reads. Unchanged by the six citations.
 7. **A looseness, for the reviewer:** the named input C-K4.3 is also a clause id, so any row naming that clause counts as citing it. The brief lists it as a named input; the test keeps it.
 
-## Found for step 3, not yet acted on
+## Round 2: the ACE's calls of 23:51
+
+8. **Merged dev** (`git merge --no-ff dev`, `8610e2602`) for the widened N1. C-B4 and S4 cite N1.
+9. **The close rule reworded** in the status bullets and How the table closes: no row reads missing, and an in-part row names exactly what is not run and cites its item, citing 23:51 as revising 02:39 and 18:04 (3).
+10. **The test extended:** a row whose status reads in part cites an item too. Red first on 10 rows: S5, S7, S8, S9, S11, C-P3, C-P5, C-K1, C-K2, C-K7.
+11. **Cited from each row's own reason:** C-P3, as S3, 12; C-K2, E1a-G2, 13; S5, version 2 standing in (the C-B3 row), 27; S7 and C-K7, C-B5.4's kept answer, 23, and the timeout, C8h's build (a named input of section 4's other phase 4 inputs, added to the test's list). The stale pointers made true: S8 and S9 name the hookup rows' tests and what is not run; S11 and C-B3 name the four operations' lines as not run; C-B1 names the hookup rows; C-B5.30's bound is C-P4.11's wait, standing in until the clock item.
+12. **Stopped: five in-part rows fit no item.** S8: a declared fusion (C-P1.9; gap 13, WP35's M4; section 4 does not list M4). S9: `HeldState` behind a store's interface, not built. S11 (and C-B3's same clause): the adapter hands no line to a sink for its four other operations (C-B3.16), though `spec/` gives those lines. C-P5: C-P5.1's list of roles (S4 F3, no list on `Roles`) and C-P5.6's refusal, not run. C-K1: C-K1.1's and C-K1.2's refusals at assembly (`spec/`'s `check_grants` makes C-K1.1's) and the confirm steps' grants, not run.
+13. **Rows that pass on one citation but list unrun clauses no item covers** (the test is row-level): S1 (C-P1.1, C-P1.4, C-P1.5, C-P1.7, C-P1.13), S2 (C-P2.1's three stages, C-P2.2, C-P2.3's refusal, C-P2.4, C-P2.9, C-P2.11), S4 (the list of roles), S7 and C-K7 (C-K7.2's cannot be determined, C-K7.3, C-K7.5's two cases, C-K7.8), C-P4 (C-P4.10's precedence and refusals), C-K4 (C-K4.1, C-K4.2, C-K4.4 to C-K4.6, C-K4.8, C-K4.9, C-K4.7's cases), C-B1 (the hookup rows' not-built items), C-B2 (C-B2.5's unreachable engine, C-B2.7 varied), C-B3 (the four lines), C-B5 (C-B5.2's no identity kept, C-B5.20 for a conformance finding). Most are clauses the rig could run, not base defects.
+
+## Found for step 3 (round 1), acted on in round 2
 
 - **"In part" at the close.** The README's status bullets and 02:39 say a working-in-part or stand-in-in-part row counts as missing at the close, and How the table closes says K2 closes it "when no row reads missing or in part"; 18:04 (3) says K2 cannot close over C-K4's unrun clauses. Fifteen rows read working in part and seven stand-in in part. The brief asks only that no row read missing. Which reading governs is the ACE's.
 - **C-B3's status says "Missing: the other four operations' lines (C-B3.16, E5)"**, and S11's "the other four operations' lines (C-B3.16), E5".
@@ -27,7 +36,7 @@ The closure table closed, the one command, the records and the closing review (`
 
 ## Checks
 
-Commit and numstat are in the report. Output, at 23:49 to 23:51:
+Commit and numstat are in the report. Round 2's table test, at 23:54:58: 1 failed, 13 passed, the five rows of call 12. Round 1's output, at 23:49 to 23:51:
 
 ```text
 $ uv run --frozen pytest notes/mission-3/closure/fishery/tests/test_table.py -q   (before call 4)

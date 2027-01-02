@@ -1,9 +1,10 @@
-"""WP36-K2: the closure table read as data; every stand-in cites its phase 4 item.
+"""WP36-K2: the closure table read as data; every stand-in and every in-part row cites its phase 4 item.
 
 Each row of ``closure/README.md``'s table whose status holds a stand-in cites, in the row, an item of
 ``notes/mission-3/design/candidate.md`` section 4: a base defect by number, an N item, or a named input
-(the ACE, ``WP36-decisions.md``, Fri 01 Jan 2027, 19:07, 19:11 and 23:45). No row cites a number the
-section does not list. It starts no node and needs no pin.
+(the ACE, ``WP36-decisions.md``, Fri 01 Jan 2027, 19:07, 19:11 and 23:45); so does each row whose status
+reads in part, for what it does not run (23:51). No row cites a number the section does not list. It starts
+no node and needs no pin.
 """
 
 import re
@@ -15,7 +16,7 @@ CLOSURE = Path(__file__).resolve().parents[2]
 README = CLOSURE / "README.md"
 CANDIDATE = CLOSURE.parents[0] / "design" / "candidate.md"
 STATUSES = ("working", "working in part", "stand-in in part", "stand-in", "missing")
-NAMED = ("G-N2", "C-K4.3", "M7d", "F-4", "O-21", "C-B5.38", "clock item")
+NAMED = ("G-N2", "C-K4.3", "M7d", "F-4", "O-21", "C-B5.38", "C8h", "clock item")
 STANDS_IN = re.compile(r"stand-in|stands in")
 DEFECTS = re.compile(r"base defects? (\d+(?:(?:, with |, | and )\d+)*)")
 N_ITEM = re.compile(r"(?<![\w-])N(\d+)\b")
@@ -57,6 +58,8 @@ def faults(rows: list[list[str]], items: dict[str, set[str]]) -> list[str]:
                 found.append(f"{part}: cites {kind} {n}, not in section 4")
         if STANDS_IN.search(status) and not any(cites[k] & items[k] for k in cites):
             found.append(f"{part}: a stand-in citing no section 4 item")
+        elif "in part" in status and not any(cites[k] & items[k] for k in cites):
+            found.append(f"{part}: in part, citing no section 4 item")
     return found
 
 
@@ -83,7 +86,7 @@ def test_every_row_has_six_cells_and_a_known_status(rows):
         assert row[4].startswith(STATUSES), row[0]
 
 
-def test_every_stand_in_row_cites_its_phase_4_item(rows, items):
+def test_every_stand_in_and_in_part_row_cites_its_phase_4_item(rows, items):
     assert faults(rows, items) == []
 
 
@@ -107,7 +110,9 @@ def test_the_counts_line_is_the_rows_recounted(rows):
             "working: through the node (base defects 19 and 40)",
             "cites defects 40, not in section 4",
         ),
-        ("working in part: as WP37-N9 reads, beside G-N7", None),
+        ("working in part: not run, C-P1.5 (base defect 33)", None),
+        ("working in part: not run, C-P1.5", "in part, citing no section 4 item"),
+        ("working in part: as WP37-N9 reads, beside G-N7", "in part, citing no section 4 item"),
     ],
 )
 def test_a_row_citing_nothing_or_a_number_not_in_the_list_fails(items, status, fault):
