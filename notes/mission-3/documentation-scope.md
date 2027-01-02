@@ -72,7 +72,7 @@ Tutorials
 How-to guides
   Designers
     - How to fill the world model and the rules
-    - How to add roles and players' identity
+    - How to add roles and connect an identity authority
     - How to add metrics and acceptable ranges
     - How to keep a ledger and write playbooks
     - How to add couplings and place a rule held in common
@@ -165,7 +165,7 @@ Each audience has a tutorial or how-to page and an explanation page of its own, 
 | Tutorial 3: revise a game and compare two rigs | designer | tutorial | `notes/mission-2/physical/deployment.md`; phase 5 | - | phase 6 | later |
 | Tutorial 4: take your first turn | player | tutorial | `spec/logical/listing.py`; `tests/support/listings.py`; phase 5 | - | phase 6 | yes |
 | How to fill the world model and the rules | designer | how-to | `spec/logical/declarations.py`; `spec/logical/components.py`; `notes/mission-2/functional/conceptual.md`; phase 3 | - | phase 6 | yes |
-| How to add roles and players' identity | designer | how-to | `spec/logical/declarations.py`; `spec/logical/components.py`; `notes/mission-2/research/RS7-rbac-authority.md`; `notes/mission-2/physical/decisions/PD-7-role-policy-authority.md`; phase 3 | - | phase 6 | later |
+| How to add roles and connect an identity authority | designer | how-to | `spec/logical/declarations.py`; `spec/logical/components.py`; `notes/mission-2/research/RS7-rbac-authority.md`; `notes/mission-2/physical/decisions/PD-7-role-policy-authority.md`; phase 3 | - | phase 6 | later |
 | How to add metrics and acceptable ranges | designer | how-to | `spec/logical/declarations.py`; `spec/logical/components.py`; `notes/mission-2/functional/spec.md`; `notes/mission-2/architecture/trade-studies/blocks-and-metrics.md`; phase 3 | - | phase 6 | later |
 | How to keep a ledger and write playbooks | designer | how-to | `spec/logical/declarations.py`; `spec/logical/components.py`; `docs/vocabulary/glossary.md`; phase 3 | - | phase 6 | later |
 | How to add couplings and place a rule held in common | designer | how-to | `notes/mission-2/logical/placement.md`; `notes/mission-3/coupling-oracle-patterns.md`; `spec/logical/declarations.py`; phase 3 | - | phase 6 | later |
@@ -230,14 +230,14 @@ Each of the closing plan's 18 concepts (`work-packages/MISSION-2-closing-plan.md
 | C4 Command's accountability | closing plan section 1 | Governance and the outer loop; How to set goals, acceptable ranges and resources; How to read reporting and the common operating picture; How to adopt a revision and adjudicate an outcome | - |
 | C5 The custodian's duties | closing plan section 1 | How to deploy a game and build its image; How to keep the logs, the stores and the keys; How to put an adopted version into use and calibrate hookups; The facilities: what the custodian provides; Guide: the template game's CI/CD; Reference: the sensor hookup; Reference: the actuator hookup; Reference: the oracle hookup | - |
 | C6 Agents as players | closing plan section 1 | Players, agents, roles and the listing; How to bring an agent to a game as a player; How to read the common operating picture as a player | - |
-| C7 Person-level separation of duty and human sign-off | closing plan section 1 | How to add roles and players' identity; How to add couplings and place a rule held in common | - |
+| C7 Person-level separation of duty and human sign-off | closing plan section 1 | How to add roles and connect an identity authority; How to add couplings and place a rule held in common | - |
 | C8 Player models and the game theory | closing plan section 1 | Shared goals and potential games | - |
 | C9 Validation and calibration practice | closing plan section 1 | How to test, validate and calibrate a game; How to put an adopted version into use and calibrate hookups; Guide: the template game's CA/CP; A game as a live application: CI/CD and CA/CP | - |
 | C10 Building an emulated world | closing plan section 1 | How to build an emulated world and its faults; The examples gallery and the table of their games | - |
 | C11 Where a common policy goes | closing plan section 1 | How to add couplings and place a rule held in common | - |
 | C12 Long-running work | closing plan section 1 | How to ask an oracle, including long-running work | - |
 | C13 Reconfiguring a game | closing plan section 1 | Tutorial 3: revise a game and compare two rigs; How to run two rigs side by side; How to adopt a revision and adjudicate an outcome | - |
-| C14 Using the interface standards | closing plan section 1 | Reference: the standards map; How to hook up sensors, actuators and oracles; How to add metrics and acceptable ranges; How to add roles and players' identity | - |
+| C14 Using the interface standards | closing plan section 1 | Reference: the standards map; How to hook up sensors, actuators and oracles; How to add metrics and acceptable ranges; How to add roles and connect an identity authority | - |
 | C15 The levels of architecture | closing plan section 1 | The levels of architecture; The design records | - |
 | C16 The name | closing plan section 1 | Home; Governance and the outer loop | - |
 | C17 Two principles for every game | closing plan section 1 | Home; Tutorial 1: your first game | - |

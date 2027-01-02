@@ -58,10 +58,10 @@ def inputs(act, credential, receipts, change, unreachable):
 
 
 def outcome(game, v, n):
-    """WP33's outcome, with n the resolution's index and the game's reading last."""
+    """WP33's outcome, with n the resolution's index and the game's reading, typed, last."""
     reply = v["reply.result"]
     refused = [[list(k), list(names)] for _, k, names in getattr(reply.decision, "refusals", ())]
-    return [reply.decision_state, refused, reply.move_state, n, game.reading(v)]
+    return [reply.decision_state, refused, reply.move_state, n, fa.typed(game.reading(v))]
 
 
 def digest(tx):

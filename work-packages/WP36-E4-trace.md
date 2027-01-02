@@ -103,3 +103,7 @@ All checks passed!
 $ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
 vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
 ```
+
+## Merge of dev after gate pm15-35 (Fri 01 Jan 2027, 20:11)
+
+`git merge --no-ff dev` (dev at `92eacf3de`, E3a on it), on PM15's word. Two files conflicted, resolved by union. `closure/README.md`: S10 and C-B2 rows from E3a, S11 and C-B3 from E4 (dev's S11 and C-B3 were the merge base's); E3a's section before E4's. `fishery/README.md`: E3a's section and pastes before E4's, each whole. The counts line recounted from the table, reading each of the 41 rows' status cell by its first words (working, working in part, stand-in in part, stand-in, missing): working 5; working in part 20; stand-in in part 2; stand-in 8; missing 6 (S12, S13, the three hookups, T2). The merge base's 13 missing, less E3a's two (S10, C-B2) and E4's five (S5, S11, PC3, C-K5, C-K6), is 6, which agrees.
