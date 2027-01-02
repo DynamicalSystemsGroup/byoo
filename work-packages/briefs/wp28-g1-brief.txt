@@ -1,0 +1,21 @@
+WP28-G1: each study's recommendation re-read against the contracts as they stand (PM15, Sat 02 Jan 2027)
+
+Read WP28-scope-of-work.md, WP28-review.md (G-1, G-4 and the dispositions), WP28-decisions.md's rows at 00:12 (Fri 01 Jan) and 01:05 (Sat 02 Jan), the design README's "How to read a study" and the Contracts section with each contract's Version, and the thirteen studies in notes/mission-3/design/trade-studies/.
+
+Start: a worktree ../byoo-wt/WP28-G1 on branch WP28-G1, from dev. dev is the final head for the contracts (the ACE, 01:05).
+
+Scope:
+1. For each study, S3 first (its lead was 0.05): list the contract clauses its criteria and scores cite, and compare each with the clause as it stands now, with its contract's current Version and revision notes (git log on the contract file helps). Say for each cited clause: unchanged, reworded (meaning the same), or changed in meaning.
+2. Where a cited clause changed in meaning and a score rests on it, rescore in the study's own form, keeping the old table as the record, with the sweep rerun where the study has one. State plainly: the pick holds, or the pick flips.
+3. **A flip goes to the PM before it is written**, for the ACE (it may be his to rule). Stop and report with the scores.
+4. Each study gets a short closing note, "Re-read against the contracts as of <dev commit> (WP28-G1)", naming the clauses checked and the result, in the form of U20's closing notes (see S5, S12 and S13's).
+5. List, for G4 (a separate unit on the design README), every index cell in the design README whose text no longer matches its study after your re-read. Don't edit the README yourself.
+
+Size: about 250 lines across the studies (13 closing notes, rescored tables only where needed). Trace: work-packages/WP28-G1-trace.md, with the clause table for each study.
+
+Rules: no AI attribution; no amend, reset, rebase or stash; stage named files only and run tests/scripts/test_no_local_paths.py after git add; never push; record times from TZ=America/New_York date; reference clones are read-only; open no private source and never name a private repository or the chief engineer's pilot; stop only your own processes, by PID. Synthesise; quote his words only where the records already do. A unit stops at about 600 changed lines; stop and report. Run the records tests before committing: PYTHONDONTWRITEBYTECODE=1 uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_trade_studies.py tests/scripts/test_design_record.py tests/scripts/test_no_local_paths.py tests/scripts/test_record_pointers.py notes/mission-3/closure/fishery/tests/test_table.py, and ruff format --check on any .md you touch (ruff formats python blocks in Markdown), and the vocabulary check (scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt). R-7 holds: no contract text, spec/, tests/ or glossary changes.
+
+Frozen list (the ACE, Fri 01 Jan 2027): a new finding goes to the ACE for a number in candidate.md section 4; anything else is a page note.
+Rounds past 60 (the ACE, Fri 01 Jan 2027): a fix round is sized by its whole content, not by its commits; a round whose estimate or build passes 60 goes to the ACE before it is sent or committed.
+
+Report: the commit, its numstat, each study's result (holds, or flips with scores), and the README cells for G4.
