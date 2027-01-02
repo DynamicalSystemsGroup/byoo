@@ -110,3 +110,17 @@ WP42 drops from 41 to 34 clauses (seven to `base`), and its open rows from 9 to 
 | 12:57:33 | the suite; `tests/base`, `tests/conformance`, import graph, renames, module state; ruff; the identifier step; the count | green: 427 passed, 7 skipped, 175 xfailed; the suite unchanged (WP42 34, 8 open rows); clean; `thin_core_lines 984 of 14998` |
 
 Size: 57 counted lines (`world.py` 12 and 9, `test_base_world.py` 31 and 5).
+
+## Round B (the re-check's G1 and G2)
+
+- **G1:** three plants pin the tuple-only sites: a list of kinds ("the kinds are a tuple"), a list payload ("a payload names declared kinds: world model (harvested)") and a list of derived inputs ("a derived kind names its inputs"). The messages are the ones PM15 gave.
+- **G2:** the denylist of mutable containers is replaced with an allowlist over the start's leaves. `_leaves` opens tuples without recursion. The check refuses "a starting value is finite" when an int or float leaf fails `finite`, and "a starting value is frozen" when a leaf's type is not exactly `NoneType`, `bool`, `int`, `float` or `str` (`SCALARS`). Three plants cover `([1.0],)`, `collections.deque([1.0])` and `((nan,),)`.
+- **This narrows a starting value** to exact scalars and tuples of them (nested tuples included). It is a revisable default under default 10. A game whose starting value needs another frozen form (a `frozenset`, say) is refused until the default is widened.
+
+| Time | Run | Result |
+|---|---|---|
+| 13:00:04 | the six plants on round A's code | red: the three G2 plants failed. The three G1 plants passed on round A's code, and failed (all six red) with `(tuple, list)` put back at the three sites in a scratchpad copy, so they pin those sites |
+| 13:00:14 | the allowlist | green: `test_base_world.py` 62 passed |
+| 13:00:48 | the suite; `tests/base`, `tests/conformance`, import graph, renames, module state; ruff; the vocabulary and identifier steps; the count | green: 433 passed, 7 skipped, 175 xfailed; the suite unchanged (WP42 34, 8 open rows); clean; `thin_core_lines 998 of 14998` |
+
+Size: 29 counted lines (`world.py` 18 and 4, `test_base_world.py` 7 and 0).
