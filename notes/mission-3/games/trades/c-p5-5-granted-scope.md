@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP40's D-4 page for one finding of kind *cannot be said* (unit L4; `work-packages/WP40-scope-of-work.md`, G5, D-4, R-6, defaults 7 and 8). It stops at rung 1, so it proposes no contract text. The ACE placed it there in the G4.2 review (`work-packages/WP40-decisions.md`, Fri 01 Jan 2027, 21:11), and the candidate's base defect 18 is its listing (`notes/mission-3/design/candidate.md`, section 4). Written on Fri 01 Jan 2027 from 23:12 (`TZ=America/New_York date`); the trace is `work-packages/WP40-L4-trace.md` |
+| **Status** | WP40's D-4 page for one finding of kind *cannot be said* (unit L4; `work-packages/WP40-scope-of-work.md`, G5, D-4, R-6, defaults 7 and 8). It stops at rung 1, so it proposes no contract text. The G4.2 review placed it there, as PM15 recorded (`work-packages/WP40-decisions.md`, Fri 01 Jan 2027, 21:11), and the candidate's base defect 18 is its listing (`notes/mission-3/design/candidate.md`, section 4). Written on Fri 01 Jan 2027 from 23:12 (`TZ=America/New_York date`); the trace is `work-packages/WP40-L4-trace.md` |
 | **Finding** | The firm's row L4-7 (`notes/mission-3/games/firm/friction.md`), carried from level 2 to level 3 (`work-packages/WP40-G4.2-trace.md` and `WP40-G4.3-trace.md`, friction notes and "Left for the friction log") |
 | **Read at** | `WP40-G4.3`'s tip, `b67c5c960`: C-P2 (Version 0.11) and C-P5 (0.2) in `parts.md`; C-K1 (0.2) and C-K2 (0.7) in `couplings.md`; C-B3 (0.11) and C-B4 (0.2) in `bindings.md`, all under `notes/mission-2/architecture/contracts/` |
 | **Ladder** | WP37's (`WP37-scope-of-work.md`, amendments 5 and 6): rung 0, the machinery as built, with a guide; rung 1, a component filling existing slots; rung 2, a widened contract; rung 3, a new slot. It stops at the first rung that meets the need (WP40 default 8) |
@@ -40,7 +40,7 @@ The role check is unchanged, and reads nothing of the state of play (C-P5.4). Th
 
 **Rungs 2 and 3: not reached.** Rung 2 would widen C-P5.5 and C-K1.4 so that a grant names a delegation. Rung 3 would be a delegation slot. Rung 1 meets the need with no change to byoo, so neither is weighed (default 8).
 
-**A note for the ACE.** WP37's amendment 6 (a) counts a player's act declared in the game as rung 0. Rung 1's pieces are all declarations in the firm's own slots, with no component outside them, so the pick could be read as rung 0. This page keeps the ACE's placement of 21:11 and changes nothing by the reading. No contract text follows from either.
+**A note for the ACE.** WP37's amendment 6 (a) counts a player's act declared in the game as rung 0. Rung 1's pieces are all declarations in the firm's own slots, with no component outside them, so the pick could be read as rung 0. This page keeps the review's placement, recorded at 21:11, and changes nothing by the reading; the rung is with the ACE. No contract text follows from either.
 
 ## 3. The pick
 

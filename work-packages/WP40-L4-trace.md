@@ -13,8 +13,8 @@ Each time is a `TZ=America/New_York date` reading taken at the call or the first
 | 23:11 | **Every friction note gathered and merged into 26 rows.** C-K1.4 is merged into the actor row (L4-6), since T1 met both. Sequencing is merged into the stale row (L4-9). The engagement's placement is merged into base defect 15's row (L4-1). The game's own 09:55 fixes (an unhashable assignee, hours that are not a number) are review fixes to game code, not contract friction, and get no row. The amounts row (L4-23) stands for them, with base defect 34 | One row per finding, duplicates merged |
 | 23:11 | **Level 2's and 3's "said plainly" for a metric over an unreadable roster is corrected.** The guards read it as cannot be determined, while the metric reads it as malformed measure output (`test_firm_level2.py` line 93, `test_firm_level3.py` line 180), because `spec/`'s `inputs` gives None. That is base defect 29's face (L4-11) | The candidate's item 29; `spec/logical/oracles.py` |
 | 23:11 | **The firm meets C-K7.4.** `Coupling.facts` is tested at assembly only (`spec/logical/declarations.py`, lines 113 to 127). At run time only the answer's schema is applied (`spec/logical/components.py`, `ask`, line 451). So `conflict_check` (`level3/firm3.py`, lines 203 to 210) tests the matters' shape itself. The log cites L1's page and writes none | The L4 brief |
-| 23:12 | **One new D-4 page, `trades/c-p5-5-granted-scope.md`**, for L4-7, stopping at rung 1 with no contract text. T1's page covers the actor in a guard, not delegation (checked by grep: it names C-P5.5 only as future scope) | R-6; the ACE's placement at 21:11 |
-| 23:12 | The page notes for the ACE that WP37's amendment 6 (a) could read the rung 1 pick as rung 0, since its pieces are all declarations in the firm's own slots. It keeps his placement | Said once, with no change |
+| 23:12 | **One new D-4 page, `trades/c-p5-5-granted-scope.md`**, for L4-7, stopping at rung 1 with no contract text. T1's page covers the actor in a guard, not delegation (checked by grep: it names C-P5.5 only as future scope) | R-6; the G4.2 review's placement, PM15's record at 21:11 |
+| 23:12 | The page notes for the ACE that WP37's amendment 6 (a) could read the rung 1 pick as rung 0, since its pieces are all declarations in the firm's own slots. It keeps the review's placement; the rung is with the ACE | Said once, with no change |
 | 23:15 | The common brief changed on disk: the unit list is frozen. No new `spec/` defect is found here, so nothing is sent for a number | The brief as it now stands |
 | 23:15 | **The kinds re-judged on the ACE's rule** (PM15's message): the kind judges the contract. L4-1, L4-6 and L4-17 become said with effort, and L4-11, L4-24 and L4-25 said plainly, each with its base defect (or T3) in "where it went". Only L4-15, a contract silence, stays a defect. The sum is now 14, 10, 1 and 1 | The ACE's rule |
 
@@ -51,3 +51,9 @@ The vocabulary line is shown with the worktree's paths made relative. `test_no_l
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q   # after git add
 2 passed in 0.71s
 ```
+
+## Round A (PM15, from the fresh review)
+
+| Time (America/New_York) | Call | Why |
+|---|---|---|
+| 23:24 | Eight items applied. (1) Realisation and collection dropped from the concepts table: they are S13's, not the 16:50 rows'. (2) The granted scope's state is left out for simplicity. (3) The rung 1 placement is reattributed to the G4.2 review, as PM15 recorded it at 21:11, not to an ACE ruling. (4) Section 2 says the core needed no actor in a guard at level 1. (5) L4-23 is grounded in C-K2.3 and C-B5.9. (6) Level 3's figures are G4.3's tip `354ee5482` (366, 9 and 248; 623; 42 cases), with its `git diff --stat` re-run against that tip. (7) "R-4's two refusals (L4-4)". (8) L4-15 cites C-K7.4 0.6 and base defect 35. L4-7's rung is left for the ACE | PM15's round A |
