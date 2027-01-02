@@ -1,0 +1,144 @@
+"""WP36-E5: the MCP and command-line adapter over the node; each test names its clause.
+
+Each node is the cached CometBFT v0.38.17 on 127.0.0.1 with E1b's ``APPLIED`` behind ``OperationsApp``,
+started and stopped by its own PID (``compare.serving``). The MCP client is the SDK's, over stdio to
+``seam.py`` as a child process; the command line runs under Click's runner. One test needs no node.
+"""
+
+import ast
+import json
+import secrets
+import sys
+from pathlib import Path
+
+import anyio
+import pytest
+from click.testing import CliRunner
+from mcp import Client, StdioServerParameters
+
+ADAPTER = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ADAPTER))
+
+import command
+import operations as op
+
+CLOSURE = ADAPTER.parent
+NOT_VERIFIED = [{"kinds": ["credential not verified"], "names": ["credential"]}]
+
+
+@pytest.fixture
+def rig():
+    """A node with the fishery's application and the reads; entry's key made for the run."""
+    key = secrets.token_bytes(32)
+    with op.compare.serving(op.OperationsApp(op.ap.APPLIED, key=key)) as home:
+        yield op.Operations(home.rpc, key=key), home.rpc, key
+
+
+def imports(path):
+    found = set()
+    for node in ast.walk(ast.parse(path.read_text())):
+        if isinstance(node, ast.Import):
+            found |= {a.name.split(".")[0] for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            found.add(node.module.split(".")[0])
+    return found
+
+
+def test_c_b5_1_and_c_b5_19_five_operations_and_one_file_touches_the_sdk():
+    """C-B5.1: the interface's public set is the five. C-B5.19: one file imports the SDK, one Click,
+    and the operations import neither; the fishery's modules import no adapter."""
+    public = {n for n in vars(op.Operations) if not n.startswith("_")}
+    assert public == set(op.ex.OPERATIONS)
+    touched = {p.name: imports(p) for p in CLOSURE.rglob("*.py") if "tests" not in p.parts}
+    assert [n for n, i in touched.items() if i & {"mcp", "mcp_types"}] == ["seam.py"]
+    assert [n for n, i in touched.items() if "click" in i] == ["command.py"]
+    fishery = [i for p, i in touched.items() if (CLOSURE / "fishery" / p).exists()]
+    assert not any(i & {"seam", "command", "operations"} for i in fishery)
+
+
+async def _session(rpc, key, credential, calls):
+    env = {"BYOO_NODE_RPC": str(rpc), "BYOO_ENTRY_KEY": key.hex(), "BYOO_CREDENTIAL": credential}
+    wire = StdioServerParameters(command=sys.executable, args=[str(ADAPTER / "seam.py")], env=env)
+    async with Client(wire) as client:
+        names = [t.name for t in (await client.list_tools()).tools]
+        replies = [await client.call_tool(name, args) for name, args in calls]
+    return names, [(r.is_error, r.structured_content) for r in replies]
+
+
+def mcp(rpc, key, credential, *calls):
+    names, replies = anyio.run(_session, rpc, key, credential, calls)
+    print(f"mcp {credential}: tools {names}")
+    for (name, args), (error, body) in zip(calls, replies, strict=True):
+        print(f"  {name} {json.dumps(args)} -> isError {error} {json.dumps(body, sort_keys=True)}")
+    return names, replies
+
+
+def cli(rpc, key, credential, *argv):
+    env = {"BYOO_NODE_RPC": str(rpc), "BYOO_ENTRY_KEY": key.hex(), "BYOO_CREDENTIAL": credential}
+    got = CliRunner().invoke(command.byoo, list(argv), env=env)
+    print(f"cli {credential}: {' '.join(argv)} -> exit {got.exit_code} {got.stdout.strip()}")
+    if got.stderr:
+        print(f"  stderr: {got.stderr.strip()}")
+    return got.exit_code, json.loads(got.stdout)
+
+
+def test_s12_an_mcp_client_plays_a_move_and_reads_the_listing_through_the_node(rig):
+    """C-B5.22's tool list from the listing; a move played as a tool; the listing, a case and the rig's
+    state read through the node; a credential not verified refused with its own type (C-B5.2)."""
+    _, rpc, key = rig
+    names, [(error, opened)] = mcp(rpc, key, "tok-warden", ("open_season.bay", {}))
+    assert "open_season.bay" in names and not error and opened["move"] == "applied"
+    calls = [("harvest.bay", {"haul": 4.0}), ("listing", {}), ("case", {"case": "bay"})]
+    names, replies = mcp(rpc, key, "tok-skipper-1", *calls, ("state", {}))
+    assert {"harvest.bay", "declarations", "listing", "case", "state"} <= set(names)
+    assert "close_season.bay" not in names  # the role check keeps it off (C-B5.22)
+    (e1, played), (e2, listed), (e3, case), (e4, state) = replies
+    assert not (e1 or e2 or e3 or e4)
+    assert [played[k] for k in ("decision", "move", "n")] == ["admitted", "applied", 1]
+    rows = listed["result"]["rows"]
+    assert listed["result"]["actor"] == f"{op.ap.ISSUER}#skipper-1" and rows[0][:2] == [
+        "harvest",
+        "bay",
+    ]
+    assert case["result"]["position"]["stage"] == "open" and state["result"]["n"] == 2
+    names, [(error, body)] = mcp(rpc, key, "tok-stranger", ("listing", {}))
+    assert names == ["declarations", "listing", "case", "state"]
+    assert error and body["refused"] == NOT_VERIFIED
+
+
+def test_s12_the_command_line_plays_a_move_and_reads_the_listing_through_the_node(rig):
+    """The same through Click: each reply the one body; a refusal exits 1 naming its kind."""
+    _, rpc, key = rig
+    assert cli(rpc, key, "tok-warden", "act", "open_season", "--case", "cove")[0] == 0
+    code, played = cli(
+        rpc, key, "tok-skipper-2", "act", "harvest", "--case", "cove", "--param", "haul=6"
+    )
+    assert code == 0 and [played[k] for k in ("decision", "move")] == ["admitted", "applied"]
+    code, listed = cli(rpc, key, "tok-skipper-2", "listing")
+    assert code == 0 and ["harvest", "cove"] in [r[:2] for r in listed["result"]["rows"]]
+    assert (
+        cli(rpc, key, "tok-skipper-2", "case", "cove")[1]["result"]["position"]["stage"] == "open"
+    )
+    code, read = cli(rpc, key, "tok-visitor", "case", "cove")  # no grant: no role check (C-B5.5)
+    assert code == 0 and read["result"]["position"]["stage"] == "open"
+    code, body = cli(rpc, key, "tok-stranger", "listing")
+    assert code == 1 and body["refused"] == NOT_VERIFIED
+
+
+def test_c_b5_20_both_adapters_give_the_same_body_for_the_same_call(rig):
+    """The five operations and a refusal through each adapter: the bodies are equal; no refusal reads
+    as success. The act is refused at entry, so it takes no index and both give the same body."""
+    ops, rpc, key = rig
+    ops.act("tok-warden", "open_season", "bay")
+    reads = [("declarations", {}), ("listing", {}), ("case", {"case": "bay"}), ("state", {})]
+    reads += [("case", {"case": "reef"})]
+    _, replies = mcp(rpc, key, "tok-skipper-1", *reads)
+    argv = [[n, *a.values()] for n, a in reads]
+    assert [(1 if e else 0, b) for e, b in replies] == [
+        cli(rpc, key, "tok-skipper-1", *a) for a in argv
+    ]
+    assert replies[-1][1]["refused"] == [{"kinds": ["case not held"], "names": ["reef"]}]
+    _, [(error, body)] = mcp(rpc, key, "tok-stranger", ("harvest.bay", {"haul": 1.0}))
+    again = cli(rpc, key, "tok-stranger", "act", "harvest", "--case", "bay", "--param", "haul=1")
+    assert error and again == (1, body) and body["refused"] == NOT_VERIFIED
+    assert (body["block"], body["index"]) == (op.carrier.ENTRY, "-")

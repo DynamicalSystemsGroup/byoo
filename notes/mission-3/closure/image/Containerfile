@@ -1,0 +1,42 @@
+# syntax=docker/dockerfile:1
+# The extended fishery's image (WP36-E5; S13's A; C-B5.23). Phase 3 proof, not the base (R-18 as
+# 02:21 reads it). Written and checked, never built here: a build needs a builder binary (WP36
+# default 5). Two stages, from uv's published Docker pattern: the build stage resolves the lock and
+# the closure's pins into /app/.venv and fetches the engine's release; the final stage holds that
+# tree, the node beside the game's application, and one process that starts and stops both
+# (the adapter's seam.py, through operations.from_env). Build context: the repository's root.
+
+FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2 AS build
+COPY --from=ghcr.io/astral-sh/uv:0.9.18@sha256:5713fa8217f92b80223bc83aac7db36ec80a84437dbc0d04bbc659cae030d8c9 /uv /uvx /bin/
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_NO_DEV=1 UV_PYTHON_DOWNLOADS=0
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-editable
+# The pins the closure's runs take through uv run --with (R-18); not yet in the lock, which phase 4 owns.
+RUN uv pip install --python /app/.venv/bin/python \
+    grpcio-tools==1.86.1 grpcio==1.86.1 protobuf==7.37.1 websockets==17.4 mcp==2.4.1 click==8.5.1
+COPY spec ./spec
+COPY tests/contract_examples ./tests/contract_examples
+COPY tests/support ./tests/support
+# WP33's and WP35's harness, imported by the closure: the round trip and the mitigations' proofs.
+COPY notes/mission-3/research ./notes/mission-3/research
+COPY notes/mission-3/closure ./notes/mission-3/closure
+# The engine: CometBFT's own release, checked against the SHA-256 WP33 recorded (node/TAG.md), kept
+# where the harness's fetch.cache_root() finds it.
+ADD --checksum=sha256:ca4d7ca0df296e092462edc92a3f07a4cd1e6c0366516e382a0726b522806f38 \
+    https://github.com/cometbft/cometbft/releases/download/v0.38.17/cometbft_0.38.17_linux_amd64.tar.gz /tmp/cometbft.tar.gz
+RUN mkdir -p /opt/cache/byoo-cometbft/v0.38.17 \
+    && tar -xzf /tmp/cometbft.tar.gz -C /opt/cache/byoo-cometbft/v0.38.17 cometbft \
+    && rm /tmp/cometbft.tar.gz
+
+FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+COPY --from=build /app /app
+COPY --from=build /opt/cache /opt/cache
+ENV PATH=/app/.venv/bin:$PATH XDG_CACHE_HOME=/opt/cache TMPDIR=/var/lib/byoo PYTHONUNBUFFERED=1
+RUN mkdir -p /var/lib/byoo && chown 10001:10001 /var/lib/byoo
+USER 10001:10001
+# The one writable place: the node's home, entry's and the application's files (TMPDIR).
+VOLUME ["/var/lib/byoo"]
+HEALTHCHECK CMD ["python", "-c", "import pathlib, sys; sys.exit(not any(p.read_text().strip() == 'cometbft' for p in pathlib.Path('/proc').glob('[0-9]*/comm')))"]
+# MCP over stdio (run with -i); BYOO_CREDENTIAL names the actor's credential.
+ENTRYPOINT ["python", "/app/notes/mission-3/closure/adapter/seam.py"]

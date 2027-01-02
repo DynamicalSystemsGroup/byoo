@@ -1,0 +1,140 @@
+"""The five operations over the node (WP36-E5; C-B5.1, C-B5.2, C-B5.5; S12).
+
+Phase 3 proof, not the base (R-18 as 02:21 reads it).
+
+``Operations`` is the one interface the two adapters reach the node through, and it names neither:
+``seam.py`` (the MCP wire, the only file that imports the ``mcp`` SDK, C-B5.19) and ``command.py``
+(the command line, Click) each call these five and nothing else (C-B5.1). Its public set is
+``spec/``'s ``OPERATIONS``. Every call identifies the credential it carries first, at entry, with the
+game's own authority (C-B4's stand-in, ``fishery/applied.py``); a credential not verified, or the
+authority down, is refused with its own type and nothing further runs (C-B5.2). Nothing of a call is
+kept here between calls.
+
+An act goes through WP35's entry and the node as the fishery's runs send it; the four reads are
+``abci_query`` calls, answered by ``OperationsApp`` from the last commit's state, taking no index
+(C-B5.5, C-B5.37). Each reply is one body: a typed result, or ``refused`` with kinds and names.
+"""
+
+import base64
+import contextlib
+import json
+import os
+import sys
+import urllib.parse
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE.parent / "fishery")]
+
+import applied as ap
+from functional import base as ex
+from tendermint.abci import types_pb2 as abci
+
+carrier, compare, queries, d = ap.carrier, ap.compare, ap.queries, ap.d
+
+
+def _pos(p):
+    return None if p is None else {"stage": p.stage, "step": p.aicc_step, "status": p.status}
+
+
+class OperationsApp(queries.ListingApp):
+    """The listing's carrier with the three reads as queries: each from the last commit's state."""
+
+    def __init__(self, game, key=None):
+        super().__init__(game)
+        self.key = key or self.key  # entry's key, where entry runs in another process
+
+    def query(self, request):
+        read = {"/declarations": self.declared, "/case": self.case, "/state": self.state}
+        if request.path not in read:
+            return super().query(request)  # the listing, or its refusal of an unknown path
+        body = read[request.path](request.data.decode())
+        return abci.ResponseQuery(value=json.dumps(body).encode(), height=self.height)
+
+    def declared(self, _):
+        decl = self.binding.decl
+        actions = [
+            {"action": a.name, "kind": a.kind, "params": sorted(a.params)} for a in decl.actions
+        ]
+        metrics = [m.name for m in decl.metric.metrics] if decl.metric else []
+        said = {"game": decl.name, "cases": list(d.CASES), "actions": actions, "metrics": metrics}
+        said |= {"roles": list(d.ROLES), "vector_version": d.VECTOR_VERSION}  # held beside (S4 F3)
+        return said | {"plays": [p.text for p in decl.playbook]}
+
+    def case(self, case):
+        held = self.fixed["held"]
+        if case not in held.sigma:
+            return {"refused": [{"kinds": ["case not held"], "names": [case]}]}
+        status = ex.status_of(held).get(case)  # unknown while an actuation awaits its receipt
+        return {"case": case, "position": _pos(held.sigma[case]), "status": status}
+
+    def state(self, _):
+        held = self.fixed["held"]
+        cases = {c: _pos(p) for c, p in held.sigma.items()}
+        return {"cases": cases, "n": held.n, "vector_version": d.VECTOR_VERSION}
+
+
+class Operations:
+    """The five operations (C-B5.1) over the node whose RPC listens on 127.0.0.1 at ``rpc``."""
+
+    def __init__(self, rpc, game=ap.APPLIED, key=None):
+        self.rpc, self.game = rpc, game
+        self.entry = carrier.Entry(game, key)  # the authority and entry's key (the custodian's)
+
+    def _identified(self, credential):
+        """C-B5.2: the refusal if identification refuses, else None."""
+        found = self.entry.identify({"credential": credential or "any", "after": ex.ALLOWED})
+        v = found["verdict"]
+        return None if v.status == "allowed" else [{"kinds": list(v.kinds), "names": list(v.names)}]
+
+    def _query(self, operation, path, credential, data=""):
+        if refused := self._identified(credential):
+            return {"operation": operation, "refused": refused}
+        ask = f"abci_query?path={urllib.parse.quote(json.dumps(path))}&data=0x{data.encode().hex()}"
+        got = compare.rpc(self.rpc, ask)["response"]
+        body = json.loads(base64.b64decode(got["value"]))
+        return {"operation": operation, "refused": body.pop("refused", []), "result": body}
+
+    def declarations(self, credential):
+        return self._query("declarations", "/declarations", credential)
+
+    def listing(self, credential):
+        return self._query("listing", queries.PATH, credential, credential)
+
+    def case(self, credential, case):
+        return self._query("case", "/case", credential, case)
+
+    def state(self, credential):
+        return self._query("state", "/state", credential)
+
+    def act(self, credential, action, case=None, params=None, identity=None):
+        request = {"action": action, "case": case, "params": params or {}, "identity": identity}
+        tx = self.entry.enter(
+            json.dumps({"request": request | {"credential": credential}}).encode()
+        )
+        ((o, block, index),) = carrier.on_node(self.rpc, [[tx]])
+        refused = [{"kinds": k, "names": n} for k, n in o[1]] if o[0] == "refused" else []
+        return {
+            "operation": "act",
+            "decision": o[0],
+            "refused": refused,
+            "move": o[2],
+            "n": o[3],
+        } | {
+            "block": block,
+            "index": index,
+        }
+
+
+@contextlib.contextmanager
+def from_env(game=ap.APPLIED):
+    """``Operations`` on the node at ``BYOO_NODE_RPC``; with none set, a node started here beside the
+    game's application and stopped with it, by its own PID (C-B5.23's one process that starts and
+    stops them together). ``BYOO_ENTRY_KEY``, in hex, is entry's key where the node's carrier runs in
+    another process."""
+    key = bytes.fromhex(os.environ["BYOO_ENTRY_KEY"]) if "BYOO_ENTRY_KEY" in os.environ else None
+    if rpc := os.environ.get("BYOO_NODE_RPC"):
+        yield Operations(int(rpc), game, key)
+        return
+    with compare.serving(OperationsApp(game, key=key)) as home:
+        yield Operations(home.rpc, game, key)
