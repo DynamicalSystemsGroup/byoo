@@ -141,27 +141,29 @@ def check_export(lines, anchors=None):
     """C-B3.9's check over an export, with ``json`` and ``hashlib`` alone: per chain, each hash is
     SHA-256 over its text, each id its first 16 digits, and each entry's predecessor, read from the
     text, the chain's entry before; the case is read from the text too. A failure names the chain's
-    position and never the content; an anchor must name the chain's last entry."""
-    held, heads, out = anchors or {}, {}, {}
-    for line in lines:
-        r = json.loads(line)
-        covered = dict(pair for _, pair in json.loads(r["text"])[1][0][1])
-        c = covered["case"]
-        k = heads.setdefault(c, [])
-        h = hashlib.sha256(r["text"].encode()).hexdigest()
-        if c in out:
-            continue
-        if (
-            h == r["hash"]
-            and r["id"] == f"z-{h[:16]}"
-            and covered["predecessor"] == (k or [None])[-1]
-        ):
+    position, never the content; the fields shown must be the text's; a bad line is ``("export",)``."""
+    held, heads, last, out = anchors or {}, {}, {}, {}
+    for j, line in enumerate(lines):
+        try:
+            r = json.loads(line)
+            covered = dict(pair for _, pair in json.loads(r["text"])[1][0][1])
+            k = heads.setdefault(c := covered["case"], [])
+            h, last[c] = hashlib.sha256(r["text"].encode()).hexdigest(), r["hash"]
+            if c in out:
+                continue
+            want = (r["hash"], r["id"], covered["predecessor"])
+            fine = (h, f"z-{h[:16]}", (k or [None])[-1]) == want
+            fine = fine and all(r.get(f) == covered.get(f) for f in ("case", "kind", "provenance"))
+        except (ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError):
+            return {**out, ("export",): ex.Chain(False, j)}
+        if fine:
             k.append(h)
         else:
             out[c] = ex.Chain(False, len(k))
-    for c, k in heads.items():
-        met = None if c not in held else bool(k) and k[-1] == held[c]
-        out.setdefault(c, ex.Chain(met is not False, None if met is not False else len(k) - 1, met))
+    for c in {*heads, *held}:  # an anchor names its chain's last line, a dropped chain's too
+        met = None if c not in held else last.get(c) == held[c]
+        at = None if met is not False else max(len(heads.get(c, [])) - 1, 0)
+        out[c] = dataclasses.replace(out.get(c, ex.Chain(at is None, at)), anchored=met)
     return out
 
 

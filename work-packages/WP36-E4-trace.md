@@ -31,3 +31,30 @@ vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 2 passed in 0.44s
 ```
+
+## Fix round 1 (Fri 01 Jan 2027, 19:27 to 19:34): the export's reader and the documents
+
+The fresh review passed E4 with fixes, in two rounds; this is the first, about 45 lines.
+
+1. **The reader refuses what it cannot read** (the 09:55 rule). `check_export` reads each line (its parse, the covered fields, the hash, the shown fields) in one `try`; a `ValueError`, `TypeError`, `KeyError`, `IndexError`, `AttributeError` or `RecursionError` returns the chains so far with `("export",)` failing at the line's place, a key no case can be, since JSON gives no tuple.
+2. **The shown fields.** A line holds only if its kind, case and provenance are the text's.
+3. **Anchors.** Each line's hash is kept as its chain's last before a failed chain's lines are skipped; after the loop every chain with lines or an anchor is reported, so an anchored chain dropped whole fails at 0 unanchored, and an anchor after an earlier failure gives `anchored` as `check_chain` does.
+4. **Tests** (`test_ledger.py`): eleven malformed lines, each a typed result (not JSON, a JSON non-object, no id, non-canonical text, an unhashable case, a surrogate, deep nesting, None, and a kind, case or provenance shown unlike its text); the clean anchor, the dropped anchored chain and the anchor after a failure, each against `spec/`'s `check_chain`, added to the export's test.
+5. **Documents** (`closure/README.md`): S5 and S11 to working in part, naming the rest (E4b; E5); the counts line (working 5, working in part 20); PC3 cites the candidate's section 4, N4; E4-G1 cited as the candidate's base defect 21 in the C-K6 and C-B3 rows and the E4 section, and added to the base defects; C-B3 adds C-B3.4 and C-B3.5 and narrows C-B3.16 to act; C-P4 names C-P4.5, C-P4.6, C-P4.7 and C-P4.1's deviation clause with the unit of each; E4-G3, new (02:22 (1)), in the C-K6 row and gap 22, with the worker path's landings still logged observed. C-P4.5 in the base's own rules is named by no unit: reported to the PM.
+
+Failing first, the old `ledger.py` put back for the run only (19:30:35 to 19:31:18): `12 failed, 16 passed in 41.96s`. The export's test failed at the dropped chain (`KeyError: None`); the malformed lines crashed with `JSONDecodeError`, `TypeError` (a non-object, None), `KeyError: 'id'`, `IndexError`, `TypeError: unhashable type: 'list'`, `UnicodeEncodeError` and `RecursionError`, and the three shown fields held. Each anchor case in process, before and after:
+
+```text
+== old ledger.py
+clean anchor: agrees
+dropped anchored chain: DIFFERS: reader None; check_chain Chain(ok=False, position=0, anchored=False)
+anchor after a failure: DIFFERS: reader Chain(ok=False, position=3, anchored=None); check_chain Chain(ok=False, position=3, anchored=True)
+== ledger.py
+clean anchor: agrees
+dropped anchored chain: agrees: reader Chain(ok=False, position=0, anchored=False); check_chain Chain(ok=False, position=0, anchored=False)
+anchor after a failure: agrees: reader Chain(ok=False, position=3, anchored=True); check_chain Chain(ok=False, position=3, anchored=True)
+```
+
+After (19:29:46 to 19:30:28): `28 passed in 41.25s`. E1b's, E2's and E1a's tests (19:32:29 to 19:33:37): `53 passed in 66.71s`.
+
+Lines (`git diff --numstat`, the trace beside): `ledger.py` 20 added or rewritten, 18 removed; `test_ledger.py` 29 added; `README.md` 10 rewritten or added, 8 removed: 59 against the 60 stop.

@@ -69,6 +69,35 @@ def test_c_b3_9_the_export_checked_with_no_byoo_code_names_the_first_failure(run
     assert lg.check_export(last)["bay"].ok
     anchor = {"bay": zs[bay[-1]].env.hash}
     assert lg.check_export(last, anchor)["bay"] == ex.Chain(False, 9, False)
+    at = {c: v[-1].env.hash for c, v in lg.chains(zs).items()}
+    assert lg.check_export(export, at) == lg.checked(zs, at)
+    assert lg.check_export([export[k] for k in bay], at)[None] == ex.check_chain([], at[None])
+    bent = [*zs[:3], dataclasses.replace(zs[3], payload={}), *zs[4:]]
+    assert lg.check_export(altered, at)["bay"] == lg.checked(bent, at)["bay"]
+
+
+BAD = {  # a line the reader cannot read; "shown": a kind, case or provenance unlike its text
+    "not JSON": lambda x: "not json",
+    "a JSON non-object": lambda x: "[1]",
+    "no id": lambda x: x.replace('"id"', '"ids"'),
+    "non-canonical text": lambda x: remade(x, lambda t: "[]"),
+    "an unhashable case": lambda x: remade(x, lambda t: t.replace('"bay"]', '["bay"]]', 1)),
+    "a surrogate": lambda x: x.replace("bay", "\\ud800"),
+    "deep nesting": lambda x: "[" * 100_000 + "]" * 100_000,
+    "None": lambda x: None,
+    "shown kind": lambda x: x.replace('"kind": "', '"kind": "x'),
+    "shown case": lambda x: x.replace('"case": "', '"case": "x'),
+    "shown provenance": lambda x: x.replace('"provenance": "', '"provenance": "x'),
+}
+
+
+@pytest.mark.parametrize("name", BAD)
+def test_c_b3_9_the_export_s_reader_refuses_a_malformed_line_at_its_place(run, name):
+    """The 09:55 rule: a line the reader cannot read is refused at its place, never a crash."""
+    zs, export = run[3], lg.exported(run[3])  # the bay's entries first: line 2 is its third
+    found = lg.check_export([*export[:2], BAD[name](export[2]), *export[3:]])
+    shown = "shown" in name and lg.checked(zs) | {"bay": ex.Chain(False, 2)}
+    assert found == (shown or {("export",): ex.Chain(False, 2)})
 
 
 def test_c_k5_the_process_rules_log_the_process_state_through_the_node(run):
