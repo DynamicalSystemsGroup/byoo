@@ -36,7 +36,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 
 Baseline: `--full` 4291 passed, 4 skipped, 20 xfailed; notes step 495 passed, 36 skipped, 1 xfailed.
 
-**Left for PM16:** WP41 accepted. WP42 (declaration and assembly) and WP43 (ledger and logs) scopes being drafted side by side for the ACE. Every brief names its reuse from all three sources (`spec/`, the closure, the first mission) or says why nothing fits, and says a round's size is additions plus deletions (the ACE). The report to the ACE at each gate covers the critical path, blockers, rework and deferrals.
+**Left for PM16:** WP42 and WP43 approved by the ACE at 11:55. W1, L1 and L1b run side by side; W1 commits the registry frame first and L1 merges it (PM15's call under WP43's default 19). Order across the two: L1 before W4; W1, then L2, then W6. Every writer sends the numstat before each commit; sizes are additions plus deletions; every brief names reuse from all three sources. WP45's scope carries the 15 clauses re-pointed to it. The report to the ACE at each gate covers the critical path, blockers, rework and deferrals.
 
 ## Handover from PM14 (Thu 31 Dec 2026, 23:43; taken over by PM15 at 23:44)
 
@@ -393,5 +393,8 @@ Baseline: `--full` 4291 passed, 4 skipped, 20 xfailed; notes step 495 passed, 36
 | WP41-F2 | writer | | merged | | the registry of 208 clauses against spec/ (11 passing, 190 failing, 7 not runnable); gate pm15-46 |
 | WP41-F3 | writer | | merged | | N6 into the registry (74 clauses, 80 rows), S12's sentence; gate pm15-47 |
 | WP41-F3b | writer | | merged | | the inputs table (67 rows, 62 open in phase 4) and its check; gate pm15-47; WP41 accepted by the ACE, Sat 02 Jan 2027 |
+| WP42-W1 | writer | WP42-W1 | active | | the seam: values, declared, the game and assembly frames; the registry frame first (L1 merges it) |
+| WP43-L1 | writer | WP43-L1 | active | | the bundle, byte forms v1 and v2, chain check, heads; WP43's thirteen re-points |
+| WP43-L1b | writer | WP43-L1b | active | | the one log line and its sink |
 | WP28-T4 | writer | | merged | | C-K4.7's clause: malformed measure output refused under every form; gate pm15-37 |
 | WP28-T5 | writer | | merged | | the open-circuit check as C-B1.18; H20's line; gate pm15-40 |
