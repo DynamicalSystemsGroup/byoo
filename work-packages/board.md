@@ -3,7 +3,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 
 ## Handover from PM15 (kept current; last Sat 02 Jan 2027, 00:02; the rotation waits for his click)
 
-**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-42. pm15-41: WP36-E3c, E4c, E5c, E1c (`303865ae8`). pm15-42: WP40-G1.3 with G1.3b, G2.3, G3.3, G4.3, G1.2b, L1 to L4, K, WP37-N10, WP36-K5 (`53184b01b`). Earlier gates are in the decisions files.
+**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-43. pm15-43: WP36-K2. pm15-41: WP36-E3c, E4c, E5c, E1c (`303865ae8`). pm15-42: WP40-G1.3 with G1.3b, G2.3, G3.3, G4.3, G1.2b, L1 to L4, K, WP37-N10, WP36-K5 (`53184b01b`). Earlier gates are in the decisions files.
 
 **Accepted:** WP33, WP34, WP35, WP38, WP39, and WP40 (the ACE, Sat 02 Jan 2027, WP40-decisions).
 
@@ -336,7 +336,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP36-E5 | writer | WP36-E5 | merged | S12's adapter, S13's Containerfile; gate pm15-36; E5b built (rounds A to D), gate pm15-39 |
 | WP36-E5b | writer | | merged | | the lost reply narrowed, the seam's settings, B1 under the ACE's (a); gate pm15-39 |
 | WP36-E5c | writer | WP36-E5c | merged |  | an unreadable input reads unknown before the estimate; gate pm15-41 |
-| WP36-K2 | writer, reviewer | WP36-K2 | active | round 3 | the table closed, the one command, the closing review; every stand-in and in-part row cites a section 4 item (N1, N6) |
+| WP36-K2 | writer, reviewer | | merged | | the table closed, the one command; every stand-in and in-part row cites a section 4 item (N1, N6); gate pm15-43 |
 | WP36-K0 | writer | WP36-K0 | merged | | the notes tests at the gate on the lock alone; PINNED; lint and format of the tested notes folders; gate pm15-38 |
 | WP36-K3 | writer | WP36-K1 | merged | | the kit's supply guarded (issued as K1); gate pm15-38 |
 | WP36-K4 | writer | | merged | | the four pins as the roundtrip dev group; CI runs the pinned design tests; gate pm15-40 |
