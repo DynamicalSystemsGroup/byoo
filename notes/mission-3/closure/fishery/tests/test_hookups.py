@@ -138,13 +138,16 @@ def test_the_09_55_rule_a_github_reply_of_no_form_cannot_say_and_a_read_never_pa
 
 
 def test_the_09_55_rule_a_person_s_commit_of_no_number_does_not_end_the_run(monkeypatch):
-    """Through the node, a person's commit of "ten" to ``quota/cove``: its reading cannot say, so the
-    guard reading it warns (C-B5.24), each call is applied and the run ends."""
+    """Through the node, a person's commit of "ten" to ``quota/cove``: the reading cannot say, so the
+    estimate over the cove's quota cannot be determined (E5c). The opening, under the inform-only rule
+    alone, warns and is applied; the haul, under its directional rules, is refused cannot be determined
+    naming overcatch. The run does not end."""
     made, typo = h.Run.__init__, lambda run: run.github.seed(h.REPO, "quota/cove", "ten")
     monkeypatch.setattr(h.Run, "__init__", lambda run, *a: (made(run, *a), a and typo(run))[0])
     _, rows, _, same, _, _ = h.proved(h.SEQUENCE[:2])
     warned = ["admitted with a warning", [], "applied"]
-    assert [s[:3] for _, s, _, _ in rows] == [warned, warned] and same
+    unknown = ["refused", [[["cannot be determined"], ["overcatch"]]], None]
+    assert [s[:3] for _, s, _, _ in rows] == [warned, unknown] and same
 
 
 def test_c_b1_10_a_write_with_no_decision_token_is_never_sent(monkeypatch):
