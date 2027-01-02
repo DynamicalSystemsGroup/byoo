@@ -84,8 +84,8 @@ def rows():
     return table(README.read_text())
 
 
-def test_section_4_lists_base_defects_1_to_36_and_the_n_items(items):
-    assert items["defects"] == {str(n) for n in range(1, 37)}
+def test_section_4_lists_base_defects_1_to_37_and_the_n_items(items):
+    assert items["defects"] == {str(n) for n in range(1, 38)}
     assert items["n"] == {"1", "2", "3", "4", "5", "6"}
     assert set(NAMED) <= items["named"]
 
@@ -115,7 +115,7 @@ def test_the_counts_line_is_the_rows_recounted(rows):
         ("stand-in in part (base defect 33, with 13)", None),
         ("working in part; the rest stands in on block time (the clock item)", None),
         ("stand-in: held beside the declaration", "a stand-in citing no section 4 item"),
-        ("stand-in: no form in `spec/` (base defect 37)", "cites defects 37, not in section 4"),
+        ("stand-in: no form in `spec/` (base defect 99)", "cites defects 99, not in section 4"),
         ("stand-in: by design (N9)", "cites n 9, not in section 4"),
         (
             "working: through the node (base defects 19 and 40)",
