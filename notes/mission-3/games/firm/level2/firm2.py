@@ -87,7 +87,7 @@ class PracticeRecords(EmulatedWorld):
         super().put(key, value)
         hours = (super().record((case, "hours")) or (None, 0))[0]
         who = (super().record((case, "assignee")) or (None, 0))[0]
-        if who in self.people and var in ("assignee", "done") and _hours(hours):
+        if who in tuple(self.people) and var in ("assignee", "done") and _hours(hours):
             sign = 1.0 if var == "assignee" else -1.0 if value is True else 0.0
             if _hours(held := self._rec[(ROSTER, who)][0]):
                 super().put((ROSTER, who), held + sign * hours)

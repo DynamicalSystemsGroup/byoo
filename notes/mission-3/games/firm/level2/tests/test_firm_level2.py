@@ -93,6 +93,20 @@ def test_a_malformed_value_in_the_records_is_refused_never_a_crash(f):
     assert f.play("ann", "a_y") == "refused (malformed measure output: utilisation)"
 
 
+def test_a_malformed_assignee_or_roster_value_in_the_records_is_never_a_crash(f):
+    f.play("ann", "assign", "w1", assignee="ben")
+    f.play("ben", "deliver", "w1")
+    f.play("ben", "a_y", outside={(ROSTER, "ben"): "x", ("w2", "assignee"): ["cal"]})
+    assert f.play("cal", "accept", "w1", reviewer="cal", note="n") == "admitted and applied"
+    assert f.records.values()[(ROSTER, "ben")] == "x"  # no hours given back to a non-number
+
+
+def test_an_assignment_that_fills_the_free_hours_exactly_is_admitted(f):
+    assert f.play("ann", "assign", "w2", assignee="cal") == "admitted and applied"  # 8 of cal's 20
+    assert f.play("ann", "assign", "w1", assignee="cal") == "admitted and applied"  # the other 12
+    assert f.free("cal") == 0.0
+
+
 def test_a_partner_assesses_utilisation_from_the_records_and_staff_cannot(f):
     f.play("ann", "assign", "w1", assignee="ben")
     f.play("ann", "assign", "w2", assignee="cal")
@@ -117,6 +131,8 @@ OK = {"needs": frozenset({"drafting"}), "hours": 4, "due": "2027-01-15"}
         ("ann", "open_item", "w1", {**OK, "needs": ["drafting"]}, "malformed"),
         ("ann", "open_item", "w1", {**OK, "due": "soon"}, "malformed"),
         ("ann", "open_item", "w1", {**OK, "hours": True}, "malformed"),
+        ("ann", "open_item", "w1", {**OK, "hours": 0}, "malformed"),
+        ("ann", "open_item", "w1", {**OK, "needs": frozenset()}, "malformed"),
         ("ann", "assign", "w2", {"assignee": 3}, "malformed"),
         ("ann", "assign", "w2", {"assignee": "ben", "rate": 200}, "malformed"),
         ("ann", "assign", ["w2"], {"assignee": "ben"}, "malformed"),
