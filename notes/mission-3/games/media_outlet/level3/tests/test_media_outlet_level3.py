@@ -2,6 +2,7 @@
 shows."""
 
 import dataclasses
+from types import SimpleNamespace as NS
 
 import media_outlet3 as m
 import pytest
@@ -62,6 +63,8 @@ def test_the_feed_refuses_a_post_past_its_budget_and_the_post_waits_for_the_wind
     assert said == "admitted with a warning (not met) and queued; p1 is not begun"
     assert o.world.values()[("account", "budget")] == 2  # nothing written, nothing debited
     o.world.put(("account", "budget"), 5000)  # the hour's window refills (S20)
+    at = m.Outlet(points=m.two.POST_COST).move("tok-mar", "post", "p2", text="A post")
+    assert at.startswith("admitted and applied")  # exactly the cost left: written
     o.retry("p1")
     o.move("tok-ed", A_Y, None)
     assert o.state["held"].sigma["p1"].stage == "posted"
@@ -154,6 +157,8 @@ def test_the_forecast_runs_only_for_the_price_and_warns_of_a_rise_into_falling_p
     assert said == "admitted with a warning (not met) and applied"
     for price in (15.0, 9.0):  # an equal price and a cut, while paid readers are forecast to fall
         assert o.move("tok-pub", "price", "list", price=price, terms="t") == "admitted and applied"
+    o.readers({("list", "paid"): 0, ("list", "free"): 0})  # none to lose: the forecast equals paid
+    assert o.move("tok-pub", "price", "list", price=16.0, terms="t") == "admitted and applied"
     o.readers({("list", "churned"): 0, ("list", "paid"): 0})
     said = o.move("tok-pub", "price", "list", price=16.0, terms="again")
     assert said == "admitted with a warning (cannot be determined) and applied"
@@ -172,15 +177,18 @@ def test_a_price_note_or_terms_not_well_formed_is_a_malformed_draft():
 
 
 def test_a_spam_rate_or_a_price_held_out_of_range_cannot_be_determined():
-    for rate in (float("nan"), -0.1, float("inf")):
+    for rate in (float("nan"), -0.1, float("inf"), True):
         o = m.Outlet()
         o.readers({("list", "spam_rate"): rate})
         reviewed(o)
         said = o.move("tok-ed", "send", "i1", segment="paid")
         assert said == "refused (cannot be determined); i1 is reviewed", rate
-    for price in (float("nan"), float("inf"), -5.0):
+    one_rate = NS(case="i1", observation={("i1", "spam_rate"): NS(value=True)})
+    assert m.spam(m.SPAM_LIMIT)(one_rate) is None  # the guard itself, past the shape check
+    held = [("price", v) for v in (float("nan"), float("inf"), -5.0, 10**400)] + [("paid", 10**400)]
+    for k, price in held:
         o = m.Outlet()
-        o.readers({("list", "price"): price})
+        o.readers({("list", k): price})
         assert o.move("tok-pub", A_Y, None).startswith("refused (cannot be determined)"), price
         said = o.move("tok-pub", "price", "list", price=12.0, terms="t")
         assert said == "admitted with a warning (cannot be determined) and applied", price
@@ -207,8 +215,17 @@ def test_governance_rescopes_ranges_and_segments_as_a_new_version():
     assert o.seen["metric evaluation.metrics"].within[0] is True
     reviewed(o)
     assert o.move("tok-ed", "send", "i1", segment="annual").startswith("refused (malformed")
-    with pytest.raises(ValueError, match="churn"):
-        o.revise(ranges={"churn": "x"})  # refused, and the game in force is kept
+    for bad in (
+        {"churn": "x"},
+        {"churn": -0.1},
+        {"churn": float("inf")},
+        {"nope": 0.1},
+        5,
+        "x",
+        [1],
+    ):
+        with pytest.raises(ValueError, match="churn|nope|ranges"):
+            o.revise(ranges=bad)  # refused, and the game in force is kept
     o.revise(ranges={"churn": 0.03}, segments=(*m.one.SEGMENTS, "annual"))
     o.move("tok-pub", A_Y, None)
     assert o.seen["metric evaluation.metrics"].within[0] is False

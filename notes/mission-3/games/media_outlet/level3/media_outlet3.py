@@ -69,7 +69,8 @@ def spam(limit: float):
 
     def over(x: base.Belief) -> bool | None:
         r = x.observation.get((x.case, "spam_rate"))  # a share, or cannot be determined
-        return None if r is None or not 0 <= r.value <= 1 else r.value >= limit
+        share = r is not None and type(r.value) in (int, float) and 0 <= r.value <= 1
+        return r.value >= limit if share else None
 
     return over
 
@@ -113,7 +114,10 @@ def revenue_shortfall(cases: Mapping) -> float | base.UnknownFact:
     """Level 2's, with the price the processor holds in place of a constant (S5)."""
     if not priced(price := cases["list"]["price"]):
         return base.UnknownFact("the price held is not a price")
-    return max(0.0, two.TARGET_MRR - cases["list"]["paid"] * price)
+    try:
+        return max(0.0, two.TARGET_MRR - cases["list"]["paid"] * price)
+    except OverflowError:
+        return base.UnknownFact("the revenue is past a float's range")
 
 
 MEASURES = (two.churn, two.regularity_shortfall, revenue_shortfall)
@@ -324,8 +328,14 @@ class Outlet(two.Outlet):
 
     def revise(self, **changes: object) -> None:
         """Governance's slower loop: a new version of the game, reassembled; the state of play carries over. A range
-        that is not a number is refused, naming its metric, and the game in force is kept."""
-        for name, eps in dict(changes.get("ranges") or {}).items():
+        that is not a number, or for no metric of the game, is refused, naming it, and the game in force is kept."""
+        try:
+            ranges = dict(changes.get("ranges") or {})
+        except (TypeError, ValueError):
+            raise ValueError("the ranges are not a mapping of metric to range") from None
+        for name, eps in ranges.items():
+            if name not in RANGES:
+                raise ValueError(f"{name!r} is not a metric of the game")
             if type(eps) not in (int, float) or not 0 <= eps < inf:
                 raise ValueError(f"the range of {name!r} is not a number")
         self.decl = game(**changes)

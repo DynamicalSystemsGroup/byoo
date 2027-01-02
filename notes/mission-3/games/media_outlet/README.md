@@ -165,13 +165,13 @@ notes/mission-3/games/media_outlet/level2/tests/test_media_outlet_level2.py::tes
 
 **What level 3 still leaves out, and why (R-11).** A potential: the spike configures none and no source gives one. The payment events as signals with their own sequence index (C-B1.16): that is the node's machinery, and the outcome here is the same without it. Sourcing, contributors, the copy desk and the audience editor: the spike leaves these to the world. Aggregate counts that follow each member's change: the members are a sample the designer chose. The payment events' signature checks and their retries for up to three days (S19, H3): the endpoint is given events already checked and delivered. The sender's authentication and one-click unsubscribe (S12, H2): the spam band stands in for the mailbox providers' filtering.
 
-**The level's change.** 3 files and 627 lines added, all under `level3/`, with 0 lines of levels 1 and 2 edited. Level 3 restates about 40 lines of level 2 that it could not reach by import: the binding, the authority's cards, the log's word kinds and the sensors' lists. This is `git diff --stat dev -- level1 level2 level3`, run in this folder:
+**The level's change.** 3 files and 654 lines added, all under `level3/`, with 0 lines of levels 1 and 2 edited. Level 3 restates about 40 lines of level 2 that it could not reach by import: the binding, the authority's cards, the log's word kinds and the sensors' lists. This is `git diff --stat dev -- level1 level2 level3`, run in this folder:
 
 ```text
- .../games/media_outlet/level3/media_outlet3.py     | 403 +++++++++++++++++++++
+ .../games/media_outlet/level3/media_outlet3.py     | 413 +++++++++++++++++++++
  .../games/media_outlet/level3/tests/conftest.py    |   8 +
- .../level3/tests/test_media_outlet_level3.py       | 216 +++++++++++
- 3 files changed, 627 insertions(+)
+ .../level3/tests/test_media_outlet_level3.py       | 233 ++++++++++++
+ 3 files changed, 654 insertions(+)
 ```
 
 Run from the repository's root:
