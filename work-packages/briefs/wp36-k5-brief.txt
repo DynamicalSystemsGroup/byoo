@@ -1,0 +1,15 @@
+WP36-K5: an outside change of non-finite value stops the node (PM15, Fri 01 Jan 2027)
+
+The defect (found by WP36-E4c's fresh review, outside E4c's bound, before E4c): a client on 127.0.0.1 sends an outside change `{"outside": {"stock": NaN}}` (or inf). CheckTx takes it with code 0; FinalizeBlock then raises `ValueError: Out of range float values` while hashing in spec/'s base.py, and the node stops. Reproduced through the node on E4's Logged and E4c's Batched, and in process on WP35-C6's GameWorkerApp and E4b's Stamped. Only WP35-C5's C5App guards an outside change's form (O-20, `_formless`), and it checks the shape, not the values. Under the 09:55 rule a crash where a refusal belongs is a defect; it is fixed here, not documented (R-15 after the design lock).
+
+Scope, test first:
+1. Where the round-trip application reads an outside change (notes/mission-3/research/reuse/roundtrip/app/fishery_app.py, the "outside" validator near line 59 and its finalize path near line 165; and C5App's `_formless` in coverage/c5.py), refuse at CheckTx, leave out at PrepareProposal, and reject in ProcessProposal an outside change whose values are not plain finite numbers or text, as a change of no form. Find the smallest place every application inherits from (fishery_app, GameWorkerApp, Stamped, Logged, Batched); say in the trace which applications it reaches and how you checked each.
+2. Named tests: in process on each application above, a NaN and an inf outside change are refused at CheckTx and rejected in ProcessProposal, and FinalizeBlock never sees them; one test through the node that sends the NaN change and shows the node still committing the next block. Add the case to WP35-C8d's CRASHES list (coverage/tests/test_c8d.py) if that is where such cases live.
+3. A NaN or inf reaching FinalizeBlock by another path (a block built by a faulty proposer) is rejected rather than hashed: check and say.
+Records: a line in WP35's and WP33's coverage record where O-20 is described (find it), naming the value check; WP36's closure README only if a row cites O-20.
+
+This edits WP33's and WP35's harness, which the closure units import: keep the change small and local, and run the round trip's and the closure's folders with the pins after it (their results pasted).
+
+Where you work: worktree ../byoo-wt/WP36-K5 on branch WP36-K5, from dev. Pins written out in full: `uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 --with websockets==17.4`; the cached CometBFT on 127.0.0.1; each node by its own PID. No AI attribution; record times from TZ=America/New_York date; commit only in your worktree; stage named files; run test_no_local_paths after git add; no amend, reset, rebase or stash; never push. Checks: ruff format --check and ruff check --no-force-exclude on the touched folders; the vocabulary check; test_no_local_paths. About 40 lines; stop at 60 changed lines (numstat over code, tests and documents; trace beside) and report. Send `git diff --cached --numstat` before committing; commit on the PM's word.
+
+Trace: work-packages/WP36-K5-trace.md.
