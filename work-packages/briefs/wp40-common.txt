@@ -11,3 +11,5 @@ Rules:
 - Record times from TZ=America/New_York date. No AI attribution. Commit with hooks; no amend, reset or stash; don't push. Run ruff format --check on your files and tests/scripts/test_no_local_paths.py after git add.
 - Stop at about 600 changed lines and report; the rest goes in a new unit. Fix rounds: stop at 60 changed lines and report; the rest goes in a new unit.
 Report: the commit, the sources read (count, and the three that carry most), the action situation and hookups tables in brief, the game's sketch, open questions for the game unit, and the checks' output.
+
+Counting a fix round (the ACE, MISSION-3-decisions, Fri 01 Jan 2027): the 60-line stop counts code, tests and documents, what a reviewer reads. Report trace notes beside the count; they do not count toward it.

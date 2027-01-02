@@ -236,6 +236,9 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 16:07 | The engine slot defined by what any filling must do; the base and CometBFT as two known fillings | the direction his; seen with the amendment's engine item, which says the same, approved at 16:09; its clause text, carried in C-P4 (Version 0.9) and C-B5 (Version 0.19) (WP39-C1), not yet |
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 17:46 | The glossary's *role*, *identity*, *slot* and *integration* brought in line with C-P5.2 and R-10 | his word: option A |
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 18:52 | WP40-T1: may a guard see who is moving (C-P2.6, C-B5.8, C-B5.9, C-K2.3, glossary *rules*) | his word: option A |
+| WP40-decisions.md | Fri 01 Jan 2027, 18:59 | T2: the state of play's prior is observed, and a move records the posterior (the Kalman reading of WP26's 17:38 row) | seen: WP26's 17:38 row, left standing on 31 Dec at 08:32; the ACE puts nothing new to him |
+| WP40-decisions.md | Fri 01 Jan 2027, 19:01 | The ACE withdraws the Kalman challenge. T5 words C-P1.9's silence on an update run only at actuation. The glossary's *world model*, *action* and *move* go to him together | not yet: the glossary lines come with T2's page |
+| MISSION-3-decisions.md | Fri 01 Jan 2027, 19:02 | The glossary's *world model*: where a move's write holds (with *action* and *move* read together) | his word: option A; *action* and *move* stand |
 
 ### Physical choices
 
