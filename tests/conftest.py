@@ -42,6 +42,12 @@ def pytest_sessionstart(session):
         os.environ["PYTHONPATH"] = os.pathsep.join(roots + kept)
 
 
+def pytest_configure(config):
+    config.addinivalue_line(
+        "markers", "conformance: a test of the contract suite (tests/conformance)"
+    )
+
+
 @pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(config, items):
     """The conformance suite's marks, from ``tests/conformance/registry.yaml`` (WP41, default 7).
@@ -53,15 +59,15 @@ def pytest_collection_modifyitems(config, items):
     """
     import yaml
 
-    config.addinivalue_line(
-        "markers", "conformance: a test of the contract suite (tests/conformance)"
-    )
     registry = Path(__file__).parent / "conformance" / "registry.yaml"
     named = {}
     text = registry.read_text(encoding="utf-8") if registry.exists() else "clauses: []"
     for entry in yaml.safe_load(text)["clauses"]:
         for test in entry.get("tests", []):
-            named[test] = entry
+            if test not in named or entry["status"] == "failing":
+                named[test] = (
+                    entry  # a test a failing entry names runs strict-xfail, whoever else names it
+                )
     for item in items:
         entry = named.get(item.nodeid.split("[")[0])
         if entry or item.nodeid.startswith("tests/conformance/"):

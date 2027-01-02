@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "tests" / "conformance" / "registry.yaml"
 PLACEHOLDERS = "tests/conformance/test_conformance_clauses.py"
 PACKAGES = tuple(f"WP{n}" for n in range(42, 50))
-PHASES = ("phase 5", "phase 6", "phase 7", "the custodian's deployment")
+PHASES = ("phase 5", "phase 6", "phase 7", "custodian")
 SUBJECTS = ("spec",)
 """Every entry's subject at WP41 (default 8); a package that builds a clause in ``src/byoo`` adds ``base``."""
 COMMON = {"id", "version", "status", "subject", "n6"}
@@ -317,3 +317,29 @@ def test_each_strict_xfail_already_written_agrees_with_a_failing_entry():
     )
     assert len(marked) == 8
     assert disagreements(entries(), marked) == []
+
+
+SHARED = """clauses:
+  - {id: C-K7.4, status: failing, closes: WP45, tests: [tests/test_shared.py::test_shared], subject: spec}
+  - {id: C-K7.6, status: passing, tests: [tests/test_shared.py::test_shared], subject: spec}
+"""
+
+
+def test_a_planted_passing_test_a_failing_entry_also_names_runs_strict_xfail_and_turns_the_run_red(
+    tmp_path,
+):
+    (tmp_path / "tests" / "conformance").mkdir(parents=True)
+    (tmp_path / "tests" / "conftest.py").write_text(
+        (ROOT / "tests" / "conftest.py").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    (tmp_path / "tests" / "conformance" / "registry.yaml").write_text(SHARED, encoding="utf-8")
+    (tmp_path / "tests" / "test_shared.py").write_text("def test_shared():\n    pass\n")
+    run = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", "conformance"]
+    done = subprocess.run(
+        [*run, "--rootdir", tmp_path, "tests"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert done.returncode == 1 and "[XPASS(strict)]" in done.stdout, done.stdout[-2000:]
