@@ -17,7 +17,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 - pm15-45: WP28-G1 and G4.
 - Earlier gates are in the decisions files.
 
-**Accepted (the ACE, in each package's decisions file):** WP33, WP34, WP35, WP36, WP37, WP38, WP39, WP40 and WP28.
+**Accepted (the ACE, in each package's decisions file):** WP33, WP34, WP35, WP36, WP37, WP38, WP39, WP40, WP28 and WP41.
 
 **Standing calls to carry (in every brief):** MISSION-3-decisions 02:22 (gaps traded, never deferred; a contract-meaning re-trade or a new binary is his, R-15); the ACE's 09:24 review bound and 09:55 crash rule; the failed-read rule (cannot be determined, never a crash); the frozen list (a new finding to the ACE for a section 4 number; a new unit only for a crash or a wrong result); the kind rules of 23:14 and 23:23 (the kind judges the contract; cannot be said only at rungs 2 and 3). Anyone who edits candidate section 4 runs the closure's `test_table.py` with the records tests (the ACE, Sat 02 Jan).
 
@@ -36,7 +36,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 
 Baseline: `--full` 4291 passed, 4 skipped, 20 xfailed; notes step 495 passed, 36 skipped, 1 xfailed.
 
-**Left for PM16:** WP41 (phase 4's first package) is complete for the ACE's acceptance: F1 and F2 in gate pm15-46, F3 and F3b in pm15-47. After it, WP42 and WP43 can run side by side (the breakdown). Every brief says a round's size is additions plus deletions (the ACE). The report to the ACE at each gate covers the critical path, blockers, rework and deferrals.
+**Left for PM16:** WP41 accepted. WP42 (declaration and assembly) and WP43 (ledger and logs) scopes being drafted side by side for the ACE. Every brief names its reuse from all three sources (`spec/`, the closure, the first mission) or says why nothing fits, and says a round's size is additions plus deletions (the ACE). The report to the ACE at each gate covers the critical path, blockers, rework and deferrals.
 
 ## Handover from PM14 (Thu 31 Dec 2026, 23:43; taken over by PM15 at 23:44)
 
@@ -392,6 +392,6 @@ Baseline: `--full` 4291 passed, 4 skipped, 20 xfailed; notes step 495 passed, 36
 | WP41-F1 | writer | | merged | | src/byoo built and empty; the import graph's five rules; the count; gate pm15-46 |
 | WP41-F2 | writer | | merged | | the registry of 208 clauses against spec/ (11 passing, 190 failing, 7 not runnable); gate pm15-46 |
 | WP41-F3 | writer | | merged | | N6 into the registry (74 clauses, 80 rows), S12's sentence; gate pm15-47 |
-| WP41-F3b | writer | | merged | | the inputs table (67 rows, 62 open in phase 4) and its check; gate pm15-47 |
+| WP41-F3b | writer | | merged | | the inputs table (67 rows, 62 open in phase 4) and its check; gate pm15-47; WP41 accepted by the ACE, Sat 02 Jan 2027 |
 | WP28-T4 | writer | | merged | | C-K4.7's clause: malformed measure output refused under every form; gate pm15-37 |
 | WP28-T5 | writer | | merged | | the open-circuit check as C-B1.18; H20's line; gate pm15-40 |
