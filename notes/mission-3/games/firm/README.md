@@ -248,13 +248,13 @@ notes/mission-3/games/firm/level3/tests/test_firm_level3.py::test_the_one_comman
 - **The sketch's list kept simple**: partners' pay, up-or-out, several offices and trust accounting.
 - **The slow loop.** Recalibrating the metrics and changing the roster, the matters or the rules are revisions outside play.
 
-**The level's change (R-11).** One game file of 363 lines and a test folder of 254 (a conftest, and 25 tests run as 40 cases). No line of level 1 or level 2 is edited. `git diff --stat` of the three levels against the merge base, after round A:
+**The level's change (R-11).** One game file of 366 lines and a test folder of 255 (a conftest, and 25 tests run as 42 cases). No line of level 1 or level 2 is edited. `git diff --stat` of the three levels against the merge base, after round B:
 
 ```text
- notes/mission-3/games/firm/level3/firm3.py         | 363 +++++++++++++++++++++
+ notes/mission-3/games/firm/level3/firm3.py         | 366 +++++++++++++++++++++
  .../mission-3/games/firm/level3/tests/conftest.py  |   9 +
- .../games/firm/level3/tests/test_firm_level3.py    | 245 ++++++++++++++
- 3 files changed, 617 insertions(+)
+ .../games/firm/level3/tests/test_firm_level3.py    | 246 ++++++++++++++
+ 3 files changed, 621 insertions(+)
 ```
 
 Level 2's lifecycle is extended, not replaced: its `tau` still maps four actions. The game rewrites level 2's `Firm.__init__` (binding two sensors, the intake and two metrics) and its `identify` (a second partner's credential), since level 2 holds both inline.
