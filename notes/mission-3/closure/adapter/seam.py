@@ -65,6 +65,8 @@ def called(ops, credential, name, arguments):
     """One call's body: a read, or an act on the tool's action and case."""
     args = dict(arguments or {})
     if name in READS:
+        if set(args) != set(READS[name]) or not all(isinstance(v, str) for v in args.values()):
+            return {"operation": name, "refused": operations.drafted(name)}
         return getattr(ops, name)(credential, **args)
     action, _, case = name.partition(".")
     identity = args.pop("identity", None)
@@ -78,7 +80,11 @@ def server(ops, credential):
         return types.ListToolsResult(tools=tools(ops, credential))
 
     async def on_call_tool(ctx, params):
-        body = called(ops, credential, params.name, params.arguments)
+        try:
+            body = called(ops, credential, params.name, params.arguments)
+        except Exception as err:  # noqa: BLE001 (C-B5.20: a raise reaches the actor as a failure)
+            body = {"operation": params.name, "refused": [{"kinds": ["code failure"]}]}
+            body["refused"][0]["names"] = [type(err).__name__]
         text = [types.TextContent(type="text", text=json.dumps(body, sort_keys=True))]
         return types.CallToolResult(
             content=text, structured_content=body, is_error=bool(body["refused"])

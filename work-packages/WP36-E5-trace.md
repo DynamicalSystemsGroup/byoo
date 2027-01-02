@@ -110,3 +110,13 @@ notes/mission-3/closure/image/tests/test_containerfile.py::test_s13_a_numeric_us
 
 ============================== 7 passed in 13.71s ==============================
 ```
+
+## Fix round 1: the crashes (S12's C1), Fri 01 Jan 2027, 19:42
+
+PM15's round after the fresh review: the seam catches every raise and replies `isError`, and the adapter checks its own input. The reviewer's probes (`rev-e5/e5-rev-probe*.py` in the session scratchpad) were read; the tests are this unit's own.
+
+- **Test first:** `test_s12_c1_malformed_calls_and_a_node_out_of_reach_are_refused_not_raised`. Over MCP, `listing {"x": 1}`, `case {}`, `case {"case": 5}` and `harvest.bay {"haul": "x"}` each reply `isError` with a malformed draft; the command line's `haul=x` exits 1 with MCP's body, and `--param haul` exits 2 (Click's usage error). With no node at the address (a free number from `configure.free_numbers`), the operations, the command line and MCP give the same code failure, and the tool list still comes back, with the four reads only.
+- **Red**, with the code at `00790edbe`: at 19:3x, two first-draft tests, `2 failed` (`TypeError: Operations.listing() got an unexpected keyword argument 'x'`, raised through the SDK as `MCPError: Internal server error`; `AttributeError: module 'operations' has no attribute 'UNREACHED'`). At 19:42:07, the test merged into one to fit the stop, `1 failed, 4 deselected`, the same `TypeError`.
+- **Fix:** `operations.py`: `UNREACHED` and `drafted`; `_query` refuses data that is not text as a malformed draft, and replies `UNREACHED` when the RPC or the reply's decoding raises `OSError`, `RuntimeError`, `ValueError` or `KeyError`; `act` does the same around `carrier.on_node`, as a refused decision with no move and `-` for n, block and index (this also covers the reviewer's 2 MB parameter, a broken pipe, an `OSError`). `seam.py`: a read whose arguments are not exactly its declared ones, or are not text, is a malformed draft; `on_call_tool` catches any raise and replies a code failure naming the exception's type. `command.py`: `_value` refuses a parameter with no `=` (exit 2) and passes a value that is not JSON on as text, for intake to refuse as it does over MCP.
+- **Green**, 19:42:20 to 19:42:39: the adapter's and the image's tests, `8 passed in 18.34s`.
+- **Count:** 55 changed lines (code 37, tests 18); this trace beside.

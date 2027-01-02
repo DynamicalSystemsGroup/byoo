@@ -142,3 +142,20 @@ def test_c_b5_20_both_adapters_give_the_same_body_for_the_same_call(rig):
     again = cli(rpc, key, "tok-stranger", "act", "harvest", "--case", "bay", "--param", "haul=1")
     assert error and again == (1, body) and body["refused"] == NOT_VERIFIED
     assert (body["block"], body["index"]) == (op.carrier.ENTRY, "-")
+
+
+def test_s12_c1_malformed_calls_and_a_node_out_of_reach_are_refused_not_raised(rig):
+    """S12's C1: malformed calls are refused as malformed drafts, and no node is one code failure."""
+    _, rpc, key = rig
+    reads = [("listing", {"x": 1}), ("case", {}), ("case", {"case": 5})]
+    _, replies = mcp(rpc, key, "tok-skipper-1", *reads, ("harvest.bay", {"haul": "x"}))
+    assert all(e and b["refused"][0]["kinds"] == ["malformed draft"] for e, b in replies)
+    argv = ["act", "harvest", "--case", "bay", "--param", "haul=x"]
+    assert cli(rpc, key, "tok-skipper-1", *argv) == (1, replies[-1][1])
+    assert CliRunner().invoke(command.byoo, [f"--rpc={rpc}", *argv[:-1], "haul"]).exit_code == 2
+    (rpc,) = op.compare.configure.free_numbers(1)
+    gone, body = op.Operations(rpc, key=key), {"operation": "state", "refused": op.UNREACHED}
+    assert gone.act("tok-warden", "survey", "bay")["refused"] == op.UNREACHED
+    assert gone.state("tok-warden") == body == cli(rpc, key, "tok-warden", "state")[1]
+    names, [(error, got)] = mcp(rpc, key, "tok-warden", ("state", {}))
+    assert names == ["declarations", "listing", "case", "state"] and error and got == body

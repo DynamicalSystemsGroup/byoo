@@ -31,6 +31,11 @@ from functional import base as ex
 from tendermint.abci import types_pb2 as abci
 
 carrier, compare, queries, d = ap.carrier, ap.compare, ap.queries, ap.d
+UNREACHED = [{"kinds": ["code failure"], "names": ["node"]}]  # out of reach, or unreadable (C1)
+
+
+def drafted(name):
+    return [{"kinds": ["malformed draft"], "names": [name]}]
 
 
 def _pos(p):
@@ -90,9 +95,13 @@ class Operations:
     def _query(self, operation, path, credential, data=""):
         if refused := self._identified(credential):
             return {"operation": operation, "refused": refused}
+        if not isinstance(data, str):
+            return {"operation": operation, "refused": drafted(operation)}
         ask = f"abci_query?path={urllib.parse.quote(json.dumps(path))}&data=0x{data.encode().hex()}"
-        got = compare.rpc(self.rpc, ask)["response"]
-        body = json.loads(base64.b64decode(got["value"]))
+        try:
+            body = json.loads(base64.b64decode(compare.rpc(self.rpc, ask)["response"]["value"]))
+        except (OSError, RuntimeError, ValueError, KeyError):
+            return {"operation": operation, "refused": UNREACHED}
         return {"operation": operation, "refused": body.pop("refused", []), "result": body}
 
     def declarations(self, credential):
@@ -112,7 +121,10 @@ class Operations:
         tx = self.entry.enter(
             json.dumps({"request": request | {"credential": credential}}).encode()
         )
-        ((o, block, index),) = carrier.on_node(self.rpc, [[tx]])
+        try:
+            ((o, block, index),) = carrier.on_node(self.rpc, [[tx]])
+        except (OSError, RuntimeError, ValueError, KeyError):
+            o, block, index = ["refused", [[["code failure"], ["node"]]], None, "-"], "-", "-"
         refused = [{"kinds": k, "names": n} for k, n in o[1]] if o[0] == "refused" else []
         return {
             "operation": "act",

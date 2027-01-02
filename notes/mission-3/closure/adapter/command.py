@@ -21,6 +21,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import operations
 
 
+def _value(p):
+    name, eq, value = p.partition("=")
+    if not eq:
+        raise click.BadParameter(f"{p!r} is not name=value")
+    try:
+        return name, json.loads(value)
+    except ValueError:
+        return name, value  # not JSON: intake judges the text, as over MCP
+
+
 def _emit(body):
     click.echo(json.dumps(body, sort_keys=True))
     if body["refused"]:
@@ -64,7 +74,7 @@ def listing(obj):
 def act(obj, action, case, param, identity):
     """Act: propose a move."""
     ops, credential = obj
-    params = {k: json.loads(v) for k, _, v in (p.partition("=") for p in param)}
+    params = dict(map(_value, param))
     _emit(ops.act(credential, action, case, params, identity))
 
 
