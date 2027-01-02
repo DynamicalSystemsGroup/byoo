@@ -164,11 +164,13 @@ def test_an_allowed_hit_passes_and_a_stale_row_fails(tmp_path):
 DEFAULT_ROOTS = (
     "spec",
     "tests",
+    "src",
     "notes/mission-2/architecture/contracts",
     "notes/mission-3",
     "notes/directions",
 )
-"""The prose check's roots when no --base is given (WP28-U19 adds the current mission's and directions' notes)."""
+"""The prose check's roots when no --base is given (WP28-U19 adds the current mission's and directions' notes, WP41
+the base's `src/`)."""
 
 
 def default_roots_tree(tmp_path: Path, planted: str) -> subprocess.CompletedProcess:
@@ -200,6 +202,39 @@ def test_a_planted_term_in_a_notes_root_fails_with_no_base(tmp_path, root):
     got = default_roots_tree(tmp_path, root)
     assert got.returncode == 1, got.stdout + got.stderr
     assert f"{root}/m.py:1: 'frobnicate'" in got.stdout
+
+
+def test_the_base_is_a_default_root_of_both_checks():
+    """WP41, default 17: the prose and identifier checks read `src/` with no root given."""
+    mod = load_script()
+    assert "src" in {p.relative_to(mod.ROOT).as_posix() for p in mod.DEFAULT_BASES}
+    assert "src" in mod.SCANNED
+
+
+def test_a_planted_term_in_the_base_fails_with_no_base(tmp_path):
+    got = default_roots_tree(tmp_path, "src")
+    assert got.returncode == 1, got.stdout + got.stderr
+    assert "src/m.py:1: 'frobnicate'" in got.stdout
+
+
+def test_a_planted_retired_name_in_the_base_fails_the_identifier_check_with_no_root(tmp_path):
+    tree = synthetic_tree(tmp_path / "tree")
+    for root in ("spec", "tests", "src"):
+        (tree / root).mkdir()
+        (tree / root / "m.py").write_text('"""A clean module."""\n')
+    (tree / "src" / "m.py").write_text("frobnicate = 1\n")
+    terms = terms_file(tmp_path, "frobnicate\n")
+    cmd = [
+        sys.executable,
+        str(tree / "scripts" / "check_vocabulary.py"),
+        "--identifiers",
+        "--terms",
+    ]
+    got = subprocess.run(
+        [*cmd, str(terms)], check=False, capture_output=True, text=True, cwd=tree, timeout=HANG
+    )
+    assert got.returncode == 1, got.stdout + got.stderr
+    assert "src/m.py" in got.stdout and "frobnicate" in got.stdout
 
 
 def test_the_prose_check_passes_this_checkout_with_its_terms_and_allow_table():
