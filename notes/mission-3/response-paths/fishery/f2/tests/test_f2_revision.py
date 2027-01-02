@@ -1,0 +1,108 @@
+"""WP37-F2c: N8's release and return, N9's second game, N10's outage, on E4's ledger through the node.
+
+Three runs of the cached CometBFT v0.38.17 on 127.0.0.1, each node started and stopped by its own PID
+(WP33's ``compare.started``), each followed by a fresh application given the stored blocks: the
+second game, the fishery under the plan its record gives, and the fishery under another plan replayed
+by governance's holder under the adopted one. Each call is compared with ``spec/``'s line by line.
+"""
+
+import pytest
+import revision as rv
+from functional import base as ex
+
+ADMITTED = ["admitted", [], "applied"]
+DRAINING = [[["not admissible"], ["not_draining"]]]
+
+
+@pytest.fixture(scope="module")
+def revised():
+    return rv.revised()
+
+
+@pytest.fixture(scope="module")
+def released(revised):
+    return rv.released(rv.plan_of(revised["first"].run.ledger))
+
+
+@pytest.fixture(scope="module")
+def found():
+    return rv.released(rv.OTHER, holder=rv.PLAN)
+
+
+def outcomes(run):
+    """The node's outcome for each call, after checking it is the base's, line by line."""
+    node = [o for o, *_ in run["rows"]]
+    assert run["base"] == node, "\n".join(run["lines"])
+    return node
+
+
+def test_n9_the_designer_proposes_governance_adopts_or_refuses_the_custodian_enacts(revised):
+    """C-K1.3: the designer may not adopt his own proposal, nor the custodian enact one not adopted
+    (C-P2.5), nor anything once governance refused it (C-K2.7)."""
+    node = outcomes(revised)
+    assert [o[:3] for o in node[:1]] == [ADMITTED]
+    assert node[1][:2] == ["refused", [[["not permissible to the role"], ["adopt"]]]]
+    assert [o[:3] for o in node[2:4]] == [ADMITTED] * 2  # governance adopts, the custodian enacts
+    assert node[6][:2] == ["refused", [[["not admissible"], ["as_adopted"]]]]
+    assert [o[:3] for o in node[7:10]] == [ADMITTED] * 3  # enacted; a third proposal; refused
+    assert node[10][0] == "refused" and [["not afforded"], ["enact"]] in node[10][1]
+
+
+def test_n9_the_record_of_revisions_is_one_chain_at_the_holder_and_gives_the_plan(revised):
+    """C-B3.8, C-B3.9: the deployment's entries are one chain, met by the holder's anchor, and the
+    enacted revisions it records are the plan the fishery runs (the ledgers join by version)."""
+    zs = revised["first"].run.ledger
+    assert set(rv.lg.chains(zs)) == {rv.DEPLOYMENT}
+    held = revised["first"].run.holder
+    assert rv.lg.checked(zs, held) == {rv.DEPLOYMENT: ex.Chain(True, None, True)}
+    assert rv.plan_of(zs) == rv.PLAN and revised["same"]
+
+
+def test_n10_reduced_then_draining_each_refusal_naming_the_posture(released):
+    """N10's posture: *reduced* refuses harvest naming ``running`` and admits the restock; *draining*
+    refuses each write naming ``not_draining``, harvest naming both."""
+    node = outcomes(released)
+    assert node[4][:2] == ["refused", [[["not admissible"], ["running"]]]]
+    assert node[5][:3] == ADMITTED
+    assert node[7][:3] == ["refused", DRAINING, None]
+    assert node[8][1] == [[["not admissible", "not admissible"], ["running", "not_draining"]]]
+
+
+def test_n8_the_wrong_bound_the_return_and_each_entry_naming_its_version(released):
+    """C-B3.3: a quota of 40 refused under version 1, admitted under the wrong bound of version 2,
+    refused again after the return; every entry names the version in force at its index."""
+    node = outcomes(released)
+    quota_40 = [node[k][:2] for k in (1, 10, 15)]
+    refused = ["refused", [[["not admissible"], ["quota_in_bounds"]]]]
+    assert quota_40 == [refused, ["admitted", []], refused]
+    zs = released["first"].run.ledger
+    named = {z.env.n: z.env.versions[rv.NAME] for z in zs if z.env.case == "bay"}
+    assert {rv.in_force(rv.PLAN, n) for n in named} == {"1", "2"}
+    assert all(v == rv.in_force(rv.PLAN, n) for n, v in named.items())
+    assert {named[n] for n in (11, 12, 13)} == {"2"} and named[15] == named[17] == "1"
+
+
+def test_n8_the_replay_is_exact_across_both_version_boundaries(released):
+    first, again = released["first"], released["again"]
+    assert released["same"] and first.log == again.log
+    assert [z.env.versions for z in first.run.ledger] == [z.env.versions for z in again.run.ledger]
+
+
+def test_n10_a_dropped_last_entry_shows_against_the_holders_anchor_not_without_it(released):
+    """The anchoring pipeline: each entry's hash at governance's holder as it is appended, so the
+    custodian's export with the bay's last entry dropped fails at the holder and passes without it."""
+    zs, held = released["first"].run.ledger, released["first"].run.holder
+    export = rv.lg.exported(zs)
+    assert rv.lg.check_export(export, held) == rv.lg.checked(zs, held)
+    assert all(c.anchored for c in rv.lg.checked(zs, held).values())
+    last = max(k for k, z in enumerate(zs) if z.env.case == "bay")
+    dropped = [x for k, x in enumerate(export) if k != last]
+    assert rv.lg.check_export(dropped)["bay"].ok
+    bay = len(rv.lg.chains(zs)["bay"])
+    assert rv.lg.check_export(dropped, held)["bay"] == ex.Chain(False, bay - 2, False)
+
+
+def test_n9_a_custodian_running_another_declaration_is_found_by_the_holders_replay(found):
+    """The custodian never returned to version 1; the holder, replaying the stored blocks under the
+    adopted plan, finds the first differing result: the quota of 40 at index 15."""
+    assert not found["same"] and rv.first_differing(found["first"], found["again"]) == 15

@@ -362,11 +362,133 @@ notes/mission-3/response-paths/fishery/f2/tests/test_f2_drain.py::test_n8_a_writ
 ============================== 7 passed in 55.79s ==============================
 ```
 
-**F2's other rows, not shown yet** (R-5: each names what it waits on; a later unit F2c runs them, after WP36-E4 (and E3, for N11)):
+**N8's release and return, N9's second game and N10's outage, on E4's ledger** (`f2/revision.py`, WP37-F2c; trace `work-packages/WP37-F2c-trace.md`). A2's sample organisation, a fishing association: its designer, governance (the council) and custodian. Three runs on the cached CometBFT v0.38.17, one validator on 127.0.0.1, each node started and stopped by its own PID, each on the carrier beside `spec/` and then given whole to a fresh application from the node's stored blocks:
+
+- **the second game** (N9; A2's T-2, R1): a game declared with `spec/` as built over the fishery's deployment. Its one case holds the version proposed with its content (the quota's upper bound) and the version in force with the resolution index it starts at. The designer proposes, governance adopts or refuses, the custodian enacts, each at its stage (C-K1.3): the designer's own adoption is not permissible to the role, enacting a version not adopted is not admissible (`as_adopted`, C-P2.5), and after a refusal nothing is enacted. Its chain is the record of revisions (C-B3.8), and the fishery's plan is read from it, so the two ledgers join by version. The custodian's enactment is the emulated actuator's and settles in its call; an enactment whose receipt never comes (C-B5.16) and a dispute taken to adjudication are not run;
+- **the fishery at each version** (N8, N10): a version is F2b's drain with F1's `running` on `harvest` and the revision's upper bound on the quota. The evaluator at each resolution index is the plan's, and every entry names the version in force (C-B3.3). The outage reads *reduced* (the landing refused naming `running`, the restock admitted), then *draining* (each write refused naming `not_draining`). Version 2 starts at index 9, and its wrong bound of 200 admits the quota of 40 that version 1 refused. Drained again, the fix is the return to version 1 at index 14: 40 is refused, and the warden sets 8, since a return restores the rules, not the state. On the carrier each write settles in its call, so the drain is quiet at once; the landing settled by its late receipt is F2b's. The replay across both boundaries gives every result, entry and version again;
+- **the anchoring pipeline** (A2's T-3, R1): E4's pipeline, handing each entry's hash to governance's holder as it is appended (C-B3.9, C-P4.4). The bay's last entry dropped from the export passes the check without an anchor and fails at the holder's. A custodian who never returned is found by the holder: replaying the stored blocks under the adopted plan, the first result unlike the recorded one is at index 15, and the node itself halts on the app hash the next block. An unreachable pipeline's cannot be determined (C-B3.13) is WP36-E4b's, not on `dev`.
+
+E4's stand-ins bound these rows: the anchor is a chain's last hash, with no Merkle tree, signed head or trusted time (PC3, default 4); an admitted `set_quota` makes no entry (the candidate's base defect 3); and the census logs the stock byoo wrote as observed at its next read (indices 3, 6 and 12; gap 22, the candidate's base defect 25).
+
+```sh
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 python notes/mission-3/response-paths/fishery/f2/revision.py
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 pytest notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py -v
+```
+
+The second game's `gauges` column reads nothing, since no check reads the version in force; the fishery's shows the register each call read. The run of Fri 01 Jan 2027, 20:40:13 to 20:41:18, pasted whole, with its exit status:
+
+```text
+sequence revisions (N9), the second game
+call                                | base (spec/)                             | node (CometBFT v0.38.17)
+                                    | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
+propose 2 200                       | admitted  -            applied   0      - | admitted  -            applied   0      - | same    block 2 seq 0
+adopt                               | refused   adopt        -         1      - | refused   adopt        -         1      - | same    block 3 seq 1
+tok-council adopt                   | admitted  -            applied   2      - | admitted  -            applied   2      - | same    block 4 seq 2
+tok-custodian enact 2 9             | admitted  -            applied   3      - | admitted  -            applied   3      - | same    block 5 seq 3
+propose 1 20                        | admitted  -            applied   4      - | admitted  -            applied   4      - | same    block 6 seq 4
+tok-council adopt                   | admitted  -            applied   5      - | admitted  -            applied   5      - | same    block 7 seq 5
+tok-custodian enact 2 14            | refused   as_adopted   -         6      - | refused   as_adopted   -         6      - | same    block 8 seq 6
+tok-custodian enact 1 14            | admitted  -            applied   7      - | admitted  -            applied   7      - | same    block 9 seq 7
+propose 3 2000                      | admitted  -            applied   8      - | admitted  -            applied   8      - | same    block 10 seq 8
+tok-council refuse                  | admitted  -            applied   9      - | admitted  -            applied   9      - | same    block 11 seq 9
+tok-custodian enact 3 18            | refused   enact/enact  -        10      - | refused   enact/enact  -        10      - | same    block 12 seq 10
+
+11 calls, 0 differ
+
+a fresh application given the node's stored blocks:
+  first run app hash abc5a73d00cf46b7, 11 results, 16 ledger entries, the last 413ee21b873f715d
+  replay    app hash abc5a73d00cf46b7, 11 results, 16 ledger entries, the last 413ee21b873f715d
+  results, ledger, app hash: same, same, same
+the record of revisions, 16 entries, each with its index:
+   0 staged fishery actuated 468c6c<- stage=proposed
+   0 proposal fishery actuated 02c108<468c6c version=2 bound=200.0
+   1 refusal fishery observed 6b784c<02c108 
+   2 staged fishery actuated 7ff2b9<6b784c stage=adopted
+   3 staged fishery actuated 563c86<7ff2b9 stage=in force
+   3 enacted fishery actuated fc649e<563c86 version=2 at=9
+   4 staged fishery actuated 2944ff<fc649e stage=proposed
+   4 proposal fishery actuated c3b48d<2944ff version=1 bound=20.0
+   5 staged fishery actuated cfc2b0<c3b48d stage=adopted
+   6 refusal fishery observed 0b3e27<cfc2b0 
+   7 staged fishery actuated 4d8766<0b3e27 stage=in force
+   7 enacted fishery actuated d7fe8e<4d8766 version=1 at=14
+   8 staged fishery actuated d4ea8e<d7fe8e stage=proposed
+   8 proposal fishery actuated 54678f<d4ea8e version=3 bound=2000.0
+   9 staged fishery actuated cd173c<54678f stage=in force
+  10 refusal fishery observed 413ee2<cd173c 
+  the holder's check: {'fishery': Chain(ok=True, position=None, anchored=True)}
+  the plan it gives: ((0, '1', 20.0), (9, '2', 200.0), (14, '1', 20.0))
+
+sequence season (N8, N10) at that plan
+call                                | base (spec/)                             | node (CometBFT v0.38.17)
+                                    | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
+open_season                         | admitted  -            applied   0 running | admitted  -            applied   0 running | same    block 2 seq 0
+set_quota 40                        | refused   quota_in_bounds -         1 running | refused   quota_in_bounds -         1 running | same    block 3 seq 1
+tok-skipper-1 harvest 2             | admitted  -            applied   2 running | admitted  -            applied   2 running | same    block 4 seq 2
+tok-scientist survey outside=reduced| admitted  -            applied   3      - | admitted  -            applied   3      - | same    block 6 seq 3
+tok-skipper-1 harvest 2             | refused   running      -         4 reduced | refused   running      -         4 reduced | same    block 7 seq 4
+restock 2                           | admitted  -            applied   5 reduced | admitted  -            applied   5 reduced | same    block 8 seq 5
+tok-scientist survey outside=draining| admitted  -            applied   6      - | admitted  -            applied   6      - | same    block 10 seq 6
+set_quota 8                         | refused   not_draining -         7 draining | refused   not_draining -         7 draining | same    block 11 seq 7
+tok-skipper-1 harvest 2             | refused   running/not_draining -         8 draining | refused   running/not_draining -         8 draining | same    block 12 seq 8
+tok-scientist survey outside=running| admitted  -            applied   9      - | admitted  -            applied   9      - | same    block 14 seq 9
+set_quota 40                        | admitted  -            applied  10 running | admitted  -            applied  10 running | same    block 15 seq 10
+tok-skipper-1 harvest 2             | admitted  -            applied  11 running | admitted  -            applied  11 running | same    block 16 seq 11
+tok-scientist survey outside=draining| admitted  -            applied  12      - | admitted  -            applied  12      - | same    block 18 seq 12
+set_quota 8                         | refused   not_draining -        13 draining | refused   not_draining -        13 draining | same    block 19 seq 13
+tok-scientist survey outside=running| admitted  -            applied  14      - | admitted  -            applied  14      - | same    block 21 seq 14
+set_quota 40                        | refused   quota_in_bounds -        15 running | refused   quota_in_bounds -        15 running | same    block 22 seq 15
+set_quota 8                         | admitted  -            applied  16 running | admitted  -            applied  16 running | same    block 23 seq 16
+tok-skipper-1 harvest 2             | admitted  -            applied  17 running | admitted  -            applied  17 running | same    block 24 seq 17
+
+18 calls, 0 differ
+
+a fresh application given the node's stored blocks:
+  first run app hash 4d7d189114eaba15, 23 results, 18 ledger entries, the last fd00eebf16b5b3ea
+  replay    app hash 4d7d189114eaba15, 23 results, 18 ledger entries, the last fd00eebf16b5b3ea
+  results, ledger, app hash: same, same, same
+  versions the entries name, by index: [(0, 8, '1'), (11, 13, '2'), (15, 17, '1')]
+  the holder's check: {'bay': Chain(ok=True, position=None, anchored=True)}
+  the bay's last entry dropped: without an anchor Chain(ok=True, position=None, anchored=None) ; at the holder Chain(ok=False, position=16, anchored=False)
+
+sequence season at ((0, '1', 20.0), (9, '2', 200.0)), replayed by the holder at the adopted plan
+
+a fresh application given the node's stored blocks:
+  first run app hash 16798e35f19a8bf4, 23 results, 17 ledger entries, the last fec6c43225b87391
+  replay    app hash 85430b3707580caf, 21 results, 16 ledger entries, the last 61a696d48bbad574
+  the node halts at sequence index 16 of 18: panic: block.AppHash does not match AppHash after replay. Got 85430B3707580CAF818E6DE2DDC47CFBCF7420F810448A8D04461C17B1C08121, expected 092DA775CBDCECC16BA99D884F4014947716CDF84FA4542002E3DF8143E9A9B0.
+  results, ledger, app hash: DIFFER, DIFFER, DIFFER
+  the first result unlike the recorded one: index 15
+exit status 0
+```
+
+The tests, the run of 20:41:18 to 20:42:22:
+
+```text
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n9_the_designer_proposes_governance_adopts_or_refuses_the_custodian_enacts PASSED [ 14%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n9_the_record_of_revisions_is_one_chain_at_the_holder_and_gives_the_plan PASSED [ 28%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n10_reduced_then_draining_each_refusal_naming_the_posture PASSED [ 42%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n8_the_wrong_bound_the_return_and_each_entry_naming_its_version PASSED [ 57%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n8_the_replay_is_exact_across_both_version_boundaries PASSED [ 71%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n10_a_dropped_last_entry_shows_against_the_holders_anchor_not_without_it PASSED [ 85%]
+notes/mission-3/response-paths/fishery/f2/tests/test_f2_revision.py::test_n9_a_custodian_running_another_declaration_is_found_by_the_holders_replay PASSED [100%]
+========================= 7 passed in 63.94s (0:01:03) =========================
+```
+
+**F2's rows shown:**
+
+| Need | Status | Named test |
+|---|---|---|
+| **N7**, adapt inside the game (F2) | **shown**, above | `test_f2_quota.py`, five tests |
+| **N8**, the drain guard (F2b) | **shown**, above | `test_f2_drain.py`, seven tests |
+| **N8**, the release and its replay (F2c) | **shown**: a wrong bound released at index 9, the return at 14; each entry names its version; the replay exact across both boundaries | `test_n8_the_wrong_bound_the_return_and_each_entry_naming_its_version`; `test_n8_the_replay_is_exact_across_both_version_boundaries` |
+| **N9**, govern the designer and custodian (F2c) | **shown in part**: propose, adopt and refuse, each role at its stage; the record of revisions one chain at the holder, giving the plan; another declaration found by the holder's replay. Not run: adjudication, and an enactment's receipt that never comes (the worker's path, as F2b's) | `test_n9_the_designer_proposes_governance_adopts_or_refuses_the_custodian_enacts`; `test_n9_the_record_of_revisions_is_one_chain_at_the_holder_and_gives_the_plan`; `test_n9_a_custodian_running_another_declaration_is_found_by_the_holders_replay` |
+| **N10**, the custodian's part (F2c) | **shown**: *reduced* then *draining*, each refusal naming the posture; the dropped last entry shown against the holder's anchor, not without one | `test_n10_reduced_then_draining_each_refusal_naming_the_posture`; `test_n10_a_dropped_last_entry_shows_against_the_holders_anchor_not_without_it` |
+
+**F2's other row, not shown yet** (R-5):
 
 | Need | What it waits on | Buildable now, and why not run here |
 |---|---|---|
-| N8, adapt onto the game: the release and its replay | E4, for the replay across both version boundaries, each event naming its version (C-B3.3) | The drain guard is shown above (F2b), on F1's register sensor; the posture needed no more than that sensor path, so E3 is not waited on. Left: the release with a wrong bound, the fix and a return, replayed across both boundaries, in F2c after E4 |
-| N9, govern the designer and custodian | E4, for the chain of revisions and the anchoring pipeline with the holder's replay | The second game's propose, adopt and refuse moves could run now, but the game is about the fishery's size (the synthesis, section 1) and its proof is E4's chain, so it is built once, whole, in F2c after E4 |
-| N10, the custodian's part | E4 for a dropped last entry shown against the holder's anchor | The posture could run now: F1's register sensor is on `dev`, *reduced* is F1's N5 and *draining* is N8's run above. The outage is one scenario, *reduced* then *draining* with the dropped entry, so it runs whole in F2c after E4 |
-| N11, learn | E3 for T2's report case; E4 for the adopted revision's entry; N9's second game | Nothing of it without E3 and E4 |
+| N11, learn | WP36-E3, for T2's report case (on branch WP36-E3c, not on `dev`) | The second game and the adopted revision's entry are F2c's, above; the proposal naming the report case it answers waits for that case |
