@@ -5,6 +5,7 @@ holds (default 14); C-P1.4's role, stage and metric names are hand-built declare
 reach the world model's check in (W5a, W3 and W4 declare them).
 """
 
+import collections
 import dataclasses
 import importlib
 import pkgutil
@@ -210,6 +211,12 @@ def test_c_p1_6_a_missing_or_non_comparable_version_is_refused(version):
         (but("stock", start=float("nan")), "a starting value is finite: world model (stock)"),
         (but("stock", start=(1.0, float("inf"))), "a starting value is finite: world model (stock)"),
         (but("stock", start=[100.0]), "a starting value is frozen: world model (stock)"),
+        (but("stock", start=([1.0],)), "a starting value is frozen: world model (stock)"),
+        (but("stock", start=collections.deque([1.0])), "a starting value is frozen: world model (stock)"),
+        (but("stock", start=((float("nan"),),)), "a starting value is finite: world model (stock)"),
+        (World("fishery", 1, [Kind("a", ("r",), "read")]), "the kinds are a tuple: world model (kinds)"),
+        (dataclasses.replace(WORLD, event_kinds=(EventKind("harvested", ["catch"]),)), "a payload names declared kinds: world model (harvested)"),
+        (but("headroom", derived_from=["catch", "quota"]), "a derived kind names its inputs: world model (headroom)"),
         (but("stock", shape=3), "a shape is a test of a value: world model (stock)"),
         (but("headroom", derived_from=()), "a derived kind names its inputs: world model (headroom)"),
         (but("headroom", derived_from="catch"), "a derived kind names its inputs: world model (headroom)"),

@@ -34,6 +34,8 @@ OTHERS = (
     ("couplings", "coupling"),
 )
 """The other parts' names the world model may not name (C-P1.4), with the word each refusal says."""
+SCALARS = (type(None), bool, int, float, str)
+"""The exact types a starting value's leaves may have: a start is one of them or a tuple of them (default 10)."""
 
 
 @dataclass(frozen=True)
@@ -41,7 +43,8 @@ class Kind:
     """A kind of fact (C-P1.2, C-P1.3, C-P1.8): its `name`; its `authority`, a tuple of exactly one system of record;
     what byoo `does` with it (:data:`DOES`); for a write, what a `refused` confirm leaves (:data:`STATUSES`); for a
     derived kind, the kinds it is `derived_from` (observed, never written); a `start` value, where one is declared
-    (a number is finite); and its `shape`, a test of a value that the state check applies (C-P1.13)."""
+    (exact scalars or tuples of them, each number finite); and its `shape`, a test of a value that the state check
+    applies (C-P1.13)."""
 
     name: str
     authority: tuple[str, ...]
@@ -138,6 +141,17 @@ def _is(value: object, among: tuple[str, ...]) -> bool:
     return type(value) is str and value in among
 
 
+def _leaves(value: object) -> list:
+    """The values in `value` that are not exact tuples, the tuples opened without recursion."""
+    todo, leaves = [value], []
+    while todo:
+        if type(v := todo.pop()) is tuple:
+            todo.extend(v)
+        else:
+            leaves.append(v)
+    return leaves
+
+
 def _kind(label: str, where: str, k: Kind, kinds: set[str], out: list[Refusal]) -> None:
     a = k.authority
     if type(a) is not tuple or len(a) != 1 or not is_name(a[0]):
@@ -157,10 +171,10 @@ def _kind(label: str, where: str, k: Kind, kinds: set[str], out: list[Refusal]) 
                 out.append(Refusal("a derived kind derives from declared kinds", PART, named))
         if not _is(k.does, ("observation",)):
             out.append(Refusal("a derived kind is observed, never written", PART, (label,)))
-    starts = k.start if type(k.start) is tuple else (k.start,)
-    if any(type(v) in (int, float) and not finite(v) for v in starts):
+    leaves = _leaves(k.start)
+    if any(type(v) in (int, float) and not finite(v) for v in leaves):
         out.append(Refusal("a starting value is finite", PART, (label,)))
-    if type(k.start) in (list, dict, set, bytearray):
+    if any(type(v) not in SCALARS for v in leaves):
         out.append(Refusal("a starting value is frozen", PART, (label,)))
     if k.shape is not None and not callable(k.shape):
         out.append(Refusal("a shape is a test of a value", PART, (label,)))
