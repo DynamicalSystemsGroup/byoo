@@ -232,3 +232,13 @@ Size: 59 (`game.py` 10, `rules.py` 4, the test 45).
 | 13:10:14 | the new tests, with F8 and C-P2.9 | red: 3 failed (the empty rules, the entry's step, C-P2.9); the F4 and C-P1.4 tests green |
 | 13:10:26 | the code | green: 345 passed, 7 skipped, 171 xfailed; 109 lines |
 | 13:10:47 | F8 and C-P2.9 taken out for round C | green: `tests/base`, `tests/conformance` 344 passed, 7 skipped, 171 xfailed |
+
+## W3f: the review's round C (F8, C-P2.9 across the rules' names)
+
+- **F8:** C-P2.4's test is parametrized by the expected name and asserts the one refusal exactly. It passed when first run: it pins the current behaviour more tightly.
+- **C-P2.9 (the ACE, item 4):** an event kind's name must be unique across every name of the rules, matching W2's C-P1.5. It may not reuse a lifecycle, stage, step, action, condition or place name, and one that does is refused as "a declared name is declared once", naming it. The deviation places are now read before the event kinds so that they join that set. Payload field names stay local to their event kind. Test: `test_c_p2_9_an_event_kind_is_named_apart_from_every_other_name_of_the_rules`, with an action, a stage, a condition and a place reused.
+
+| Time | Run | Result |
+|---|---|---|
+| 13:13:39 | F8 and the C-P2.9 test | red: C-P2.9 (1 failed); F8 green |
+| 13:13:47 | the event kinds read against the rules' other names | green: `tests/base`, `tests/conformance` 345 passed, 7 skipped, 171 xfailed |

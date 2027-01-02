@@ -184,8 +184,9 @@ class _Reading:
                     )
                 elif not any(_holds(at, b.entry) for a in actions for at in a.afforded):
                     self._refuse("a lifecycle's entry affords a start action (C-P2.10)", *names)
-        kinds = self._event_kinds(self._seq("event_kinds", rules.event_kinds))
         places = self._read("places", rules.places)
+        named = self.every.union(self.stages, self.conditions, places, {a.name for a in actions})
+        kinds = self._event_kinds(self._seq("event_kinds", rules.event_kinds), named)
         self.names = {
             "stages": frozenset(self.stages),
             "aicc": frozenset().union(*self.aicc.values()),
@@ -302,8 +303,10 @@ class _Reading:
         else:
             self._refuse("a declared name is exact text", f"{place}.condition")
 
-    def _event_kinds(self, values: tuple) -> frozenset[str]:
-        seen: set[str] = set()
+    def _event_kinds(self, values: tuple, seen: set[str]) -> frozenset[str]:
+        """The event kinds' names, each apart from the rules' other names in `seen` (C-P2.9)."""
+        seen |= set().union(*self.aicc.values())
+        kinds: set[str] = set()
         for k, e in enumerate(values):
             place = f"event_kinds[{k}]"
             if type(e) is not EventKind:
@@ -311,6 +314,7 @@ class _Reading:
                     "an event kind is a name and a payload shape, with no trigger (C-P2.9)", place
                 )
                 continue
-            self._once(e.name, f"{place}.name", seen)
+            if self._once(e.name, f"{place}.name", seen):
+                kinds.add(e.name)
             self.every |= self._read(f"{place}.payload", e.payload)
-        return frozenset(seen)
+        return frozenset(kinds)

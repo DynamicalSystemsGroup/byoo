@@ -161,26 +161,33 @@ STOCK = Action("close", (Position("open"),), (Guidance("MUST", "stock"),))
 
 
 @pytest.mark.parametrize(
-    ("other", "word", "rules"),
+    ("other", "word", "name", "rules"),
     [
-        ("roles", "role", but(places=("warden",))),
-        ("kinds", "domain kind", but(actions=(START, Action("stock", (Position("open"),))))),
-        ("world_event_kinds", "domain event kind", but(event_kinds=(EventKind("stock"),))),
-        ("metrics", "metric", but(event_kinds=(EventKind("season_closed", ("stock",)),))),
-        ("metric_rules", "metric rule", but(blocks=(SEASON, Loop("open", (*AICC, "stock"))))),
-        ("couplings", "coupling", but(actions=(START, STOCK))),
+        ("roles", "role", "warden", but(places=("warden",))),
+        (
+            "kinds",
+            "domain kind",
+            "stock",
+            but(actions=(START, Action("stock", (Position("open"),)))),
+        ),
+        ("world_event_kinds", "domain event kind", "stock", but(event_kinds=(EventKind("stock"),))),
+        ("metrics", "metric", "stock", but(event_kinds=(EventKind("season_closed", ("stock",)),))),
+        (
+            "metric_rules",
+            "metric rule",
+            "stock",
+            but(blocks=(SEASON, Loop("open", (*AICC, "stock")))),
+        ),
+        ("couplings", "coupling", "stock", but(actions=(START, STOCK))),
     ],
 )
 def test_c_p2_4_a_role_kind_metric_or_other_parts_name_in_the_rules_is_refused_naming_it(
-    other, word, rules
+    other, word, name, rules
 ):
     """C-P2.4: each other part's name declared in the rules, in turn; the first is a deviation place with a role's
     name."""
     names = DeclaredNames(**{other: frozenset({"stock", "warden"})})
-    assert refused(rules, names) in (
-        [f"the rules name no {word} (C-P2.4): rules (stock)"],
-        [f"the rules name no {word} (C-P2.4): rules (warden)"],
-    )
+    assert refused(rules, names) == [f"the rules name no {word} (C-P2.4): rules ({name})"]
     assert refused(GOOD, names) == []
 
 
@@ -272,6 +279,21 @@ def test_c_p2_10_an_entry_at_a_stage_holding_an_aicc_loop_names_a_place_in_it():
     entry = Lifecycle("season", ("open", "closed"), Position("open"))
     assert refused(but(blocks=(entry, Loop("open", AICC)))) == [
         "a lifecycle's entry names a step of its stage's AICC loop (C-P2.10): rules (season, open)"
+    ]
+
+
+def test_c_p2_9_an_event_kind_is_named_apart_from_every_other_name_of_the_rules():
+    kinds = (
+        EventKind("harvest"),
+        EventKind("open"),
+        EventKind("quota_left"),
+        EventKind("close_early"),
+    )
+    assert refused(but(event_kinds=kinds)) == [
+        "a declared name is declared once: rules (harvest)",
+        "a declared name is declared once: rules (open)",
+        "a declared name is declared once: rules (quota_left)",
+        "a declared name is declared once: rules (close_early)",
     ]
 
 
