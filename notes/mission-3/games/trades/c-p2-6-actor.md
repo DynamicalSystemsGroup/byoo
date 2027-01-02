@@ -108,6 +108,8 @@ Default 8 stops at the first rung that meets the need, so the rungs are judged p
 
 ## 6. Proposed text for him (R-15), not applied
 
+*Applied as written by his ruling of Fri 01 Jan 2027, 18:54, option A (`work-packages/MISSION-3-decisions.md`), in unit WP40-T4: C-P2 0.9, C-K2 0.7, C-B5 0.23 and the glossary's* rules.
+
 **C-P2.6** (C-P2, Version 0.8 to 0.9). Invariant, in place of the present text:
 
 > Admissibility reads only stage, step, the prior state (the observed state before the move), the move's parameters, the actor (the verified identity, issuer and subject, C-B4.3; never its claims or its roles), the posterior state (the move's update, C-P1.9, applied to the prior), affordance and, where required, the estimate; the declaration offers a guard no other input. Where a move's update is empty, each fact the move writes is unknown in the posterior: a guard's read of that posterior value is cannot be determined, and its read of the prior is as before.
