@@ -22,6 +22,13 @@ spec = [
 records = [
     "rdflib>=7.6,<8",
 ]
+# The round trip's four pins (WP33): the notes/mission-3 tests that need only these run at the gate (WP36-K4).
+roundtrip = [
+    "grpcio-tools==1.86.1",
+    "grpcio==1.86.1",
+    "protobuf==7.37.1",
+    "websockets==17.4",
+]
 
 [build-system]
 requires = ["uv_build>=0.9.18,<0.10"]
