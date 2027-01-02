@@ -122,3 +122,18 @@ def test_n9_a_malformed_revision_is_refused_not_a_crash():
     after = [[["not admissible"], ["after_in_force"]]]
     assert [o[1] for o in node] == [formed, formed, [], [], after, after, []]
     assert rv.plan_of(run["first"].run.ledger) == rv.PLAN[:2] and run["same"]
+
+
+def test_n9_a_dispute_is_settled_by_the_adjudicator_alone_and_recorded():
+    """The custodian disputes the adopted revision; governance's ruling is not permissible to the
+    role; the adjudicator upholds version 2, an entry naming it, and the custodian enacts it."""
+    m, s = rv.move, rv.STEPS
+    steps = [s[0], s[2], m("custodian", "dispute")]
+    steps += [m(w, "adjudicate", version="2", ruling="upheld") for w in ("council", "tribunal")]
+    run = rv.through(rv.REVISIONS, [*steps, s[3]], "tok-designer")
+    node = outcomes(run)
+    assert [o[:3] for o in node[:3] + node[4:]] == [ADMITTED] * 5
+    assert node[3][1] == [[["not permissible to the role"], ["adjudicate"]]]
+    (ruled,) = [z for z in run["first"].run.ledger if z.env.kind == "ruled"]
+    assert ruled.payload == {"version": "2", "ruling": "upheld"} and run["same"]
+    assert rv.plan_of(run["first"].run.ledger) == rv.PLAN[:2]

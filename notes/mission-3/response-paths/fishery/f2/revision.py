@@ -47,32 +47,38 @@ c6 = q.c8.rg.c6
 NAME, DEPLOYMENT = "extended fishery", "fishery"
 """The governed game's name in every entry's versions, and the second game's one case."""
 ACTORS = {"designer": ("design",), "council": ("governance",), "custodian": ("operations",)}
+ACTORS |= {"tribunal": ("adjudication",)}
 WHO = {f"tok-{s}": Who(f"{ap.ISSUER}#{s}", claims) for s, claims in ACTORS.items()}
 ROLES = Roles(
     {"design": frozenset({"designer"}), "governance": frozenset({"governance"})}
-    | {"operations": frozenset({"custodian"})},
+    | {"operations": frozenset({"custodian"}), "adjudication": frozenset({"adjudicator"})},
     frozenset(
         {("designer", "propose", "*"), ("governance", "adopt", "proposed")}
         | {("governance", "refuse", "proposed"), ("custodian", "enact", "adopted")}
+        | {(r, "dispute", "adopted") for r in ("designer", "custodian")}
+        | {("adjudicator", "adjudicate", "in adjudication")}
     ),
 )
 """C-K1.3: each duty a role's, by stage; the designer may not adopt, nor governance enact."""
 STAGES = {"propose": "proposed", "adopt": "adopted", "refuse": "in force", "enact": "in force"}
+STAGES |= {"dispute": "in adjudication", "upheld": "adopted", "overturned": "in force"}
 EVENTS = (
     EventKind("staged", stage=True, fields=("stage",)),
     EventKind("proposal", action="propose", fields=("version", "bound")),
     EventKind("enacted", action="enact", fields=("version", "at")),
+    EventKind("ruled", action="adjudicate", fields=("version", "ruling")),
 )
 LEDGER = (
     LogRule("staged", "ledger", ("stage",), sigma=True),
     LogRule("proposal", "ledger", ("version", "bound")),
     LogRule("enacted", "ledger", ("version", "at")),
+    LogRule("ruled", "ledger", ("version", "ruling")),
     LogRule("refusal", "ledger", ("decision", "move_result")),
 )
 
 
 def as_adopted(x):
-    """The version enacted is the one proposed and adopted."""
+    """The version named is the one proposed."""
     r = x.observation.get((x.case, "proposed"))
     return None if r is None else r.value == x.param("version")
 
@@ -106,6 +112,14 @@ def revisions():
             ),
             Action("adopt", at=("proposed",)),
             Action("refuse", at=("proposed",)),
+            Action("dispute", at=("adopted",)),
+            Action(
+                "adjudicate",
+                frozenset({"version", "ruling"}),
+                ("in adjudication",),
+                valid=lambda p: p.get("ruling") in ("upheld", "overturned"),
+                guards=(("MUST", "as_adopted"),),
+            ),
             Action(
                 "enact",
                 frozenset({"version", "at"}),
@@ -114,8 +128,8 @@ def revisions():
                 guards=(("MUST", "as_adopted"), ("MUST", "after_in_force")),
             ),
         ),
-        lambda action, at, p: Pos(STAGES[action]),
-        dict.fromkeys(("proposed", "adopted", "in force"), facts),
+        lambda action, at, p: Pos(STAGES[p["ruling"] if action == "adjudicate" else action]),
+        dict.fromkeys(("proposed", "adopted", "in force", "in adjudication"), facts),
         (
             Condition("as_adopted", as_adopted, frozenset({"proposed"})),
             Condition("proposal_formed", proposal_formed, frozenset()),
