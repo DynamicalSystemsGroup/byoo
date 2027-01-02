@@ -236,6 +236,7 @@
 - A write the system of record declines for a reason other than a token mismatch is a declared status, not a refusal type: deferred, staged or compensated, named on the result (C-B1.7, C-B5.15).
 - The source of the oracle's probe batch (C-B2): settled by his ruling of 1 Jan 2027, 19:30 (C-B2.3: assembly calls no oracle, so there is no probe batch).
 - The time slice of a partition, and the partition of events that belong to no case: moved with the partitions to the custodian (C-B3.7, moved). The chain for events that belong to no case: settled by C-B3.8 (one chain of no case, which also takes every entry of a case the rig does not hold and every event with no sequence index but one whose caller was identified and whose case the rig holds).
+- A declared starting value (C-B1.18): no part declares a fact's starting value yet; phase 4's build adds the form (base defect 13). Until then that source is empty, and the check runs on the other three.
 - The refusal type for a pipeline that definitively declines or errors on append: none in `README.md` section 5's set (F-B20), and none fits. An unreachable pipeline, or an append of unknown outcome, is read as cannot be determined (C-B3.13). Named for M5.
 
 **Terms not in `terms.md` or `MISSION-2.md`**: consistency scope; canonical byte form (item (b)'s own words); probe batch; content digest; anchor; the role among the actor's bundle fields.

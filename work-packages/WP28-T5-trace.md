@@ -20,14 +20,19 @@ His answers, `work-packages/MISSION-3-decisions.md`, Fri 01 Jan 2027, 22:26, on 
 | 10 | Design README, the 22:19 index row, last cell | "H20 needs no rule (physical coupling decides); [...]; refuse both" | "H20 needs no rule (physical coupling decides), the candidate's H20 line and the packet's H20 row reworded (WP28-T5); [...]; refuse both, carried in C-B1 (Version 0.9) (WP28-T5)" | As change 9 |
 | 11 | `whole-design-review.md`, section 1's summary of 2.2 | "H20: may a binding declare that a write needs a known append, so that no write applies unrecorded while the ledger is down (C-B5.18)?" | "H20, answered at 22:26: no rule, and C-B5.18 stands as written." | His answer of 22:26 on H20; PM15's fix round |
 | 12 | `whole-design-review.md`, the N10 coverage row | "\| 0, and 2 for the ledger down \| [...]; for play while the ledger is down, H20 \|" | "\| 0 \| [...]; for play while the ledger is down, the physical build, which the custodian's operating guide states (`MISSION-3-decisions.md`, 22:26; C-B5.18 as written) \|" | The 22:26 row: the ledger-down part is met by the physical choice, rung 0 with the guide; PM15's fix round |
+| 13 | `t4-actuation.md`, B's text (two places) | "C-B1.18 (drafted)"; "adds C-B1.18 [...] Numbered C-B1.18 because G5b proposes a C-B1.17;" | "C-B1.19 (drafted; C-B1.18 went to the open-circuit check, WP28-T5)"; "adds C-B1.19 [...] Numbered C-B1.19 because G5b's C-B1.17 and the open-circuit check's C-B1.18 are taken;" | Review round A, item 1; historical traces and decisions rows left as they are |
+| 14 | `synthesis.md`, T4's B text bullet (line 99) and the picks paragraph (line 175) | "C-B1.18" (four times); "because G5b proposes a C-B1.17;" | "C-B1.19"; "because G5b's C-B1.17 and the open-circuit check's C-B1.18 (WP28-T5) are taken;" | Review round A, item 1 |
+| 15 | `bindings.md`, Gaps and terms | (none) | "A declared starting value (C-B1.18): no part declares a fact's starting value yet; phase 4's build adds the form (base defect 13). Until then that source is empty, and the check runs on the other three." | Review round A, item 2 |
+| 16 | `parts.md`, C-P2's Refusals | "a duplicate event kind. At run time" | "a duplicate event kind; a stage no path from its lifecycle's entry can reach, refused by assembly's check of C-B1.18. At run time" | Review round A, item 3: a pointer with no change of meaning, so C-P2's Version (0.11) is not raised |
+| 17 | Design README, the 22:06 index row, last cell | "(WP28-T5), C-B1.18 \|" | "(WP28-T5) \|" | Review round A, item 4 |
 
 The 22:26 row needs no index row of its own, since it doesn't carry the phrase the index lists. `spec/` is not edited: the build is phase 4's (base defect 13).
 
 ## Checks
 
-All run in the worktree after `git add` of the five files, on Fri 01 Jan 2027, 22:31 to 22:32, and again after PM15's fix round (changes 11 and 12) at 22:33:
+All run in the worktree after `git add` of the changed files (five, then seven from round A), on Fri 01 Jan 2027, 22:31 to 22:32, again after PM15's fix round (changes 11 and 12) at 22:33, and after review round A (changes 13 to 17) at 22:38:
 
 - `tests/scripts/test_trade_studies.py`, `test_design_record.py`, `test_no_local_paths.py`, `test_record_pointers.py` and `tests/contract_examples`: 352 passed, 14 xfailed.
-- `ruff format --check` on the five files: already formatted.
+- `ruff format --check` on the changed files: already formatted.
 - `scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt`: no listed word.
 - No added line carries the phrase that marks a row for the index of items shown to him.
