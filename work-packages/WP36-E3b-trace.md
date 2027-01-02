@@ -46,6 +46,10 @@ The round's run, 19:19:29 to 19:20:58: `test_reporting.py`, `test_applied.py`, `
 
 `Hookup.ours()` read `p["case"]` on any post under byoo's event type, so a post of no form raised where the 09:55 rule wants no reading. Test first: `test_the_09_55_rule_a_keyed_post_of_no_form_gives_no_reading` failed with `TypeError` (a payload not a mapping), and, once metadata not a mapping was added, with `AttributeError`. `ours()` now keeps only posts whose metadata is a mapping under byoo's event type and whose payload, case, fact and text have byoo's form (`formed`); `record`, `held` and the resend read nothing else, and player and key were already read by `.get`. Commit `186260449`; `test_reporting.py -v` 6 passed, re-pasted in `fishery/README.md` (19:42:32 to 19:42:53).
 
+## The Slack reading side (PM15, from E3c's delta review; made in E3c's round C)
+
+`Hookup.read()` wraps `ours()`: a refusal, a page of no form or a cursor given twice (`ours()` now stops when a cursor repeats) gives no reading, and `record` and `held` call it; the resend's search keeps `ours()`, so a refusal there still raises. Test first: `test_the_09_55_rule_a_refusal_or_a_page_of_no_form_gives_no_reading` failed with `ConnectionError: ratelimited`.
+
 ## Checks
 
 Pasted in `fishery/README.md`: the run of 19:07:06 to 19:07:26 (10 calls, 0 differ; the replay the same; exit 0), and `test_reporting.py -v`, run from 19:06:41 to 19:07:01 (`4 passed in 19.85s`). Each run's node was started and stopped by `compare.serving`, by its own PID. The CometBFT processes left afterwards belonged to other units (all started after 19:07:26), and none was touched.

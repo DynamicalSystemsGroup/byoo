@@ -130,3 +130,24 @@ def test_the_09_55_rule_a_keyed_post_of_no_form_gives_no_reading():
     assert hookup.record(("r1", "notice")) is None and hookup.held() == ()
     hookup.write(("r1", "notice"), "fine")
     assert hookup.record(("r1", "notice")) == ("fine", 1)
+
+
+def test_the_09_55_rule_a_refusal_or_a_page_of_no_form_gives_no_reading():
+    """The reading side: a refusal, a reply or page of no form, or a cursor given twice gives no
+    reading, never a crash or an endless read; the resend's search still raises on a refusal."""
+    hookup, key = r.Hookup(r.Slack([r.CHANNEL], r.SCOPES)), ("r1", "notice")
+    hookup.write(key, "kept")
+    loop = {"ok": True, "messages": [], "response_metadata": {"next_cursor": "7"}}
+    odd = (
+        {"ok": False, "error": "ratelimited"},
+        {"ok": True},
+        "<html>",
+        {"ok": True, "messages": [3]},
+        loop,
+    )
+    for reply in odd:
+        hookup.reading.conversations_history = lambda reply=reply, **_: reply
+        assert hookup.record(key) is None and hookup.held() == ()
+    hookup.asking = dict.fromkeys(r.CARRIED, "7")
+    with pytest.raises(ConnectionError):
+        hookup.write(key, "again")

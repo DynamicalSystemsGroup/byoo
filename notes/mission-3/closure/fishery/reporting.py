@@ -122,8 +122,9 @@ class Hookup:
 
     def ours(self):
         """byoo's posts of its form, oldest first: the channel's history, page by page, with its metadata."""
-        got, cursor = [], None
-        while True:
+        got, cursor, seen = [], None, set()
+        while cursor not in seen:  # a cursor given twice would read forever
+            seen.add(cursor)
             page = self.reading.conversations_history(
                 channel=self.channel, cursor=cursor, limit=50, include_all_metadata=True
             )
@@ -137,13 +138,21 @@ class Hookup:
                     for m in got[::-1]
                     if formed(m)
                 ]
+        raise ConnectionError(f"the cursor {cursor!r} given twice")
+
+    def read(self):
+        """byoo's posts; a refusal or a page of no form gives none (the 09:55 rule)."""
+        try:
+            return self.ours()
+        except (ConnectionError, KeyError, TypeError, AttributeError):
+            return []
 
     def record(self, key):
-        posts = [p for p in self.ours() if (p["case"], p["fact"]) == key]
+        posts = [p for p in self.read() if (p["case"], p["fact"]) == key]
         return (posts[-1]["text"], len(posts)) if posts else None
 
     def held(self):
-        return tuple(dict.fromkeys((p["case"], p["fact"]) for p in self.ours()))
+        return tuple(dict.fromkeys((p["case"], p["fact"]) for p in self.read()))
 
     def write(self, key, value):
         """A new post carrying the actuation's fields (C-B1.15); one whose key is already posted for
