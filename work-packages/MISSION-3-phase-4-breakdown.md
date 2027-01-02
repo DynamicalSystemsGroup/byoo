@@ -36,7 +36,7 @@ Each line gives the package's goal and what it fixes for those after it. Sizes a
 | WP46 | **The engine slot's sequencing filling** | CometBFT as the adopted engine for games that declare sequencing: the application side, the clock item at each block's head, each coupling's answer recorded in the block for replay, several validators judging another proposer's block as their own (the engine inputs O-4, O-5, O-8, O-10, O-11, O-13, and C8h), O-21's bound on a game's own timestamps, and the stuck oracle call's cap, with the engine run out of process | Moves that settle by a later receipt, on a real engine | 3 to 5 |
 | WP47 | **The adapter: MCP and the command line** | Each game served as MCP tools, one per action and case, from the listing (C-B5.22), and as a command line (S12), starting with S12's spike check (its own wire comes back only if the spike fails) | How designers and players reach a game. Phase 5's examples run through it | 3 to 4 |
 | WP48 | **The image** | The two-stage Containerfile (S13), built and run locally | A deployable rig | 1 |
-| WP49 | **Phase 4 close** | The closure's fishery and the four test games moved from the phase 3 harness onto the base, with the same results; every clause of the suite accounted for; the line count and the import graph; a fresh acceptance review | M7 | 2 to 3 |
+| WP49 | **Phase 4 close** | The closure's fishery and the four test games moved from the phase 3 harness onto the base, with the same results; every clause of the suite accounted for; the core's line count (the figure R-12 bounds, not all of `src/byoo`) under 14,998, and the import graph; a fresh acceptance review | M7 | 2 to 3 |
 
 **Order and overlap:**
 1. WP41 comes first.
