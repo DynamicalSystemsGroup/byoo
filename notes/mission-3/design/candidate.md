@@ -85,6 +85,7 @@ Earlier readings, each revisable, listed so he sees them and never has to rule o
 18. **A guard may read the mover's identity** (his ruling on WP40-T1): `spec/`'s `Belief` gains the actor's issuer and subject, and `decide` and the listing pass it. The contract text is applied in phase 3, and the base follows in phase 4.
 19. **No execute answer held as a signal** (WP36-E3a; closure README gap 9): `spec/` takes an execute's answer only in the resolution that asks for it, and holds none under the move's identity. C-B2.6, as he ruled on 31 Dec, makes that answer a signal byoo holds whenever it's given (C-B5.34, C-B5.36, C-B5.37), and the contract states the departure. E3a's oracle rows stand in for now, for this reason.
 20. **`spec/`'s oracle lags C-B2** (S10 findings 2 and 3; closure README gap 6): there's no assembly probe or signature check (C-B2.3); +inf passes `nonneg` (C-B2.4); a wrong output count fails as a `zip` error rather than a refusal; and the estimate's measures have no call bound (C-B2.6).
+21. **Actuated writes logged as observed** (WP36-E4-G1): `spec/`'s `entry` takes an entry's provenance from the event's kind, so when an actuation raises a kind the game declares, it is logged as observed, against C-B3.2 and C-K6.6. The fishery works around it by giving the provenance "actuated".
 
 A fourth WP40 finding, that `spec/` keeps no state of play apart from what is observed, waits on WP40-T2's reading of C-P2.6 against C-P1.11. It joins this list if T2 finds it a `spec/` gap.
 
@@ -93,6 +94,7 @@ A fourth WP40 finding, that `spec/` keeps no state of play apart from what is ob
 - **N1. Emulated platforms** (WP34's conditions; WP40 default 6): the chat, repository and document-store hookups run against emulated platforms shaped by each platform's public interface, not live accounts. Connecting a live account is the custodian's, at deployment.
 - **N2. Reported provenance** (H18, his): a report carries the provenance its reporter gives, and byoo does not verify it.
 - **N3. The persistence rule** (phase 5's template game): what a game keeps between runs is settled with the template game, not in phase 3.
+- **N4. Tamper-evidence beyond the hash chain** (PC3; WP36 default 4): the tree, a signed head and trusted time each need a new dependency or binary. A new binary is his, so the choice comes with its phase.
 
 **Inputs for the engine that settles writes by a later receipt** (WP35's observations trade, with the list in its mitigations README): six engine-side phase 4 inputs (O-4, O-5, O-8, O-10, O-11, O-13). Three of them make one design point: with several validators, a node must judge another proposer's block as it judges its own intake and reads. Six observations were accepted, each with its reach, among them O-3 (a refusal held at a crash is not reloaded on restart) and O-15 (a log buffer grows with stray receipts until the next request); neither is a design gap, since the design rebuilds held state from the blocks and the rig's file.
 
