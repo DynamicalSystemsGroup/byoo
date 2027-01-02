@@ -1,0 +1,180 @@
+"""WP36-E3a: the oracle's execute job with its bound (C-B2); each test names its clause.
+
+One run of the cached CometBFT v0.38.17 on 127.0.0.1, the node started and stopped by its own PID
+(WP33's ``compare.started``), then a replay of its stored blocks by a fresh application. The tests of
+assembly need no node (the ACE, ``WP36-decisions.md``, 18:04).
+"""
+
+import inspect
+import json
+import time
+from types import SimpleNamespace
+
+import oracle as o
+import pytest
+
+CANNOT, MALFORMED, FAILED = "cannot be determined", "malformed measure output", "code failure"
+
+
+@pytest.fixture(scope="module")
+def run():
+    return o.played()
+
+
+def readings(rows):
+    return [r[0][4] for r in rows]
+
+
+def test_c_b2_1_one_row_per_state_in_its_order_through_the_node(run):
+    lines, status, _, rows = run
+    assert status == 0 and lines[-5] == f"{len(o.STEPS)} calls, 0 differ", "\n".join(lines)
+    assert readings(rows)[1:4] == ["4,0", "4,0; 7.6,8", "4,0; 7.6,8; 8.6,13"]
+    assert [r[0][:3] for r in rows[1:4]] == [["admitted", [], "applied"]] * 3
+
+
+def test_c_b2_2_a_plain_callable_drops_in():
+    assert not {"names", "version"} & set(dir(o.project))
+    assert o.face().oracle is o.project and o.face().bound == o.DECLARED
+
+
+class Unread:
+    """An engine whose report of its names raises."""
+
+    names = property(lambda self: 1 / 0)
+
+    def __call__(self, batch):
+        return [(0.0, 0.0)] * len(batch)
+
+
+class Lying(list):
+    """An output that says it is one row long."""
+
+    def __len__(self):
+        return 1
+
+
+class Hidden:
+    """An engine whose name, signature and form cannot be read."""
+
+    __signature__ = property(lambda self: 1 / 0)
+
+    def __getattr__(self, name):
+        raise RuntimeError(name)
+
+    def __repr__(self):
+        raise RuntimeError("no form")
+
+    def __call__(self, batch):
+        return [(0.0, 0.0)] * len(batch)
+
+
+DIFFER = "reported names that differ from the declaration"
+
+
+@pytest.mark.parametrize(
+    ("oracle", "kind"),
+    [
+        (type("Five", (Unread,), {"names": 5})(), DIFFER),
+        (Unread(), DIFFER),
+        pytest.param(Hidden(), DIFFER, id="hidden"),
+        (42, "no call"),
+        (lambda: [(0.0, 0.0)], "a signature that does not take a batch"),
+    ],
+)
+def test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle(oracle, kind):
+    with pytest.raises(o.Refused) as found:
+        o.assemble(oracle)
+    assert found.value.kind == kind and "depletion" in str(found.value)
+
+
+def test_c_b2_3_assembly_checks_without_calling_the_oracle():
+    """His ruling of 19:30 (oracle sweep #4): the call, signature, names, version and bound are
+    checked, and the engine is never called; a wrong shape is C-B2.4's, on every real call."""
+    calls = []
+    assert o.assemble(lambda batch: calls.append(batch)).bound == o.CUSTODIAN and calls == []
+
+
+def test_c_b2_3_reported_names_or_version_that_differ_are_refused():
+    def told(batch):
+        return [(0.0, 0.0)] * len(batch)
+
+    told.names, told.version = o.METRICS, o.d.VECTOR_VERSION
+    assert o.assemble(told).oracle is told  # a conforming report assembles
+    told.names = ("depletion", "overcatch")
+    with pytest.raises(o.Refused, match="reported names"):
+        o.assemble(told)
+    told.names, told.version = o.METRICS, "2"
+    with pytest.raises(o.Refused, match="reported version"):
+        o.assemble(told)
+
+
+def test_c_b2_4_malformed_output_refused_on_every_call_through_the_node(run):
+    _, _, _, rows = run
+    assert readings(rows)[4] == "; ".join([MALFORMED] * 4)  # NaN, negative, one too many, too few
+    assert readings(rows)[5] == f"{MALFORMED}; {MALFORMED}"  # a row short: the whole call
+
+
+@pytest.mark.parametrize(
+    "out",
+    [None, {"raised": "x"}, [(0.0, 0.0)] * 2_500_000, [("x" * 2**20, 0.0)], [(True, 0.0)]]
+    + [[(10**4000, 0.0)], Lying([(0.0, 0.0)] * 2_500_000)],
+    ids=["none", "a fault's form", "2.5M rows", "a 1 MB string", "a bool", "a long int", "lying"],
+)
+def test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed(out):
+    """The proposer's record of an engine's output is never its raw output (the 09:55 rule): a block
+    holds at most the batch's shape, and the resolution reads it as malformed measure output."""
+    app = SimpleNamespace(oracle=lambda batch: out, current="t")
+    app.answers = {"t": o.OracleApp._ask(app, {"params": {"levels": "30"}})}
+    assert len(json.dumps(app.answers["t"])) < 100
+    scoped = SimpleNamespace(items=(None,))
+    assert all(isinstance(r, o.ex.Malformed) for r in o.OracleApp._hook(app, scoped))
+    assert all(isinstance(r, o.ex.Malformed) for r in o.checked(1, out))  # and the base alike
+
+
+def test_c_b2_5_three_types_told_apart_on_one_oracle_through_the_node(run):
+    _, _, _, rows = run
+    assert readings(rows)[1] == "4,0" and readings(rows)[4].startswith(MALFORMED)
+    assert readings(rows)[6:9] == [FAILED, CANNOT, CANNOT]  # a fault; at the bound, twice
+
+
+def test_c_b2_6_the_game_s_shorter_bound_through_the_node_and_no_stall(run):
+    """Level 96 answers within the custodian's bound but after the game's: cannot be determined, its
+    late answer held for no one; 97 never answers, and the harvest after it resolves."""
+    lines, _, _, rows = run
+    time.sleep(o.LATE)
+    assert o.DECLARED < o.LATE < o.CUSTODIAN and readings(rows)[7:9] == [CANNOT, CANNOT]
+    assert o.face().late and all(ok for ok, _ in o.face().late)
+    assert rows[9][0][:3] == ["admitted", [], "applied"]
+    assert lines[-2:] == [
+        "  the oracle asked in the replay: 0 times",
+        "  results, app hash, node running: same, same, same",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("bound", "shown"),
+    [
+        (2.0, "2"),
+        ("0.3", "'0.3'"),
+        (True, "True"),
+        pytest.param(10**400, "1000", id="a long int"),
+        pytest.param(Hidden(), "<Hidden", id="hidden"),
+    ],
+)
+def test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly(bound, shown):
+    with pytest.raises(o.Refused, match=f"a bound of {shown}") as found:
+        o.assemble(o.project, declared=bound)
+    assert found.value.oracle == "project"
+    assert o.assemble(o.project).bound == o.CUSTODIAN  # none declared: the custodian's
+
+
+def test_c_b2_7_the_oracle_sees_only_its_batch_through_the_node(run):
+    assert list(inspect.signature(o.project).parameters) == ["batch"]
+    assert o.SEEN and all(set(s) == {"stock"} for batch in o.SEEN for s in batch)
+
+
+def test_c_b2_8_an_answer_moves_nothing_through_the_node(run):
+    """No answer is written as a reading or an observation: after eight projections, four of them of
+    other stock levels, the harvest reads the stock the season opened on."""
+    _, _, _, rows = run
+    assert rows[9][0][4] == rows[0][0][4] == 40.0

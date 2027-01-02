@@ -6,6 +6,7 @@ Three runs of the cached CometBFT v0.38.17 on 127.0.0.1, each node started and s
 Three tests need no node: ``spec/``'s estimate (G1) and the two slots' refusals at assembly.
 """
 
+import dataclasses
 from types import SimpleNamespace
 
 import pytest
@@ -147,3 +148,20 @@ def test_from_update_an_update_over_an_unknown_fact_is_not_called():
     obs = {("bay", "stock"): SimpleNamespace(value=mark, time=0)}
     got = fill({"move": ex.Act("restock", "bay", {"amount": 5.0}, None), "observation": obs})
     assert got["questions"].as_if == ({"bay": {"stock": mark}, "cove": {"stock": 70.0}},)
+
+
+def test_a_warned_line_read_as_the_unknown_mark_shows_it_as_the_base_does(monkeypatch):
+    """WP37-H3: the census gives the mark; a warned line shows it with its reason, the node as the base."""
+    mark, kit = ex.UnknownFact("an unknown fact: the census is out"), ap.Sensor
+
+    def sensor(name, world, reads, **how):
+        made = kit(name, world, reads, **how)
+        look = lambda w, k: (got := w.record(k)) and (mark, got[1])
+        return dataclasses.replace(made, view=look) if name == "census" else made
+
+    monkeypatch.setattr(ap, "Sensor", sensor)  # a TypeError in slots.reading before
+    steps, c = s.SEQUENCES["coupled"], ap.carrier
+    plan = [t for _, t in ap.actors.calls(s.COUPLED, steps, ap.CREDENTIAL)]
+    node = [o for o, *_ in c.in_process(c.Carrier(s.COUPLED), plan)]
+    assert node == ap.actors.on_base(s.COUPLED, steps, ap.CREDENTIAL)
+    assert any(str(o[4]).startswith(f"unknown: {mark.reason} ") for o in node)
