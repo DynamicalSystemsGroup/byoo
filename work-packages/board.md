@@ -5,11 +5,11 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 
 **Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-43. pm15-43: WP36-K2. pm15-41: WP36-E3c, E4c, E5c, E1c (`303865ae8`). pm15-42: WP40-G1.3 with G1.3b, G2.3, G3.3, G4.3, G1.2b, L1 to L4, K, WP37-N10, WP36-K5 (`53184b01b`). Earlier gates are in the decisions files.
 
-**Accepted:** WP33, WP34, WP35, WP38, WP39, and WP40 (the ACE, Sat 02 Jan 2027, WP40-decisions).
+**Accepted:** WP33, WP34, WP35, WP38, WP39, WP40 and WP36 (the ACE, Sat 02 Jan 2027, in their decisions files).
 
 **In flight:**
-- **WP36, the critical path:** K2, the last unit (branch WP36-K2, rounds 1 and 2 committed, round 3 writing): every stand-in and in-part row cites its section 4 item (N1 widened; N6, the contract test forms phase 3 did not run), `closure/fishery/tests/test_table.py` pins it, the close rule reworded to the scope (the ACE, 23:51), the one command and its run, the progress record and INDEX row. Then its fresh review, gate pm15-43, and WP36's acceptance. Closure counts: 6 working, 15 working in part, 7 stand-in in part, 13 stand-in, 0 missing.
-- **WP37:** C, the last step (brief `wp37-c-brief.txt`): N4 cited from E3c, N11 shown on F2c's build. Then its review, gate, and WP37's acceptance.
+- **WP36:** accepted by the ACE, Sat 02 Jan 2027, after gate pm15-43 (K2). Closure counts: 6 working, 15 working in part, 7 stand-in in part, 13 stand-in, 0 missing.
+- **WP37, now the critical path:** C, the last step (branch WP37-C): N4 cited from E3c, N11 shown on F2c's build; review passed with fixes, round A writing (the register read whole, three pins, the app-hash note, and the driver's 10**400 crash fixed). Then gate pm15-44 and WP37's acceptance.
 - **WP28:** G-1 and G-4, the packet's last checks, after WP36 and WP37.
 
 **Standing calls to carry (in every brief):** MISSION-3-decisions 02:22 (gaps traded, never deferred; a contract-meaning re-trade or a new binary is his, R-15); the ACE's 09:24 review bound and 09:55 crash rule; the failed-read rule (cannot be determined, never a crash); the frozen list (a new finding to the ACE for a section 4 number; a new unit only for a crash or a wrong result); the kind rules of 23:14 and 23:23 (the kind judges the contract; cannot be said only at rungs 2 and 3).
@@ -336,7 +336,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP36-E5 | writer | WP36-E5 | merged | S12's adapter, S13's Containerfile; gate pm15-36; E5b built (rounds A to D), gate pm15-39 |
 | WP36-E5b | writer | | merged | | the lost reply narrowed, the seam's settings, B1 under the ACE's (a); gate pm15-39 |
 | WP36-E5c | writer | WP36-E5c | merged |  | an unreadable input reads unknown before the estimate; gate pm15-41 |
-| WP36-K2 | writer, reviewer | | merged | | the table closed, the one command; every stand-in and in-part row cites a section 4 item (N1, N6); gate pm15-43 |
+| WP36-K2 | writer, reviewer | | merged | | the table closed, the one command; every stand-in and in-part row cites a section 4 item (N1, N6); gate pm15-43; WP36 accepted by the ACE, Sat 02 Jan 2027 |
 | WP36-K0 | writer | WP36-K0 | merged | | the notes tests at the gate on the lock alone; PINNED; lint and format of the tested notes folders; gate pm15-38 |
 | WP36-K3 | writer | WP36-K1 | merged | | the kit's supply guarded (issued as K1); gate pm15-38 |
 | WP36-K4 | writer | | merged | | the four pins as the roundtrip dev group; CI runs the pinned design tests; gate pm15-40 |
