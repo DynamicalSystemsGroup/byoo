@@ -122,6 +122,30 @@ def several(decl, plain, rules, entries):
     return fill
 
 
+def readable(decl, calls):
+    """``calls`` with each numeric metric input no read gave, or of no form (not a finite number), read first as the
+    unknown mark naming it: its measure is not called and the estimate cannot be determined (C-P2.6; base defect 29,
+    ``spec/``'s side); malformed measure output stays the measure's (C-B2.4)."""
+
+    def one(c, k, v):
+        fit = isinstance(v, ex.UnknownFact) or type(v) in (int, float) and abs(v) < float("inf")
+        bad = not fit and (decl.shape or {}).get(k) in (int, float)
+        why = "not read" if v is None else "of no form"
+        return ex.UnknownFact(f"the input {k!r} of {c!r} is {why}") if bad else v
+
+    def marked(inputs):
+        return inputs and tuple(
+            {c: {k: one(c, k, v) for k, v in row.items()} for c, row in m.items()} for m in inputs
+        )
+
+    def fill(i):
+        if isinstance(q := i["questions"], ex.Questions):
+            i = {**i, "questions": q._replace(now=marked(q.now), as_if=marked(q.as_if))}
+        return calls(i)
+
+    return fill
+
+
 def regrowth(values, t):
     return {(c, "stock"): f.grown({"stock": values[(c, "stock")]}, 1)["stock"] for c in d.CASES}
 
@@ -148,7 +172,7 @@ class Run:
             sensors,
             Actuator(self.decl, self.world, alias=d.ALIAS),
             components.Custodian(AUTHORITY.identify, self.pipeline),
-            oracle_calls=components.oracle_calls(d.MEASURES),
+            oracle_calls=readable(self.decl, components.oracle_calls(d.MEASURES)),
         )
         wraps = dict(fills)
         if rules is not None:

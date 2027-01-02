@@ -8,6 +8,7 @@ carrier, and the listing as a query. One test needs no node: the stand-in author
 import applied as ap
 import pytest
 from functional import base as ex
+from logical import components, oracles
 
 LAST = len(ap.SEQUENCES["season"]) - 1
 
@@ -116,3 +117,33 @@ def test_c_k4_7_an_estimate_of_no_value_is_refused_where_a_bound_rule_refuses_an
         kept = ex.refused([("cannot be determined", "handler")])
         fill = ap.several(decl, lambda i, v=kept: {"verdict": v}, ap.d.RULES, ap.d.ENTRIES)
         assert fill({"move": move, "estimate": est})["verdict"] == kept
+
+
+def judged(value, measures=ap.d.MEASURES):
+    """The harvest's estimate on the cove's quota ``value`` (none: unread), measures asked, verdicts."""
+    decl, asked, move = ap.d.extended(), [], ex.Act("harvest", "bay", {"haul": 1.0})
+    values = {k: v for k, v in {**ap.d.RECORDS, ("cove", "quota"): value}.items() if v is not None}
+    seen = oracles.inputs(decl, dict.fromkeys(ap.d.CASES), values)
+    fns = [lambda c, f=f: (asked.append(f), f(c))[1] for f in measures]
+    q = ex.Questions(seen, seen, {})
+    raw = ap.readable(decl, components.oracle_calls(fns))({"questions": q})
+    est, plain = components.metric_evaluation(decl)(raw)["estimate"], components.rule_check(decl)
+    fills = (ap.several(decl, plain, ap.d.RULES, e) for e in ({}, ap.d.ENTRIES))
+    return est, asked, [f({"move": move, "estimate": est})["verdict"] for f in fills]
+
+
+def test_an_unreadable_input_reads_unknown_before_the_measure_warned_alone_refused_when_bound():
+    """A quota unread or of no form (C-P2.6; base defect 29, spec/'s side): no overcatch measure, so cannot
+    be determined naming the input; inform only alone warns (C-K4.7, C-B5.24), a bound rule refuses."""
+    for value in (None, float("nan"), float("inf")):
+        est, asked, (alone, bound) = judged(value)
+        assert asked == [ap.d.depletion] * 2 and est.names == ("overcatch",)
+        assert est.kinds == ("cannot be determined",) and alone == ex.informed(est) and bound == est
+        why = "of no form" if value else "not read"
+        assert est.reasons == {"overcatch": f"the input 'quota' of 'cove' is {why}"}
+
+
+def test_c_b2_4_a_malformed_output_over_readable_inputs_is_refused_under_every_form():
+    """A measure giving -1.0 over readable inputs: malformed measure output under both (C-B2.4)."""
+    est, asked, verdicts = judged(12.0, (lambda c: -1.0, ap.d.depletion))
+    assert len(asked) == 4 and est.kinds == ("malformed measure output",) and verdicts == [est] * 2
