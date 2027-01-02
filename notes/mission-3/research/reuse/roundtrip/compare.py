@@ -166,7 +166,7 @@ def status(base, node):
 def cells(o):
     """One side's outcome as table cells: decision, refused by, move, n, gauges."""
     refused = "/".join(name for _, names in o[1] for name in names) or "-"
-    read = "-" if o[4] is None else f"{o[4]:.2f}"
+    read = "-" if o[4] is None else "unknown" if isinstance(o[4], dict) else f"{o[4]:.2f}"
     return f"{o[0]:<9} {refused:<12} {o[2] or '-':<8} {o[3]:>2} {read:>6}"
 
 
