@@ -103,17 +103,30 @@ def _entries(v: object) -> bool:
     return isinstance(v, tuple | list) and all(isinstance(e, str) for e in v)
 
 
-def tag_consented(x: ex.Belief) -> bool:
-    """H7's tag names a kind of work the table recognises, its author consented to its use (S38), and
-    the contributor's row is in form, so the update never meets a malformed one (F-28)."""
+def tag_consented(x: ex.Belief) -> bool | None:
+    """H7's tag names a kind of work the table recognises and its author consented to its use (S38);
+    cannot be determined where the row, the tag or the consent is out of form (the 09:55 rule)."""
     tag, row = _value(x, "tag", TAGS), _value(x, "recognised", l2.REPOSITORY)
-    return _value(x, "consent", TAGS) is True and tag in KINDS_OF_WORK and _entries(row)
+    consent = _value(x, "consent", TAGS)
+    if not (_entries(row) and isinstance(tag, str | None) and isinstance(consent, bool | None)):
+        return None
+    return consent is True and tag in KINDS_OF_WORK
 
 
-def graduated(x: ex.Belief) -> bool:
-    """The sanction is none, or the next on the scale after those on record (S37's graduated scale)."""
+def graduated(x: ex.Belief) -> bool | None:
+    """The sanction is none, or the next on the scale after those on record (S37's graduated scale);
+    cannot be determined where the record is out of form or off the scale."""
     done, s = _value(x, "sanctions", l2.REPOSITORY), x.param("sanction")
-    return _entries(done) and s in ("cleared", *SCALE[len(done) : len(done) + 1])
+    if not _entries(done) or tuple(done) != SCALE[: len(done)]:
+        return None
+    return s in ("cleared", *SCALE[len(done) : len(done) + 1])
+
+
+def not_removed(x: ex.Belief) -> bool | None:
+    """The claimant's own case, if it has one, is not removed by the review (F-37)."""
+    if not isinstance(who := x.param("claimant"), str):
+        return None
+    return getattr(x.positions.get(who), "stage", None) != "removed"
 
 
 def enter_tag(state: Mapping, params: Mapping, time: int) -> dict:
@@ -255,7 +268,8 @@ def guild(weights: str = l2.WEIGHTS) -> dl.GameDeclaration:
     credit, claim = lower.action("credit"), lower.action("claim")
     inform = dl.Rule("inform only")  # concentration informs the curator, never refuses (README)
     extend = {"credit": {"guards": (*credit.guards, ("MUST", "standards")), "rule": inform}}
-    extend |= {"claim": {"wr": claim.wr | first}}
+    guards = (*claim.guards, ("MUST", "none_pending"), ("MUST", "not_removed"))
+    extend |= {"claim": {"wr": claim.wr | first, "guards": guards}}
     actions = (
         *(replace(a, **extend.get(a.name, {})) for a in lower.actions),
         _act("recredit", (), ("credited",), {"credited"}, ("credit_read",), update="credit"),
@@ -264,7 +278,7 @@ def guild(weights: str = l2.WEIGHTS) -> dl.GameDeclaration:
             (),
             ("kept",),
             {"payouts"},
-            ("pool_funded", "credit_entered"),
+            ("pool_funded", "credit_entered", "none_pending"),
             update="allocate",
         ),
         _act(
@@ -274,7 +288,8 @@ def guild(weights: str = l2.WEIGHTS) -> dl.GameDeclaration:
             "flag",
             ("reason",),
             ("member",),
-            guards=("gives_a_reason",),
+            {"flag"},  # a fixed Wr, else ``_act``'s empty one hides the declared value
+            ("gives_a_reason",),
             values=lambda p: {"flag": p.get("reason")},
         ),
         _act("judge", ("sanction",), ("flagged",), {"sanctions"}, ("graduated",), update="judge"),
@@ -288,6 +303,8 @@ def guild(weights: str = l2.WEIGHTS) -> dl.GameDeclaration:
             "gives_a_reason", lambda x: isinstance(r := x.param("reason"), str) and bool(r.strip())
         ),
         dl.Condition("graduated", graduated, frozenset({"sanctions"})),
+        dl.Condition("none_pending", lambda x: x.case not in x.actuation),  # C-B5.16, F-34
+        dl.Condition("not_removed", not_removed),
     )
     grants = {("steward", "distribute", "kept"), ("maintainer", "judge", "flagged")}
     grants |= {("curator", "recognise", "member"), ("curator", "recognise", "flagged")}
@@ -327,6 +344,7 @@ def guild(weights: str = l2.WEIGHTS) -> dl.GameDeclaration:
             reads={**up.reads, **{u: frozenset(r) for u, r in READS.items()}},
         ),
         playbook=GUIDE,
+        sigma_reads="all",  # a claim reads its claimant's case (F-37)
         couplings=(
             dl.Coupling(
                 "standards_met",

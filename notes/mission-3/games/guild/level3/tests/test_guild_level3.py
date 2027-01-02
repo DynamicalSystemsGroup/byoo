@@ -208,6 +208,7 @@ def test_a_release_and_a_reclaim_keep_the_issues_first_claim_time(g):
 
 # G1.3b: H7's tags and the contributors table, the fake-account review, H4's and H5's receipts
 LATE = Shock(disposition="no receipt")  # the host or the reserve returns no receipt in the call
+CANNOT = "cannot be determined"
 
 
 def test_the_curator_recognises_non_code_work_from_a_consented_tag_h7(g):
@@ -215,10 +216,14 @@ def test_the_curator_recognises_non_code_work_from_a_consented_tag_h7(g):
     assert "tag_consented" in why(guild.move("tok-cy", "recognise", "alice"))  # no tag read
     g.tagged(guild.host, "alice", "doc", consent=False)
     assert "tag_consented" in why(guild.move("tok-cy", "recognise", "alice"))  # consent declined
+    for consent in ("yes", 1):  # neither none nor a bool: cannot be determined
+        g.tagged(guild.host, "alice", "doc", consent)
+        assert {"tag_consented", CANNOT} <= why(guild.move("tok-cy", "recognise", "alice"))
     for tag in ("doc", "review"):
         g.tagged(guild.host, "alice", tag, consent=True)
         assert guild.move("tok-cy", "recognise", "alice").move_state == "applied"
     assert guild.host.values()[("alice", "recognised")] == ("doc", "review")
+    assert guild.x["held"].sigma["alice"].stage == "member"
     assert "not permissible to the role" in why(guild.move("tok-alice", "recognise", "alice"))
 
 
@@ -226,11 +231,11 @@ def test_the_curator_recognises_non_code_work_from_a_consented_tag_h7(g):
     "tag, table", [("bounty", ()), (["doc"], ()), ("doc", "doc"), ("doc", None), ("doc", (1,))]
 )
 def test_a_tag_or_a_table_out_of_form_is_refused_not_crashed(g, tag, table):  # F-28's face
-    guild = g.Guild()
+    guild, kind = g.Guild(), "not admissible" if tag == "bounty" else CANNOT
     guild.host.put(("alice", "recognised"), table)
     g.tagged(guild.host, "alice", tag, consent=True)
     refused = why(guild.move("tok-cy", "recognise", "alice"))
-    assert "tag_consented" in refused and "code failure" not in refused  # base defect 31's face
+    assert {"tag_consented", kind} <= refused and "code failure" not in refused  # F-36
 
 
 def test_a_flagged_account_is_judged_by_a_maintainer_on_a_graduated_scale(g):
@@ -238,21 +243,25 @@ def test_a_flagged_account_is_judged_by_a_maintainer_on_a_graduated_scale(g):
     flag = lambda: guild.move("tok-cy", "flag", "bob", reason="paired new accounts")
     judge = lambda sanction: guild.move("tok-mia", "judge", "bob", sanction=sanction)
     assert "not afforded" in why(judge("warning"))  # not flagged
-    assert "gives_a_reason" in why(guild.move("tok-cy", "flag", "bob", reason=" "))
+    for reason in (" ", None):
+        assert "gives_a_reason" in why(guild.move("tok-cy", "flag", "bob", reason=reason))
     assert "not permissible to the role" in why(guild.move("tok-mia", "flag", "bob", reason="x"))
     steps = (("warning", "suspension"), ("cleared", "removal"), ("suspension", "warning"))
     for sanction, skipped in (*steps, ("removal", "warning")):
         assert flag().move_state == "applied"
         assert "graduated" in why(judge(skipped))
         assert judge(sanction).move_state == "applied"
-    assert guild.host.values()[("bob", "sanctions")] == ("warning", "suspension", "removal")
-    assert guild.x["held"].sigma["bob"].stage == "removed" and "not afforded" in why(flag())
-    claim = guild.move("tok-bob", "claim", "i1", claimant="bob")
-    assert claim.move_state == "applied"  # no guard reads bob's case from i1's (base defect 15)
-    guild.host.put(("alice", "sanctions"), None)  # a record out of form: refused, not crashed
+    values = guild.host.values()  # the record, and the flag's reason
+    assert values[("bob", "sanctions")] == ("warning", "suspension", "removal")
+    assert values[("bob", "flag")] == "paired new accounts"
+    assert guild.x["held"].sigma["bob"] == g.Pos("removed", status="closed")
+    assert "not afforded" in why(flag())
+    assert "not_removed" in why(guild.move("tok-bob", "claim", "i1", claimant="bob"))
     assert guild.move("tok-cy", "flag", "alice", reason="x").move_state == "applied"
-    refused = why(guild.move("tok-mia", "judge", "alice", sanction="warning"))
-    assert "graduated" in refused and "code failure" not in refused
+    for record in (None, ("foo",), ("removal",), ("warning", "warning")):  # out of form, off scale
+        guild.host.put(("alice", "sanctions"), record)
+        refused = why(guild.move("tok-mia", "judge", "alice", sanction="warning"))
+        assert {"graduated", CANNOT} <= refused and "code failure" not in refused
 
 
 def test_a_claim_the_host_declines_to_assign_stays_queued_or_goes_stale_h4(g):  # question 8
@@ -266,10 +275,10 @@ def test_a_claim_the_host_declines_to_assign_stays_queued_or_goes_stale_h4(g):  
     assert guild.host.values()[("i1", "claimant")] is None
 
 
-def test_a_move_on_a_case_with_a_queued_move_is_decided_at_once_not_after_it(g):  # F-34
+def test_a_move_on_a_case_with_a_queued_move_waits_for_its_receipt(g):  # F-34
     guild = g.Guild()
     guild.move("tok-alice", "claim", "i1", LATE, claimant="alice")
-    assert guild.move("tok-bob", "claim", "i1", claimant="bob").move_state == "applied"
+    assert "none_pending" in why(guild.move("tok-bob", "claim", "i1", claimant="bob"))
 
 
 def test_a_distribution_settles_at_the_reserves_late_receipt_h5(g):  # question 5
@@ -280,9 +289,10 @@ def test_a_distribution_settles_at_the_reserves_late_receipt_h5(g):  # question 
     key, queue = guild.x["held"].queue[g.LIBRARY][0].key, lambda: guild.x["held"].queue
     guild.receive(Receipt(g.LIBRARY, key, "declined", "staged"))  # awaiting its signers
     assert [q.key for q in queue()[g.LIBRARY]] == [key]
-    assert guild.move("tok-sam", "distribute", g.LIBRARY, LATE).move_state == "queued"  # F-34
-    guild.receive(Receipt(g.LIBRARY, key, "done"))
-    assert len(queue()[g.LIBRARY]) == 1 and guild.x["held"].sigma[g.LIBRARY].stage == "kept"
+    assert "none_pending" in why(guild.move("tok-sam", "distribute", g.LIBRARY))  # F-34
+    guild.receive(Receipt(g.LIBRARY, key, "done"))  # the held state settles; the host is unwritten
+    assert g.LIBRARY not in queue() and guild.x["held"].sigma[g.LIBRARY].stage == "kept"
+    assert guild.move("tok-sam", "distribute", g.LIBRARY).move_state == "applied"
 
 
 def test_level_3_extends_level_2_its_actions_conditions_and_grants_unedited(g):
