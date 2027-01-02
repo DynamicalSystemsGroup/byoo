@@ -1,0 +1,86 @@
+WP42-W3: the rules (PM15, Sat 02 Jan 2027)
+
+**Read:**
+- AGENTS.md;
+- work-packages/WP42-scope-of-work.md (approved 11:55, defaults 1 to 15), especially D-4, R-1 to R-5, the W3 row, the section on the clauses under the whole-test-form rule, and defaults 3, 4, 6, 11 and 12;
+- work-packages/WP42-decisions.md (the rulings through gate pm15-48);
+- the W1 trace, work-packages/WP42-W1-trace.md, and W1's modules `src/byoo/values.py`, `declared.py`, `game.py` and `assembly.py`. Build on them: `Refusal`, `AssemblyRefused`, `DeclaredNames` and `AssemblyCheck` with `refusals(names)`;
+- S2, the rules' study, in notes/mission-3/design/trade-studies/, and the contracts' C-P2 clauses and their test forms in notes/mission-2/architecture/contracts/.
+
+**Start:** a worktree at ../byoo-wt/WP42-W3, on branch WP42-W3, from dev (after gate pm15-48).
+
+**Scope: the W3 row.** About 580 lines.
+- `src/byoo/rules.py` (D-4): positions, blocks, start actions, actions with guidance (defect 24's field) and deviation places, with the assembly refusals of C-P2.1 and C-P2.10. C-P2.1 and C-P2.10 close in WP45; you build their refusals.
+- **Closes:** C-P2.2, C-P2.3, C-P2.4 and C-P2.9, each moved to `passing` on `base` with its test. C-P2.3's "cases at different positions" uses hand-built positions, as test support; name them in the trace.
+- **Inputs rows:** S2 F2 (c) and 24 are closed. Row 33 is closed on WP42's share, with a comment on the row naming C-P1.8 (WP44), per default 12. Its kinds half is W2's, running beside you, so close row 33 only if your share stands without W2's. Otherwise leave it open and say so; I'll close it at the gate.
+- **Naming:** the identifier check retires `step`. Default 3's example field `aicc_step` can't be used; W1 named its field `DeclaredNames.aicc`. Pick a glossary word for a position's AICC field (for example `aicc`) and record why in the trace.
+- Tests go in `tests/base/test_base_rules.py`.
+- **Side by side with W2:** WP42-W2 builds the world model at the same time. To keep the two mergeable:
+  - add the rules to `game.py` and `assembly.py` in one short, separate block of your own;
+  - don't reflow or rename anything W1 wrote;
+  - add the rules' names to `DeclaredNames` only in the fields W1 already has (stages, aicc, actions, conditions, process_event_kinds, places).
+
+  If a rule must read a world event kind, read it from `DeclaredNames.world_event_kinds` and test with fixture names; W2's real kinds aren't in your tree. I merge the two at the gate.
+
+**Reuse (R-16):** the W3 row's list, from all three sources.
+- **`spec/`:** `functional/base.py::Pos`, `logical/declarations.py` (`Action`, `Condition`, `Undetermined`, `Hooks`), and `logical/listing.py` for what a row will read.
+- **The closure:** `notes/mission-3/closure/fishery/declared.py` (`Lifecycle`, `Loop`, `BLOCKS`, `PLACES`, `check_blocks`, `check_places`).
+- **The first mission:** `src/byoo/process/ontology.py` (frozen tuples) and `src/byoo/process/guard.py` (a repeated name refused), with the tests `tests/process/test_assembly_process.py` (one broken instance per reason).
+
+**Values:** no value ever appears in a refusal (LR-6).
+
+Add the common rules file below, with <UNIT> = WP42-W3. The ACE's sizing note: rounds that add a test per finding run about 1.5 times the estimate.
+
+**Rules.**
+- No AI attribution.
+- No amend, reset, rebase or stash.
+- Stage only named files, and run tests/scripts/test_no_local_paths.py after `git add`.
+- Never push.
+- Record times come from `TZ=America/New_York date`.
+- Reference clones are read-only. Read the first mission by `git show f2d8fcec7685:<path>`.
+- Open no private source, and never name a private repository or the chief engineer's pilot.
+- Stop only your own processes, by PID.
+- Merge local branches only as this brief says, and never `git fetch`.
+
+**Method.**
+- Test first: each clause's test is shown red, then green.
+- Use the glossary's words.
+- Synthesise, and quote him only where the records already do.
+- NumPy-style docstrings on the public API.
+- **Size is additions plus deletions** over code, tests and data, with the trace beside the count. The unit stops at about 600; the rest goes in a new unit. **Send me the numstat before each commit**, and wait for my go.
+- Run targeted tests only, and no `--full`. Run:
+  - your tests;
+  - the suite command, `uv run --frozen pytest -q -rxs -m conformance tests`;
+  - tests/conformance/;
+  - tests/physical/test_phys_unit_import_graph.py (the core imports only the standard library and its own modules);
+  - tests/scripts/test_vocabulary_renames.py;
+  - tests/test_module_state_given_back.py;
+  - `uv run --frozen python scripts/count_core.py`.
+- Before the commit, run:
+  - ruff check and format --check;
+  - the vocabulary steps as scripts/check.sh runs them, with their allow files;
+  - the records tests, `PYTHONDONTWRITEBYTECODE=1 uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_trade_studies.py tests/scripts/test_design_record.py tests/scripts/test_no_local_paths.py tests/scripts/test_record_pointers.py notes/mission-3/closure/fishery/tests/test_table.py`.
+- A registry entry moves to `passing` with subject `base` only with the test that shows it.
+- A clause passes only on its whole test form. A part a later package builds means the clause is not yours. A stand-in for an outside system is test support, named in the trace.
+- Close an inputs row in `tests/conformance/inputs.yaml` with your commit. I fill in the hash at the gate if you leave `TBD`; say which you did.
+
+**Records.** Keep a trace at `work-packages/<UNIT>-trace.md`, containing:
+- the runs, with red and green times;
+- each clause with its test;
+- each stand-in;
+- the reuse from all three sources (`spec/`, the closure, the first mission), or why nothing fits;
+- the count (`thin_core_lines`).
+
+**Limits.**
+- No contract, `spec/`, glossary, MISSION-3.md, notes/mission-2/ or breakdown change.
+- No dependency change.
+- Write only your blast radius's files.
+- A finding outside the unit goes in your report, not into the code.
+
+**Report:**
+- the numstat, before committing;
+- then the commit hash;
+- each clause moved to `base`, with its test;
+- the inputs rows closed;
+- the suite's summary line;
+- the count.

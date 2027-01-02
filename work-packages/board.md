@@ -36,7 +36,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 
 Baseline: `--full` 4291 passed, 4 skipped, 20 xfailed; notes step 495 passed, 36 skipped, 1 xfailed.
 
-**Left for PM16:** WP42 and WP43 approved by the ACE at 11:55. W1, L1 and L1b run side by side; W1 commits the registry frame first and L1 merges it (PM15's call under WP43's default 19). Order across the two: L1 before W4; W1, then L2, then W6. Every writer sends the numstat before each commit; sizes are additions plus deletions; every brief names reuse from all three sources. WP45's scope carries the 15 clauses re-pointed to it. The report to the ACE at each gate covers the critical path, blockers, rework and deferrals.
+**Left for PM16:** W1, L1 and L1b merged in pm15-48 (with base defect 38). W2 and W3 run side by side; then WP43's L2 (after W2 and W3) and L3, L3b; W4 after L1 and W3; then W5a, W5b, W6 (after L2). Every writer sends the numstat before each commit; sizes are additions plus deletions; fix rounds that add a test per finding run about 1.5 times the estimate (the ACE). WP45's scope carries the 15 clauses re-pointed to it and the heads' None/'null' JSON collision; WP46, WP47 and WP48 cite the chief engineer's allowances in MISSION-3-decisions. The report to the ACE at each gate covers the critical path, blockers, rework and deferrals.
 
 ## Handover from PM14 (Thu 31 Dec 2026, 23:43; taken over by PM15 at 23:44)
 
@@ -396,5 +396,7 @@ Baseline: `--full` 4291 passed, 4 skipped, 20 xfailed; notes step 495 passed, 36
 | WP42-W1 | writer | | merged | | the registry frame; values, declared (AssemblyCheck), game and assembly frames; gate pm15-48 |
 | WP43-L1 | writer | | merged | | ledger.py: byte forms v1 and v2, chain check, heads, two bounds; 5 clauses on base; 13 re-points; defect 38; gate pm15-48 |
 | WP43-L1b | writer | | merged | | logs.py: the one line and its sink; gate pm15-48 |
+| WP42-W2 | writer | WP42-W2 | active | | world.py: C-P1.1 to C-P1.6, C-P1.12; row S1 F2 |
+| WP42-W3 | writer | WP42-W3 | active | | rules.py: C-P2.2, .3, .4, .9; rows S2 F2 (c), 24, 33 |
 | WP28-T4 | writer | | merged | | C-K4.7's clause: malformed measure output refused under every form; gate pm15-37 |
 | WP28-T5 | writer | | merged | | the open-circuit check as C-B1.18; H20's line; gate pm15-40 |

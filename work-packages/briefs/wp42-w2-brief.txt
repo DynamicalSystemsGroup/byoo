@@ -1,0 +1,86 @@
+WP42-W2: the world model (PM15, Sat 02 Jan 2027)
+
+**Read:**
+- AGENTS.md;
+- work-packages/WP42-scope-of-work.md (approved 11:55, defaults 1 to 15), especially D-3, R-1 to R-5, the W2 row, the section on the clauses under the whole-test-form rule, and defaults 3, 4, 6, 10 and 12;
+- work-packages/WP42-decisions.md (the rulings through gate pm15-48);
+- the W1 trace, work-packages/WP42-W1-trace.md, and W1's modules `src/byoo/values.py`, `declared.py`, `game.py` and `assembly.py`. Build on them: `Refusal`, `AssemblyRefused`, `DeclaredNames` and `AssemblyCheck` with `refusals(names)`;
+- S1, the world model's study, in notes/mission-3/design/trade-studies/, and the contracts' C-P1 clauses and their test forms in notes/mission-2/architecture/contracts/.
+
+**Start:** a worktree at ../byoo-wt/WP42-W2, on branch WP42-W2, from dev (after gate pm15-48).
+
+**Scope: the W2 row.** About 520 lines.
+- `src/byoo/world.py` (D-3): the kinds, their fields and authority, the world event kinds, updates, and declared reads, checked at assembly through W1's seam.
+- **Closes:** C-P1.1 to C-P1.6 and C-P1.12, each moved to `passing` on `base` with its test. Row S1 F2 is closed.
+- **C-P1.12** is a sweep over every declaration form present under `src/byoo`; later units' forms join it. A rule's `weighting` (W4) weights metrics, not a fact, and the sweep says so.
+- **C-P1.1:** its "bound to two adapters" uses two name bindings as stubs (test support, default 14). Name them in the trace.
+- Tests go in `tests/base/test_base_world.py`.
+- **Side by side with W3:** WP42-W3 builds the rules at the same time. To keep the two mergeable:
+  - add the world model to `game.py` and `assembly.py` in one short, separate block of your own;
+  - don't reflow or rename anything W1 wrote;
+  - add the world model's names to `DeclaredNames` only in the fields W1 already has (kinds, world_event_kinds).
+
+  I merge the two at the gate.
+
+**Reuse (R-16):** the W2 row's list, from all three sources.
+- **`spec/`:** `logical/declarations.py` (`EventKind`, `Updates`, `declares`, `DeclaredReads`, `_check_updates`) and `tests/logical/test_logical_world_updates.py`.
+- **The closure:** `notes/mission-3/closure/fishery/declared.py` (`Kind`, `World`, `STATUSES`, `DOES`, `check_world`) and the planted refusals in `fishery/tests/test_declared.py`.
+- **The first mission:** `src/byoo/assembly/domain.py` (without its rdflib `declaration_from`) and `src/byoo/assembly/names.py` (`check_names`), with the tests `tests/assembly/test_check2.py` and `tests/assembly/test_versions.py`.
+
+**Values:** no value ever appears in a refusal (LR-6). W1's review found leaks of exactly this kind.
+
+Add the common rules file below, with <UNIT> = WP42-W2. The ACE's sizing note: rounds that add a test per finding run about 1.5 times the estimate.
+
+**Rules.**
+- No AI attribution.
+- No amend, reset, rebase or stash.
+- Stage only named files, and run tests/scripts/test_no_local_paths.py after `git add`.
+- Never push.
+- Record times come from `TZ=America/New_York date`.
+- Reference clones are read-only. Read the first mission by `git show f2d8fcec7685:<path>`.
+- Open no private source, and never name a private repository or the chief engineer's pilot.
+- Stop only your own processes, by PID.
+- Merge local branches only as this brief says, and never `git fetch`.
+
+**Method.**
+- Test first: each clause's test is shown red, then green.
+- Use the glossary's words.
+- Synthesise, and quote him only where the records already do.
+- NumPy-style docstrings on the public API.
+- **Size is additions plus deletions** over code, tests and data, with the trace beside the count. The unit stops at about 600; the rest goes in a new unit. **Send me the numstat before each commit**, and wait for my go.
+- Run targeted tests only, and no `--full`. Run:
+  - your tests;
+  - the suite command, `uv run --frozen pytest -q -rxs -m conformance tests`;
+  - tests/conformance/;
+  - tests/physical/test_phys_unit_import_graph.py (the core imports only the standard library and its own modules);
+  - tests/scripts/test_vocabulary_renames.py;
+  - tests/test_module_state_given_back.py;
+  - `uv run --frozen python scripts/count_core.py`.
+- Before the commit, run:
+  - ruff check and format --check;
+  - the vocabulary steps as scripts/check.sh runs them, with their allow files;
+  - the records tests, `PYTHONDONTWRITEBYTECODE=1 uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_trade_studies.py tests/scripts/test_design_record.py tests/scripts/test_no_local_paths.py tests/scripts/test_record_pointers.py notes/mission-3/closure/fishery/tests/test_table.py`.
+- A registry entry moves to `passing` with subject `base` only with the test that shows it.
+- A clause passes only on its whole test form. A part a later package builds means the clause is not yours. A stand-in for an outside system is test support, named in the trace.
+- Close an inputs row in `tests/conformance/inputs.yaml` with your commit. I fill in the hash at the gate if you leave `TBD`; say which you did.
+
+**Records.** Keep a trace at `work-packages/<UNIT>-trace.md`, containing:
+- the runs, with red and green times;
+- each clause with its test;
+- each stand-in;
+- the reuse from all three sources (`spec/`, the closure, the first mission), or why nothing fits;
+- the count (`thin_core_lines`).
+
+**Limits.**
+- No contract, `spec/`, glossary, MISSION-3.md, notes/mission-2/ or breakdown change.
+- No dependency change.
+- Write only your blast radius's files.
+- A finding outside the unit goes in your report, not into the code.
+
+**Report:**
+- the numstat, before committing;
+- then the commit hash;
+- each clause moved to `base`, with its test;
+- the inputs rows closed;
+- the suite's summary line;
+- the count.
