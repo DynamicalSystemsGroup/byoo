@@ -1,0 +1,35 @@
+# WP36-E3a: trace
+
+The oracle's execute job with its bound, through the node on the extended fishery (`work-packages/briefs/wp36-e3a-brief.txt` and `wp36-common.txt`). Worktree `../byoo-wt/WP36-E3a`, branch `WP36-E3a`, cut from `dev` at `8070aa307`. The first time recorded from `date` was Fri 01 Jan 2027, 19:01:16.
+
+## Read
+
+`AGENTS.md`; the two briefs; `WP36-decisions.md` (all rows); `notes/mission-3/closure/README.md` whole; the extended fishery (`fishery/declaration.py`, `applied.py`, `slots.py`, `README.md`, the tests); `WP36-E2-trace.md`; S10 (`notes/mission-3/design/trade-studies/oracle.md`), its recommendation, the cost bound and findings 1 to 3; C-B2 (Version 0.7) in `notes/mission-2/architecture/contracts/bindings.md`; WP35's mitigations: `c8g-game-call-bound.md` (the step bound and its proposed C-B5.38), `c8h-coupling-answer.md`, `time.md` (section 4, the clock item and the estimate's oracle answer) and the README's rows for C8g and C8h; the candidate's section 2 (`notes/mission-3/design/candidate.md`, "No runaway game code"); the harness, imported and not edited: `coverage/c5.py` and `sequences/harbour.py` (WP35-C5, execute jobs with their bound on the clock item's stand-in), `matrix-c5.md`, `carrier.py`, `actors.py`, `drive.py`, `compare.py`, `game_app.py`; `spec/logical/oracles.py` (`execute`, `Scoped`, `Item`, `Answer`, `ProcessedResult`, `Jobs`), `spec/logical/components.py` (`oracle_calls`, `_unanswered`), `spec/functional/base.py` (`supplied`, `CANNOT_SAY`, `Malformed`, `unmeasured`).
+
+## Calls, each with its reason
+
+1. **Files.** `fishery/oracle.py` and `fishery/tests/test_oracle.py`, new; the run pasted at the end of `fishery/README.md`; in `closure/README.md` the rows S10 and C-B2, the counts line, gaps 6 and 9 (one clause each) and a closing E3a paragraph. **Shared lines touched:** none in `declaration.py`, `applied.py` or `slots.py`; in `closure/README.md` the two rows, the counts line, the ends of gaps 6 and 9, and the new section at the end; in `fishery/README.md` a section appended at the end.
+2. **The bound is time, S10's.** S10 picks a deadline per call, own code with the standard library: the call runs in a daemon thread and the wait ends at the bound; an abandoned call runs on and its late answer is discarded. C8g's step limit (the candidate's "no runaway game code") bounds the base's calls into a game's own code and, in its proposed C-B5.38, leaves a call into an oracle to C-B2.6; C8h reads C-B2.6's bound as wall-clock and recorded in the block. So `Bounded` is S10's deadline, and the step limit does not apply here.
+3. **Where the bound is waited.** On the node a wall-clock verdict read in `FinalizeBlock` would split a replay (F-7; `matrix-c5.md`). The proposer asks in `PrepareProposal` under the bound and records the rows, none at the bound, or the fault in the block's clock item; `FinalizeBlock` and a replay read the record (M5's option (c), the time page's section 4). WP35-C5's `C5App` already does this for an execute whose one item is its parameters, so `OracleApp` subclasses it: `_ask` builds the batch from the parameters, `_hook` checks the recorded rows (C-B2.4) in the resolution. A draft whose parameters fail the check is not asked, and intake refuses it, so no client input raises in `PrepareProposal`.
+4. **The execute.** `project`, granted to the assessor at the open stage, takes one to four stock levels as text; each is a state of the batch, so one call shows C-B2.1's batches of one, two and three. Its scope is a function of its parameters alone, so the proposer and the resolution build the same batch. The engine behind it is a plain callable (C-B2.2) giving two measures per state, the metric vector's two, and planted levels give each other answer (C-B2.4, C-B2.5, C-B2.6). Its interpret hook types a row that fails C-B2.4's checks as malformed measure output, beside `spec/`'s cannot be determined and code failure. The run is added to E1a's declaration through E1b's `Run(shaped=...)`; the oracle calls' bind is replaced on the run's binding, since it is a bind and not a fill, so `applied.py` is unchanged.
+5. **The bounds.** The custodian's bound is 1 s and the game declares 0.3 s, held beside the declaration, since `spec/`'s `Hooks` has no bound field (S10's re-read, a `spec/` gap for phase 4). Level 96 answers at 0.6 s, between the two, so the node shows the game's shorter bound honoured; 97 never answers. A bound longer than the custodian's is refused at assembly naming it. The probe batch is the game author's (S10's lean; C-B2's point 19 leaves its source open).
+6. **Statuses (R-2).** Both rows read stand-in, with every clause they name exercised by a named test, through the node or, for assembly, in process (the ACE, 18:04). The reasons: `spec/` takes an execute's answer in the resolution that asks and holds none as a signal under the move's identity (C-B2.6's second half, C-B5.34, C-B5.36, C-B5.37; C-B2's Interface names the departure; `matrix-c5.md` could not run them either); and the estimate's oracle is `spec/`'s measures, one mapping each with no bound (S10 F2). What the real component needs is in S10's row.
+7. **Missing rows turned (the ACE's rule):** S10 oracle, missing to stand-in; C-B2 oracle, missing to stand-in. The counts move from 5/18/2/3/13 to 5/18/2/5/11 of 41.
+8. **Not done, reported to the PM.** C-B2.5's unreachable engine (a `ConnectionError`) is read by the same `spec/` path as the timeout and was not planted. The replay's "asked 0 times" line counts asks of `c5.Refuses`, which a replay never reaches; the replay's evidence is its same results and app hash. No new gap under 02:22: the signal form and the estimate's batch oracle are S10's findings 2 and 3 and C-B2's stated departure, already phase 4 inputs.
+
+## Checks
+
+Tests, pasted in `fishery/README.md`: the run of 19:04:38 to 19:04:52, exit status 0 (10 calls, 0 differ; the replay's results, app hash and node the same; 2 late answers held for no one, one from the base's run and one from the node's); `test_oracle.py -v`, 19:04:52 to 19:05:07, `13 passed in 14.33s`. An earlier run at 19:02:51 gave the same output; only the stub's docstrings and its fault's text changed between them (a section 8 word). The nodes of this unit were started and stopped by `compare.started`, by their own PIDs; the CometBFT processes left after each run were other units', and were not touched. The full closure suite was not run (load is a warning: targeted tests only); no shared code file changed.
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/closure
+16 files already formatted
+$ uv run --frozen ruff check --no-force-exclude notes/mission-3/closure
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
+vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+2 passed in 0.59s
+```
+
+No private source opened.
