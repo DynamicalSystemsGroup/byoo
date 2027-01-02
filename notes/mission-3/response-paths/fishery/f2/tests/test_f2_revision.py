@@ -122,3 +122,53 @@ def test_n9_a_malformed_revision_is_refused_not_a_crash():
     after = [[["not admissible"], ["after_in_force"]]]
     assert [o[1] for o in node] == [formed, formed, [], [], after, after, []]
     assert rv.plan_of(run["first"].run.ledger) == rv.PLAN[:2] and run["same"]
+
+
+def test_n9_a_dispute_is_settled_by_the_adjudicator_alone_and_recorded():
+    """The custodian disputes the adopted revision: nothing is enacted in adjudication, governance's
+    ruling is not permissible to the role, and the adjudicator upholds version 2, an entry naming it,
+    which the custodian enacts."""
+    m, s = rv.move, rv.STEPS
+    steps = [s[0], s[2], m("custodian", "dispute"), m("custodian", "enact", version="2", at=9)]
+    steps += [m(w, "adjudicate", version="2", ruling="upheld") for w in ("council", "tribunal")]
+    run = rv.through(rv.REVISIONS, [*steps, s[3]], "tok-designer")
+    node = outcomes(run)
+    assert [o[:3] for o in node[:3] + node[5:]] == [ADMITTED] * 5
+    assert node[4][1] == [[["not permissible to the role"], ["adjudicate"]]]
+    role, stage = [["not permissible to the role"], ["enact"]], [["not afforded"], ["enact"]]
+    assert node[3][1] == [role, stage]
+    zs = run["first"].run.ledger
+    assert "in adjudication" in [z.payload["stage"] for z in zs if z.env.kind == "staged"]
+    (ruled,) = [z for z in zs if z.env.kind == "ruled"]
+    assert ruled.payload == {"version": "2", "ruling": "upheld"} and run["same"]
+    assert rv.plan_of(zs) == rv.PLAN[:2]
+
+
+@pytest.fixture(scope="module")
+def reused():
+    return rv.released(rv.REUSED)
+
+
+def test_n8_a_version_name_reused_is_told_apart_by_its_start_index(reused):
+    """A second version 2, bounded at 12, from index 14 refuses the quota of 40 the first admitted
+    at 10; each entry names its version and start, read alike from the ledger and from the plan."""
+    node = outcomes(reused)
+    assert node[10][0] == "admitted" and node[15][1] == [[["not admissible"], ["quota_in_bounds"]]]
+    for z in reused["first"].run.ledger:
+        assert rv.read(z.env.versions) == rv.started(rv.REUSED, z.env.n)[:2]
+
+
+@pytest.fixture(scope="module")
+def lost():
+    return rv.unanswered()
+
+
+def test_c_b5_16_an_enactment_whose_receipt_never_comes_stays_queued_and_unknown(lost):
+    """e1 unanswered: queued; an enactment and a dispute undetermined; nothing applied or lost."""
+    base, rows, _, same, (first, _), w = lost
+    assert not rv.q.compare_worker.differs(base, rows)
+    node = [s for _, s, _, _ in rows]
+    assert node[2][2] == "queued" and node[3][1] == [[["cannot be determined"], ["after_in_force"]]]
+    assert [m.move.identity for m in first.run.x["held"].queue[rv.DEPLOYMENT]] == ["e1"]
+    assert w.world.record((rv.DEPLOYMENT, "in_force"))[0] == "1" and same
+    assert node[4][1] == [[["cannot be determined"], ["settled"]]]

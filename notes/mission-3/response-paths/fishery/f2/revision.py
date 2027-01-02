@@ -25,6 +25,7 @@ import dataclasses
 import json
 import math
 import sys
+import threading
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -45,34 +46,41 @@ from tendermint.abci import types_pb2 as abci
 q, pb, ap, d = dr.q, dr.pb, dr.ap, dr.d
 c6 = q.c8.rg.c6
 NAME, DEPLOYMENT = "extended fishery", "fishery"
+FROM = f"{NAME} from"
 """The governed game's name in every entry's versions, and the second game's one case."""
 ACTORS = {"designer": ("design",), "council": ("governance",), "custodian": ("operations",)}
+ACTORS |= {"tribunal": ("adjudication",)}
 WHO = {f"tok-{s}": Who(f"{ap.ISSUER}#{s}", claims) for s, claims in ACTORS.items()}
 ROLES = Roles(
     {"design": frozenset({"designer"}), "governance": frozenset({"governance"})}
-    | {"operations": frozenset({"custodian"})},
+    | {"operations": frozenset({"custodian"}), "adjudication": frozenset({"adjudicator"})},
     frozenset(
         {("designer", "propose", "*"), ("governance", "adopt", "proposed")}
         | {("governance", "refuse", "proposed"), ("custodian", "enact", "adopted")}
+        | {(r, "dispute", "adopted") for r in ("designer", "custodian")}
+        | {("adjudicator", "adjudicate", "in adjudication")}
     ),
 )
 """C-K1.3: each duty a role's, by stage; the designer may not adopt, nor governance enact."""
 STAGES = {"propose": "proposed", "adopt": "adopted", "refuse": "in force", "enact": "in force"}
+STAGES |= {"dispute": "in adjudication", "upheld": "adopted", "overturned": "in force"}
 EVENTS = (
     EventKind("staged", stage=True, fields=("stage",)),
     EventKind("proposal", action="propose", fields=("version", "bound")),
     EventKind("enacted", action="enact", fields=("version", "at")),
+    EventKind("ruled", action="adjudicate", fields=("version", "ruling")),
 )
 LEDGER = (
     LogRule("staged", "ledger", ("stage",), sigma=True),
     LogRule("proposal", "ledger", ("version", "bound")),
     LogRule("enacted", "ledger", ("version", "at")),
+    LogRule("ruled", "ledger", ("version", "ruling")),
     LogRule("refusal", "ledger", ("decision", "move_result")),
 )
 
 
 def as_adopted(x):
-    """The version enacted is the one proposed and adopted."""
+    """The version named is the one proposed."""
     r = x.observation.get((x.case, "proposed"))
     return None if r is None else r.value == x.param("version")
 
@@ -84,11 +92,17 @@ def proposal_formed(x):
     return isinstance(v, str) and real and b >= q.BOUNDS[0]
 
 
+def settled(x):
+    """No actuation on the deployment awaits its receipt; cannot be determined while one does (C-B5.16)."""
+    return None if x.actuation.get(x.case) else True
+
+
 def after_in_force(x):
-    """An enactment's index is an integer after the one in force, so no two ranges overlap."""
+    """An enactment's index is an integer after the one in force, so no two ranges overlap; cannot be
+    determined while an actuation on the deployment has no receipt (C-B5.16)."""
     r, at = x.observation.get((x.case, "from")), x.param("at")
     whole = isinstance(at, int) and not isinstance(at, bool)
-    return None if r is None else whole and at > r.value
+    return None if r is None or x.actuation.get(x.case) else whole and at > r.value
 
 
 def revisions():
@@ -106,6 +120,14 @@ def revisions():
             ),
             Action("adopt", at=("proposed",)),
             Action("refuse", at=("proposed",)),
+            Action("dispute", at=("adopted",), guards=(("MUST", "settled"),)),
+            Action(
+                "adjudicate",
+                frozenset({"version", "ruling"}),
+                ("in adjudication",),
+                valid=lambda p: p.get("ruling") in ("upheld", "overturned"),
+                guards=(("MUST", "as_adopted"),),
+            ),
             Action(
                 "enact",
                 frozenset({"version", "at"}),
@@ -114,12 +136,13 @@ def revisions():
                 guards=(("MUST", "as_adopted"), ("MUST", "after_in_force")),
             ),
         ),
-        lambda action, at, p: Pos(STAGES[action]),
-        dict.fromkeys(("proposed", "adopted", "in force"), facts),
+        lambda action, at, p: Pos(STAGES[p["ruling"] if action == "adjudicate" else action]),
+        dict.fromkeys(("proposed", "adopted", "in force", "in adjudication"), facts),
         (
             Condition("as_adopted", as_adopted, frozenset({"proposed"})),
             Condition("proposal_formed", proposal_formed, frozenset()),
             Condition("after_in_force", after_in_force, frozenset({"from"})),
+            Condition("settled", settled, frozenset()),
         ),
         roles=ROLES,
         ledger=LEDGER,
@@ -173,8 +196,8 @@ REVISIONS = q.Game("revisions", DEPLOYMENT, Revisions)
 PLAN = ((0, "1", 20.0), (9, "2", 200.0), (14, "1", 20.0))
 """The plan the record of revisions gives: each version, its upper bound and the index it starts at.
 Version 2's bound of 200 is the wrong one; the fix is the return to version 1."""
-OTHER = PLAN[:2]
-"""Another plan: the custodian never returned."""
+OTHER, REUSED = PLAN[:2], (*PLAN[:2], (14, "2", 12.0))
+"""Another plan: the custodian never returned; and one reusing version 2's name, bounded at 12."""
 
 
 def move(who, action, **params):
@@ -209,9 +232,19 @@ def plan_of(entries):
     return tuple(plan)
 
 
+def started(plan, n):
+    """The plan's release in force at resolution index ``n``: its start index, version and bound."""
+    return next(p for p in reversed(plan) if p[0] <= n)
+
+
 def in_force(plan, n):
     """The version in force at resolution index ``n``."""
-    return next(v for at, v, _ in reversed(plan) if at <= n)
+    return started(plan, n)[1]
+
+
+def read(versions):
+    """An entry's release, ``(start index, version)``: a version's name may be reused, its start not."""
+    return int(versions[FROM]), versions[NAME]
 
 
 def version(bound):
@@ -251,12 +284,12 @@ class Switch:
     made: dict = dataclasses.field(default_factory=dict, init=False)
 
     def resolve(self, x, given):
-        self.run.label = label = in_force(self.run.plan, x["held"].n)
-        if label not in self.made:
-            b, kept = self.bound[label], ("identify", "ledger pipeline")
+        self.run.now = now = started(self.run.plan, x["held"].n)
+        if now not in self.made:
+            b, kept = self.bound[now[0]], ("identify", "ledger pipeline")
             binds = b.binds | {k: self.binding.binds[k] for k in kept}
-            self.made[label] = Evaluator(dataclasses.replace(b, binds=binds), **BASE)
-        return self.made[label].resolve(x, given)
+            self.made[now] = Evaluator(dataclasses.replace(b, binds=binds), **BASE)
+        return self.made[now].resolve(x, given)
 
 
 class Fishery(ap.Run):
@@ -271,7 +304,7 @@ class Fishery(ap.Run):
         ]
         sensors.append(pb.register_sensor(self.world))
         custodian = components.Custodian(ap.AUTHORITY.identify, self.pipeline)
-        self.decls = {v: version(b) for _, v, b in plan}
+        self.decls = {at: version(b) for at, _, b in plan}
         bound = {
             v: emulated_bind(
                 x,
@@ -282,16 +315,16 @@ class Fishery(ap.Run):
             )
             for v, x in self.decls.items()
         }
-        self.label = plan[0][1]
-        self.ev = Switch(bound[self.label], bound, self)
+        self.now = plan[0]
+        self.ev = Switch(bound[plan[0][0]], bound, self)
         self.x = {"world": {}, "held": ex.HeldState(dict.fromkeys(d.CASES))}
 
     @property
     def decl(self):
-        return self.decls[self.label]
+        return self.decls[self.now[0]]
 
     def pipeline(self, i):
-        return appended(self, i, {NAME: self.label})
+        return appended(self, i, {NAME: self.now[1], FROM: str(self.now[0])})
 
 
 def shift(posture):
@@ -356,6 +389,45 @@ def released(plan, holder=None):
     return through(game, SEASON, dr.WARDEN, other)
 
 
+NEVER = ("e1",)
+E1 = ("enact", STEPS[3][1] | {"identity": "e1", "unreachable": True})
+LOST = [STEPS[0], STEPS[2], E1, STEPS[3], move("custodian", "dispute")]
+"""An enactment never answered (``NEVER``), then a second enactment and a dispute."""
+
+
+class Silent(q.c8.GameWorker):
+    """C8's worker whose system of record never answers an enactment in ``NEVER``: no receipt."""
+
+    def act(self, fields):
+        return None if json.loads(fields["asked"])["identity"] in NEVER else super().act(fields)
+
+
+def unanswered(steps=LOST):
+    """``steps`` on the worker under (g) with :class:`Silent`, then a replay: as ``quota.proved``."""
+    plan = [t for _, t in ap.actors.calls(REVISIONS, dr.node_of(steps), "tok-designer")]
+    source, made, workers = REVISIONS.run(), [], []
+
+    def make():  # the replay's system of record fails any read
+        made.append(q.c8.Worked(REVISIONS, q.c8.Unread() if made else source.world))
+        return made[-1]
+
+    def play(app, home):
+        workers.append(w := Silent(REVISIONS, source, home.rpc))
+        thread = threading.Thread(target=w.run, name="actuator-worker", daemon=True)
+        thread.start()
+        try:
+            if not w.ready.wait(30) or w.errors:
+                raise RuntimeError(f"the worker did not subscribe: {w.errors}")
+            return q.c8.on_node(w, home.rpc, plan)
+        finally:
+            w.stopping.set()
+            thread.join(10)
+
+    rows, lines, same = c6.replayed(make, play)
+    base = ap.actors.on_base(REVISIONS, steps, "tok-designer")
+    return base, rows, lines, same, tuple(made), workers[0]
+
+
 def first_differing(first, again):
     """The resolution index of the first result the replay gives unlike the recorded one."""
     for a, b in zip(first.log, again.log, strict=False):
@@ -407,6 +479,13 @@ def main():
     ok = not rev["status"] and rev["same"] and plan == PLAN and not run["status"] and run["same"]
     ok = ok and all(v.anchored for v in lg.checked(zs, held).values()) and gone[0].ok
     ok = ok and gone[1].anchored is False and not other["status"] and at == 15
+    base, rows, lines, same, (first, _), w = unanswered()
+    calls = ap.actors.calls(REVISIONS, dr.node_of(LOST), "tok-designer")
+    print("\nsequence lost (N9, C-B5.16), the enactment e1 never answered")
+    print(*q.c8.lines_of([c[:27] for c, _ in calls], base, rows, set()), *lines[1:], sep="\n")
+    held = [m.move.identity for m in first.run.x["held"].queue[DEPLOYMENT]]
+    print(f"  queued, no receipt: {held}; in force: {w.world.record((DEPLOYMENT, 'in_force'))}")
+    ok = ok and not q.compare_worker.differs(base, rows) and same and held == list(NEVER)
     print(f"exit status {int(not ok)}")
     return int(not ok)
 
