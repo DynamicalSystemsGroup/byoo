@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 from byoo.declared import AssemblyCheck, DeclaredNames
 from byoo.rules import Rules  # WP42-W3
+from byoo.world import World
 
 __all__ = ["Declaration", "Game"]
 
@@ -23,6 +24,8 @@ class Declaration:
 
     name: str
     checks: tuple[AssemblyCheck, ...] = ()
+    # The world model (WP42-W2, C-P1): one per game, or none.
+    world: World | None = None
     # WP42-W3: the rules (C-P2), none until a game declares them.
     rules: Rules | None = None
 

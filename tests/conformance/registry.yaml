@@ -15,18 +15,18 @@
 # The frame's checks are tests/conformance/test_conformance_registry.py; the suite's command is in
 # tests/conformance/conftest.py. Each passing entry's reasoning is in work-packages/WP41-F2-trace.md.
 clauses:
-  - {id: C-P1.1, version: "0.8", status: failing, closes: WP42, subject: spec, n6: [{row: S1 world model, share: "all"}]}
-  - {id: C-P1.2, version: "0.8", status: failing, closes: WP42, subject: spec, n6: null}
-  - {id: C-P1.3, version: "0.8", status: failing, closes: WP42, subject: spec, n6: null}
-  - {id: C-P1.4, version: "0.8", status: failing, closes: WP42, subject: spec, n6: [{row: S1 world model, share: "all"}]}
-  - {id: C-P1.5, version: "0.8", status: failing, closes: WP42, subject: spec, n6: [{row: S1 world model, share: "all"}]}
-  - {id: C-P1.6, version: "0.8", status: failing, closes: WP42, subject: spec, n6: null}
+  - {id: C-P1.1, version: "0.8", status: passing, tests: [tests/base/test_base_world.py::test_c_p1_1_two_world_models_in_one_game_are_refused, tests/base/test_base_world.py::test_c_p1_1_one_world_model_bound_to_two_adapters_assembles], subject: base, n6: [{row: S1 world model, share: "all"}]}
+  - {id: C-P1.2, version: "0.8", status: passing, tests: [tests/base/test_base_world.py::test_c_p1_2_a_kind_with_no_authority_or_two_is_refused_naming_the_kind_and_one_assembles], subject: base, n6: null}
+  - {id: C-P1.3, version: "0.8", status: passing, tests: [tests/base/test_base_world.py::test_c_p1_3_a_write_with_no_status_or_a_fourth_is_refused_naming_the_kind, tests/base/test_base_world.py::test_c_p1_3_each_of_the_three_statuses_assembles, tests/base/test_base_world.py::test_c_p1_3_each_kind_declares_what_byoo_does_with_it_and_only_a_write_a_status], subject: base, n6: null}
+  - {id: C-P1.4, version: "0.8", status: passing, tests: [tests/base/test_base_world.py::test_c_p1_4_a_role_a_stage_or_a_metric_name_in_a_kind_is_refused_naming_the_part, tests/base/test_base_world.py::test_c_p1_4_an_event_kind_or_an_update_named_for_a_process_element_is_refused, tests/base/test_base_world.py::test_c_p1_4_the_world_models_forms_have_no_field_that_could_carry_another_parts_name], subject: base, n6: [{row: S1 world model, share: "all"}]}
+  - {id: C-P1.5, version: "0.8", status: passing, tests: [tests/base/test_base_world.py::test_c_p1_5_two_event_kinds_with_one_name_or_one_carrying_a_trigger_are_refused, tests/base/test_base_world.py::test_c_p1_5_an_event_kinds_name_is_unique_in_the_world_model_and_its_payload_in_its_own_terms], subject: base, n6: [{row: S1 world model, share: "all"}]}
+  - {id: C-P1.6, version: "0.8", status: passing, tests: [tests/base/test_base_world.py::test_c_p1_6_the_same_world_model_at_two_versions_is_reported_at_each, tests/base/test_base_world.py::test_c_p1_6_a_missing_or_non_comparable_version_is_refused], subject: base, n6: null}
   - {id: C-P1.7, version: "0.8", status: failing, closes: WP44, subject: spec, n6: [{row: S1 world model, share: "all"}]}
   - {id: C-P1.8, version: "0.8", status: failing, closes: WP44, subject: spec, n6: [{row: S1 world model, share: "each value read carrying its inputs (base defect 33)"}]}
   - {id: C-P1.9, version: "0.8", status: failing, closes: WP45, subject: spec, n6: [{row: S1 world model, share: "the declared fusion and its planted role and stage names"}, {row: S8 sensor, share: "a declared fusion (gap 13, WP35's M4)"}]}
   - {id: C-P1.10, version: "0.8", status: failing, closes: WP45, subject: spec, n6: [{row: S1 world model, share: "all"}]}
   - {id: C-P1.11, version: "0.8", status: failing, closes: WP45, subject: spec, n6: [{row: S1 world model, share: "all"}]}
-  - {id: C-P1.12, version: "0.8", status: failing, closes: WP42, subject: spec, n6: [{row: S1 world model, share: "all"}]}
+  - {id: C-P1.12, version: "0.8", status: passing, tests: [tests/base/test_base_world.py::test_c_p1_12_no_declaration_form_or_record_of_the_base_has_a_spread_weight_or_probability, tests/base/test_base_world.py::test_c_p1_12_a_game_keeping_a_spread_or_a_probability_as_an_ordinary_kind_assembles], subject: base, n6: [{row: S1 world model, share: "all"}]}
   - {id: C-P1.13, version: "0.8", status: failing, closes: WP45, subject: spec, n6: [{row: S1 world model, share: "all"}]}
   - {id: C-P2.1, version: "0.11", status: failing, closes: WP45, subject: spec, n6: [{row: S2 rules, share: "three cases at three stages"}]}
   - {id: C-P2.2, version: "0.11", status: passing, tests: [tests/base/test_base_rules.py::test_c_p2_2_a_loop_outside_a_stage_and_a_lifecycle_inside_an_aicc_loop_are_each_refused_naming_it, tests/base/test_base_rules.py::test_c_p2_2_two_games_joined_by_a_guard_on_the_other_games_state_each_assemble], subject: base, n6: [{row: S2 rules, share: "the two-game fixture"}]}

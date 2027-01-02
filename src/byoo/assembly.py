@@ -12,6 +12,8 @@ from byoo.declared import AssemblyCheck, AssemblyRefused, DeclaredNames, Refusal
 from byoo.game import Declaration, Game
 from byoo.rules import names_of, refusals_of  # WP42-W3
 from byoo.values import is_name
+from byoo.world import refusals as world_refusals
+from byoo.world import with_names as with_world
 
 __all__ = ["assemble", "check"]
 
@@ -20,7 +22,8 @@ GAME = "game"
 
 def _names(declaration: Declaration) -> DeclaredNames:
     """The names the declaration's parts declare; empty until a part is built."""
-    return DeclaredNames(**names_of(declaration.rules))
+    rules = DeclaredNames(**names_of(declaration.rules))  # WP42-W3
+    return with_world(declaration.world, rules)  # the world model's (WP42-W2)
 
 
 def check(declaration: object) -> tuple[Refusal, ...]:
@@ -32,6 +35,7 @@ def check(declaration: object) -> tuple[Refusal, ...]:
     if not is_name(declaration.name):
         refusals.append(Refusal("a declared name is exact text", GAME, ("name",)))
     names = _names(declaration)
+    refusals.extend(world_refusals(declaration.world, names))  # the world model (WP42-W2)
     checks = declaration.checks if type(declaration.checks) is tuple else ()
     if type(declaration.checks) is not tuple:
         refusals.append(Refusal("the checks are a tuple", GAME, ("checks",)))
