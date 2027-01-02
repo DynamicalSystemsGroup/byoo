@@ -59,8 +59,8 @@ def decode(tx):
 
 
 def read(tx):
-    """``decode``'s pair, or ``(None, None)`` for no form: FinalizeBlock's alone, where a faulty block's
-    transaction is given code 1; ProcessProposal still rejects on the ValueError (WP36-K5b)."""
+    """``decode``'s pair, or ``(None, None)`` for no form: FinalizeBlock gives a faulty block's such
+    transaction code 1 (WP36-K5b), and ``Proposed``'s ProcessProposal rejects its block (WP36-K5)."""
     try:
         return decode(tx)
     except ValueError:
@@ -100,8 +100,9 @@ class Proposed(c6.GameWorkerApp):
         return abci.ResponsePrepareProposal(txs=txs)
 
     def process_proposal(self, request):
-        kinds = [decode(tx)[0] for tx in request.txs]
-        ok = "request" not in kinds[:-1] and kinds.count("attached") == kinds.count("request")
+        kinds = [read(tx)[0] for tx in request.txs]
+        ok = None not in kinds and "request" not in kinds[:-1]  # one of no form: rejected (WP36-K5)
+        ok = ok and kinds.count("attached") == kinds.count("request")
         ok = ok and not any(self._forged_tx(t) for t in request.txs)  # entry's tag (WP35-C7b)
         if ok and "request" in kinds:
             item = decode(request.txs[-2])[1] if len(kinds) > 1 else {}

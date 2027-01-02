@@ -57,3 +57,11 @@ def test_a_faulty_block_of_an_outside_change_not_finite_is_given_code_1(app):  #
     game, tx = c8.actors.load("route_choice.rules")[0], b'{"outside": {"stock": NaN}}'
     (done,) = app(game, game.run().world).finalize_block(at("FinalizeBlock", [tx], 1)).tx_results
     assert done.code == 1
+
+
+def test_a_faulty_block_of_no_form_is_rejected_by_proposed_and_given_code_1_by_c5():
+    game, tx = c8.actors.load("route_choice.rules")[0], b'{"outside": {"stock": NaN}}'
+    proposed = c8.rg.Proposed(game, game.run().world)
+    assert proposed.process_proposal(at("ProcessProposal", [tx], 1)).status == P.REJECT
+    (done,) = c5.C5App(harbour.GAME).finalize_block(at("FinalizeBlock", [OUTSIDE], 1)).tx_results
+    assert done.code == 1

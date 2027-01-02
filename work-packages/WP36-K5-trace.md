@@ -28,7 +28,7 @@ The two briefs and `AGENTS.md`; `roundtrip/app/fishery_app.py`, `app/worker_app.
 | `Stamped` (E4b) | `carrier.item` | named test |
 | `Batched` (E4c, branch `WP36-E4c`) | `carrier.item` | scratch: E4c's `batched.py` from `git show`, on this worktree: code 1, none kept, rejected, code 1, for NaN, inf and C5's form with -inf |
 | `OracleApp` (E5), `OperationsApp` (adapter) | `carrier.item` | scratch, in process: as above |
-| `c8.Worked` (WP35-C8), `replay_g.Proposed` (M7f) | `carrier.item` at entry; `replay_g.decode` in their own `FinalizeBlock` | scratch: refused at CheckTx, left out, rejected; **`FinalizeBlock` of a faulty block still raises** `ValueError` |
+| `c8.Worked` (WP35-C8), `replay_g.Proposed` (M7f) | `carrier.item` at entry; `replay_g.decode` in their own `FinalizeBlock` | scratch: refused at CheckTx, left out, rejected; a faulty block: `Proposed` rejects it and `FinalizeBlock` gives code 1 (K5b, round A) |
 
 ## Reported to the PM
 
@@ -68,7 +68,7 @@ No private source opened; no reference clone run.
 
 K5 was accepted at 56 lines and committed (`bb3e6d115`). PM15 took the hash's own check over a whitelist, for the reason in call 2, and sent K5-G1 back as K5b, on this branch.
 
-1. **The fix.** `replay_g.read(tx)` gives `replay_g.decode`'s pair, or `(None, None)` on its `ValueError`. It is used in FinalizeBlock alone: `Proposed.finalize_block` and `c8.Worked.finalize_block` read with it, so a faulty block's transaction of no form reaches WP33's `_finalize` guard and is given code 1, not hashed. `replay_g.decode` and both ProcessProposals are unchanged: `c8.Worked.process_proposal` rejects on decode's `ValueError`, and `Proposed.process_proposal` would accept a `None` kind, so decode must keep raising there.
+1. **The fix.** `replay_g.read(tx)` gives `replay_g.decode`'s pair, or `(None, None)` on its `ValueError`. It is used in FinalizeBlock alone: `Proposed.finalize_block` and `c8.Worked.finalize_block` read with it, so a faulty block's transaction of no form reaches WP33's `_finalize` guard and is given code 1, not hashed. `replay_g.decode` and both ProcessProposals are unchanged: `c8.Worked.process_proposal` rejects on decode's `ValueError`, and `Proposed.process_proposal` would accept a `None` kind.
 2. **The test**, in `coverage/tests/test_c8d.py` beside C8d's crashes: `test_a_faulty_block_of_an_outside_change_not_finite_is_given_code_1`, on `c8.Worked` and `replay_g.Proposed`, in process, each on route choice. Before the fix: `2 failed, 6 passed`, each `ValueError: Out of range float values are not JSON compliant: nan`. After: `8 passed in 0.16s`.
 
 Runs with the same pins (and E5's two), `PYTHONDONTWRITEBYTECODE=1`, `pytest -p no:cacheprovider`, each node by its own PID:
@@ -80,3 +80,17 @@ pytest notes/mission-3/closure                      213 passed in 258.49s (0:04:
 ```
 
 ruff format --check, ruff check --no-force-exclude, the vocabulary check and test_no_local_paths after `git add`: as pasted in the commit's report.
+
+## Round A: the fresh review's two crashes (Fri 01 Jan 2027)
+
+`Proposed.process_proposal` reads with `read` and rejects a block holding a transaction of no form, where `decode` raised; C5's `_decode` gives one `(None, None)`, so a faulty block's flat outside change gets code 1, where `_finalize` raised `AttributeError` (O-20's leftover). The test, in `test_c8d.py`: red at 23:36:44, `ValueError: Out of range float values are not JSON compliant: nan` (the C5 half alone, in scratch: `AttributeError: 'int' object has no attribute 'items'`); green at 23:36:58, `9 passed`. Same pins and flags, each node by its own PID:
+
+```text
+pytest roundtrip/coverage/tests                     158 passed in 196.25s (0:03:16)   exit 0
+pytest mitigations/proofs/replay_g_test.py          5 passed in 33.14s
+pytest closure/fishery/tests/test_sequenced.py      34 passed in 23.84s   (23:41)
+ruff format --check, ruff check --no-force-exclude  touched files: formatted, all checks passed
+check_vocabulary (prose, identifiers)               no listed word; no retired name
+```
+
+Numstat (added, deleted): `replay_g.py` 5, 4; `c5.py` 1, 1; `test_c8d.py` 8, 0; `matrix.md` 1, 1; this trace 16, 2: 31 added, 8 deleted.
