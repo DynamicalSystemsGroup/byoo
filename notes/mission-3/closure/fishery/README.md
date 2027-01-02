@@ -508,3 +508,116 @@ notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_b3_13_a_pipeline
 notes/mission-3/closure/fishery/tests/test_sequenced.py::test_c_b3_13_another_line_under_a_held_id_is_refused PASSED [100%]
 ============================= 18 passed in 11.91s ==============================
 ```
+
+## E1c: the two blocks, the kinds of fact, a deviation's record and identity-less repeats
+
+`declared.py` (trace `work-packages/WP36-E1c-trace.md`) runs on the cached CometBFT v0.38.17, one validator on 127.0.0.1, each node started and stopped by its own PID. The blocks sequence runs on the carrier twice, under E1b's ledger slot and under an empty one: the bay and the cove started at the lifecycle's entry, the shoal's start refused for the role, five landings moving the bay's AICC loop round its four steps and on, the start action refused on the open bay and re-entering the closed cove's season, then three early closes at the cove, a deviation place: by a role not granted it, with no rationale, and admitted. Each log holds its own entries and the deviation's; the empty slot's holds the deviation's alone. The repeat sends two identity-less harvests in one group under C5's count of three, so the first is pooled while the second arrives; each carries entry's own nonce, and both resolve, at $n$ 1 and 2, in one block.
+
+```sh
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 python notes/mission-3/closure/fishery/declared.py
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_declared.py -v
+```
+
+The run of Fri 01 Jan 2027, 22:28:44 to 22:29:19, pasted whole, with its exit status:
+
+```text
+sequence blocks, under E1b's ledger slot
+call                                | base (spec/)                             | node (CometBFT v0.38.17)
+                                    | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
+open_season                         | admitted  -            applied   0 open/ask | admitted  -            applied   0 open/ask | same    block 2 seq 0
+tok-skipper-1 shoal open_season     | refused   open_season  -         1      - | refused   open_season  -         1      - | same    block 3 seq 1
+cove open_season                    | admitted  -            applied   2 open/ask | admitted  -            applied   2 open/ask | same    block 4 seq 2
+tok-skipper-1 harvest 1             | admitted  -            applied   3 open/ingest | admitted  -            applied   3 open/ingest | same    block 5 seq 3
+tok-skipper-1 harvest 1             | admitted  -            applied   4 open/conform | admitted  -            applied   4 open/conform | same    block 6 seq 4
+tok-skipper-1 harvest 1             | admitted  -            applied   5 open/confirm | admitted  -            applied   5 open/confirm | same    block 7 seq 5
+tok-skipper-1 harvest 1             | admitted  -            applied   6 open/ask | admitted  -            applied   6 open/ask | same    block 8 seq 6
+tok-skipper-1 harvest 1             | admitted  -            applied   7 open/ingest | admitted  -            applied   7 open/ingest | same    block 9 seq 7
+open_season                         | refused   open_season/open_season -         8 open/ingest | refused   open_season/open_season -         8 open/ingest | same    block 10 seq 8
+cove close_season                   | admitted  -            applied   9 closed | admitted  -            applied   9 closed | same    block 11 seq 9
+cove open_season                    | admitted  -            applied  10 open/ask | admitted  -            applied  10 open/ask | same    block 12 seq 10
+tok-skipper-1 cove close_early storm warning| refused   close_early  -        11 open/ask | refused   close_early  -        11 open/ask | same    block 13 seq 11
+cove close_early                    | refused   close_early  -        12 open/ask | refused   close_early  -        12 open/ask | same    block 14 seq 12
+cove close_early storm warning      | admitted  -            applied  13 closed | admitted  -            applied  13 closed | same    block 15 seq 13
+
+14 calls, 0 differ
+  refusal shoal observed
+  landed bay observed
+  landed bay observed
+  landed bay observed
+  landed bay observed
+  landed bay observed
+  refusal bay observed
+  refusal cove observed
+  refusal cove observed
+  deviation cove deviation
+sequence blocks, under an empty ledger slot
+call                                | base (spec/)                             | node (CometBFT v0.38.17)
+                                    | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
+open_season                         | admitted  -            applied   0 open/ask | admitted  -            applied   0 open/ask | same    block 2 seq 0
+tok-skipper-1 shoal open_season     | refused   open_season  -         1      - | refused   open_season  -         1      - | same    block 3 seq 1
+cove open_season                    | admitted  -            applied   2 open/ask | admitted  -            applied   2 open/ask | same    block 4 seq 2
+tok-skipper-1 harvest 1             | admitted  -            applied   3 open/ingest | admitted  -            applied   3 open/ingest | same    block 5 seq 3
+tok-skipper-1 harvest 1             | admitted  -            applied   4 open/conform | admitted  -            applied   4 open/conform | same    block 6 seq 4
+tok-skipper-1 harvest 1             | admitted  -            applied   5 open/confirm | admitted  -            applied   5 open/confirm | same    block 7 seq 5
+tok-skipper-1 harvest 1             | admitted  -            applied   6 open/ask | admitted  -            applied   6 open/ask | same    block 8 seq 6
+tok-skipper-1 harvest 1             | admitted  -            applied   7 open/ingest | admitted  -            applied   7 open/ingest | same    block 9 seq 7
+open_season                         | refused   open_season/open_season -         8 open/ingest | refused   open_season/open_season -         8 open/ingest | same    block 10 seq 8
+cove close_season                   | admitted  -            applied   9 closed | admitted  -            applied   9 closed | same    block 11 seq 9
+cove open_season                    | admitted  -            applied  10 open/ask | admitted  -            applied  10 open/ask | same    block 12 seq 10
+tok-skipper-1 cove close_early storm warning| refused   close_early  -        11 open/ask | refused   close_early  -        11 open/ask | same    block 13 seq 11
+cove close_early                    | refused   close_early  -        12 open/ask | refused   close_early  -        12 open/ask | same    block 14 seq 12
+cove close_early storm warning      | admitted  -            applied  13 closed | admitted  -            applied  13 closed | same    block 15 seq 13
+
+14 calls, 0 differ
+  deviation cove deviation
+
+sequence repeat, two identity-less harvests in one batch of 3
+call                                | base (spec/)                             | node (CometBFT v0.38.17)
+                                    | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
+open_season bay warden              | admitted  -            applied   0  40.00 | admitted  -            applied   0  40.00 | same    block 2 seq 0
+harvest 2 bay skipper-1             | admitted  -            applied   1  40.00 | admitted  -            applied   1  40.00 | same    block 2 seq 1
+harvest 2 bay skipper-1             | admitted  -            applied   2  38.00 | admitted  -            applied   2  38.00 | same    block 2 seq 2
+
+3 calls, 0 differ
+exit status 0
+```
+
+The tests, the run of 22:29:28 to 22:30:03:
+
+```text
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p2_1_c_p2_10_starts_re_entry_and_a_repeated_loop_through_the_node PASSED [  3%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p2_1_c_p2_2_c_p2_10_the_blocks_refused_at_assembly[planted0-a third block form] PASSED [  6%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p2_1_c_p2_2_c_p2_10_the_blocks_refused_at_assembly[planted1-outside a stage] PASSED [  9%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p2_1_c_p2_2_c_p2_10_the_blocks_refused_at_assembly[planted2-outside a stage] PASSED [ 12%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p2_1_c_p2_2_c_p2_10_the_blocks_refused_at_assembly[planted3-inside the step] PASSED [ 15%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p2_1_c_p2_2_c_p2_10_the_blocks_refused_at_assembly[planted4-is not a stage] PASSED [ 18%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p2_1_c_p2_2_c_p2_10_the_blocks_refused_at_assembly[planted5-in no lifecycle] PASSED [ 21%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p2_1_c_p2_2_c_p2_10_the_blocks_refused_at_assembly[planted6-at the entry] PASSED [ 25%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p2_1_c_p2_2_c_p2_10_the_blocks_refused_at_assembly[None-malformed] PASSED [ 28%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p2_1_c_p2_2_c_p2_10_the_blocks_refused_at_assembly[planted8-malformed] PASSED [ 31%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p1_2_c_p1_3_c_p1_6_c_p1_8_the_world_model_refused_at_assembly[planted0-'stock' names 0 authorities] PASSED [ 34%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p1_2_c_p1_3_c_p1_6_c_p1_8_the_world_model_refused_at_assembly[planted1-'stock' names 2 authorities] PASSED [ 37%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p1_2_c_p1_3_c_p1_6_c_p1_8_the_world_model_refused_at_assembly[planted2-'catch' declares no refused-confirm status] PASSED [ 40%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p1_2_c_p1_3_c_p1_6_c_p1_8_the_world_model_refused_at_assembly[planted3-'catch' declares no refused-confirm status] PASSED [ 43%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p1_2_c_p1_3_c_p1_6_c_p1_8_the_world_model_refused_at_assembly[planted4-derived with no inputs] PASSED [ 46%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p1_2_c_p1_3_c_p1_6_c_p1_8_the_world_model_refused_at_assembly[planted5-derived and written] PASSED [ 50%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p1_2_c_p1_3_c_p1_6_c_p1_8_the_world_model_refused_at_assembly[planted6-undeclared] PASSED [ 53%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p1_2_c_p1_3_c_p1_6_c_p1_8_the_world_model_refused_at_assembly[planted7-does 'record'] PASSED [ 56%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p1_2_c_p1_3_c_p1_6_c_p1_8_the_world_model_refused_at_assembly[planted8-two kinds named 'stock'] PASSED [ 59%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p1_2_c_p1_3_c_p1_6_c_p1_8_the_world_model_refused_at_assembly[planted9-'stock' names no authority] PASSED [ 62%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p1_2_c_p1_3_c_p1_6_c_p1_8_the_world_model_refused_at_assembly[planted10-no comparable version] PASSED [ 65%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p1_2_c_p1_3_c_p1_6_c_p1_8_the_world_model_refused_at_assembly[planted11-no comparable version] PASSED [ 68%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p1_2_c_p1_3_c_p1_6_c_p1_8_the_world_model_refused_at_assembly[planted12-no comparable version] PASSED [ 71%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p1_2_c_p1_3_c_p1_6_c_p1_8_the_world_model_refused_at_assembly[planted13-malformed] PASSED [ 75%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p1_3_c_p1_6_each_status_assembles_and_two_versions_report_each[deferred] PASSED [ 78%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p1_3_c_p1_6_each_status_assembles_and_two_versions_report_each[staged] PASSED [ 81%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p1_3_c_p1_6_each_status_assembles_and_two_versions_report_each[compensated] PASSED [ 84%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p4_1_c_p2_7_a_declared_deviation_is_logged_whatever_the_slot_through_the_node PASSED [ 87%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_p4_1_a_slot_naming_the_deviation_logs_it_once PASSED [ 90%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_k1_6_a_deviation_place_with_no_grant_is_refused_at_assembly[grants0-'close_early' has no role granted] PASSED [ 93%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_k1_6_a_deviation_place_with_no_grant_is_refused_at_assembly[None-malformed] PASSED [ 96%]
+notes/mission-3/closure/fishery/tests/test_declared.py::test_c_b5_26_two_identity_less_calls_sent_while_the_first_waits_are_two_moves_through_the_node PASSED [100%]
+============================= 32 passed in 34.52s ==============================
+```
