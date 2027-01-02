@@ -45,7 +45,7 @@ inputs:
   - {item: "31", package: WP45, state: open, line: 122, what: "An update is handed a wrong-shaped fact unchecked"}
   - {item: "32", package: WP43, state: open, line: 123, what: "No deviation in `spec/`"}
   - {item: "33", package: WP42, state: open, line: 124, what: "The kinds' fields and the blocks' forms are missing from `spec/`"}
-  - {item: "34", package: WP42, state: open, line: 125, what: "A huge integer overflows the finiteness check"}
+  - {item: "34", package: WP42, state: closed, commit: TBD, line: 125, what: "A huge integer overflows the finiteness check"}
   - {item: "35", package: WP45, state: open, line: 126, what: "`spec/` never applies a coupling's fact schema"}
   - {item: "36", package: WP45, state: open, line: 127, what: "A receipt with no request can't reach the game"}
   - {item: "37", package: WP45, state: open, line: 128, what: "An entry refusal takes a sequence index in `spec/`"}
