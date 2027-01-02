@@ -7,6 +7,9 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from functional.model import NullPartError
+from logical.components import oracle_calls
+from logical.declarations import LogRule, Metric, Metrics
 
 GUIDES = Path(__file__).resolve().parents[2] / "docs" / "guides"
 GAME, PAGE = GUIDES / "tool_library.py", GUIDES / "simple-game.md"
@@ -94,3 +97,21 @@ def test_the_page_shows_the_game_whole():
     blocks = re.findall(r"```python\n(.*?)```", PAGE.read_text(), flags=re.DOTALL)
     shown = [line for block in blocks for line in block.splitlines() if line.strip()]
     assert shown == [line for line in GAME.read_text().splitlines() if line.strip()]
+
+
+def test_a_metric_or_a_ledger_binds_one_more_part_and_the_page_says_which(tl):
+    def binds(g, custodian=None, **kw):  # bound as rig() binds the page's game
+        actuator = tl.Actuator(g, tl.EmulatedWorld({}))
+        tl.bind(g, [], actuator, custodian or tl.Custodian(tl.identify), **kw)
+
+    metric = replace(tl.game(), metric=Metrics((Metric("on loan", ("σ",), eps=0.0),)))
+    with pytest.raises(NullPartError, match="'oracle calls' is null, its owner 'metric' present"):
+        binds(metric)
+    on_loan = lambda cases: sum(bool(v["σ"]) and v["σ"].stage == "on loan" for v in cases.values())
+    binds(metric, oracle_calls=oracle_calls((on_loan,)))
+    ledger = replace(tl.game(), ledger=(LogRule("decided", "loans"),))
+    with pytest.raises(ValueError, match="the custodian needs a pipeline"):
+        binds(ledger)
+    binds(ledger, tl.Custodian(tl.identify, lambda i: {}))
+    skip = PAGE.read_text().split("## What a simple game can skip")[1].split("\n## ")[0]
+    assert "oracle_calls=oracle_calls(MEASURES)" in skip and "Custodian(identify, pipeline)" in skip
