@@ -38,3 +38,7 @@ $ BYOO_LOCK_ONLY=1 uv run --frozen pytest -rs notes/mission-3/closure/fishery/te
 E   ModuleNotFoundError: No module named 'google'
 1 error in 0.12s
 ```
+
+## Round A: records (PM15's review, D1, D3, D4, D9, and the ACE's numbering)
+
+From 22:52. The rows S1, S2, C-P1, C-P2 and C-P4 now read stand-in in part, as the C-K4 row does, each naming its working clauses, its stand-ins and the clauses not run or not met (D1): C-P1.8's value carrying its inputs, C-P1.1, .4, .5, .7, .13; C-P2.7's and C-B5.13's not admissible for an undeclared place (not met: intake gives C-B5.6), C-P2.2's two-game fixture, C-P2.3's per-record status refusal, C-P2.4, .9, .11; C-P4.10's declared precedence and its two refusals at assembly. The counts line, recounted from the table's status cells: working 6, working in part 15, stand-in in part 7, stand-in 9, missing 4, of 41. The S2 row says the closed cove re-enters the open stage (D3); the C-P4 row says the slot naming the deviation logs it once in process (D4). The rows C-K1, C-K5 and C-B5 name what E1c runs, with no status move (D9). Citations, on the ACE's numbering sent by PM15: the deviation (E1c-G1) is base defect 32, in the S2 and C-P4 rows and gap 3; the kinds' fields (S1 F2) and the blocks' forms (S2 F2 (c)) are base defect 33, with 13 beside it for the assembly check, in the S1 and S2 rows and gaps 3 and 4.
