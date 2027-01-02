@@ -22,7 +22,17 @@ ADAPTER = (
     "the closure adapter's uv run --with pins (mcp and click) "
     "and the cached CometBFT binary: it starts nodes"
 )
-FISHERY = ("applied", "ledger", "oracle", "sequenced", "slots")
+FISHERY = (
+    "applied",
+    "batched",
+    "declared",
+    "hookups",
+    "ledger",
+    "oracle",
+    "reporting",
+    "sequenced",
+    "slots",
+)
 ROUND_TRIP_TESTS = ("gaps", "latency", "node", "profile", "smoke")
 COVERAGE = ("c7b", "c7c", "c7d", "c8", "c8b")
 PINNED = {

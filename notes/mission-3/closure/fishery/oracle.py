@@ -296,6 +296,7 @@ def run(process=None):
     r = ap.Run(shaped=declared)
     b = r.ev.binding
     calls = components.oracle_calls(d.MEASURES, {"project": process or hooked(face())})
+    calls = ap.readable(r.decl, calls)
     r.ev = Evaluator(dataclasses.replace(b, binds={**b.binds, "oracle calls": calls}), **BASE)
     return r
 
