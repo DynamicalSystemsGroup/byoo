@@ -6,7 +6,9 @@ assembly need no node (the ACE, ``WP36-decisions.md``, 18:04).
 """
 
 import inspect
+import json
 import time
+from types import SimpleNamespace
 
 import oracle as o
 import pytest
@@ -68,6 +70,21 @@ def test_c_b2_4_malformed_output_refused_on_every_call_through_the_node(run):
     _, _, _, rows = run
     assert readings(rows)[4] == "; ".join([MALFORMED] * 4)  # NaN, negative, one too many, too few
     assert readings(rows)[5] == f"{MALFORMED}; {MALFORMED}"  # a row short: the whole call
+
+
+@pytest.mark.parametrize(
+    "out",
+    [None, {"raised": "x"}, [(0.0, 0.0)] * 2_500_000, [("x" * 2**20, 0.0)], [(True, 0.0)]],
+    ids=["none", "a fault's form", "2.5M rows", "a 1 MB string", "a bool"],
+)
+def test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed(out):
+    """The proposer's record of an engine's output is never its raw output (the 09:55 rule): a block
+    holds at most the batch's shape, and the resolution reads it as malformed measure output."""
+    app = SimpleNamespace(oracle=lambda batch: out, current="t")
+    app.answers = {"t": o.OracleApp._ask(app, {"params": {"levels": "30"}})}
+    assert len(json.dumps(app.answers["t"])) < 100
+    scoped = SimpleNamespace(items=(None,))
+    assert all(isinstance(r, o.ex.Malformed) for r in o.OracleApp._hook(app, scoped))
 
 
 def test_c_b2_5_three_types_told_apart_on_one_oracle_through_the_node(run):

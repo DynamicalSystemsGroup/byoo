@@ -33,3 +33,30 @@ $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 ```
 
 No private source opened.
+
+## Round A: F1, the block records at most the batch's shape (PM15's fresh review)
+
+From 19:16:30. F1 (the 09:55 rule): the proposer recorded the engine's raw output in the block before any check, so 2.5M rows halted the chain (transaction data size exceeded), None read cannot be determined on the node but malformed on the base (against C-B2.5), and a fault's message went into the block whole. The reviewer's tested diff (`rev-e3a/oracle-fix.diff`) was read. Fix in `OracleApp._ask`: a fault records its type's name, at most 80 characters; output not a list or tuple of the batch's length records `"no rows"`; each row records its `K` numbers through JSON, or `"no row"` (`_held`). `_hook` is unchanged: `checked` reads both marks as malformed measure output.
+
+Test first, `test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed`, over None, a fault's form, 2.5M rows, a 1 MB string and a bool: each record under 100 bytes, each read malformed. On `cb371463d` (the bool already passed: its record is small, and `checked` refuses a bool):
+
+```text
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[none]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a fault's form]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[2.5M rows]
+FAILED notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a 1 MB string]
+4 failed, 1 passed, 13 deselected in 1.53s
+```
+
+After the fix: the run of 19:17:01 to 19:17:14, exit status 0, its output the same as before the round; `test_oracle.py -v`, 19:17:14 to 19:17:29, `18 passed in 14.25s`; both re-pasted in `fishery/README.md`. Each node was started and stopped by its own PID.
+
+```text
+$ uv run --frozen ruff format --check notes/mission-3/closure
+16 files already formatted
+$ uv run --frozen ruff check --no-force-exclude notes/mission-3/closure
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
+vocabulary: no listed word in notes/mission-3/closure (13 terms, 0 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+2 passed in 0.74s
+```

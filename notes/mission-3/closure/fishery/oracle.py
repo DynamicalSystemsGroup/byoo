@@ -251,25 +251,39 @@ def reading(v):
 GAME = Game("extended fishery", "bay", run, reading)
 
 
+def _number(x):
+    return isinstance(x, int | float) and not isinstance(x, bool)
+
+
+def _held(r):
+    """A row as a block holds it: its ``K`` numbers, else "no row" (malformed, as recorded)."""
+    if isinstance(r, list | tuple) and len(r) == K and all(map(_number, r)):
+        try:
+            return json.loads(json.dumps(list(r)))
+        except (OverflowError, ValueError):  # an integer too long to write
+            pass
+    return "no row"
+
+
 class OracleApp(c5.C5App):
     """WP35-C5's application on the clock item, an execute's batch built from its parameters: the
-    proposer asks the oracle behind its bound and records its rows, none at the bound, or its fault;
-    each resolution reads the record and checks it (C-B2.4)."""
+    proposer asks the oracle behind its bound and records its rows, none at the bound, or its fault's
+    type, never more than the batch's shape; each resolution reads the record and checks it (C-B2.4)."""
 
     def _ask(self, value):
         p = value.get("params")
         if not (isinstance(p, dict) and levels(p)):  # intake refuses it; nothing to ask
             return None
+        batch = states(p)
         try:
-            rows = self.oracle(states(p))
+            rows = self.oracle(batch)
         except ex.CANNOT_SAY:
             return None
         except Exception as failed:  # noqa: BLE001  the oracle's fault, a code failure at its index
-            return {"raised": f"{type(failed).__name__}: {failed}"}
-        try:
-            return json.loads(json.dumps(rows))
-        except (TypeError, ValueError):  # no form a block holds: malformed, as recorded
-            return "no rows"
+            return {"raised": type(failed).__name__[:80]}
+        if not (isinstance(rows, list | tuple) and len(rows) == len(batch)):
+            return "no rows"  # malformed, as recorded: a block holds at most the batch's shape
+        return [_held(r) for r in rows]
 
     def _hook(self, scoped):
         answer = self.answers[self.current]

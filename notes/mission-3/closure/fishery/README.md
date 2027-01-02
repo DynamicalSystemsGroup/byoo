@@ -189,7 +189,7 @@ notes/mission-3/closure/fishery/tests/test_slots.py::test_from_update_an_update_
 
 ## E3a: the oracle's execute job with its bound
 
-`oracle.py` (trace `work-packages/WP36-E3a-trace.md`) puts C-B2's interface in own code, as S10 picks: the assembly checks, the run-time checks on each call's output, and the call's bound, a deadline (a daemon thread whose wait ends at the bound). The execute `project` asks an outside engine, a plain callable, about one to four stock levels, each a state of the batch. The custodian provisions a bound of 1 s and the game declares 0.3 s, held beside the declaration since `spec/`'s `Hooks` has no bound field. On the node the proposer asks the oracle in `PrepareProposal` under the bound and records its rows, none at the bound, or its fault in the block's clock item (WP35-C5's `C5App`, subclassed); each resolution reads the record and checks it, and a replay by a fresh application that may not ask the oracle rebuilds results and app hash. Level 96 answers at 0.6 s, after the game's bound and within the custodian's; 97 never answers; the harvest after them resolves.
+`oracle.py` (trace `work-packages/WP36-E3a-trace.md`) puts C-B2's interface in own code, as S10 picks: the assembly checks, the run-time checks on each call's output, and the call's bound, a deadline (a daemon thread whose wait ends at the bound). The execute `project` asks an outside engine, a plain callable, about one to four stock levels, each a state of the batch. The custodian provisions a bound of 1 s and the game declares 0.3 s, held beside the declaration since `spec/`'s `Hooks` has no bound field. On the node the proposer asks the oracle in `PrepareProposal` under the bound and records its rows, none at the bound, or its fault's type in the block's clock item, never more than the batch's shape (WP35-C5's `C5App`, subclassed); each resolution reads the record and checks it, and a replay by a fresh application that may not ask the oracle rebuilds results and app hash. Level 96 answers at 0.6 s, after the game's bound and within the custodian's; 97 never answers; the harvest after them resolves.
 
 ```sh
 uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
@@ -198,7 +198,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_oracle.py -v
 ```
 
-The run of Fri 01 Jan 2027, 19:04:38 to 19:04:52, pasted whole, with its exit status:
+The run of Fri 01 Jan 2027, 19:17:01 to 19:17:14, pasted whole, with its exit status:
 
 ```text
 sequence project, on the clock item: the execute's job behind the game's bound
@@ -224,21 +224,26 @@ a fresh application given the node's stored blocks:
 exit status 0
 ```
 
-The tests, the run of 19:04:52 to 19:05:07:
+The tests, the run of 19:17:14 to 19:17:29:
 
 ```text
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_1_one_row_per_state_in_its_order_through_the_node PASSED [  7%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_2_a_plain_callable_drops_in PASSED [ 15%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[42-no call] PASSED [ 23%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[<lambda>-a signature that does not take a batch] PASSED [ 30%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[<lambda>-a probe output of the wrong shape0] PASSED [ 38%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[<lambda>-a probe output of the wrong shape1] PASSED [ 46%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_reported_names_or_version_that_differ_are_refused PASSED [ 53%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_malformed_output_refused_on_every_call_through_the_node PASSED [ 61%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_5_three_types_told_apart_on_one_oracle_through_the_node PASSED [ 69%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_the_game_s_shorter_bound_through_the_node_and_no_stall PASSED [ 76%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly PASSED [ 84%]
-notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_7_the_oracle_sees_only_its_batch_through_the_node PASSED [ 92%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_1_one_row_per_state_in_its_order_through_the_node PASSED [  5%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_2_a_plain_callable_drops_in PASSED [ 11%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[42-no call] PASSED [ 16%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[<lambda>-a signature that does not take a batch] PASSED [ 22%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[<lambda>-a probe output of the wrong shape0] PASSED [ 27%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_each_fault_refused_at_assembly_naming_the_oracle[<lambda>-a probe output of the wrong shape1] PASSED [ 33%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_3_reported_names_or_version_that_differ_are_refused PASSED [ 38%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_malformed_output_refused_on_every_call_through_the_node PASSED [ 44%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[none] PASSED [ 50%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a fault's form] PASSED [ 55%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[2.5M rows] PASSED [ 61%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a 1 MB string] PASSED [ 66%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_4_the_block_records_at_most_the_batch_s_shape_and_reads_it_malformed[a bool] PASSED [ 72%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_5_three_types_told_apart_on_one_oracle_through_the_node PASSED [ 77%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_the_game_s_shorter_bound_through_the_node_and_no_stall PASSED [ 83%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_6_a_bound_longer_than_the_custodian_s_is_refused_at_assembly PASSED [ 88%]
+notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_7_the_oracle_sees_only_its_batch_through_the_node PASSED [ 94%]
 notes/mission-3/closure/fishery/tests/test_oracle.py::test_c_b2_8_an_answer_moves_nothing_through_the_node PASSED [100%]
-============================= 13 passed in 14.33s ==============================
+============================= 18 passed in 14.25s ==============================
 ```
