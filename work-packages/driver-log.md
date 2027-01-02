@@ -1304,3 +1304,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy against MISSION-3.md:** design first (R-18) holds. `spec/` is untouched and its lags are numbered. The lean stack holds: K4's four packages are dev-only, and runtime dependencies are unchanged. The spine is unchanged. His packet has nothing open.
 - **Clean-up:** no processes of the ACE's. The pytest runs are live writers' and reviewers', each under 13 minutes old with a live parent (the PM checked at 23:13), and glassbox's runs are another project's. E3b's worktree is removed, and its branch waits for E3c's merge. No merged worktrees or branches remain. The triage session is archived.
 - **Rotation:** not now. PM15 holds about 16 units in flight across two gates. The quiet point is after WP28's acceptance, with his click.
+
+### Step-back, Sat 02 Jan 2027, 01:13 (ACE)
+
+- **Since 23:13:** gates pm15-41 to pm15-44 merged, all green on CI. WP40 (00:05), WP36 (00:45) and WP37 (01:12) are accepted, each on a fresh read-only review. Candidate section 4 gained N6 (unrun contract test forms, for phase 4's conformance suite), defect 37 (an entry refusal takes an index in `spec/`, against C-B5.29), and widened N1 and 33. His-sight rows are indexed for each.
+- **Rework:** K2 took three rounds over what closed means. The ACE revised his own stricter 02:39 reading to the scope's, for his sight. K5 needed a 21-line crash fix plus a 6-line test. The ACE's defect 37 turned dev's CI red: a closure test pins section 4. It was fixed forward in 6 lines, and the lesson is in memory.
+- **Deferrals:** none. The freeze held. Units opened only for crashes (K5, the driver) and the planned waits (K2, WP37-C).
+- **Critical path:** WP28's G-1 (thirteen studies re-read against today's contracts) and G-4 (stale index cells), being written now. Then WP28's acceptance, the design review and packet for him, and the rotation to PM16, on his click.
+- **Hygiene:** one gate-free worktree set (3 lines in the list). byoo has no orphaned processes. Load is about 15, and the earlier peaks came from glassbox and a VM.
+- **Strategy:** on track for the estimate given him (about 5 to 7 am). The packet's his-sight list is long, so the design review leads with what changed since his last read, in function terms.
