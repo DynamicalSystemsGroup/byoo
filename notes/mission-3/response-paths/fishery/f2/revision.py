@@ -16,7 +16,9 @@ and none edited, as are WP33's and WP35's harness. This module adds:
   index is the plan's (:class:`Switch`), and every entry names it (C-B3.3);
 - **the anchoring pipeline** (T-3's R1, N9's proof and N10's integrity): E4's pipeline, which also hands
   each entry's hash to governance's holder as it is appended (C-B3.9, C-P4.4). An unreachable pipeline's
-  cannot be determined (C-B3.13) is WP36-E4b's, not on ``dev``.
+  cannot be determined (C-B3.13) is WP36-E4b's, not on ``dev``;
+- **learning from a report** (N11): a proposal may name the report case it answers, one WP36-E3's
+  reporting raised (:func:`raised`), and its entry records it (:func:`answered`).
 
 ``python revision.py`` runs the three runs and prints their lines.
 """
@@ -64,19 +66,37 @@ ROLES = Roles(
 """C-K1.3: each duty a role's, by stage; the designer may not adopt, nor governance enact."""
 STAGES = {"propose": "proposed", "adopt": "adopted", "refuse": "in force", "enact": "in force"}
 STAGES |= {"dispute": "in adjudication", "upheld": "adopted", "overturned": "in force"}
+
+
+def answer(fields):
+    """The report case a proposal answers, if it names one (N11)."""
+    return {k: fields[k] for k in ("answers",) if k in fields}
+
+
 EVENTS = (
     EventKind("staged", stage=True, fields=("stage",)),
-    EventKind("proposal", action="propose", fields=("version", "bound")),
+    EventKind("proposal", action="propose", fields=("version", "bound"), derive=answer),
     EventKind("enacted", action="enact", fields=("version", "at")),
     EventKind("ruled", action="adjudicate", fields=("version", "ruling")),
 )
 LEDGER = (
     LogRule("staged", "ledger", ("stage",), sigma=True),
-    LogRule("proposal", "ledger", ("version", "bound")),
+    LogRule("proposal", "ledger", ("version", "bound"), derive=lambda e, *_: answer(e.payload)),
     LogRule("enacted", "ledger", ("version", "at")),
     LogRule("ruled", "ledger", ("version", "ruling")),
     LogRule("refusal", "ledger", ("decision", "move_result")),
 )
+
+
+def answers_raised(x):
+    """A proposal naming a report case names, as text, one the reporting game raised; one naming
+    none answers none (N11). Cannot be determined where the register of reports gives no reading."""
+    if x.params is not None and "answers" not in x.params:
+        return True
+    r, case = x.observation.get((x.case, "reports")), x.param("answers")
+    if r is None or not isinstance(r.value, tuple | list):
+        return None  # no register, or one of no form: cannot be determined (C-K2.3)
+    return isinstance(case, str) and case in r.value
 
 
 def as_adopted(x):
@@ -116,10 +136,10 @@ def revisions():
         (
             Action(
                 "propose",
-                frozenset({"version", "bound"}),
+                frozenset({"version", "bound", "answers"}),
                 (None, "in force"),
                 values=lambda p: {"proposed": p["version"], "bound": p["bound"]},
-                guards=(("MUST", "proposal_formed"),),
+                guards=(("MUST", "proposal_formed"), ("MUST", "answers_raised")),
             ),
             Action("adopt", at=("proposed",)),
             Action("refuse", at=("proposed",)),
@@ -146,6 +166,7 @@ def revisions():
             Condition("proposal_formed", proposal_formed, frozenset()),
             Condition("after_in_force", after_in_force, frozenset({"from"})),
             Condition("settled", settled, frozenset()),
+            Condition("answers_raised", answers_raised, frozenset({"reports"})),
         ),
         roles=ROLES,
         ledger=LEDGER,
@@ -181,9 +202,10 @@ def appended(run, i, versions):
 class Revisions(ap.Run):
     """The second game on its emulated deployment record, the custodian's delivery its actuator."""
 
-    def __init__(self):
+    def __init__(self, reports=None):
         self.decl, self.ledger, self.heads, self.holder = revisions(), [], {}, {}
         start = {"proposed": "1", "bound": q.BOUNDS[1], "in_force": "1", "from": 0}
+        start |= {} if reports is None else {"reports": reports}
         self.world = EmulatedWorld({(DEPLOYMENT, k): v for k, v in start.items()})
         sensor = Sensor("deployment", self.world, procedure="release record")
         custodian = components.Custodian(identify, self.pipeline)
@@ -196,6 +218,29 @@ class Revisions(ap.Run):
 
 
 REVISIONS = q.Game("revisions", DEPLOYMENT, Revisions)
+
+
+def raised(entries):
+    """The report cases a reporting run's ledger shows raised: the case of each ``reported`` entry."""
+    return tuple(z.env.case for z in entries if z.env.kind == "reported")
+
+
+def answering(reports):
+    """The second game with the register of reports ``reports`` on the deployment's record (N11)."""
+    return dataclasses.replace(REVISIONS, run=lambda: Revisions(reports))
+
+
+def answered(entries):
+    """The report case each enacted version's proposal answers, read from the record of revisions."""
+    out, said = {}, {}
+    for z in lg.chains(entries).get(DEPLOYMENT, []):
+        if z.env.kind == "proposal":
+            said[z.payload["version"]] = z.payload.get("answers")
+        if z.env.kind == "enacted" and said.get(z.payload["version"]) is not None:
+            out[z.payload["version"]] = said[z.payload["version"]]
+    return out
+
+
 PLAN = ((0, "1", 20.0), (9, "2", 200.0), (14, "1", 20.0))
 """The plan the record of revisions gives: each version, its upper bound and the index it starts at.
 Version 2's bound of 200 is the wrong one; the fix is the return to version 1."""

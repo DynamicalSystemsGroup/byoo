@@ -132,6 +132,11 @@ def test_n9_a_bound_no_float_holds_is_refused_not_a_crash():
     assert rv.proposal_formed(x) is False
 
 
+def test_the_driver_labels_a_number_no_float_holds_not_a_crash():
+    """Base defect 34's pattern at the coverage driver: 10**400 is labelled, not an OverflowError."""
+    assert rv.ap.actors.drive._g(10**400) == "int of 1329 bits"
+
+
 def test_n9_a_dispute_is_settled_by_the_adjudicator_alone_and_recorded():
     """The custodian disputes the adopted revision: nothing is enacted in adjudication, governance's
     ruling is not permissible to the role, and the adjudicator upholds version 2, an entry naming it,
@@ -180,3 +185,57 @@ def test_c_b5_16_an_enactment_whose_receipt_never_comes_stays_queued_and_unknown
     assert [m.move.identity for m in first.run.x["held"].queue[rv.DEPLOYMENT]] == ["e1"]
     assert w.world.record((rv.DEPLOYMENT, "in_force"))[0] == "1" and same
     assert node[4][1] == [[["cannot be determined"], ["settled"]]]
+
+
+@pytest.fixture(scope="module")
+def reported():
+    """WP36-E3's report sequence through the node: the report case ``r1`` raised by the report move,
+    triaged and escalated (``reporting.proved``, imported)."""
+    import reporting
+
+    return reporting.proved()[4][0].run.ledger
+
+
+def test_n11_a_proposal_names_the_report_case_it_answers_and_its_entry_records_it(reported):
+    """N11: a proposal in the second game names the report case it answers, one the reporting run
+    raised; governance adopts it, the custodian enacts it, and the record of revisions gives back
+    the report case each enacted version answers."""
+    cases = rv.raised(reported)
+    assert cases == ("r1",)
+    steps = [rv.move("designer", "propose", version="2", bound=12.0, answers="r1")]
+    steps += [*rv.STEPS[2:4], rv.move("designer", "propose", version="3", bound=20.0, answers="r1")]
+    run = rv.through(rv.answering(cases), [*steps, rv.STEPS[9]], "tok-designer")
+    assert [o[:3] for o in outcomes(run)] == [ADMITTED] * 5
+    zs = run["first"].run.ledger
+    proposal = next(z for z in zs if z.env.kind == "proposal")
+    assert proposal.payload == {"version": "2", "bound": 12.0, "answers": "r1"}
+    assert rv.answered(zs) == {"2": "r1"} and rv.plan_of(zs) == ((0, "1", 20.0), (9, "2", 12.0))
+    assert rv.lg.checked(zs, run["first"].run.holder)[rv.DEPLOYMENT].anchored and run["same"]
+
+
+def test_n11_a_proposal_naming_no_raised_report_case_or_one_of_no_form_is_refused():
+    """The 09:55 rule: a report case not raised, a list and a number are each refused as not
+    admissible, naming ``answers_raised``, not a crash; nothing is proposed."""
+    steps = [
+        rv.move("designer", "propose", version="2", bound=12.0, answers=a)
+        for a in ("r9", ["r1"], 1)
+    ]
+    run = rv.through(rv.answering(("r1",)), steps, "tok-designer")
+    refused = [[["not admissible"], ["answers_raised"]]]
+    assert [o[:2] for o in outcomes(run)] == [["refused", refused]] * 3
+    assert not [z for z in run["first"].run.ledger if z.env.kind == "proposal"] and run["same"]
+
+
+def test_n11_the_register_of_reports_read_whole_or_cannot_be_determined():
+    """C-K2.3: no register, or one of no form, reads cannot be determined, never by substring."""
+
+    def x(reg):
+        seen = {} if reg is None else {(rv.DEPLOYMENT, "reports"): SimpleNamespace(value=reg)}
+        return SimpleNamespace(
+            params={"answers": "r1"},
+            param={"answers": "r1"}.get,
+            observation=seen,
+            case=rv.DEPLOYMENT,
+        )
+
+    assert [rv.answers_raised(x(r)) for r in (None, "r12", ("r0", "r1"))] == [None, None, True]
